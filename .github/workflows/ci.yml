@@ -173,6 +173,12 @@ jobs:
       - name: Ed25519 S range and P-ED-1 (reference and playground)
         run: node --test tools/crypto-s-range.test.mjs tools/playground-s-range.test.mjs tools/ed25519-ped1-consumers.test.mjs
 
+      # The canonicalize copies of the playground and of the scaffold templates (templates/, packages/create-*/template/):
+      # a hole or an undefined in an array is written as null and an undefined member is left out, as JSON.stringify
+      # does; a JSON value keeps the bytes it had, and each template is the text of its scaffold copy.
+      - name: Canonicalize copies of the playground and the templates
+        run: node --test tools/demo-canonicalize.test.mjs
+
       - name: Generate V2 examples
         run: npm run examples:generate:v2
 

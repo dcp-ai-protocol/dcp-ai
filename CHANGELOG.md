@@ -1117,6 +1117,23 @@ Published on 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/
   - `wasm_canonicalize_v2` is unchanged: it still cannot tell its error from a value whose canonical form is that
     object.
 
+- **Playground and scaffold templates: `canonicalize` writes a hole or an `undefined` in an array as `null` and
+  leaves out an `undefined` member** (local source, not in a published version; no version bump). The playground
+  (`playground/js/core/hash.js`) and the LangChain and OpenAI templates (`templates/` and their copies in
+  `packages/create-langchain` and `packages/create-openai`) each have a `canonicalize` of their own, outside the
+  SDKs. For a hole (`[1, , 3]`, `new Array(3)`, an element removed with `delete`) and for an explicit `undefined` it
+  wrote nothing between the commas: `[1,,3]`, which is not JSON, and `[]` for `[,]`. `JSON.stringify` writes such a
+  value as `[1,null,3]`, so whoever received the value and parsed it computed a hash other than the sender's. Both
+  are now written as `null`, and so are a function and a symbol in an array. An object member that is `undefined`, a
+  function or a symbol was written as `"a":undefined`, which is not JSON either; it is now left out, as
+  `JSON.stringify` leaves it out. A value with no such slot or member keeps its bytes. `JSON.parse` without a
+  `reviver` function returns no such slot or member, and no call in the playground or the templates passes one, so
+  the hash of a value read from JSON does not change. A value with a `toJSON` method, such as a `Date`, and a
+  primitive wrapped in an object are still written as objects, not as `JSON.stringify` writes them; that does not
+  change. The published `@dcp-ai/create-langchain` and `@dcp-ai/create-openai` keep the earlier template until their
+  next release; the hosted playground is deployed from `main` with the documentation site. The SDKs, the profile,
+  the schemas and the vectors do not change.
+
 - **Go: SLH-DSA-192f keys are read without a panic** (local source, not in a published version;
   `sdks/go/dcp/providers/slh_dsa_192f_provider.go`). The provider read secret and public keys with no parameter set
   (a zero `ID`), and circl panicked on reading them; it now sets `slhdsa.SHA2_192f` first, so signing and verifying

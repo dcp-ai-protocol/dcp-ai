@@ -4,7 +4,7 @@
 
 # Registro de alterações
 
-> Tradução informativa da [versão em inglês](../../CHANGELOG.md), atualizada em 24/11/2026. Cada entrada, inclusive as de `[Unreleased]`, descreve uma mudança no momento em que foi feita e não garante o comportamento atual; as versões publicadas são **registro histórico datado**. Em caso de divergência, prevalece a versão em inglês.
+> Tradução informativa da [versão em inglês](../../CHANGELOG.md), atualizada em 30/11/2026. Cada entrada, inclusive as de `[Unreleased]`, descreve uma mudança no momento em que foi feita e não garante o comportamento atual; as versões publicadas são **registro histórico datado**. Em caso de divergência, prevalece a versão em inglês.
 
 **Versões publicadas (26/10/2026).** Estão publicados npm (13 pacotes, incluindo `@dcp-ai/sdk` 2.2.0), Python `dcp-ai` 2.10.0, Go `v2.11.0` e Rust `dcp-ai` 2.11.0, com as correções do verificador, a admissão e as APIs experimentais opt-in; `dcp-jcs-v1` continua sendo o padrão normativo. Veja [Versões publicadas](../../docs/README.md#published-versions). As entradas abaixo mantêm seu histórico de desenvolvimento; `[Unreleased]` não significa que essas funcionalidades não estejam publicadas. As seis publicações de correção de 28/10/2026 estão em [sua própria seção](#2026-10-28-sha3-patch-releases). As cinco publicações de 05/11/2026 estão na [delas](#2026-11-05-auditable-releases), e as seis de 09/11/2026, na [delas](#2026-11-09-six-releases).
 
@@ -1155,6 +1155,23 @@ Publicado em 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 e `@dcp-ai/cl
     chave.
   - `wasm_canonicalize_v2` não muda: continua sem conseguir distinguir seu erro de um valor cuja forma canônica é esse
     objeto.
+
+- **Playground e templates de scaffold: `canonicalize` escreve como `null` um buraco ou um `undefined` de um array e
+  omite um membro `undefined`** (código-fonte local, não está em nenhuma versão publicada; sem mudança de versão).
+  O playground (`playground/js/core/hash.js`) e os templates de LangChain e OpenAI (`templates/` e suas cópias em
+  `packages/create-langchain` e `packages/create-openai`) têm cada um o seu próprio `canonicalize`, fora dos SDKs.
+  Com um buraco (`[1, , 3]`, `new Array(3)`, um elemento removido com `delete`) e com um `undefined` explícito, ele
+  não escrevia nada entre as vírgulas: `[1,,3]`, que não é JSON, e `[]` para `[,]`. `JSON.stringify` escreve esse
+  valor como `[1,null,3]`, de modo que quem recebia o valor e o analisava calculava um hash diferente do de quem o
+  enviava. Agora os dois são escritos como `null`, assim como uma função e um símbolo dentro de um array. Um membro
+  de objeto que é `undefined`, uma função ou um símbolo era escrito como `"a":undefined`, que também não é JSON;
+  agora ele é omitido, como `JSON.stringify` o omite. Um valor sem uma posição nem um membro assim mantém os seus
+  bytes. `JSON.parse` sem uma função `reviver` não devolve nenhum dos dois, e nenhuma chamada do playground nem dos
+  templates passa uma, então o hash de um valor lido de JSON não muda. Um valor com um método `toJSON`, como um
+  `Date`, e um primitivo envolvido em um objeto continuam sendo escritos como objetos, não como `JSON.stringify` os
+  escreve; isso não muda. Os pacotes publicados `@dcp-ai/create-langchain` e `@dcp-ai/create-openai` mantêm o
+  template anterior até a próxima versão; o playground hospedado é implantado a partir de `main` com o site de
+  documentação. Os SDKs, o perfil, os esquemas e os vetores não mudam.
 
 - **Go: as chaves SLH-DSA-192f são lidas sem pânico** (código-fonte local, não está em nenhuma versão publicada;
   `sdks/go/dcp/providers/slh_dsa_192f_provider.go`). O provedor lia as chaves secretas e públicas sem conjunto de

@@ -4,7 +4,7 @@
 
 # Registro de cambios
 
-> Traducción informativa de [la versión en inglés](../../CHANGELOG.md), actualizada el 24/11/2026. Cada entrada, también las de `[Unreleased]`, describe un cambio en su momento y no garantiza el comportamiento actual; las versiones publicadas son **registro histórico con fecha**. Si difieren, prevalece la versión en inglés.
+> Traducción informativa de [la versión en inglés](../../CHANGELOG.md), actualizada el 30/11/2026. Cada entrada, también las de `[Unreleased]`, describe un cambio en su momento y no garantiza el comportamiento actual; las versiones publicadas son **registro histórico con fecha**. Si difieren, prevalece la versión en inglés.
 
 **Versiones publicadas (26/10/2026).** Están publicados npm (13 paquetes, incluido `@dcp-ai/sdk` 2.2.0), Python `dcp-ai` 2.10.0, Go `v2.11.0` y Rust `dcp-ai` 2.11.0, con las correcciones del verificador, la admisión y las API experimentales opt-in; `dcp-jcs-v1` sigue siendo el valor normativo predeterminado. Véase [Versiones publicadas](../../docs/README.md#published-versions). Las entradas siguientes conservan su historial de desarrollo; `[Unreleased]` no significa que estas funciones no estén publicadas. Las seis publicaciones de corrección del 28/10/2026 están en [su propia sección](#2026-10-28-sha3-patch-releases). Las cinco publicaciones del 05/11/2026 están en [la suya](#2026-11-05-auditable-releases), y las seis del 09/11/2026, en [la suya](#2026-11-09-six-releases).
 
@@ -1161,6 +1161,23 @@ Publicado el 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 y `@dcp-ai/cl
     mensajes sin esos caracteres conservan sus bytes, con las comillas dobles todavía mostradas como apóstrofos.
   - `hashObject` y `deriveKid` lanzan un `Error` en vez de devolver ese sobre como si fuera un hash o un id de clave.
   - `wasm_canonicalize_v2` no cambia: sigue sin poder distinguir su error de un valor cuya forma canónica es ese objeto.
+
+- **Playground y plantillas de andamiaje: `canonicalize` escribe como `null` un hueco o un `undefined` de un array y
+  omite un miembro `undefined`** (código fuente local, no está en ninguna versión publicada; sin cambio de versión).
+  El playground (`playground/js/core/hash.js`) y las plantillas de LangChain y OpenAI (`templates/` y sus copias en
+  `packages/create-langchain` y `packages/create-openai`) tienen cada uno su propio `canonicalize`, fuera de los SDK.
+  Con un hueco (`[1, , 3]`, `new Array(3)`, un elemento eliminado con `delete`) y con un `undefined` explícito no
+  escribía nada entre las comas: `[1,,3]`, que no es JSON, y `[]` para `[,]`. `JSON.stringify` escribe ese valor como
+  `[1,null,3]`, así que quien recibía el valor y lo analizaba calculaba un hash distinto del de quien lo enviaba.
+  Ahora los dos se escriben como `null`, igual que una función y un símbolo dentro de un array. Un miembro de objeto
+  que es `undefined`, una función o un símbolo se escribía como `"a":undefined`, que tampoco es JSON; ahora se omite,
+  como lo omite `JSON.stringify`. Un valor sin una posición ni un miembro así conserva sus bytes. `JSON.parse` sin
+  una función `reviver` no devuelve ninguno de los dos, y ninguna llamada del playground ni de las plantillas pasa
+  una, de modo que el hash de un valor leído de JSON no cambia. Un valor con un método `toJSON`, como un `Date`, y un
+  primitivo envuelto en un objeto se siguen escribiendo como objetos, no como los escribe `JSON.stringify`; eso no
+  cambia. Los paquetes publicados `@dcp-ai/create-langchain` y `@dcp-ai/create-openai` conservan la plantilla
+  anterior hasta su próxima versión; el playground alojado se despliega desde `main` con el sitio de documentación.
+  Los SDK, el perfil, los esquemas y los vectores no cambian.
 
 - **Go: las claves SLH-DSA-192f se leen sin pánico** (código fuente local, no está en ninguna versión publicada;
   `sdks/go/dcp/providers/slh_dsa_192f_provider.go`). El proveedor leía las claves secretas y públicas sin conjunto de
