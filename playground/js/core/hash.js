@@ -17,9 +17,20 @@ export async function sha256Bytes(bytes) {
 
 export function canonicalize(obj) {
   if (obj === null || typeof obj !== 'object') return JSON.stringify(obj);
-  if (Array.isArray(obj)) return '[' + obj.map(canonicalize).join(',') + ']';
-  const keys = Object.keys(obj).sort();
-  return '{' + keys.map(k => JSON.stringify(k) + ':' + canonicalize(obj[k])).join(',') + '}';
+  if (Array.isArray(obj)) {
+    // By index: Array#map skips a hole, and join() writes nothing for it or for an undefined.
+    // JSON.stringify writes both as null, and so does this.
+    const items = [];
+    for (let i = 0; i < obj.length; i++) items.push(canonicalize(obj[i]) ?? 'null');
+    return '[' + items.join(',') + ']';
+  }
+  // A member with no JSON value (an undefined, a function, a symbol) is left out, as JSON.stringify leaves it out.
+  const members = [];
+  for (const k of Object.keys(obj).sort()) {
+    const v = canonicalize(obj[k]);
+    if (v !== undefined) members.push(JSON.stringify(k) + ':' + v);
+  }
+  return '{' + members.join(',') + '}';
 }
 
 export async function computeMerkleRoot(entries) {

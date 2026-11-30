@@ -4,7 +4,7 @@
 
 # 变更日志
 
-> 本文是[英文版](../../CHANGELOG.md)的参考译文，更新于 27/11/2026。每个条目（包括 `[Unreleased]` 下的条目）描述的是当时所作的变更，并不保证当前行为；已发布的各版本是**带日期的历史记录**。如有出入，以英文版为准。
+> 本文是[英文版](../../CHANGELOG.md)的参考译文，更新于 30/11/2026。每个条目（包括 `[Unreleased]` 下的条目）描述的是当时所作的变更，并不保证当前行为；已发布的各版本是**带日期的历史记录**。如有出入，以英文版为准。
 
 **已发布版本（2026 年 10 月 26 日）。** npm（13 个软件包，包括 `@dcp-ai/sdk` 2.2.0）、Python `dcp-ai` 2.10.0、Go `v2.11.0` 和 Rust `dcp-ai` 2.11.0 均已发布，包含验证器修复、准入功能和实验性的选择启用 API；`dcp-jcs-v1` 仍是规范性默认值。见[已发布版本](../../docs/README.md#published-versions)。以下条目保留开发历史；`[Unreleased]` 不表示这些功能尚未发布。2026 年 10 月 28 日的六个修复版本见[单独的章节](#2026-10-28-sha3-patch-releases)。05/11/2026 的五个版本见[其单独的章节](#2026-11-05-auditable-releases)。09/11/2026 的六个版本见[其单独的章节](#2026-11-09-six-releases)。
 
@@ -861,6 +861,18 @@
     JSON，或被解码成其他文本。不含这些字符的消息保持其字节不变，双引号仍显示为撇号。
   - `hashObject` 和 `deriveKid` 会抛出 `Error`，而不是把该封装当作哈希或密钥 ID 返回。
   - `wasm_canonicalize_v2` 不变：它仍然无法区分自身的错误和规范形式就是该对象的值。
+
+- **playground 与脚手架模板：`canonicalize` 将数组中的空位或 `undefined` 写为 `null`，并省略 `undefined` 成员**（本地源代码，不在任何已发布版本中；版本号不变）。
+  playground（`playground/js/core/hash.js`）以及 LangChain 和 OpenAI 模板（`templates/` 及其在 `packages/create-langchain` 和 `packages/create-openai` 中的副本）各自带有独立于 SDK 的 `canonicalize`。
+  对于空位（`[1, , 3]`、`new Array(3)`、用 `delete` 删除的元素）和显式的 `undefined`，它在逗号之间什么都不写：输出 `[1,,3]`（不是 JSON），对 `[,]` 则输出 `[]`。
+  `JSON.stringify` 把这样的值写为 `[1,null,3]`，因此接收该值并解析它的一方算出的哈希与发送方的不同。
+  现在两者都写为 `null`，数组中的函数和符号也是如此。
+  值为 `undefined`、函数或符号的对象成员以前被写成 `"a":undefined`，这同样不是 JSON；现在它被省略，与 `JSON.stringify` 的做法一致。
+  不含这类位置或成员的值，其字节不变。
+  不带 `reviver` 函数的 `JSON.parse` 不会返回这类位置或成员，而 playground 和模板中的调用都没有传入 `reviver`，因此从 JSON 读取的值的哈希不变。
+  带有 `toJSON` 方法的值（例如 `Date`）以及被对象包装的原始值仍然按对象写出，与 `JSON.stringify` 的写法不同；这一点没有改变。
+  已发布的 `@dcp-ai/create-langchain` 和 `@dcp-ai/create-openai` 在下一次发布之前仍是原来的模板；托管的 playground 随文档站点从 `main` 部署。
+  SDK、配置文件、模式和向量均无变化。
 
 - **Go：读取 SLH-DSA-192f 密钥时不再 panic**（本地源代码，不在任何已发布版本中；
   `sdks/go/dcp/providers/slh_dsa_192f_provider.go`）。该提供方在没有参数集（`ID` 为零）的情况下读取私钥和公钥，
