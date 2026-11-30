@@ -261,11 +261,12 @@ function buildAuditChain(
 async function buildSignedBundleV2(
   nonce?: string,
   passportOverrides: Partial<AgentPassportV2> = {},
+  intentOverrides: Partial<IntentV2> = {},
 ): Promise<SignedBundleV2> {
   const sn = nonce || sessionNonce;
   const passport = { ...makePassport(sn), ...passportOverrides };
   const rpr = makeRpr(sn);
-  const intent = makeIntent(sn, passport.agent_id);
+  const intent = { ...makeIntent(sn, passport.agent_id), ...intentOverrides };
   const policy = makePolicyDecision(sn, intent.intent_id);
 
   const signedPassport = await signPayload(passport, DCP_CONTEXTS.AgentPassport, keys);
@@ -332,6 +333,46 @@ describe('Unit: Canonicalization (RFC 8785 + float prohibition)', () => {
 
   it('omits undefined values', () => {
     expect(canonicalizeV2({ a: 1, b: undefined, c: 3 })).toBe('{"a":1,"c":3}');
+  });
+
+  // Profile Rule 6: undefined in an array slot is emitted as null. A hole reads as undefined, and
+  // JSON.stringify writes it as null, so a signer and a verifier of the serialized value agree.
+  /* eslint-disable no-sparse-arrays */
+  it.each([
+    ['an explicit undefined in an array', { p: [1, undefined, 3] }, '{"p":[1,null,3]}'],
+    ['a hole between elements', { p: [1, , 3] }, '{"p":[1,null,3]}'],
+    ['a hole at the start', { p: [, 1] }, '{"p":[null,1]}'],
+    ['a hole as the only element', { p: [,] }, '{"p":[null]}'],
+    ['a hole at the end', { p: [1, ,] }, '{"p":[1,null]}'],
+    ['every slot of an array of holes', { p: new Array(3) }, '{"p":[null,null,null]}'],
+    ['a hole in a nested array', { p: [[1, , 3]] }, '{"p":[[1,null,3]]}'],
+    ['a hole in the root array', [1, , 3], '[1,null,3]'],
+  ])('emits %s as null', (_name, value, canonical) => {
+    expect(canonicalizeV2(value)).toBe(canonical);
+  });
+
+  // The case that matters: a verifier reads the bundle from JSON, where the hole arrives as null.
+  it('verifies a bundle signed over an array with a hole once it has been serialized', async () => {
+    const target = { channel: 'email' as const, tags: ['a', , 'c'] };
+    const signed = await buildSignedBundleV2(undefined, {}, { target });
+    const received = JSON.parse(JSON.stringify(signed));
+    expect(received.bundle.intent.payload.target.tags).toEqual(['a', null, 'c']);
+    const result = await verifySignedBundleV2(received, registry, DEFAULT_VERIFIER_POLICY);
+    expect(result.errors).toEqual([]);
+    expect(result.verified).toBe(true);
+  });
+  /* eslint-enable no-sparse-arrays */
+
+  it('canonicalizes an array with holes like its JSON round trip', () => {
+    const deleted = [1, 2, 3];
+    delete deleted[1];
+    const extended: unknown[] = [1];
+    extended[3] = 4;
+    for (const p of [deleted, extended, new Array(2), [undefined, 'a']]) {
+      const sent = JSON.parse(JSON.stringify({ p }));
+      expect(canonicalizeV2({ p })).toBe(canonicalizeV2(sent));
+      expect(JSON.parse(canonicalizeV2({ p }))).toEqual(sent);
+    }
   });
 
   it('handles empty objects and arrays', () => {

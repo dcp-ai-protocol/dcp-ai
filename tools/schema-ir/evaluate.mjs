@@ -80,7 +80,7 @@ export function validateSchemaIR(ir, doc, { overlay = null, cap = ERRORS_CAP } =
       if (n.minItems !== undefined && v.length < n.minItems) sink(ptr, 'minItems', n);
       if (n.uniqueItems && v.every((x) => typeof x === 'string') && new Set(v).size !== v.length) sink(ptr, 'uniqueItems', n);
       // An undefined element is null to the TypeScript canonicalizer, so it is null here. A hole of a sparse array is
-      // not JSON, and that canonicalizer writes it as nothing ("[1,,2]", observed in phase 1): a type error here.
+      // not JSON, so it is a type error here, whatever that canonicalizer writes for it.
       if (n.items !== undefined) {
         for (let i = 0; i < v.length; i++) {
           if (!(i in v)) sink(`${ptr}/${i}`, 'type', ir.nodes[n.items]);
