@@ -4,7 +4,7 @@
 
 # Registro de cambios
 
-> Traducción informativa de [la versión en inglés](../../CHANGELOG.md), actualizada el 24/11/2026. Cada entrada, también las de `[Unreleased]`, describe un cambio en su momento y no garantiza el comportamiento actual; las versiones publicadas son **registro histórico con fecha**. Si difieren, prevalece la versión en inglés.
+> Traducción informativa de [la versión en inglés](../../CHANGELOG.md), actualizada el 27/11/2026. Cada entrada, también las de `[Unreleased]`, describe un cambio en su momento y no garantiza el comportamiento actual; las versiones publicadas son **registro histórico con fecha**. Si difieren, prevalece la versión en inglés.
 
 **Versiones publicadas (26/10/2026).** Están publicados npm (13 paquetes, incluido `@dcp-ai/sdk` 2.2.0), Python `dcp-ai` 2.10.0, Go `v2.11.0` y Rust `dcp-ai` 2.11.0, con las correcciones del verificador, la admisión y las API experimentales opt-in; `dcp-jcs-v1` sigue siendo el valor normativo predeterminado. Véase [Versiones publicadas](../../docs/README.md#published-versions). Las entradas siguientes conservan su historial de desarrollo; `[Unreleased]` no significa que estas funciones no estén publicadas. Las seis publicaciones de corrección del 28/10/2026 están en [su propia sección](#2026-10-28-sha3-patch-releases). Las cinco publicaciones del 05/11/2026 están en [la suya](#2026-11-05-auditable-releases), y las seis del 09/11/2026, en [la suya](#2026-11-09-six-releases).
 
@@ -1151,6 +1151,19 @@ Publicado el 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 y `@dcp-ai/cl
 <a id="fixed"></a>
 
 ### Corregido
+
+- **SDK de TypeScript: `canonicalizeV2` escribe un hueco de un array como `null`** (código fuente en `main`, no
+  publicado; `@dcp-ai/sdk` 2.4.0 y anteriores conservan el defecto; sin cambio de versión). La regla 6 de
+  `dcp-jcs-v1` emite como `null` un `undefined` en una posición de un array. El canonicalizador lo hacía con un
+  `undefined` explícito, pero con un hueco (`[1, , 3]`, `new Array(3)`, un elemento eliminado con `delete`) no
+  escribía nada entre las comas: `[1,,3]`, que no es JSON, y `[]` para `[,]`. `JSON.stringify` escribe ese valor
+  como `[1,null,3]`, así que, una vez serializado, un bundle firmado sobre él lo rechazaban todos los
+  verificadores, también el del SDK de TypeScript. Ahora un hueco se emite como `null`. `JSON.parse` no devuelve
+  huecos salvo que una función `reviver` elimine un elemento, cosa que ninguna ruta de verificación hace, así que
+  ningún resultado de verificación cambia para un valor leído de JSON, y una firma que verificaba después de un
+  viaje de ida y vuelta por JSON sigue verificando. Un hash que una versión anterior calculó sobre un valor con un
+  hueco ya no coincide con ese valor en memoria; nunca coincidió con su JSON. El perfil, los demás SDK, los
+  esquemas y los vectores no cambian.
 
 - **WASM: los resultados de error se distinguen de los valores** (código fuente local, no está en `@dcp-ai/wasm` 2.1.3).
   - `DcpWasm.canonicalize` lanzaba un error para un valor cuya forma canónica empieza por un miembro `error`, como

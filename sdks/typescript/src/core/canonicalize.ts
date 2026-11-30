@@ -69,7 +69,11 @@ function jcsSerialize(value: unknown): string {
       return JSON.stringify(value);
     case 'object':
       if (Array.isArray(value)) {
-        return '[' + value.map(jcsSerialize).join(',') + ']';
+        // By index, as assertNoFloats reads it: Array#map skips a hole and join() then writes
+        // nothing for it. A hole reads as undefined, which Rule 6 emits as null.
+        const items: string[] = [];
+        for (let i = 0; i < value.length; i++) items.push(jcsSerialize(value[i]));
+        return '[' + items.join(',') + ']';
       }
       return jcsObject(value as Record<string, unknown>);
     default:

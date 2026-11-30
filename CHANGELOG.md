@@ -1106,6 +1106,17 @@ Published on 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/
 
 ### Fixed
 
+- **TypeScript SDK: `canonicalizeV2` writes a hole in an array as `null`** (source on `main`, not published;
+  `@dcp-ai/sdk` 2.4.0 and earlier keep the defect; no version bump). `dcp-jcs-v1` Rule 6 emits `undefined` in an
+  array slot as `null`. The canonicalizer did so for an explicit `undefined`, but for a hole (`[1, , 3]`,
+  `new Array(3)`, an element removed with `delete`) it wrote nothing between the commas: `[1,,3]`, which is not
+  JSON, and `[]` for `[,]`. `JSON.stringify` writes such a value as `[1,null,3]`, so once serialized, a bundle
+  signed over it was refused by every verifier, the TypeScript SDK's included. A hole is now emitted as `null`.
+  `JSON.parse` returns no holes unless a `reviver` function removes an element, which no verification path does,
+  so no verification result changes for a value read from JSON, and a signature that verified after a JSON round
+  trip still does. A hash that an earlier version computed over a value with a hole no longer matches that value
+  in memory; it never matched its JSON. The profile, the other SDKs, the schemas and the vectors do not change.
+
 - **WASM: error results told apart from values** (local source, not in `@dcp-ai/wasm` 2.1.3).
   - `DcpWasm.canonicalize` threw for a value whose canonical form begins with an `error` member, such as
     `{ error: 'x' }`. It now reads `wasm_canonicalize_v2_result`, a new raw export (additive) that returns a tagged
