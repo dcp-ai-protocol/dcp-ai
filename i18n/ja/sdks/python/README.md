@@ -2,7 +2,7 @@
 
 # dcp-ai — Python SDK
 
-> [英語版](../../../../sdks/python/README.md)の参考訳です（18/11/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
+> [英語版](../../../../sdks/python/README.md)の参考訳です（30/11/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
 
 Digital Citizenship Protocol（DCP v2.0）の公式 Python SDK です。Pydantic v2 のモデル、ポスト量子のハイブリッド署名（Ed25519 + ML-DSA-65、および SLH-DSA-192f）、ML-KEM-768 の KEM プリミティブ、`pq_over_classical` バインディングを持つ複合署名、V1 と V2 のバンドルの署名と検証、OpenTelemetry によるオブザーバビリティ、DCP-04 から DCP-09 までの動作、そして充実した CLI を備えています。
 
@@ -21,15 +21,22 @@ Digital Citizenship Protocol（DCP v2.0）の公式 Python SDK です。Pydantic
 
 ワイヤーフォーマット、署名、プロファイル、`dcp-jcs-v1`、実験的なオプトイン `dcp-jcs-v2` API は変わりません。[変更履歴](../../../../CHANGELOG.md#unreleased)を参照してください。2.10.2 の wheel と sdist に含まれる README は、その公開前に準備したもので、「prepared, not published」と記載しています。公開済みのファイルは変更できません。
 
-**Python SDK 2.11.0。** 以下のインストールコマンドはこのバージョンを指定しています。レジストリでの提供状況は[公開済みバージョン](../../../../docs/README.md#published-versions)を参照してください。2.10.2 との違い：
+**Python SDK 2.11.0。** 09/11/2026 に PyPI で公開されました。2.10.2 との違い：
 
 - **追加（オプトイン）。** `admit_delegated_bundle_v2`、`admit_signed_bundle_v2_from_bytes`、`create_mandate_acknowledgment`、`evaluate_delegation_activation_v2`。デフォルトの処理からは呼び出されません（[ADMISSION.md](../../docs/ADMISSION.md#delegation-bytes-and-acknowledgments-opt-in)を参照）。
 - **受理の変更：Ed25519 P-ED-1。** V1 オブジェクトの検証とデフォルトの V2 Ed25519 プロバイダーは、正準なエンコーディングでない公開鍵や R、または位数が 8 を割り切る点である公開鍵や R も拒否します。公式の PyNaCl ビルドはすでにこれらの署名を拒否していました。失敗する証拠はそのまま保管してください。鍵が P-ED-1 を満たす場合は同じ鍵で署名し直し、正準でない公開鍵はローテーションし、小さい位数の鍵は置き換えてください。
 
 ワイヤーフォーマット、署名、プロファイル、`dcp-jcs-v1`、実験的なオプトイン `dcp-jcs-v2` API は変わりません。
 
+**Python SDK 2.12.0。** 以下のインストールコマンドはこのバージョンを指定しています。レジストリでの提供状況は[公開済みバージョン](../../../../docs/README.md#published-versions)を参照してください。2.11.0 との違い：
+
+- **追加（オプトイン）：`mpa-v1` のプロファイルによる複数当事者の認可。** `evaluate_multi_party_authorization`、`create_multi_party_policy_store`、`create_multi_party_request`、`create_party_authorization`、`build_multi_party_authorization`、`check_multi_party_authorization_structure`。デフォルトの処理からは呼び出されません（[spec/profiles/multi-party](../../spec/profiles/multi-party/README.md)を参照）。
+- **非推奨：`verify_multi_party_authorization`。** パラメーターと結果はそのままで、`DeprecationWarning` を出します。レコードの形を確認するだけで、署名を 1 つも検証しません。
+
+ワイヤーフォーマット、署名、既存のプロファイル、`dcp-jcs-v1`、実験的なオプトイン `dcp-jcs-v2` API は変わりません。
+
 ```bash
-pip install "dcp-ai>=2.11.0,<3"
+pip install "dcp-ai>=2.12.0,<3"
 ```
 
 **2.9.0 からの更新。** FastAPI は構造だけを受け入れるのではなく、V2 署名を検証します。FastAPI と LangChain/OpenAI アダプターでの V1 の受け入れは検証器のポリシーに従います。V2 は、以前のバージョンが受け入れた非正規な署名の表現や、不整合または誤って結び付けられた証拠も拒否します。過去の証拠と検証に使ったバージョンを保存し、黙って再署名しないでください。信頼、リソース予算、切断処理は引き続きオペレーターが明示的に選択します。検証や受け入れ判定は行為を認可しません。
@@ -47,14 +54,14 @@ pip install -e "dcp-ai/sdks/python"
 
 ### オプションの extras
 
-レジストリから（2.11.0 以降）。チェックアウトからでも同じ extras が使えます：`pip install -e "dcp-ai/sdks/python[fastapi]"`。
+レジストリから（2.12.0 以降）。チェックアウトからでも同じ extras が使えます：`pip install -e "dcp-ai/sdks/python[fastapi]"`。
 
 ```bash
-pip install "dcp-ai[fastapi]>=2.11.0,<3"    # FastAPI middleware
-pip install "dcp-ai[langchain]>=2.11.0,<3"  # LangChain integration
-pip install "dcp-ai[openai]>=2.11.0,<3"     # OpenAI wrapper
-pip install "dcp-ai[crewai]>=2.11.0,<3"     # CrewAI multi-agent
-pip install "dcp-ai[otlp]>=2.11.0,<3"       # OpenTelemetry OTLP exporter
+pip install "dcp-ai[fastapi]>=2.12.0,<3"    # FastAPI middleware
+pip install "dcp-ai[langchain]>=2.12.0,<3"  # LangChain integration
+pip install "dcp-ai[openai]>=2.12.0,<3"     # OpenAI wrapper
+pip install "dcp-ai[crewai]>=2.12.0,<3"     # CrewAI multi-agent
+pip install "dcp-ai[otlp]>=2.12.0,<3"       # OpenTelemetry OTLP exporter
 ```
 
 <a id="features"></a>
@@ -70,7 +77,7 @@ pip install "dcp-ai[otlp]>=2.11.0,<3"       # OpenTelemetry OTLP exporter
 | 正規 JSON v2 + ドメイン分離 | あり |
 | 二重ハッシュ（SHA-256 + SHA3-256）+ マークルルート | あり |
 | バンドルの署名 + 検証 | V1：あり。V2（`SignedBundleV2`）：あり、`BundleBuilderV2` / `sign_bundle_v2` / `verify_signed_bundle_v2` |
-| DCP-04 の A2A ディスカバリー + ハンドシェイク + AES-256-GCM セッション（`cryptography` 経由）。各メッセージはウィンドウ内で一度だけ受け付けられる（§8.4） | あり |
+| DCP-04 の A2A ディスカバリー + ハンドシェイク + AES-256-GCM セッション（`cryptography` 経由）。各メッセージはウィンドウ内で一度だけ受け付けられる（§8.4）。相手方を認証しません（[DCP-04 §3](../../../../spec/DCP-04.md#3-handshake-protocol) は改訂中） | あり |
 | DCP-05 のエージェントのライフサイクル（稼働開始 / 稼働状況 / 稼働終了） | あり |
 | DCP-06 のデジタル継承（遺言、メモリーの移転、セレモニー） | あり |
 | DCP-07 の紛争解決 + 仲裁 + 判例 | あり |
@@ -79,7 +86,7 @@ pip install "dcp-ai[otlp]>=2.11.0,<3"       # OpenTelemetry OTLP exporter
 | セッション nonce のユーティリティ、セキュリティティアのエンジン（`compute_security_tier(intent, policy_decision, mandate_chain_tier)`、仕様 §14.2）、緊急失効 | あり |
 | 遅延 PQ チェックポイント + `PQCheckpointManager` | あり |
 | ブラインド化された RPR、アルゴリズムに関する勧告のユーティリティ | あり |
-| `mpa-v1` のプロファイルによる複数当事者の認可（`evaluate_multi_party_authorization`、spec/profiles/multi-party） | `main` にあり、公開済みのバージョンにはありません。公開済みのバージョンにあるのは構造の確認（`verify_multi_party_authorization`）だけで、署名は 1 つも検証しません |
+| `mpa-v1` のプロファイルによる複数当事者の認可（`evaluate_multi_party_authorization`、spec/profiles/multi-party） | あり（2.12.0）。それより前のバージョンにあるのは構造の確認（`verify_multi_party_authorization`）だけで、署名は 1 つも検証しません |
 | 正規のエラーコード（全 SDK で共通の 38 個）+ `detect_wire_format` | あり |
 | OpenTelemetry / OTLP エクスポーター（オプションの `[otlp]` extra） | あり |
 | アドミッション：信頼済みのプリンシパルと `strict-v1` プロファイル | あり（2.10.0） |

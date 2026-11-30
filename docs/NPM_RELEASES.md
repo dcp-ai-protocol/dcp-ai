@@ -95,6 +95,16 @@ It corrects `dualMerkleRoot` and the raw export `wasm_dual_merkle_root`: they no
 - **`@dcp-ai/cli` 2.2.0:** P-ED-1 in `dcp-ai verify`, `@dcp-ai/sdk` `^2.4.0`, `LICENSE` in the package, and the version read from `package.json`; see [the CLI guide](../cli/README.md).
 - The adapters get no new version; their `^2.2.0` ranges resolve `@dcp-ai/sdk` 2.4.0 on a new installation, and P-ED-1 with it. `@dcp-ai/express` 2.1.0 keeps its published files, which include no `LICENSE`; the file added to `integrations/express` is in the repository only.
 
+## Prepared, not published: `@dcp-ai/sdk` 2.5.0
+
+Prepared on 30/11/2026 and not published; the versions above stay the registry's until each package is published and checked.
+
+- **`@dcp-ai/sdk` 2.5.0:** opt-in multi-party authorization under the `mpa-v1` profile (`evaluateMultiPartyAuthorization`, with the functions that load the operator's policy set and build a record); earlier versions export only the types of the record ([changelog](../CHANGELOG.md#unreleased)).
+- **`@dcp-ai/sdk` 2.5.0, `canonicalizeV2` (fix):** a hole in an array is written as `null`. In 2.4.0 and earlier, a hole (`[1, , 3]`, `new Array(3)`, an element removed with `delete`) was written as nothing between the commas, which is not JSON, and `[,]` as `[]`. No verification result changes for a value read from JSON. A hash that an earlier version computed over a value with a hole no longer matches that value in memory; it never matched its JSON.
+- `@dcp-ai/wasm` 2.2.0, `@dcp-ai/cli` 2.2.0 and the adapters other than `@dcp-ai/google-a2a` get no new version. On a new installation, the `^2.4.0` range of the CLI and the `^2.2.0` ranges of the adapters resolve `@dcp-ai/sdk` 2.5.0.
+- **`@dcp-ai/google-a2a` 2.1.1:** only its README and a comment in its source change: they no longer offer a DCP-04 A2A session as proof of possession, because [DCP-04 §3](../spec/DCP-04.md#3-handshake-protocol) does not authenticate the parties.
+- **`@dcp-ai/create-langchain` and `@dcp-ai/create-openai` 2.0.2:** the `canonicalize` of the projects they generate writes a hole or an `undefined` in an array as `null`, and leaves out an object member that is `undefined`, a function or a symbol, as `JSON.stringify` does. 2.0.1 wrote nothing between the commas (`[1,,3]`, which is not JSON, and `[]` for `[,]`) and wrote such a member as `"a":undefined`, which is not JSON either, so whoever received such a value and parsed it computed a hash other than the sender's ([changelog](../CHANGELOG.md#unreleased)).
+
 ## Related releases
 
 The current versions in every registry are listed in [Published versions](README.md#published-versions). Other release notes: [Python 2.11.0](PYTHON_RELEASE.md), [Go v2.14.0](GO_RELEASE.md) and [Rust 2.14.0](RUST_RELEASE.md).

@@ -2,7 +2,7 @@
 
 # Pacotes publicados no npm
 
-> Tradução informativa da [versão em inglês](../../../docs/NPM_RELEASES.md), atualizada em 09/11/2026. Em caso de divergência, prevalece a versão em inglês.
+> Tradução informativa da [versão em inglês](../../../docs/NPM_RELEASES.md), atualizada em 30/11/2026. Em caso de divergência, prevalece a versão em inglês.
 
 Verificado em 09/11/2026: `@dcp-ai/sdk` 2.4.0, `@dcp-ai/wasm` 2.2.0 e `@dcp-ai/cli` 2.2.0 estão publicados com a tag `latest`; os outros dez pacotes abaixo não mudaram ([o que mudou](#what-changed-on-09112026)). Em 05/11/2026, `@dcp-ai/sdk` 2.3.0 e `@dcp-ai/wasm` 2.1.3 foram publicados com a tag `latest` ([o que mudou](#what-changed-on-05112026)), e em 28/10/2026, `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 e `@dcp-ai/cli` 2.1.1. As versões dos pacotes são separadas da versão do formato de transmissão e da especificação do DCP e das tags do repositório.
 
@@ -112,6 +112,18 @@ Corrige `dualMerkleRoot` e a exportação bruta `wasm_dual_merkle_root`: agora c
 - **`@dcp-ai/wasm` 2.2.0:** erros distinguidos dos valores (`canonicalize`, `hashObject`, `deriveKid`), P-ED-1 no provedor Rust e um binário compilado sem os caminhos locais de quem compila; sem API de admissão nem de cadeias de mandatos.
 - **`@dcp-ai/cli` 2.2.0:** P-ED-1 em `dcp-ai verify`, `@dcp-ai/sdk` `^2.4.0`, `LICENSE` no pacote e a versão lida do `package.json`; veja [o guia da CLI](../cli/README.md).
 - Os adaptadores não recebem versão nova; os intervalos `^2.2.0` deles resolvem `@dcp-ai/sdk` 2.4.0 numa instalação nova, e com ele P-ED-1. `@dcp-ai/express` 2.1.0 mantém os arquivos publicados, que não incluem `LICENSE`; o arquivo adicionado a `integrations/express` está apenas no repositório.
+
+<a id="prepared-not-published-dcp-aisdk-250"></a>
+
+## Preparada, não publicada: `@dcp-ai/sdk` 2.5.0
+
+Preparada em 30/11/2026 e não publicada; as versões acima continuam sendo as do registro até que cada pacote seja publicado e verificado.
+
+- **`@dcp-ai/sdk` 2.5.0:** autorização multipartes sob o perfil `mpa-v1`, de adesão explícita (`evaluateMultiPartyAuthorization`, com as funções que carregam o conjunto de políticas do operador e constroem um registro); as versões anteriores exportam apenas os tipos do registro ([changelog](../../../CHANGELOG.md#unreleased)).
+- **`@dcp-ai/sdk` 2.5.0, `canonicalizeV2` (correção):** um buraco de um array é escrito como `null`. Em 2.4.0 e anteriores, com um buraco (`[1, , 3]`, `new Array(3)`, um elemento removido com `delete`) não escrevia nada entre as vírgulas, o que não é JSON, e `[,]` como `[]`. Nenhum resultado de verificação muda para um valor lido de JSON. Um hash que uma versão anterior calculou sobre um valor com um buraco não coincide mais com esse valor em memória; nunca coincidiu com o seu JSON.
+- `@dcp-ai/wasm` 2.2.0, `@dcp-ai/cli` 2.2.0 e os adaptadores, exceto o `@dcp-ai/google-a2a`, não recebem versão nova. Numa instalação nova, o intervalo `^2.4.0` da CLI e os intervalos `^2.2.0` dos adaptadores resolvem `@dcp-ai/sdk` 2.5.0.
+- **`@dcp-ai/google-a2a` 2.1.1:** só mudam o README e um comentário do código-fonte: eles não oferecem mais uma sessão A2A do DCP-04 como prova de posse, porque o [DCP-04 §3](../../../spec/DCP-04.md#3-handshake-protocol) não autentica as partes.
+- **`@dcp-ai/create-langchain` e `@dcp-ai/create-openai` 2.0.2:** o `canonicalize` dos projetos que eles geram escreve como `null` um buraco ou um `undefined` de um array, e omite um membro de objeto que é `undefined`, uma função ou um símbolo, como `JSON.stringify`. A 2.0.1 não escrevia nada entre as vírgulas (`[1,,3]`, que não é JSON, e `[]` para `[,]`) e escrevia esse membro como `"a":undefined`, que também não é JSON, de modo que quem recebia um valor assim e o analisava calculava um hash diferente do de quem o enviava ([registro de mudanças](../../../CHANGELOG.md#unreleased)).
 
 <a id="related-releases"></a>
 

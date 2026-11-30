@@ -18,6 +18,31 @@
 > ついては、[README](../../README.md)、[ドキュメント](../../docs/README.md)、[仕様](../../spec/README.md)、
 > [API リファレンス](../../docs/API_REFERENCE.md)を参照してください。
 
+<a id="prepared-not-published-dcp-aisdk-250-dcp-ai-2120-go-v2150-and-rust-dcp-ai-2150"></a>
+
+## 準備済み・未公開：`@dcp-ai/sdk` 2.5.0、`dcp-ai` 2.12.0、Go v2.15.0、Rust `dcp-ai` 2.15.0
+
+30/11/2026 にリポジトリで準備し、**公開していません**。[公開済みバージョン](../../docs/README.md#published-versions)は、各パッケージが公開されてレジストリが確認されるまで、レジストリのバージョンを示し続けます。
+
+| パッケージ | 準備済み | 現在の公開版 |
+|---|---|---|
+| `@dcp-ai/sdk` | 2.5.0 | 2.4.0 |
+| `dcp-ai` (PyPI) | 2.12.0 | 2.11.0 |
+| Go `sdks/go/v2` | v2.15.0 | v2.14.0 |
+| Rust `dcp-ai` | 2.15.0 | 2.14.0 |
+| `@dcp-ai/google-a2a` | 2.1.1 | 2.1.0 |
+| `@dcp-ai/create-langchain`, `@dcp-ai/create-openai` | 2.0.2 | 2.0.1 |
+
+- **追加（オプトイン）。** TypeScript、Python、Go、Rust の SDK における、[`mpa-v1` のプロファイル](../../spec/profiles/multi-party/README.md)による複数当事者の認可：判断を行う評価（`evaluateMultiPartyAuthorization`、`evaluate_multi_party_authorization`、`EvaluateMultiPartyAuthorization`）、オペレーターのポリシーセットの読み込み、レコードを組み立てて署名する関数。`@dcp-ai/sdk` は複数当事者の関数を初めてエクスポートします。`[Unreleased]` を参照してください。
+- **修正。** TypeScript SDK：`canonicalizeV2` は配列の穴を `null` として書きます。以前のバージョンは、穴（`[1, , 3]`、`new Array(3)`、`delete` で取り除いた要素）についてカンマの間に何も書かず、その出力は JSON ではありませんでした（`[,]` は `[]` になりました）。JSON から読んだ値については検証の結果は変わりません。以前のバージョンが穴のある値に対して計算したハッシュは、メモリ上のその値とはもう一致しません。その値の JSON とは一度も一致していませんでした。`[Unreleased]` を参照してください。
+- **非推奨。** `verify_multi_party_authorization`（Python、Rust）と `VerifyMultiPartyAuthorization`（Go）は、パラメーターと結果はそのままです。レコードの形を確認するだけで、署名を 1 つも検証しません。形の確認には `check_multi_party_authorization_structure` / `CheckMultiPartyAuthorizationStructure` を、判断には上記の評価を使ってください。
+- **Go。** v2.15.0 には Go 1.26 以降（v2.14.0 とそれ以前のリリースには Go 1.25）と、v1.47.0 の OpenTelemetry Go（`otel`、`otel/metric`、`otel/sdk`、`otel/sdk/metric`、`otel/trace`。OTLP HTTP エクスポーターは v1.46.0 のまま）が必要です。`SDKVersion` は `2.15.0` です。
+- **これらのパッケージには含まれないもの。** 09/11/2026 の公開以降に 4 つの SDK、`@dcp-ai/google-a2a`、2 つのひな形のテンプレート以外で行われた変更（リファレンスサーバーとサービス、`lib/`、CI、仕様など）は、リポジトリのソースにあり、レジストリのパッケージにはありません。
+- **お知らせ。** A2A ハンドシェイクを定める [DCP-04 §3](../../spec/DCP-04.md#3-handshake-protocol) は改訂中です。4 つの SDK の A2A 関数は変わらず、相手方を認証しません。`[Unreleased]` を参照してください。
+- **`@dcp-ai/google-a2a` 2.1.1。** 変わるのは README とソースのコメント（型宣言にも含まれます）だけです。DCP-04 の A2A セッションを所持証明の手段として挙げなくなりました（上記のお知らせを参照）。JavaScript は変わりません。
+- **`@dcp-ai/create-langchain` と `@dcp-ai/create-openai` 2.0.2。** 生成するプロジェクトの `canonicalize` は、`JSON.stringify` と同じく、配列の穴と `undefined` を `null` として書き、値が `undefined`、関数、シンボルであるオブジェクトのメンバーを省きます。2.0.1 はカンマの間に何も書いておらず、`[,]` は `[]` に、そのようなメンバーは `"a":undefined` になっていました。`[Unreleased]` を参照してください。
+- **変更なし。** ワイヤーフォーマット、署名、既存のプロファイル、`dcp-jcs-v1`、実験的なオプトイン `dcp-jcs-v2` API。`@dcp-ai/wasm` 2.2.0、`@dcp-ai/cli` 2.2.0、その他の npm アダプターには新しいバージョンはありません。CLI の新しいインストールでは `^2.4.0` の範囲により、アダプターの新しいインストールでは `^2.2.0` の範囲により、`@dcp-ai/sdk` 2.5.0 が解決されます。
+
 <a id="2026-11-09-six-releases"></a>
 
 ## [2026-11-09] 六つのリリース

@@ -17,15 +17,22 @@ Official Python SDK for the Digital Citizenship Protocol (DCP v2.0). Pydantic v2
 
 The wire format, the signatures, the profiles, `dcp-jcs-v1` and the experimental opt-in `dcp-jcs-v2` APIs are unchanged. See the [changelog](../../CHANGELOG.md#unreleased). The README inside the 2.10.2 wheel and sdist is the one prepared before their publication and reads "prepared, not published"; published files cannot change.
 
-**Python SDK 2.11.0.** The installation commands below name this version; for its registry availability, see [Published versions](../../docs/README.md#published-versions). Compared with 2.10.2:
+**Python SDK 2.11.0.** Published on PyPI on 09/11/2026. Compared with 2.10.2:
 
 - **Added (opt-in).** `admit_delegated_bundle_v2`, `admit_signed_bundle_v2_from_bytes`, `create_mandate_acknowledgment` and `evaluate_delegation_activation_v2`; no default calls them (see [ADMISSION.md](../../docs/ADMISSION.md#delegation-bytes-and-acknowledgments-opt-in)).
 - **Acceptance change: Ed25519 P-ED-1.** V1 object verification and the default V2 Ed25519 provider also reject a public key or R that is not a canonical encoding or is of order dividing 8. The official PyNaCl build already rejected these signatures. Keep failing evidence as it is; sign again with the same key when it meets P-ED-1, rotate a non-canonical public key and replace a key of small order.
 
 The wire format, the signatures, the profiles, `dcp-jcs-v1` and the experimental opt-in `dcp-jcs-v2` APIs are unchanged.
 
+**Python SDK 2.12.0.** The installation commands below name this version; for its registry availability, see [Published versions](../../docs/README.md#published-versions). Compared with 2.11.0:
+
+- **Added (opt-in): multi-party authorization under the `mpa-v1` profile.** `evaluate_multi_party_authorization`, `create_multi_party_policy_store`, `create_multi_party_request`, `create_party_authorization`, `build_multi_party_authorization` and `check_multi_party_authorization_structure`; no default calls them (see [spec/profiles/multi-party](../../spec/profiles/multi-party/README.md)).
+- **Deprecated: `verify_multi_party_authorization`.** It keeps its parameters and its result and emits a `DeprecationWarning`: it checks the shape of a record and verifies no signature.
+
+The wire format, the signatures, the existing profiles, `dcp-jcs-v1` and the experimental opt-in `dcp-jcs-v2` APIs are unchanged.
+
 ```bash
-pip install "dcp-ai>=2.11.0,<3"
+pip install "dcp-ai>=2.12.0,<3"
 ```
 
 **Upgrade from 2.9.0.** FastAPI now verifies V2 signatures instead of accepting structure alone. V1 acceptance in FastAPI and the LangChain/OpenAI bridges follows the verifier policy. V2 also rejects non-canonical signature encodings and inconsistent or incorrectly bound evidence that older versions accepted. Preserve historical evidence and its verification version; do not silently re-sign it. Trust, resource budgets and disconnect handling remain explicit operator choices. Verification and admission do not authorize an action.
@@ -41,14 +48,14 @@ pip install -e "dcp-ai/sdks/python"
 
 ### Optional extras
 
-From the registry (2.11.0 or later); from a checkout, the same extras apply: `pip install -e "dcp-ai/sdks/python[fastapi]"`.
+From the registry (2.12.0 or later); from a checkout, the same extras apply: `pip install -e "dcp-ai/sdks/python[fastapi]"`.
 
 ```bash
-pip install "dcp-ai[fastapi]>=2.11.0,<3"    # FastAPI middleware
-pip install "dcp-ai[langchain]>=2.11.0,<3"  # LangChain integration
-pip install "dcp-ai[openai]>=2.11.0,<3"     # OpenAI wrapper
-pip install "dcp-ai[crewai]>=2.11.0,<3"     # CrewAI multi-agent
-pip install "dcp-ai[otlp]>=2.11.0,<3"       # OpenTelemetry OTLP exporter
+pip install "dcp-ai[fastapi]>=2.12.0,<3"    # FastAPI middleware
+pip install "dcp-ai[langchain]>=2.12.0,<3"  # LangChain integration
+pip install "dcp-ai[openai]>=2.12.0,<3"     # OpenAI wrapper
+pip install "dcp-ai[crewai]>=2.12.0,<3"     # CrewAI multi-agent
+pip install "dcp-ai[otlp]>=2.12.0,<3"       # OpenTelemetry OTLP exporter
 ```
 
 ## Features
@@ -62,7 +69,7 @@ pip install "dcp-ai[otlp]>=2.11.0,<3"       # OpenTelemetry OTLP exporter
 | Canonical JSON v2 + domain separation | Yes |
 | Dual hash (SHA-256 + SHA3-256) + Merkle roots | Yes |
 | Bundle signing + verification | V1: yes. V2 (`SignedBundleV2`): yes, `BundleBuilderV2` / `sign_bundle_v2` / `verify_signed_bundle_v2` |
-| DCP-04 A2A discovery + handshake + AES-256-GCM session (via `cryptography`); each message accepted once within the window (§8.4) | Yes |
+| DCP-04 A2A discovery + handshake + AES-256-GCM session (via `cryptography`); each message accepted once within the window (§8.4); does not authenticate the counterparty: [DCP-04 §3](../../spec/DCP-04.md#3-handshake-protocol) is under revision | Yes |
 | DCP-05 agent lifecycle (commissioning / vitality / decommissioning) | Yes |
 | DCP-06 digital succession (testament, memory transfer, ceremony) | Yes |
 | DCP-07 dispute resolution + arbitration + jurisprudence | Yes |
@@ -71,7 +78,7 @@ pip install "dcp-ai[otlp]>=2.11.0,<3"       # OpenTelemetry OTLP exporter
 | Session nonce helpers, security tier engine (`compute_security_tier(intent, policy_decision, mandate_chain_tier)`, spec §14.2), emergency revocation | Yes |
 | Lazy PQ checkpoints + `PQCheckpointManager` | Yes |
 | Blinded RPR, algorithm advisory helpers | Yes |
-| Multi-party authorization under the `mpa-v1` profile (`evaluate_multi_party_authorization`, spec/profiles/multi-party) | On `main`, not in a published version. Published versions have only the structure check (`verify_multi_party_authorization`), which verifies no signature |
+| Multi-party authorization under the `mpa-v1` profile (`evaluate_multi_party_authorization`, spec/profiles/multi-party) | Yes (2.12.0). Earlier versions have only the structure check (`verify_multi_party_authorization`), which verifies no signature |
 | Canonical error codes (38 shared across all SDKs) + `detect_wire_format` | Yes |
 | OpenTelemetry / OTLP exporter (optional `[otlp]` extra) | Yes |
 | Admission: trusted principals and the `strict-v1` profile | Yes (2.10.0) |

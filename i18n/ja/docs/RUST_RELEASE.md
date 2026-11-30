@@ -2,7 +2,7 @@
 
 # 公開済み Rust crate
 
-> [英語原文](../../../docs/RUST_RELEASE.md)の参考訳。09/11/2026 更新。識別子とコード例は原文のままです。
+> [英語原文](../../../docs/RUST_RELEASE.md)の参考訳。30/11/2026 更新。識別子とコード例は原文のままです。
 
 09/11/2026 に確認：[`dcp-ai` 2.14.0](https://crates.io/crates/dcp-ai/2.14.0) が crates.io で利用できます（[変更点](#what-changed-in-2140)）。以前のリリースである [2.13.0](https://crates.io/crates/dcp-ai/2.13.0)（05/11/2026 に確認）、[2.11.1](https://crates.io/crates/dcp-ai/2.11.1)（28/10/2026 に確認）、[2.11.0](https://crates.io/crates/dcp-ai/2.11.0)（26/10/2026 に確認）の注記は下に残しています。crate のバージョンは DCP のワイヤー／仕様のバージョンとは独立しています。Rust crate は npm、Python、Go、コンテナとは別に公開されます。
 
@@ -83,6 +83,16 @@ dcp-ai = "2.14.0"
 - **追加（オプトイン）。** `admit_delegated_bundle_v2`、`admit_signed_bundle_v2_from_bytes`、`create_mandate_acknowledgment`、`evaluate_delegation_activation_v2`（[変更履歴](../../../CHANGELOG.md#unreleased)）。
 - **受理の変更。** V1 オブジェクトの検証とデフォルトの V2 Ed25519 プロバイダーにおける P-ED-1。`wasm` フィーチャーでは、生のエクスポート `wasm_canonicalize_v2_result`。
 - **`otlp` フィーチャー。** エクスポーターがグラフに持ち込む `anyhow` 1.0.103 以降と `tokio` 1.53.3 以降を必要とします（RUSTSEC-2026-0190、RUSTSEC-2026-0386）。デフォルトと `wasm` のビルドはどちらも選択しません。crate 自身の `Cargo.lock` は利用者を拘束しません。`otlp` を有効にするロックを持つプロジェクトは `cargo update -p anyhow -p tokio` を実行します。`otlp` を有効にすると、この最小バージョンは修正済みの tokio 1.51.x 系（1.51.6 以降）も除外します。これは 1.51.6 が脆弱であることを意味しません。Cargo では両方の系列を許可できないだけです。
+
+<a id="prepared-not-published-2150"></a>
+
+## 準備済み・未公開：2.15.0
+
+30/11/2026 に準備し、公開していません。上記のインストールコマンドは、2.15.0 が公開されて確認されるまで 2.14.0 のままです。
+
+- **追加（オプトイン）。** `dcp_ai::v2::multi_party_auth` にある、`mpa-v1` のプロファイルによる複数当事者の認可：`evaluate_multi_party_authorization`、`MultiPartyPolicyStore::from_json`、`create_multi_party_request`、`create_party_authorization`、`build_multi_party_authorization`、`check_multi_party_authorization_structure`（[変更履歴](../../../CHANGELOG.md#unreleased)）。
+- **非推奨。** `verify_multi_party_authorization` はパラメーターと結果はそのままで、`#[deprecated]` が付いています。レコードの形を確認するだけで、署名を 1 つも検証しません。
+- ワイヤーフォーマット、署名、既存のプロファイル、`dcp-jcs-v1` は変わりません。`@dcp-ai/wasm` には新しいバージョンはありません。
 
 <a id="related-releases"></a>
 

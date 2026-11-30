@@ -2,7 +2,7 @@
 
 # 公開済み Go モジュール
 
-> [英語版](../../../docs/GO_RELEASE.md)の参考訳。09/11/2026 更新。相違がある場合は英語版が優先されます。
+> [英語版](../../../docs/GO_RELEASE.md)の参考訳。30/11/2026 更新。相違がある場合は英語版が優先されます。
 
 09/11/2026 に確認：Go SDK `v2.14.0` は [`sdks/go/v2.14.0` タグ](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.14.0/sdks/go)で公開され、公開モジュールプロキシとチェックサムデータベースがそれを提供しています（[変更点](#what-changed-in-v2140)）。以前のリリースである `v2.13.0`（[`sdks/go/v2.13.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.13.0/sdks/go)、05/11/2026 に確認）、`v2.11.1`（[`sdks/go/v2.11.1`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.11.1/sdks/go)、28/10/2026 に確認）、`v2.11.0`（[`sdks/go/v2.11.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.11.0/sdks/go)、26/10/2026 に確認）の注記は下に残しています。モジュールとそのインポートパスは `/v2` を維持します。SDK のバージョンは DCP のワイヤー／仕様のバージョンとは独立しています。Go には別のレジストリトークンは不要で、利用側は Go モジュールシステムを通じてリポジトリのタグを解決します。
 
@@ -76,6 +76,16 @@ v2.14.0 は 09/11/2026 に、`main`（`cdb7099b`）上の `sdks/go/v2.14.0` タ�
 - **追加（オプトイン）。** `v2.AdmitDelegatedBundleV2`、`v2.AdmitSignedBundleV2FromBytes`、`v2.CreateMandateAcknowledgment`、`v2.EvaluateDelegationActivationV2`（[変更履歴](../../../CHANGELOG.md#unreleased)）。
 - **受理の変更。** V1 オブジェクトの検証とデフォルトの V2 Ed25519 プロバイダーにおける P-ED-1。
 - **修正。** SLH-DSA-192f のプロバイダーは鍵をパニックなしで読み込みます。`SDKVersion` は `2.14.0` です。
+
+<a id="prepared-not-published-v2150"></a>
+
+## 準備済み・未公開：v2.15.0
+
+30/11/2026 に準備し、公開していません。`sdks/go/v2.15.0` タグはまだなく、上記のインストールコマンドは、タグが公開されてモジュールプロキシが確認されるまで v2.14.0 のままです。
+
+- **Go 1.26 以降が必要です。** `go.mod` は `go 1.26.0` と、v1.47.0 の OpenTelemetry Go（`otel`、`otel/metric`、`otel/sdk`、`otel/sdk/metric`、`otel/trace`。OTLP HTTP エクスポーターは v1.46.0 のまま）を宣言しています。v2.14.0 とそれ以前のリリースには Go 1.25 以降が必要です。
+- **追加（オプトイン）。** `mpa-v1` のプロファイルによる複数当事者の認可：`v2.EvaluateMultiPartyAuthorization`、`v2.NewMultiPartyPolicyStore`、`v2.NewMultiPartyRequest`、`v2.CreatePartyAuthorization`、`v2.BuildMultiPartyAuthorization`、`v2.CheckMultiPartyAuthorizationStructure`（[変更履歴](../../../CHANGELOG.md#unreleased)）。
+- **非推奨。** `v2.VerifyMultiPartyAuthorization` はパラメーターと結果はそのままです。レコードの形を確認するだけで、署名を 1 つも検証しません。`SDKVersion` は `2.15.0` です。
 
 <a id="related-releases"></a>
 

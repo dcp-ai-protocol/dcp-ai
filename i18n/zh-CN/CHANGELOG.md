@@ -17,6 +17,31 @@
 > 当前行为，请参阅 [README](../../README.md)、[文档](../../docs/README.md)、[规范](../../spec/README.md)和
 > [API 参考](../../docs/API_REFERENCE.md)。
 
+<a id="prepared-not-published-dcp-aisdk-250-dcp-ai-2120-go-v2150-and-rust-dcp-ai-2150"></a>
+
+## 已准备、未发布：`@dcp-ai/sdk` 2.5.0、`dcp-ai` 2.12.0、Go v2.15.0 和 Rust `dcp-ai` 2.15.0
+
+于 30/11/2026 在仓库中准备，**未发布**。在每个包发布并核对其注册表之前，[已发布版本](../../docs/README.md#published-versions)仍列出注册表中的版本。
+
+| 包 | 已准备 | 当前已发布 |
+|---|---|---|
+| `@dcp-ai/sdk` | 2.5.0 | 2.4.0 |
+| `dcp-ai` (PyPI) | 2.12.0 | 2.11.0 |
+| Go `sdks/go/v2` | v2.15.0 | v2.14.0 |
+| Rust `dcp-ai` | 2.15.0 | 2.14.0 |
+| `@dcp-ai/google-a2a` | 2.1.1 | 2.1.0 |
+| `@dcp-ai/create-langchain`, `@dcp-ai/create-openai` | 2.0.2 | 2.0.1 |
+
+- **新增（显式启用）。** TypeScript、Python、Go 和 Rust SDK 中 [`mpa-v1` 配置文件](../../spec/profiles/multi-party/README.md)下的多方授权：作出决定的评估（`evaluateMultiPartyAuthorization`、`evaluate_multi_party_authorization`、`EvaluateMultiPartyAuthorization`）、运营方策略集的加载，以及构建和签名记录的函数。`@dcp-ai/sdk` 首次导出其多方授权函数；参见 `[Unreleased]`。
+- **修复。** TypeScript SDK：`canonicalizeV2` 将数组中的空位写为 `null`。在更早的版本中，对空位（`[1, , 3]`、`new Array(3)`、用 `delete` 删除的元素）在逗号之间什么都不写，输出不是 JSON（`[,]` 写成 `[]`）。对于从 JSON 读取的值，任何验证结果都不变。更早版本对含空位的值计算出的哈希，不再与内存中的该值匹配；它从未与该值的 JSON 匹配过。参见 `[Unreleased]`。
+- **已弃用。** `verify_multi_party_authorization`（Python、Rust）和 `VerifyMultiPartyAuthorization`（Go）的参数和结果不变。它们只检查记录的形式，不验证任何签名：检查形式请用 `check_multi_party_authorization_structure` / `CheckMultiPartyAuthorizationStructure`，作出决定请用上述评估。
+- **Go。** v2.15.0 要求 Go 1.26 或更高版本（v2.14.0 及更早版本需要 Go 1.25）以及 v1.47.0 的 OpenTelemetry Go（`otel`、`otel/metric`、`otel/sdk`、`otel/sdk/metric` 和 `otel/trace`；OTLP HTTP 导出器仍为 v1.46.0）。`SDKVersion` 为 `2.15.0`。
+- **不在这些包中。** 09/11/2026 发布之后在四个 SDK、`@dcp-ai/google-a2a` 和两个脚手架模板之外所做的变更（包括参考服务器和服务、`lib/`、CI 和规范）位于仓库源代码中，不在任何注册表的包中。
+- **注意。** A2A 握手所依据的 [DCP-04 §3](../../spec/DCP-04.md#3-handshake-protocol) 正在修订：四个 SDK 的 A2A 函数没有变化，也不认证对方。参见 `[Unreleased]`。
+- **`@dcp-ai/google-a2a` 2.1.1。** 只有 README 和源代码中的一条注释（类型声明中也带有这条注释）有变化：它们不再把 DCP-04 A2A 会话列为持有证明的方式（见上面的注意事项）。JavaScript 不变。
+- **`@dcp-ai/create-langchain` 和 `@dcp-ai/create-openai` 2.0.2。** 它们生成的项目中的 `canonicalize` 与 `JSON.stringify` 一样，将数组中的空位或 `undefined` 写为 `null`，并省略值为 `undefined`、函数或符号的对象成员；2.0.1 在逗号之间什么都不写，对 `[,]` 输出 `[]`，并将这样的成员写为 `"a":undefined`。参见 `[Unreleased]`。
+- **不变。** 传输格式、签名、现有的配置文件、`dcp-jcs-v1` 和实验性显式启用的 `dcp-jcs-v2` API。`@dcp-ai/wasm` 2.2.0、`@dcp-ai/cli` 2.2.0 和其他 npm 适配器没有新版本：CLI 的新安装会通过其 `^2.4.0` 范围解析到 `@dcp-ai/sdk` 2.5.0，适配器的新安装则通过其 `^2.2.0` 范围。
+
 <a id="2026-11-09-six-releases"></a>
 
 ## [2026-11-09] 六个版本发布

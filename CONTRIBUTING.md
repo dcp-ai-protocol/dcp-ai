@@ -10,7 +10,7 @@ Thank you for your interest in contributing to the Digital Citizenship Protocol 
 
 - **Node.js** >= 20 (the core protocol and TypeScript SDK; CI runs 20 and 22)
 - **Python** >= 3.10 (the Python SDK; CI runs 3.12)
-- **Go** >= 1.25 (required for the Go SDK)
+- **Go** >= 1.26 (required for the Go SDK)
 - **Rust** (stable toolchain, required for the Rust SDK)
 - **Git**
 

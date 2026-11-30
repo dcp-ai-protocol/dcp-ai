@@ -2,7 +2,7 @@
 
 # dcp-ai — Python SDK
 
-> 本文是[英文版](../../../../sdks/python/README.md)的参考译文，更新于 18/11/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
+> 本文是[英文版](../../../../sdks/python/README.md)的参考译文，更新于 30/11/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
 
 Digital Citizenship Protocol（DCP v2.0）的官方 Python SDK。提供 Pydantic v2 模型、后量子混合签名（Ed25519 + ML-DSA-65，以及 SLH-DSA-192f）、ML-KEM-768 KEM 原语、带 `pq_over_classical` 绑定的复合签名、V1 和 V2 bundle 的签名与验证、OpenTelemetry 可观测性、DCP-04 至 DCP-09 的行为，以及功能完整的 CLI。
 
@@ -21,15 +21,22 @@ Digital Citizenship Protocol（DCP v2.0）的官方 Python SDK。提供 Pydantic
 
 传输格式、签名、配置文件、`dcp-jcs-v1` 和实验性显式启用的 `dcp-jcs-v2` API 均不变。参见[变更日志](../../../../CHANGELOG.md#unreleased)。2.10.2 的 wheel 和 sdist 中的 README 是其发布前准备的版本，写着“prepared, not published”；已发布的文件无法更改。
 
-**Python SDK 2.11.0。** 下面的安装命令指定的是此版本；它在注册表中的可用情况见[已发布版本](../../../../docs/README.md#published-versions)。与 2.10.2 相比：
+**Python SDK 2.11.0。** 已于 09/11/2026 在 PyPI 上发布。与 2.10.2 相比：
 
 - **新增（显式启用）。** `admit_delegated_bundle_v2`、`admit_signed_bundle_v2_from_bytes`、`create_mandate_acknowledgment` 和 `evaluate_delegation_activation_v2`；默认流程不会调用它们（参见[ADMISSION.md](../../docs/ADMISSION.md#delegation-bytes-and-acknowledgments-opt-in)）。
 - **接受范围变化：Ed25519 P-ED-1。** V1 对象验证和默认的 V2 Ed25519 提供方还会拒绝非规范编码的公钥或 R，以及阶整除 8 的公钥或 R。官方 PyNaCl 构建此前已拒绝这些签名。请保持验证失败的证据原样；密钥符合 P-ED-1 时用同一密钥重新签名，轮换非规范公钥，替换小阶密钥。
 
 传输格式、签名、配置文件、`dcp-jcs-v1` 和实验性显式启用的 `dcp-jcs-v2` API 均不变。
 
+**Python SDK 2.12.0。** 下面的安装命令指定的是此版本；它在注册表中的可用情况见[已发布版本](../../../../docs/README.md#published-versions)。与 2.11.0 相比：
+
+- **新增（显式启用）：`mpa-v1` 配置文件下的多方授权。** `evaluate_multi_party_authorization`、`create_multi_party_policy_store`、`create_multi_party_request`、`create_party_authorization`、`build_multi_party_authorization` 和 `check_multi_party_authorization_structure`；默认流程不会调用它们（参见[spec/profiles/multi-party](../../spec/profiles/multi-party/README.md)）。
+- **已弃用：`verify_multi_party_authorization`。** 参数和结果不变，并发出 `DeprecationWarning`：它只检查记录的形式，不验证任何签名。
+
+传输格式、签名、现有的配置文件、`dcp-jcs-v1` 和实验性显式启用的 `dcp-jcs-v2` API 均不变。
+
 ```bash
-pip install "dcp-ai>=2.11.0,<3"
+pip install "dcp-ai>=2.12.0,<3"
 ```
 
 **从 2.9.0 升级。** FastAPI 现在验证 V2 签名，而不是仅接受结构。FastAPI 和 LangChain/OpenAI 适配器对 V1 的接受遵循验证器策略。V2 还会拒绝旧版本曾接受的非规范签名编码、不一致或绑定错误的证据。请保留历史证据及其验证版本，不要静默重新签名。信任、资源预算和断开连接处理仍由运营方显式选择。验证或准入不授权任何操作。
@@ -47,14 +54,14 @@ pip install -e "dcp-ai/sdks/python"
 
 ### 可选 extras
 
-来自注册表（2.11.0 或更高版本）；从检出副本安装时同样适用这些 extras：`pip install -e "dcp-ai/sdks/python[fastapi]"`。
+来自注册表（2.12.0 或更高版本）；从检出副本安装时同样适用这些 extras：`pip install -e "dcp-ai/sdks/python[fastapi]"`。
 
 ```bash
-pip install "dcp-ai[fastapi]>=2.11.0,<3"    # FastAPI middleware
-pip install "dcp-ai[langchain]>=2.11.0,<3"  # LangChain integration
-pip install "dcp-ai[openai]>=2.11.0,<3"     # OpenAI wrapper
-pip install "dcp-ai[crewai]>=2.11.0,<3"     # CrewAI multi-agent
-pip install "dcp-ai[otlp]>=2.11.0,<3"       # OpenTelemetry OTLP exporter
+pip install "dcp-ai[fastapi]>=2.12.0,<3"    # FastAPI middleware
+pip install "dcp-ai[langchain]>=2.12.0,<3"  # LangChain integration
+pip install "dcp-ai[openai]>=2.12.0,<3"     # OpenAI wrapper
+pip install "dcp-ai[crewai]>=2.12.0,<3"     # CrewAI multi-agent
+pip install "dcp-ai[otlp]>=2.12.0,<3"       # OpenTelemetry OTLP exporter
 ```
 
 <a id="features"></a>
@@ -70,7 +77,7 @@ pip install "dcp-ai[otlp]>=2.11.0,<3"       # OpenTelemetry OTLP exporter
 | 规范 JSON v2 + 域分离 | 是 |
 | 双哈希（SHA-256 + SHA3-256）+ Merkle 根 | 是 |
 | bundle 签名 + 验证 | V1：是。V2（`SignedBundleV2`）：是，`BundleBuilderV2` / `sign_bundle_v2` / `verify_signed_bundle_v2` |
-| DCP-04 A2A 发现 + 握手 + AES-256-GCM 会话（通过 `cryptography`）；在窗口内每条消息只接受一次（§8.4） | 是 |
+| DCP-04 A2A 发现 + 握手 + AES-256-GCM 会话（通过 `cryptography`）；在窗口内每条消息只接受一次（§8.4）；不认证对方：[DCP-04 §3](../../../../spec/DCP-04.md#3-handshake-protocol) 正在修订 | 是 |
 | DCP-05 智能体生命周期（启用 / 活力 / 停用） | 是 |
 | DCP-06 数字继承（遗嘱、记忆转移、仪式） | 是 |
 | DCP-07 争议解决 + 仲裁 + 判例 | 是 |
@@ -79,7 +86,7 @@ pip install "dcp-ai[otlp]>=2.11.0,<3"       # OpenTelemetry OTLP exporter
 | 会话 nonce 工具、安全等级引擎（`compute_security_tier(intent, policy_decision, mandate_chain_tier)`，规范 §14.2）、紧急吊销 | 是 |
 | 惰性 PQ 检查点 + `PQCheckpointManager` | 是 |
 | 盲化 RPR、算法公告工具 | 是 |
-| `mpa-v1` 配置文件下的多方授权（`evaluate_multi_party_authorization`，spec/profiles/multi-party） | 在 `main` 上，未包含在任何已发布版本中。已发布版本只有结构检查（`verify_multi_party_authorization`），它不验证任何签名 |
+| `mpa-v1` 配置文件下的多方授权（`evaluate_multi_party_authorization`，spec/profiles/multi-party） | 是（2.12.0）。更早的版本只有结构检查（`verify_multi_party_authorization`），它不验证任何签名 |
 | 规范错误码（所有 SDK 共享的 38 个）+ `detect_wire_format` | 是 |
 | OpenTelemetry / OTLP 导出器（可选的 `[otlp]` extra） | 是 |
 | 准入：受信任的委托人和 `strict-v1` 配置 | 是（2.10.0） |

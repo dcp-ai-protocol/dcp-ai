@@ -4,7 +4,7 @@
 
 **Rust の公開 (26/10/2026).** Rust `dcp-ai` 2.11.0 は crates.io で公開済みで、検証器の修正、受け入れ、実験的なオプトイン API を含みます。`dcp-jcs-v1` は引き続き規範かつデフォルトです。参照： [Rust 2.11.0](../../../../docs/RUST_RELEASE.md).
 
-> [英語版 README](../../../../sdks/rust/README.md)の参考訳です。更新日：18/11/2026。検証済みの例を維持するため、識別子とコードブロック（コメントを含む）は原文のままにしています。
+> [英語版 README](../../../../sdks/rust/README.md)の参考訳です。更新日：30/11/2026。検証済みの例を維持するため、識別子とコードブロック（コメントを含む）は原文のままにしています。
 
 Digital Citizenship Protocol（DCP v2.0）向けの公式 Rust SDK。Serde ベースの型、ハイブリッド耐量子暗号（Ed25519 + ML-DSA-65 + SLH-DSA-192f + ML-KEM-768）、`pq_over_classical` による結合を持つ複合署名、二重ハッシュチェーン、OpenTelemetry による可観測性、DCP-04..09 の動作、オプションの WebAssembly サポートを提供します。
 
@@ -27,32 +27,39 @@ Digital Citizenship Protocol（DCP v2.0）向けの公式 Rust SDK。Serde ベ�
 
 2.13.0 では、テレメトリーは `2.13.0` を報告します。ワイヤーフォーマット、署名、プロファイル、`dcp-jcs-v1`、実験的なオプトイン `dcp-jcs-v2` API は変わりません。[変更履歴](../../../../CHANGELOG.md#unreleased)を参照してください。2.13.0 の crate に含まれる README は、その公開前に準備したもので、「prepared, not published」と記載しています。公開済みの crate は変更できません。
 
-**Rust SDK 2.14.0。** 以下のインストールコマンドはこのバージョンを指定しています。レジストリでの提供状況は[公開済みバージョン](../../../../docs/README.md#published-versions)を参照してください。2.13.0 との違い：
+**Rust SDK 2.14.0。** 09/11/2026 に crates.io で公開されました。2.13.0 との違い：
 
 - **追加（オプトイン）。** `admit_delegated_bundle_v2`、`admit_signed_bundle_v2_from_bytes`、`create_mandate_acknowledgment`、`evaluate_delegation_activation_v2` (`dcp_ai::v2`)。デフォルトの処理からは呼び出されません（[ADMISSION.md](../../docs/ADMISSION.md#delegation-bytes-and-acknowledgments-opt-in)を参照）。
 - **受理の変更：Ed25519 P-ED-1。** V1 オブジェクトの検証とデフォルトの V2 Ed25519 プロバイダーは、正準なエンコーディングでない公開鍵や R、または位数が 8 を割り切る点である公開鍵や R も拒否します。失敗する証拠はそのまま保管してください。鍵が P-ED-1 を満たす場合は同じ鍵で署名し直し、正準でない公開鍵はローテーションし、小さい位数の鍵は置き換えてください。
 - **`wasm` フィーチャー。** 新しい生のエクスポート `wasm_canonicalize_v2_result` はタグ付きの結果を返し、エクスポートが返す `{"error": …}` はエスケープされた JSON です。
 - **`otlp` フィーチャー。** `anyhow` 1.0.103 以降と `tokio` 1.53.3 以降を必要とします（RUSTSEC-2026-0190、RUSTSEC-2026-0386）。デフォルトと `wasm` のビルドはどちらも選択しません。自身の `Cargo.lock` で `otlp` を有効にするプロジェクトは `cargo update -p anyhow -p tokio` で更新します。`otlp` を有効にすると、この最小バージョンは修正済みの tokio 1.51.x 系（1.51.6 以降）も除外します。これは 1.51.6 が脆弱であることを意味しません。Cargo では両方の系列を許可できないだけです。
 
-テレメトリーは `2.14.0` を報告します。ワイヤーフォーマット、署名、プロファイル、`dcp-jcs-v1`、実験的なオプトイン `dcp-jcs-v2` API は変わりません。
+2.14.0 では、テレメトリーは `2.14.0` を報告します。ワイヤーフォーマット、署名、プロファイル、`dcp-jcs-v1`、実験的なオプトイン `dcp-jcs-v2` API は変わりません。
+
+**Rust SDK 2.15.0。** 以下のインストールコマンドはこのバージョンを指定しています。レジストリでの提供状況は[公開済みバージョン](../../../../docs/README.md#published-versions)を参照してください。2.14.0 との違い：
+
+- **追加（オプトイン）：`mpa-v1` のプロファイルによる複数当事者の認可。** `evaluate_multi_party_authorization`、`MultiPartyPolicyStore::from_json`、`create_multi_party_request`、`create_party_authorization`、`build_multi_party_authorization`、`check_multi_party_authorization_structure`（`dcp_ai::v2::multi_party_auth`）。デフォルトの処理からは呼び出されません（[spec/profiles/multi-party](../../spec/profiles/multi-party/README.md)を参照）。
+- **非推奨：`verify_multi_party_authorization`。** パラメーターと結果はそのままで、`#[deprecated]` が付いています。レコードの形を確認するだけで、署名を 1 つも検証しません。
+
+テレメトリーは `2.15.0` を報告します。ワイヤーフォーマット、署名、既存のプロファイル、`dcp-jcs-v1`、実験的なオプトイン `dcp-jcs-v2` API は変わりません。
 
 ```toml
 [dependencies]
-dcp-ai = "2.14.0"
+dcp-ai = "2.15.0"
 ```
 
 OpenTelemetry/OTLP エクスポートを使用する場合：
 
 ```toml
 [dependencies]
-dcp-ai = { version = "2.14.0", features = ["otlp"] }
+dcp-ai = { version = "2.15.0", features = ["otlp"] }
 ```
 
 WebAssembly サポートを使用する場合：
 
 ```toml
 [dependencies]
-dcp-ai = { version = "2.14.0", features = ["wasm"] }
+dcp-ai = { version = "2.15.0", features = ["wasm"] }
 ```
 
 <a id="features"></a>
@@ -72,12 +79,12 @@ dcp-ai = { version = "2.14.0", features = ["wasm"] }
 | DCP-07 紛争解決、仲裁、判例 | 対応 |
 | DCP-08 権利、義務、遵守 | 対応 |
 | DCP-09 委任と検証可能な委任チェーン（`create_sub_mandate`、`verify_mandate_chain`、§3.5）、認識しきい値、責任主体のミラー | 対応 |
-| DCP-04 A2A 探索、ハンドシェイク、セッション ID の導出 | 対応 |
+| DCP-04 A2A 探索、ハンドシェイク、セッション ID の導出。相手方を認証しません（[DCP-04 §3](../../../../spec/DCP-04.md#3-handshake-protocol) は改訂中） | 対応 |
 | DCP-04 A2A AES-256-GCM セッション暗号化 | _後続リリースに延期_ |
 | セッション nonce の補助関数、セキュリティ階層エンジン（`compute_security_tier(&intent, Some(&policy_decision))`、仕様 §14.2。`compute_security_tier_with_floor` は委任チェーンの階層を加味する）、緊急失効 | 対応 |
 | 遅延 PQ チェックポイントと `PQCheckpointManager` | 対応 |
 | ブラインド化 RPR、アルゴリズム勧告の補助関数 | 対応 |
-| `mpa-v1` のプロファイルによる複数当事者の認可（`evaluate_multi_party_authorization`、spec/profiles/multi-party） | `main` にあり、公開済みのバージョンにはありません。公開済みのバージョンにあるのは構造の確認（`verify_multi_party_authorization`）だけで、署名は 1 つも検証しません |
+| `mpa-v1` のプロファイルによる複数当事者の認可（`evaluate_multi_party_authorization`、spec/profiles/multi-party） | 対応（2.15.0）。それより前のバージョンにあるのは構造の確認（`verify_multi_party_authorization`）だけで、署名は 1 つも検証しません |
 | 共通のエラーコード（全 SDK で共有する 38 個）と `detect_wire_format` | 対応 |
 | OpenTelemetry / OTLP エクスポーター（オプションの `otlp` 機能） | 対応 |
 | 受け入れ：信頼する責任主体と `strict-v1` プロファイル | 対応 |

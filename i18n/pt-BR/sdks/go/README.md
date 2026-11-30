@@ -8,7 +8,7 @@
 
 **Publicação Go (26/10/2026).** O SDK Go `v2.11.0` está disponível pela tag `sdks/go/v2.11.0`, incluindo correções do verificador, admissão e APIs experimentais opt-in. A publicação Rust continua independente. Veja [Go v2.11.0](../../../../docs/GO_RELEASE.md).
 
-> Tradução informativa do [README em inglês](../../../../sdks/go/README.md), atualizada em 18/11/2026. Identificadores e blocos de código, incluindo comentários, são preservados no idioma original para manter os exemplos verificados.
+> Tradução informativa do [README em inglês](../../../../sdks/go/README.md), atualizada em 30/11/2026. Identificadores e blocos de código, incluindo comentários, são preservados no idioma original para manter os exemplos verificados.
 
 SDK oficial em Go para o Digital Citizenship Protocol (DCP) v1.0 e v2.0. Suporta Ed25519, ML-DSA-65, SLH-DSA-192f, ML-KEM-768, assinaturas compostas, cadeias de hash duplas e verificação de bundles.
 
@@ -18,7 +18,7 @@ A verificação confere a integridade e as assinaturas; não estabelece confian�
 
 ## Instalação
 
-**Requer:** Go 1.26+ para o código-fonte na `main` e para a próxima versão. A v2.14.0 publicada e as versões anteriores precisam do Go 1.25+.
+**Requer:** Go 1.26+ a partir da v2.15.0, e para o código-fonte na `main`. A v2.14.0 e as versões anteriores precisam do Go 1.25+.
 
 **SDK Go.** Desde a v2.11.0, este SDK inclui as correções do verificador, confiança no principal e `strict-v1`, cadeias de delegação, janela de recepção A2A e APIs experimentais opt-in de `dcp-jcs-v2`. A tag do módulo da v2.11.0 é `sdks/go/v2.11.0`; o caminho de importação mantém `/v2`. As mudanças continuam registradas no [histórico](../../../../CHANGELOG.md#unreleased).
 
@@ -33,16 +33,24 @@ A verificação confere a integridade e as assinaturas; não estabelece confian�
 
 Na v2.13.0, `SDKVersion` é `2.13.0`. Não mudam o formato de transmissão, as assinaturas, os perfis, `dcp-jcs-v1` nem as APIs experimentais de adesão explícita `dcp-jcs-v2`. Veja o [changelog](../../../../CHANGELOG.md#unreleased). O README do módulo da v2.13.0 é o que foi preparado antes da publicação dele e diz "prepared, not published"; um módulo publicado não pode mudar.
 
-**SDK Go v2.14.0.** Os comandos de instalação abaixo indicam esta versão; para a disponibilidade dela no registro, veja [Versões publicadas](../../../../docs/README.md#published-versions). Em comparação com a v2.13.0:
+**SDK Go v2.14.0.** Publicada em 09/11/2026 pela tag `sdks/go/v2.14.0`. Em comparação com a v2.13.0:
 
 - **Adicionado (adesão explícita).** `v2.AdmitDelegatedBundleV2`, `v2.AdmitSignedBundleV2FromBytes`, `v2.CreateMandateAcknowledgment` e `v2.EvaluateDelegationActivationV2`; nenhum padrão as chama (veja [ADMISSION.md](../../docs/ADMISSION.md#delegation-bytes-and-acknowledgments-opt-in)).
 - **Mudança de aceitação: Ed25519 P-ED-1.** A verificação de objetos V1 e o provedor Ed25519 V2 padrão também rejeitam uma chave pública ou um R que não seja uma codificação canônica ou que seja de ordem divisora de 8. Mantenha a evidência que falha como está; assine de novo com a mesma chave quando ela cumprir P-ED-1, faça a rotação de uma chave pública não canônica e substitua uma chave de ordem pequena.
 - **SLH-DSA-192f.** O provedor lê chaves secretas e públicas sem pânico; uma entrada de tamanho errado dá um erro ou uma rejeição.
 
-`SDKVersion` é `2.14.0`. Não mudam o formato de transmissão, as assinaturas, os perfis, `dcp-jcs-v1` nem as APIs experimentais de adesão explícita `dcp-jcs-v2`.
+Na v2.14.0, `SDKVersion` é `2.14.0`. Não mudam o formato de transmissão, as assinaturas, os perfis, `dcp-jcs-v1` nem as APIs experimentais de adesão explícita `dcp-jcs-v2`.
+
+**SDK Go v2.15.0.** Os comandos de instalação abaixo indicam esta versão; para a disponibilidade dela no registro, veja [Versões publicadas](../../../../docs/README.md#published-versions). Em comparação com a v2.14.0:
+
+- **Exige Go 1.26 ou posterior.** O `go.mod` declara `go 1.26.0` e o OpenTelemetry Go v1.47.0 para `otel`, `otel/metric`, `otel/sdk`, `otel/sdk/metric` e `otel/trace` (os exportadores OTLP HTTP continuam na v1.46.0).
+- **Adicionado (adesão explícita): autorização multipartes sob o perfil `mpa-v1`.** `v2.EvaluateMultiPartyAuthorization`, `v2.NewMultiPartyPolicyStore`, `v2.NewMultiPartyRequest`, `v2.CreatePartyAuthorization`, `v2.BuildMultiPartyAuthorization` e `v2.CheckMultiPartyAuthorizationStructure`; nenhum padrão as chama (veja [spec/profiles/multi-party](../../spec/profiles/multi-party/README.md)).
+- **Obsoleto: `v2.VerifyMultiPartyAuthorization`.** Mantém os parâmetros e o resultado: verifica a forma de um registro e não verifica nenhuma assinatura.
+
+`SDKVersion` é `2.15.0`. Não mudam o formato de transmissão, as assinaturas, os perfis existentes, `dcp-jcs-v1` nem as APIs experimentais de adesão explícita `dcp-jcs-v2`.
 
 ```bash
-go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.14.0
+go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.15.0
 ```
 
 Atualizar da v2.10.0 torna a verificação mais rigorosa: evidências malformadas ou inconsistentes antes aceitas podem ser rejeitadas. Comprimentos inválidos de chave pública V1 retornam erro em vez de provocar panic. Preserve as evidências históricas. `dcp-jcs-v1` continua como padrão normativo; as APIs candidatas continuam experimentais e opt-in. A admissão exige configuração de confiança pelo operador e não autoriza ações.
@@ -72,7 +80,7 @@ go mod edit -replace github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2=/path/to/dcp-a
 | Cálculo do nível de segurança | — | Sim |
 | Prova de posse | — | Sim |
 | Rotação de chaves | — | Sim |
-| Descoberta A2A DCP-04, handshake e sessão AES-256-GCM (biblioteca padrão; uso concorrente seguro, cada mensagem é aceita uma única vez dentro da janela) | — | Sim |
+| Descoberta A2A DCP-04, handshake e sessão AES-256-GCM (biblioteca padrão; uso concorrente seguro, cada mensagem é aceita uma única vez dentro da janela); não autentica a contraparte: o [DCP-04 §3](../../../../spec/DCP-04.md#3-handshake-protocol) está em revisão | — | Sim |
 | Ciclo de vida dos agentes DCP-05 (comissionamento / vitalidade / descomissionamento) | — | Sim |
 | Sucessão digital DCP-06 (testamento, transferência de memória, cerimônia) | — | Sim |
 | Resolução de disputas, arbitragem e jurisprudência DCP-07 | — | Sim |
@@ -81,7 +89,7 @@ go mod edit -replace github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2=/path/to/dcp-a
 | Funções auxiliares de nonce de sessão, revogação de emergência | — | Sim |
 | Checkpoints PQ adiados e `PQCheckpointManager` | — | Sim |
 | RPR ocultado e funções auxiliares de avisos sobre algoritmos | — | Sim |
-| Autorização multipartes sob o perfil `mpa-v1` (`EvaluateMultiPartyAuthorization`, spec/profiles/multi-party) | — | Em `main`, em nenhuma versão publicada. As versões publicadas têm apenas a verificação da estrutura (`VerifyMultiPartyAuthorization`), que não verifica nenhuma assinatura |
+| Autorização multipartes sob o perfil `mpa-v1` (`EvaluateMultiPartyAuthorization`, spec/profiles/multi-party) | — | Sim (v2.15.0). As versões anteriores têm apenas a verificação da estrutura (`VerifyMultiPartyAuthorization`), que não verifica nenhuma assinatura |
 | Códigos de erro canônicos (38 compartilhados entre todos os SDKs) e `DetectWireFormat` | — | Sim |
 | Exportador OpenTelemetry / OTLP (tag de compilação `otlp`) | — | Sim |
 | Candidato de canonicalização `dcp-jcs-v2` (entrada, roteador, verificador de bytes, produtores) | — | Experimental e de adesão explícita; não normativo |

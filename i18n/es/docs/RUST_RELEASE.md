@@ -2,7 +2,7 @@
 
 # Crate Rust publicado
 
-> Traducción informativa del [original en inglés](../../../docs/RUST_RELEASE.md), revisada el 09/11/2026. Los identificadores y ejemplos de código se conservan sin traducir.
+> Traducción informativa del [original en inglés](../../../docs/RUST_RELEASE.md), revisada el 30/11/2026. Los identificadores y ejemplos de código se conservan sin traducir.
 
 Verificado el 09/11/2026: [`dcp-ai` 2.14.0](https://crates.io/crates/dcp-ai/2.14.0) está disponible en crates.io ([qué cambió](#what-changed-in-2140)). Las versiones anteriores, [2.13.0](https://crates.io/crates/dcp-ai/2.13.0), verificada el 05/11/2026, [2.11.1](https://crates.io/crates/dcp-ai/2.11.1), verificada el 28/10/2026, y [2.11.0](https://crates.io/crates/dcp-ai/2.11.0), verificada el 26/10/2026, conservan sus notas más abajo. La versión del crate es independiente de la versión del formato de intercambio y de la especificación de DCP. El crate de Rust se publica de forma independiente de npm, Python, Go y los contenedores.
 
@@ -83,6 +83,16 @@ La 2.14.0 se publicó en crates.io el 09/11/2026 mediante el workflow de publica
 - **Añadido (activación explícita).** `admit_delegated_bundle_v2`, `admit_signed_bundle_v2_from_bytes`, `create_mandate_acknowledgment` y `evaluate_delegation_activation_v2` ([registro de cambios](../../../CHANGELOG.md#unreleased)).
 - **Cambio de aceptación.** P-ED-1 en la verificación de objetos V1 y en el proveedor Ed25519 V2 predeterminado; con la feature `wasm`, la exportación cruda `wasm_canonicalize_v2_result`.
 - **Feature `otlp`.** Exige `anyhow` 1.0.103 o posterior y `tokio` 1.53.3 o posterior (RUSTSEC-2026-0190, RUSTSEC-2026-0386), que el exportador lleva al grafo; los builds predeterminado y `wasm` no seleccionan ninguno de los dos. El `Cargo.lock` propio de un crate no obliga a sus consumidores: un proyecto con un lock que activa `otlp` ejecuta `cargo update -p anyhow -p tokio`. El mínimo también deja fuera la rama corregida 1.51.x de tokio (1.51.6 o posterior) al activar `otlp`; eso no significa que 1.51.6 sea vulnerable: Cargo no puede admitir ambas ramas.
+
+<a id="prepared-not-published-2150"></a>
+
+## Preparada, no publicada: 2.15.0
+
+Preparada el 30/11/2026 y no publicada; los comandos de instalación de arriba siguen en la 2.14.0 hasta que la 2.15.0 se publique y se compruebe.
+
+- **Añadido (activación explícita).** Autorización multiparte bajo el perfil `mpa-v1`, en `dcp_ai::v2::multi_party_auth`: `evaluate_multi_party_authorization`, `MultiPartyPolicyStore::from_json`, `create_multi_party_request`, `create_party_authorization`, `build_multi_party_authorization` y `check_multi_party_authorization_structure` ([registro de cambios](../../../CHANGELOG.md#unreleased)).
+- **Obsoleto.** `verify_multi_party_authorization` conserva sus parámetros y su resultado y lleva `#[deprecated]`: comprueba la forma de un registro y no verifica ninguna firma.
+- No cambian el formato de transmisión, las firmas, los perfiles existentes ni `dcp-jcs-v1`. `@dcp-ai/wasm` no recibe versión nueva.
 
 <a id="related-releases"></a>
 

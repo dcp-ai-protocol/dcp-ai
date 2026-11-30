@@ -2,7 +2,7 @@
 
 # Módulo Go publicado
 
-> Traducción informativa de [la versión en inglés](../../../docs/GO_RELEASE.md), actualizada el 09/11/2026. Si difieren, prevalece la versión en inglés.
+> Traducción informativa de [la versión en inglés](../../../docs/GO_RELEASE.md), actualizada el 30/11/2026. Si difieren, prevalece la versión en inglés.
 
 Verificado el 09/11/2026: el SDK de Go `v2.14.0` está publicado mediante la [etiqueta `sdks/go/v2.14.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.14.0/sdks/go), y el proxy público de módulos y la base de datos de checksums lo sirven ([qué cambió](#what-changed-in-v2140)). Las versiones anteriores, `v2.13.0` ([`sdks/go/v2.13.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.13.0/sdks/go)), verificada el 05/11/2026, `v2.11.1` ([`sdks/go/v2.11.1`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.11.1/sdks/go)), verificada el 28/10/2026, y `v2.11.0` ([`sdks/go/v2.11.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.11.0/sdks/go)), verificada el 26/10/2026, conservan sus notas más abajo. El módulo y sus rutas de importación conservan `/v2`. La versión del SDK es independiente de la versión del formato de intercambio y de la especificación de DCP. Go no necesita un token de registro aparte: los consumidores resuelven la etiqueta del repositorio mediante el sistema de módulos de Go.
 
@@ -76,6 +76,16 @@ La v2.14.0 se publicó el 09/11/2026 mediante la etiqueta `sdks/go/v2.14.0` en `
 - **Añadido (activación explícita).** `v2.AdmitDelegatedBundleV2`, `v2.AdmitSignedBundleV2FromBytes`, `v2.CreateMandateAcknowledgment` y `v2.EvaluateDelegationActivationV2` ([registro de cambios](../../../CHANGELOG.md#unreleased)).
 - **Cambio de aceptación.** P-ED-1 en la verificación de objetos V1 y en el proveedor Ed25519 V2 predeterminado.
 - **Corrección.** El proveedor SLH-DSA-192f lee las claves sin pánico. `SDKVersion` es `2.14.0`.
+
+<a id="prepared-not-published-v2150"></a>
+
+## Preparada, no publicada: v2.15.0
+
+Preparada el 30/11/2026 y no publicada; todavía no existe la etiqueta `sdks/go/v2.15.0`, y los comandos de instalación de arriba siguen en la v2.14.0 hasta que se publique la etiqueta y se compruebe el proxy de módulos.
+
+- **Exige Go 1.26 o posterior.** `go.mod` declara `go 1.26.0` y OpenTelemetry Go v1.47.0 para `otel`, `otel/metric`, `otel/sdk`, `otel/sdk/metric` y `otel/trace` (los exportadores OTLP HTTP siguen en v1.46.0); la v2.14.0 y las versiones anteriores necesitan Go 1.25 o posterior.
+- **Añadido (activación explícita).** Autorización multiparte bajo el perfil `mpa-v1`: `v2.EvaluateMultiPartyAuthorization`, `v2.NewMultiPartyPolicyStore`, `v2.NewMultiPartyRequest`, `v2.CreatePartyAuthorization`, `v2.BuildMultiPartyAuthorization` y `v2.CheckMultiPartyAuthorizationStructure` ([registro de cambios](../../../CHANGELOG.md#unreleased)).
+- **Obsoleto.** `v2.VerifyMultiPartyAuthorization` conserva sus parámetros y su resultado: comprueba la forma de un registro y no verifica ninguna firma. `SDKVersion` es `2.15.0`.
 
 <a id="related-releases"></a>
 

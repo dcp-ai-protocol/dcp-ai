@@ -2,7 +2,7 @@
 
 # Pacote Python publicado
 
-> Tradução informativa da [versão em inglês](../../../docs/PYTHON_RELEASE.md), atualizada em 09/11/2026. Em caso de divergência, prevalece a versão em inglês.
+> Tradução informativa da [versão em inglês](../../../docs/PYTHON_RELEASE.md), atualizada em 30/11/2026. Em caso de divergência, prevalece a versão em inglês.
 
 Verificado em 09/11/2026: [`dcp-ai` 2.11.0](https://pypi.org/project/dcp-ai/2.11.0/) está disponível no PyPI ([o que mudou](#what-changed-in-2110)). Esta versão do pacote Python é independente da versão do formato de transmissão e da especificação do DCP. O pacote Python é publicado independentemente de Go, Rust, pacotes npm e contêineres. As versões anteriores, [2.10.2](https://pypi.org/project/dcp-ai/2.10.2/), verificada em 05/11/2026, [2.10.1](https://pypi.org/project/dcp-ai/2.10.1/), verificada em 28/10/2026, e [2.10.0](https://pypi.org/project/dcp-ai/2.10.0/), verificada em 26/10/2026, mantêm suas notas abaixo.
 
@@ -73,6 +73,16 @@ A 2.11.0 foi publicada no PyPI em 09/11/2026 pelo workflow de publicação, a pa
 - **Adicionado (adesão explícita).** `admit_delegated_bundle_v2`, `admit_signed_bundle_v2_from_bytes`, `create_mandate_acknowledgment` e `evaluate_delegation_activation_v2` ([changelog](../../../CHANGELOG.md#unreleased)).
 - **Mudança de aceitação.** P-ED-1 na verificação de objetos V1 e no provedor Ed25519 V2 padrão; a build oficial do PyNaCl já rejeitava essas assinaturas.
 - Não mudam o formato de transmissão, as assinaturas, os perfis nem `dcp-jcs-v1`.
+
+<a id="prepared-not-published-2120"></a>
+
+## Preparada, não publicada: 2.12.0
+
+Preparada em 30/11/2026 e não publicada; os comandos de instalação acima continuam na 2.11.0 até que a 2.12.0 seja publicada e verificada.
+
+- **Adicionado (adesão explícita).** Autorização multipartes sob o perfil `mpa-v1`: `evaluate_multi_party_authorization`, `create_multi_party_policy_store`, `create_multi_party_request`, `create_party_authorization`, `build_multi_party_authorization` e `check_multi_party_authorization_structure` ([changelog](../../../CHANGELOG.md#unreleased)).
+- **Obsoleto.** `verify_multi_party_authorization` mantém os parâmetros e o resultado e emite um `DeprecationWarning`: verifica a forma de um registro e não verifica nenhuma assinatura.
+- Não mudam o formato de transmissão, as assinaturas, os perfis existentes nem `dcp-jcs-v1`.
 
 <a id="related-releases"></a>
 

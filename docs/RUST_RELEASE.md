@@ -66,6 +66,14 @@ The other APIs, `dcp-jcs-v1` and the experimental opt-in `dcp-jcs-v2` APIs are u
 - **Acceptance change.** P-ED-1 in V1 object verification and the default V2 Ed25519 provider; with the `wasm` feature, the raw export `wasm_canonicalize_v2_result`.
 - **`otlp` feature.** It requires `anyhow` 1.0.103 or later and `tokio` 1.53.3 or later (RUSTSEC-2026-0190, RUSTSEC-2026-0386), which the exporter brings into the graph; the default and `wasm` builds select neither. A crate's own `Cargo.lock` does not bind its consumers: a project with a lock that enables `otlp` runs `cargo update -p anyhow -p tokio`. The minimum also leaves out the fixed tokio 1.51.x line (1.51.6 or later) when `otlp` is enabled; that does not make 1.51.6 vulnerable, Cargo just cannot allow both lines.
 
+## Prepared, not published: 2.15.0
+
+Prepared on 30/11/2026 and not published; the installation commands above stay on 2.14.0 until 2.15.0 is published and checked.
+
+- **Added (opt-in).** Multi-party authorization under the `mpa-v1` profile, in `dcp_ai::v2::multi_party_auth`: `evaluate_multi_party_authorization`, `MultiPartyPolicyStore::from_json`, `create_multi_party_request`, `create_party_authorization`, `build_multi_party_authorization` and `check_multi_party_authorization_structure` ([changelog](../CHANGELOG.md#unreleased)).
+- **Deprecated.** `verify_multi_party_authorization` keeps its parameters and its result and is marked `#[deprecated]`: it checks the shape of a record and verifies no signature.
+- The wire format, the signatures, the existing profiles and `dcp-jcs-v1` are unchanged. `@dcp-ai/wasm` gets no new version.
+
 ## Related releases
 
 The current versions in every registry are listed in [Published versions](README.md#published-versions). Other release notes: [npm packages](NPM_RELEASES.md), [Python 2.11.0](PYTHON_RELEASE.md) and [Go v2.14.0](GO_RELEASE.md).

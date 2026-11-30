@@ -4,7 +4,7 @@
 
 # Guia de início rápido do DCP-AI
 
-> Tradução informativa da [versão em inglês](../../../docs/QUICKSTART.md), atualizada em 24/11/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
+> Tradução informativa da [versão em inglês](../../../docs/QUICKSTART.md), atualizada em 30/11/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
 
 Este guia mostra como produzir e verificar evidências DCP com um SDK, e quais ferramentas são demonstrações.
 
@@ -37,7 +37,7 @@ Conforme o SDK que você usar:
 
 - **Node.js** 18+ — para o SDK TypeScript, a CLI, o pacote WASM e as integrações `@dcp-ai/*`; a versão atual do LangChain.js (v1) em [QUICKSTART_LANGCHAIN.md](../../../docs/QUICKSTART_LANGCHAIN.md) precisa de Node.js 22+
 - **Python** 3.10+ — para o SDK Python; o pacote separado `agno-dcp` em [QUICKSTART_AGNO.md](../../../docs/QUICKSTART_AGNO.md) precisa de 3.11+
-- **Go** 1.25+ — para o SDK Go
+- **Go** 1.26+ — para o SDK Go a partir da v2.15.0 e para o código-fonte na `main` (a v2.14.0 e as versões anteriores: 1.25+)
 - **Rust** estável — para o crate Rust
 
 Você só precisa da linguagem com que vai trabalhar. Todos os SDKs implementam o mesmo formato de transmissão V2; os [vetores compartilhados](../../../tests/interop/v2/) e a [matriz de interoperabilidade](../../../tools/interop-matrix/README.md) testam a assinatura e a verificação entre SDKs, e o README de cada SDK lista o que ainda falta.

@@ -2,7 +2,7 @@
 
 # 已发布的 npm 软件包
 
-> [英文版](../../../docs/NPM_RELEASES.md)的参考译文，更新于 09/11/2026。如有差异，以英文版为准。
+> [英文版](../../../docs/NPM_RELEASES.md)的参考译文，更新于 30/11/2026。如有差异，以英文版为准。
 
 于 09/11/2026 核实：`@dcp-ai/sdk` 2.4.0、`@dcp-ai/wasm` 2.2.0 和 `@dcp-ai/cli` 2.2.0 已以 `latest` 标签发布；下方其他十个包没有变化（[更新内容](#what-changed-on-09112026)）。05/11/2026 以 `latest` 标签发布了 `@dcp-ai/sdk` 2.3.0 和 `@dcp-ai/wasm` 2.1.3（[更新内容](#what-changed-on-05112026)），28/10/2026 发布了 `@dcp-ai/sdk` 2.2.1、`@dcp-ai/wasm` 2.1.1 和 `@dcp-ai/cli` 2.1.1。包版本独立于 DCP 传输格式/规范版本和仓库标签。
 
@@ -112,6 +112,18 @@ npx --package=@dcp-ai/cli@2.2.0 dcp-ai --help
 - **`@dcp-ai/wasm` 2.2.0：** 区分错误与值（`canonicalize`、`hashObject`、`deriveKid`）、Rust 提供方中的 P-ED-1，以及不含构建者本地路径的二进制文件；没有准入或委托书链 API。
 - **`@dcp-ai/cli` 2.2.0：** `dcp-ai verify` 中的 P-ED-1、`@dcp-ai/sdk` `^2.4.0`、包中的 `LICENSE`，以及从 `package.json` 读取的版本；参见[CLI 指南](../cli/README.md)。
 - 适配器没有新版本；新安装时它们的 `^2.2.0` 范围会解析到 `@dcp-ai/sdk` 2.4.0，并随之应用 P-ED-1。`@dcp-ai/express` 2.1.0 保留其已发布的文件，其中不含 `LICENSE`；添加到 `integrations/express` 的文件仅存在于仓库中。
+
+<a id="prepared-not-published-dcp-aisdk-250"></a>
+
+## 已准备、未发布：`@dcp-ai/sdk` 2.5.0
+
+于 30/11/2026 准备，未发布；在每个包发布并核对之前，上面的版本仍是注册表中的版本。
+
+- **`@dcp-ai/sdk` 2.5.0：** 显式启用的、`mpa-v1` 配置文件下的多方授权（`evaluateMultiPartyAuthorization`，以及加载运营方策略集和构建记录的函数）；更早的版本只导出记录的类型（[变更日志](../../../CHANGELOG.md#unreleased)）。
+- **`@dcp-ai/sdk` 2.5.0，`canonicalizeV2`（修复）：** 数组中的空位写为 `null`。在 2.4.0 及更早版本中，对空位（`[1, , 3]`、`new Array(3)`、用 `delete` 删除的元素）在逗号之间什么都不写，输出不是 JSON（`[,]` 写成 `[]`）。对于从 JSON 读取的值，任何验证结果都不变。更早版本对含空位的值计算出的哈希，不再与内存中的该值匹配；它从未与该值的 JSON 匹配过。
+- `@dcp-ai/wasm` 2.2.0、`@dcp-ai/cli` 2.2.0 和除 `@dcp-ai/google-a2a` 之外的适配器没有新版本。新安装时，CLI 的 `^2.4.0` 范围和适配器的 `^2.2.0` 范围会解析到 `@dcp-ai/sdk` 2.5.0。
+- **`@dcp-ai/google-a2a` 2.1.1：** 只有 README 和源代码中的一条注释有变化：由于 [DCP-04 §3](../../../spec/DCP-04.md#3-handshake-protocol) 不认证各方，它们不再把 DCP-04 A2A 会话列为持有证明的方式。
+- **`@dcp-ai/create-langchain` 和 `@dcp-ai/create-openai` 2.0.2：** 它们生成的项目中的 `canonicalize` 与 `JSON.stringify` 一样，将数组中的空位或 `undefined` 写为 `null`，并省略值为 `undefined`、函数或符号的对象成员。2.0.1 在逗号之间什么都不写（输出 `[1,,3]`，不是 JSON；对 `[,]` 则输出 `[]`），并将这样的成员写为同样不是 JSON 的 `"a":undefined`，因此接收这样的值并解析它的一方算出的哈希与发送方的不同（[变更日志](../../../CHANGELOG.md#unreleased)）。
 
 <a id="related-releases"></a>
 

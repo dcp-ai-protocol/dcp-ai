@@ -5,7 +5,7 @@
 
 # @dcp-ai/sdk — DCP-AI v2.0 的 TypeScript SDK
 
-> 本文是[英文版](../../../../sdks/typescript/README.md)的参考译文，更新于 24/11/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
+> 本文是[英文版](../../../../sdks/typescript/README.md)的参考译文，更新于 30/11/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
 
 Digital Citizenship Protocol（DCP-AI）的官方 TypeScript SDK。使用后量子混合密码学（Ed25519 + ML-DSA-65）、复合签名、自适应安全等级、智能体间（A2A）通信、内置可观测性和面向生产的加固，创建、签署并验证 Citizenship Bundle。
 
@@ -25,15 +25,22 @@ Digital Citizenship Protocol（DCP-AI）的官方 TypeScript SDK。使用后量�
 
 传输格式、签名、配置文件、`dcp-jcs-v1` 和实验性显式启用的 `dcp-jcs-v2` API 均不变。参见[变更日志](../../../../CHANGELOG.md#unreleased)。2.3.0 的 tarball 中的 README 是其发布前准备的版本，写着“prepared, not published”；已发布的 tarball 无法更改。
 
-**`@dcp-ai/sdk` 2.4.0。** 下面的安装命令指定的是此版本；它在注册表中的可用情况见[已发布版本](../../../../docs/README.md#published-versions)。与 2.3.0 相比：
+**`@dcp-ai/sdk` 2.4.0。** 已于 09/11/2026 在 npm 上发布。与 2.3.0 相比：
 
 - **新增（显式启用）。** `admitDelegatedBundleV2`、`admitSignedBundleV2FromBytes`、`createMandateAcknowledgment` 和 `evaluateDelegationActivationV2`；默认流程不会调用它们（参见[ADMISSION.md](../../docs/ADMISSION.md#delegation-bytes-and-acknowledgments-opt-in)）。
 - **接受范围变化：Ed25519 P-ED-1。** V1 对象验证和默认的 V2 Ed25519 提供方还会拒绝非规范编码的公钥或 R，以及阶整除 8 的公钥或 R。请保持验证失败的证据原样；密钥符合 P-ED-1 时用同一密钥重新签名，轮换非规范公钥，替换小阶密钥。
 
 传输格式、签名、配置文件、`dcp-jcs-v1` 和实验性显式启用的 `dcp-jcs-v2` API 均不变。
 
+**`@dcp-ai/sdk` 2.5.0。** 下面的安装命令指定的是此版本；它在注册表中的可用情况见[已发布版本](../../../../docs/README.md#published-versions)。与 2.4.0 相比：
+
+- **新增（显式启用）：`mpa-v1` 配置文件下的多方授权。** `evaluateMultiPartyAuthorization`、`createMultiPartyPolicyStore`、`createMultiPartyRequest`、`createPartyAuthorization`、`buildMultiPartyAuthorization` 和 `checkMultiPartyAuthorizationStructure`；默认流程不会调用它们（参见[多方授权](#multi-party-authorization-the-mpa-v1-profile)）。更早的版本只导出记录的类型。
+- **修复：`canonicalizeV2` 将数组中的空位写为 `null`。** 在 2.4.0 及更早版本中，对空位（`[1, , 3]`、`new Array(3)`、用 `delete` 删除的元素）在逗号之间什么都不写，输出不是 JSON（`[,]` 写成 `[]`）。对于从 JSON 读取的值，任何验证结果都不变。更早版本对含空位的值计算出的哈希，不再与内存中的该值匹配；它从未与该值的 JSON 匹配过。
+
+传输格式、签名、现有的配置文件、`dcp-jcs-v1` 和实验性显式启用的 `dcp-jcs-v2` API 均不变。
+
 ```bash
-npm install @dcp-ai/sdk@^2.4.0
+npm install @dcp-ai/sdk@^2.5.0
 ```
 
 所有软件包版本见 [npm 发布清单](../../../../docs/NPM_RELEASES.md)。
@@ -409,7 +416,7 @@ const result = await evaluateMultiPartyAuthorization(record, registry, {
 - 策略集和信任集来自你的配置，绝不来自记录或请求。记录中写入的 `required_parties` 和角色不起决定作用。
 - 评估不保存状态：如果操作不是幂等的，请以原子方式消费 `request_id` 并执行。
 - `createMultiPartyRequest`、`createPartyAuthorization` 和 `buildMultiPartyAuthorization` 构建并签署记录；`checkMultiPartyAuthorizationStructure` 只检查其形式，不验证任何签名。
-- 在 `main` 的源代码中，未包含在任何已发布版本中。规范和代码：[`spec/profiles/multi-party`](../../../../spec/profiles/multi-party/README.md)。
+- 自 `@dcp-ai/sdk` 2.5.0 起。规范和代码：[`spec/profiles/multi-party`](../../../../spec/profiles/multi-party/README.md)。
 
 <a id="delegation-chains-dcp-09-35"></a>
 <a id="delegation-chains-dcp-09-35-unreleased"></a>

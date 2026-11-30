@@ -5,7 +5,7 @@
 
 # dcp-ai — SDK Python
 
-> Tradução informativa da [versão em inglês](../../../../sdks/python/README.md), atualizada em 18/11/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
+> Tradução informativa da [versão em inglês](../../../../sdks/python/README.md), atualizada em 30/11/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
 
 SDK oficial em Python para o Digital Citizenship Protocol (DCP v2.0). Modelos Pydantic v2, assinaturas híbridas pós-quânticas (Ed25519 + ML-DSA-65, além de SLH-DSA-192f), a primitiva KEM ML-KEM-768, assinaturas compostas com vinculação `pq_over_classical`, assinatura e verificação de bundles V1 e V2, observabilidade com OpenTelemetry, o comportamento do DCP-04 ao DCP-09 e uma CLI completa.
 
@@ -24,15 +24,22 @@ SDK oficial em Python para o Digital Citizenship Protocol (DCP v2.0). Modelos Py
 
 Não mudam o formato de transmissão, as assinaturas, os perfis, `dcp-jcs-v1` nem as APIs experimentais de adesão explícita `dcp-jcs-v2`. Veja o [changelog](../../../../CHANGELOG.md#unreleased). O README do wheel e do sdist da 2.10.2 é o que foi preparado antes da publicação deles e diz "prepared, not published"; arquivos publicados não podem mudar.
 
-**SDK Python 2.11.0.** Os comandos de instalação abaixo indicam esta versão; para a disponibilidade dela no registro, veja [Versões publicadas](../../../../docs/README.md#published-versions). Em comparação com a 2.10.2:
+**SDK Python 2.11.0.** Publicada no PyPI em 09/11/2026. Em comparação com a 2.10.2:
 
 - **Adicionado (adesão explícita).** `admit_delegated_bundle_v2`, `admit_signed_bundle_v2_from_bytes`, `create_mandate_acknowledgment` e `evaluate_delegation_activation_v2`; nenhum padrão as chama (veja [ADMISSION.md](../../docs/ADMISSION.md#delegation-bytes-and-acknowledgments-opt-in)).
 - **Mudança de aceitação: Ed25519 P-ED-1.** A verificação de objetos V1 e o provedor Ed25519 V2 padrão também rejeitam uma chave pública ou um R que não seja uma codificação canônica ou que seja de ordem divisora de 8. A build oficial do PyNaCl já rejeitava essas assinaturas. Mantenha a evidência que falha como está; assine de novo com a mesma chave quando ela cumprir P-ED-1, faça a rotação de uma chave pública não canônica e substitua uma chave de ordem pequena.
 
 Não mudam o formato de transmissão, as assinaturas, os perfis, `dcp-jcs-v1` nem as APIs experimentais de adesão explícita `dcp-jcs-v2`.
 
+**SDK Python 2.12.0.** Os comandos de instalação abaixo indicam esta versão; para a disponibilidade dela no registro, veja [Versões publicadas](../../../../docs/README.md#published-versions). Em comparação com a 2.11.0:
+
+- **Adicionado (adesão explícita): autorização multipartes sob o perfil `mpa-v1`.** `evaluate_multi_party_authorization`, `create_multi_party_policy_store`, `create_multi_party_request`, `create_party_authorization`, `build_multi_party_authorization` e `check_multi_party_authorization_structure`; nenhum padrão as chama (veja [spec/profiles/multi-party](../../spec/profiles/multi-party/README.md)).
+- **Obsoleto: `verify_multi_party_authorization`.** Mantém os parâmetros e o resultado e emite um `DeprecationWarning`: verifica a forma de um registro e não verifica nenhuma assinatura.
+
+Não mudam o formato de transmissão, as assinaturas, os perfis existentes, `dcp-jcs-v1` nem as APIs experimentais de adesão explícita `dcp-jcs-v2`.
+
 ```bash
-pip install "dcp-ai>=2.11.0,<3"
+pip install "dcp-ai>=2.12.0,<3"
 ```
 
 **Atualização da 2.9.0.** O FastAPI agora verifica as assinaturas V2 em vez de aceitar apenas a estrutura. A aceitação V1 no FastAPI e nos adaptadores LangChain/OpenAI segue a política do verificador. O V2 também rejeita codificações não canônicas de assinaturas e evidências inconsistentes ou vinculadas incorretamente que versões anteriores aceitavam. Preserve a evidência histórica e a versão que a verificou; não a assine novamente de forma silenciosa. Confiança, orçamentos de recursos e tratamento de desconexões continuam sendo escolhas explícitas do operador. Verificar ou admitir não autoriza uma ação.
@@ -50,14 +57,14 @@ pip install -e "dcp-ai/sdks/python"
 
 ### Extras opcionais
 
-Pelo registro (2.11.0 ou posterior); a partir de uma cópia do repositório valem os mesmos extras: `pip install -e "dcp-ai/sdks/python[fastapi]"`.
+Pelo registro (2.12.0 ou posterior); a partir de uma cópia do repositório valem os mesmos extras: `pip install -e "dcp-ai/sdks/python[fastapi]"`.
 
 ```bash
-pip install "dcp-ai[fastapi]>=2.11.0,<3"    # FastAPI middleware
-pip install "dcp-ai[langchain]>=2.11.0,<3"  # LangChain integration
-pip install "dcp-ai[openai]>=2.11.0,<3"     # OpenAI wrapper
-pip install "dcp-ai[crewai]>=2.11.0,<3"     # CrewAI multi-agent
-pip install "dcp-ai[otlp]>=2.11.0,<3"       # OpenTelemetry OTLP exporter
+pip install "dcp-ai[fastapi]>=2.12.0,<3"    # FastAPI middleware
+pip install "dcp-ai[langchain]>=2.12.0,<3"  # LangChain integration
+pip install "dcp-ai[openai]>=2.12.0,<3"     # OpenAI wrapper
+pip install "dcp-ai[crewai]>=2.12.0,<3"     # CrewAI multi-agent
+pip install "dcp-ai[otlp]>=2.12.0,<3"       # OpenTelemetry OTLP exporter
 ```
 
 <a id="features"></a>
@@ -73,7 +80,7 @@ pip install "dcp-ai[otlp]>=2.11.0,<3"       # OpenTelemetry OTLP exporter
 | JSON canônico v2 + separação de domínio | Sim |
 | Hash duplo (SHA-256 + SHA3-256) + raízes de Merkle | Sim |
 | Assinatura + verificação de bundles | V1: sim. V2 (`SignedBundleV2`): sim, `BundleBuilderV2` / `sign_bundle_v2` / `verify_signed_bundle_v2` |
-| Descoberta A2A do DCP-04 + handshake + sessão AES-256-GCM (via `cryptography`); cada mensagem é aceita uma única vez dentro da janela (§8.4) | Sim |
+| Descoberta A2A do DCP-04 + handshake + sessão AES-256-GCM (via `cryptography`); cada mensagem é aceita uma única vez dentro da janela (§8.4); não autentica a contraparte: o [DCP-04 §3](../../../../spec/DCP-04.md#3-handshake-protocol) está em revisão | Sim |
 | Ciclo de vida do agente do DCP-05 (comissionamento / vitalidade / descomissionamento) | Sim |
 | Sucessão digital do DCP-06 (testamento, transferência de memória, cerimônia) | Sim |
 | Resolução de disputas do DCP-07 + arbitragem + jurisprudência | Sim |
@@ -82,7 +89,7 @@ pip install "dcp-ai[otlp]>=2.11.0,<3"       # OpenTelemetry OTLP exporter
 | Utilitários de nonce de sessão, motor de níveis de segurança (`compute_security_tier(intent, policy_decision, mandate_chain_tier)`, spec §14.2), revogação de emergência | Sim |
 | Checkpoints PQ preguiçosos + `PQCheckpointManager` | Sim |
 | RPR ocultado, utilitários de avisos sobre algoritmos | Sim |
-| Autorização multipartes sob o perfil `mpa-v1` (`evaluate_multi_party_authorization`, spec/profiles/multi-party) | Em `main`, em nenhuma versão publicada. As versões publicadas têm apenas a verificação da estrutura (`verify_multi_party_authorization`), que não verifica nenhuma assinatura |
+| Autorização multipartes sob o perfil `mpa-v1` (`evaluate_multi_party_authorization`, spec/profiles/multi-party) | Sim (2.12.0). As versões anteriores têm apenas a verificação da estrutura (`verify_multi_party_authorization`), que não verifica nenhuma assinatura |
 | Códigos de erro canônicos (38 compartilhados por todos os SDKs) + `detect_wire_format` | Sim |
 | Exportador OpenTelemetry / OTLP (extra opcional `[otlp]`) | Sim |
 | Admissão: principais confiáveis e o perfil `strict-v1` | Sim (2.10.0) |

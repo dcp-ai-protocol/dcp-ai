@@ -23,32 +23,39 @@ Verification checks integrity and signatures; it does not establish principal tr
 
 In 2.13.0, telemetry reports `2.13.0`. The wire format, the signatures, the profiles, `dcp-jcs-v1` and the experimental opt-in `dcp-jcs-v2` APIs are unchanged. See the [changelog](../../CHANGELOG.md#unreleased). The README inside the 2.13.0 crate is the one prepared before its publication and reads "prepared, not published"; a published crate cannot change.
 
-**Rust SDK 2.14.0.** The installation commands below name this version; for its registry availability, see [Published versions](../../docs/README.md#published-versions). Compared with 2.13.0:
+**Rust SDK 2.14.0.** Published on crates.io on 09/11/2026. Compared with 2.13.0:
 
 - **Added (opt-in).** `admit_delegated_bundle_v2`, `admit_signed_bundle_v2_from_bytes`, `create_mandate_acknowledgment` and `evaluate_delegation_activation_v2` in `dcp_ai::v2`; no default calls them (see [ADMISSION.md](../../docs/ADMISSION.md#delegation-bytes-and-acknowledgments-opt-in)).
 - **Acceptance change: Ed25519 P-ED-1.** V1 object verification and the default V2 Ed25519 provider also reject a public key or R that is not a canonical encoding or is of order dividing 8. Keep failing evidence as it is; sign again with the same key when it meets P-ED-1, rotate a non-canonical public key and replace a key of small order.
 - **`wasm` feature.** The new raw export `wasm_canonicalize_v2_result` returns a tagged result, and the `{"error": …}` the exports return is escaped JSON.
 - **`otlp` feature.** It requires `anyhow` 1.0.103 or later and `tokio` 1.53.3 or later (RUSTSEC-2026-0190, RUSTSEC-2026-0386); the default and `wasm` builds select neither crate. A project whose own `Cargo.lock` enables `otlp` updates them with `cargo update -p anyhow -p tokio`. The minimum also leaves out the fixed tokio 1.51.x line (1.51.6 or later) when `otlp` is enabled; that does not make 1.51.6 vulnerable, Cargo just cannot allow both lines.
 
-Telemetry reports `2.14.0`. The wire format, the signatures, the profiles, `dcp-jcs-v1` and the experimental opt-in `dcp-jcs-v2` APIs are unchanged.
+In 2.14.0, telemetry reports `2.14.0`. The wire format, the signatures, the profiles, `dcp-jcs-v1` and the experimental opt-in `dcp-jcs-v2` APIs are unchanged.
+
+**Rust SDK 2.15.0.** The installation commands below name this version; for its registry availability, see [Published versions](../../docs/README.md#published-versions). Compared with 2.14.0:
+
+- **Added (opt-in): multi-party authorization under the `mpa-v1` profile.** `evaluate_multi_party_authorization`, `MultiPartyPolicyStore::from_json`, `create_multi_party_request`, `create_party_authorization`, `build_multi_party_authorization` and `check_multi_party_authorization_structure` in `dcp_ai::v2::multi_party_auth`; no default calls them (see [spec/profiles/multi-party](../../spec/profiles/multi-party/README.md)).
+- **Deprecated: `verify_multi_party_authorization`.** It keeps its parameters and its result and is marked `#[deprecated]`: it checks the shape of a record and verifies no signature.
+
+Telemetry reports `2.15.0`. The wire format, the signatures, the existing profiles, `dcp-jcs-v1` and the experimental opt-in `dcp-jcs-v2` APIs are unchanged.
 
 ```toml
 [dependencies]
-dcp-ai = "2.14.0"
+dcp-ai = "2.15.0"
 ```
 
 With OpenTelemetry/OTLP export:
 
 ```toml
 [dependencies]
-dcp-ai = { version = "2.14.0", features = ["otlp"] }
+dcp-ai = { version = "2.15.0", features = ["otlp"] }
 ```
 
 For WebAssembly support:
 
 ```toml
 [dependencies]
-dcp-ai = { version = "2.14.0", features = ["wasm"] }
+dcp-ai = { version = "2.15.0", features = ["wasm"] }
 ```
 
 ## Features
@@ -66,12 +73,12 @@ dcp-ai = { version = "2.14.0", features = ["wasm"] }
 | DCP-07 dispute resolution + arbitration + jurisprudence | Yes |
 | DCP-08 rights + obligations + compliance | Yes |
 | DCP-09 delegation + verifiable delegation chains (`create_sub_mandate`, `verify_mandate_chain`, §3.5) + awareness threshold + principal mirror | Yes |
-| DCP-04 A2A discovery + handshake + session id derivation | Yes |
+| DCP-04 A2A discovery + handshake + session id derivation; does not authenticate the counterparty: [DCP-04 §3](../../spec/DCP-04.md#3-handshake-protocol) is under revision | Yes |
 | DCP-04 A2A AES-256-GCM session encryption | _Deferred to a follow-up release_ |
 | Session nonce helpers, security tier engine (`compute_security_tier(&intent, Some(&policy_decision))`, spec §14.2; `compute_security_tier_with_floor` adds a delegation chain's tier), emergency revocation | Yes |
 | Lazy PQ checkpoints + `PQCheckpointManager` | Yes |
 | Blinded RPR, algorithm advisory helpers | Yes |
-| Multi-party authorization under the `mpa-v1` profile (`evaluate_multi_party_authorization`, spec/profiles/multi-party) | On `main`, not in a published version. Published versions have only the structure check (`verify_multi_party_authorization`), which verifies no signature |
+| Multi-party authorization under the `mpa-v1` profile (`evaluate_multi_party_authorization`, spec/profiles/multi-party) | Yes (2.15.0). Earlier versions have only the structure check (`verify_multi_party_authorization`), which verifies no signature |
 | Canonical error codes (38 shared across all SDKs) + `detect_wire_format` | Yes |
 | OpenTelemetry / OTLP exporter (optional `otlp` feature) | Yes |
 | Admission: trusted principals and the `strict-v1` profile | Yes |

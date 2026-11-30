@@ -4,7 +4,7 @@
 
 # Contribuir a DCP-AI
 
-> Traducción informativa de [la versión en inglés](../../CONTRIBUTING.md), actualizada el 26/10/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
+> Traducción informativa de [la versión en inglés](../../CONTRIBUTING.md), actualizada el 30/11/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
 
 Gracias por tu interés en contribuir al Digital Citizenship Protocol para agentes de IA. Esta guía te ayudará a empezar.
 
@@ -18,7 +18,7 @@ Gracias por tu interés en contribuir al Digital Citizenship Protocol para agent
 
 - **Node.js** >= 20 (el protocolo central y el SDK de TypeScript; la CI usa 20 y 22)
 - **Python** >= 3.10 (el SDK de Python; la CI usa 3.12)
-- **Go** >= 1.25 (necesario para el SDK de Go)
+- **Go** >= 1.26 (necesario para el SDK de Go)
 - **Rust** (toolchain estable, necesario para el SDK de Rust)
 - **Git**
 

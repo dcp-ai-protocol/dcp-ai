@@ -4,7 +4,7 @@
 
 # DCP-AI クイックスタートガイド
 
-> [英語版](../../../docs/QUICKSTART.md)の参考訳です（24/11/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
+> [英語版](../../../docs/QUICKSTART.md)の参考訳です（30/11/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
 
 このガイドでは、SDK で DCP の証拠を作成・検証する方法と、どのツールがデモかを説明します。
 
@@ -35,7 +35,7 @@
 
 - **Node.js** 18 以上 — TypeScript SDK、CLI、WASM パッケージ、`@dcp-ai/*` の統合に必要です。[QUICKSTART_LANGCHAIN.md](../../../docs/QUICKSTART_LANGCHAIN.md) の現行の LangChain.js（v1）には Node.js 22 以上が必要です
 - **Python** 3.10 以上 — Python SDK に必要です。[QUICKSTART_AGNO.md](../../../docs/QUICKSTART_AGNO.md) の別パッケージ `agno-dcp` には 3.11 以上が必要です
-- **Go** 1.25 以上 — Go SDK に必要です
+- **Go** 1.26 以上 — v2.15.0 以降の Go SDK と `main` のソースに必要です（v2.14.0 とそれ以前のリリースは 1.25 以上）
 - **Rust** 安定版 — Rust のクレートに必要です
 
 必要なのは、実際に使う言語だけです。すべての SDK は同じ V2 のワイヤーフォーマットを実装しています。[共有ベクター](../../../tests/interop/v2/)と[相互運用マトリクス](../../../tools/interop-matrix/README.md)が SDK 間の署名と検証をテストしており、各 SDK の README に残っている不足点が載っています。

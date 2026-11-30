@@ -10,7 +10,7 @@ Verification checks integrity and signatures; it does not establish principal tr
 
 ## Installation
 
-**Requires:** Go 1.26+ for the source on `main` and for the next release. The published v2.14.0 and earlier releases need Go 1.25+.
+**Requires:** Go 1.26+ from v2.15.0, and for the source on `main`. v2.14.0 and earlier releases need Go 1.25+.
 
 **Go SDK.** Since v2.11.0 this SDK includes the verifier fixes, principal trust and `strict-v1`, delegation chains, the A2A receive window and the experimental opt-in `dcp-jcs-v2` APIs. The v2.11.0 module tag is `sdks/go/v2.11.0`; the import path keeps `/v2`. Changes remain recorded in the [changelog](../../CHANGELOG.md#unreleased).
 
@@ -25,16 +25,24 @@ Verification checks integrity and signatures; it does not establish principal tr
 
 In v2.13.0, `SDKVersion` is `2.13.0`. The wire format, the signatures, the profiles, `dcp-jcs-v1` and the experimental opt-in `dcp-jcs-v2` APIs are unchanged. See the [changelog](../../CHANGELOG.md#unreleased). The README inside the v2.13.0 module is the one prepared before its publication and reads "prepared, not published"; a published module cannot change.
 
-**Go SDK v2.14.0.** The installation commands below name this version; for its registry availability, see [Published versions](../../docs/README.md#published-versions). Compared with v2.13.0:
+**Go SDK v2.14.0.** Published on 09/11/2026 through the `sdks/go/v2.14.0` tag. Compared with v2.13.0:
 
 - **Added (opt-in).** `v2.AdmitDelegatedBundleV2`, `v2.AdmitSignedBundleV2FromBytes`, `v2.CreateMandateAcknowledgment` and `v2.EvaluateDelegationActivationV2`; no default calls them (see [ADMISSION.md](../../docs/ADMISSION.md#delegation-bytes-and-acknowledgments-opt-in)).
 - **Acceptance change: Ed25519 P-ED-1.** V1 object verification and the default V2 Ed25519 provider also reject a public key or R that is not a canonical encoding or is of order dividing 8. Keep failing evidence as it is; sign again with the same key when it meets P-ED-1, rotate a non-canonical public key and replace a key of small order.
 - **SLH-DSA-192f.** The provider reads secret and public keys without a panic; an input of the wrong size gives an error or a rejection.
 
-`SDKVersion` is `2.14.0`. The wire format, the signatures, the profiles, `dcp-jcs-v1` and the experimental opt-in `dcp-jcs-v2` APIs are unchanged.
+In v2.14.0, `SDKVersion` is `2.14.0`. The wire format, the signatures, the profiles, `dcp-jcs-v1` and the experimental opt-in `dcp-jcs-v2` APIs are unchanged.
+
+**Go SDK v2.15.0.** The installation commands below name this version; for its registry availability, see [Published versions](../../docs/README.md#published-versions). Compared with v2.14.0:
+
+- **Requires Go 1.26 or later.** `go.mod` declares `go 1.26.0` and OpenTelemetry Go v1.47.0 for `otel`, `otel/metric`, `otel/sdk`, `otel/sdk/metric` and `otel/trace` (the OTLP HTTP exporters stay at v1.46.0).
+- **Added (opt-in): multi-party authorization under the `mpa-v1` profile.** `v2.EvaluateMultiPartyAuthorization`, `v2.NewMultiPartyPolicyStore`, `v2.NewMultiPartyRequest`, `v2.CreatePartyAuthorization`, `v2.BuildMultiPartyAuthorization` and `v2.CheckMultiPartyAuthorizationStructure`; no default calls them (see [spec/profiles/multi-party](../../spec/profiles/multi-party/README.md)).
+- **Deprecated: `v2.VerifyMultiPartyAuthorization`.** It keeps its parameters and its result: it checks the shape of a record and verifies no signature.
+
+`SDKVersion` is `2.15.0`. The wire format, the signatures, the existing profiles, `dcp-jcs-v1` and the experimental opt-in `dcp-jcs-v2` APIs are unchanged.
 
 ```bash
-go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.14.0
+go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.15.0
 ```
 
 Upgrading from v2.10.0 makes verification stricter: malformed or inconsistent evidence previously accepted may now be rejected. Invalid V1 public-key lengths return an error instead of panicking. Preserve historical evidence. `dcp-jcs-v1` remains the normative default; candidate APIs stay experimental and opt-in. Admission still requires operator trust configuration and does not authorize actions.
@@ -62,7 +70,7 @@ go mod edit -replace github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2=/path/to/dcp-a
 | Security tier computation | — | Yes |
 | Proof of possession | — | Yes |
 | Key rotation | — | Yes |
-| DCP-04 A2A discovery + handshake + AES-256-GCM session (stdlib; safe for concurrent use, each message accepted once within the window) | — | Yes |
+| DCP-04 A2A discovery + handshake + AES-256-GCM session (stdlib; safe for concurrent use, each message accepted once within the window); does not authenticate the counterparty: [DCP-04 §3](../../spec/DCP-04.md#3-handshake-protocol) is under revision | — | Yes |
 | DCP-05 agent lifecycle (commissioning / vitality / decommissioning) | — | Yes |
 | DCP-06 digital succession (testament, memory transfer, ceremony) | — | Yes |
 | DCP-07 dispute resolution + arbitration + jurisprudence | — | Yes |
@@ -71,7 +79,7 @@ go mod edit -replace github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2=/path/to/dcp-a
 | Session nonce helpers, emergency revocation | — | Yes |
 | Lazy PQ checkpoints + `PQCheckpointManager` | — | Yes |
 | Blinded RPR, algorithm advisory helpers | — | Yes |
-| Multi-party authorization under the `mpa-v1` profile (`EvaluateMultiPartyAuthorization`, spec/profiles/multi-party) | — | On `main`, not in a published version. Published versions have only the structure check (`VerifyMultiPartyAuthorization`), which verifies no signature |
+| Multi-party authorization under the `mpa-v1` profile (`EvaluateMultiPartyAuthorization`, spec/profiles/multi-party) | — | Yes (v2.15.0). Earlier versions have only the structure check (`VerifyMultiPartyAuthorization`), which verifies no signature |
 | Canonical error codes (38 shared across all SDKs) + `DetectWireFormat` | — | Yes |
 | OpenTelemetry / OTLP exporter (build tag `otlp`) | — | Yes |
 | Canonicalization candidate `dcp-jcs-v2` (ingress, router, bytes verifier, producers) | — | Experimental and opt-in; not normative |

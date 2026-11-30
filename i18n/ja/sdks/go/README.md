@@ -6,7 +6,7 @@
 
 **Go の公開 (26/10/2026).** Go SDK `v2.11.0` はモジュールタグ `sdks/go/v2.11.0` から利用でき、検証器の修正、受け入れ、実験的なオプトイン API を含みます。Rust の公開は別です。参照： [Go v2.11.0](../../../../docs/GO_RELEASE.md).
 
-> [英語版 README](../../../../sdks/go/README.md)の参考訳です。更新日：18/11/2026。検証済みの例を維持するため、識別子とコードブロック（コメントを含む）は原文のままにしています。
+> [英語版 README](../../../../sdks/go/README.md)の参考訳です。更新日：30/11/2026。検証済みの例を維持するため、識別子とコードブロック（コメントを含む）は原文のままにしています。
 
 Digital Citizenship Protocol（DCP）v1.0 および v2.0 向けの公式 Go SDK。Ed25519、ML-DSA-65、SLH-DSA-192f、ML-KEM-768、複合署名、二重ハッシュチェーン、バンドル検証をサポートします。
 
@@ -16,7 +16,7 @@ Digital Citizenship Protocol（DCP）v1.0 および v2.0 向けの公式 Go SDK�
 
 ## インストール
 
-**要件：** `main` のソースと次のリリースには Go 1.26+ が必要です。公開済みの v2.14.0 とそれ以前のリリースには Go 1.25+ が必要です。
+**要件：** v2.15.0 以降と `main` のソースには Go 1.26+ が必要です。v2.14.0 とそれ以前のリリースには Go 1.25+ が必要です。
 
 **Go SDK。** v2.11.0 以降、検証器の修正、責任主体への信頼と `strict-v1`、委任チェーン、A2A 受信ウィンドウ、実験的なオプトイン `dcp-jcs-v2` API を含みます。v2.11.0 のモジュールのタグは `sdks/go/v2.11.0`、インポートパスは引き続き `/v2` です。変更は[変更履歴](../../../../CHANGELOG.md#unreleased)に残しています。
 
@@ -31,16 +31,24 @@ Digital Citizenship Protocol（DCP）v1.0 および v2.0 向けの公式 Go SDK�
 
 v2.13.0 では `SDKVersion` は `2.13.0` です。ワイヤーフォーマット、署名、プロファイル、`dcp-jcs-v1`、実験的なオプトイン `dcp-jcs-v2` API は変わりません。[変更履歴](../../../../CHANGELOG.md#unreleased)を参照してください。v2.13.0 のモジュールに含まれる README は、その公開前に準備したもので、「prepared, not published」と記載しています。公開済みのモジュールは変更できません。
 
-**Go SDK v2.14.0。** 以下のインストールコマンドはこのバージョンを指定しています。レジストリでの提供状況は[公開済みバージョン](../../../../docs/README.md#published-versions)を参照してください。v2.13.0 との違い：
+**Go SDK v2.14.0。** 09/11/2026 に `sdks/go/v2.14.0` タグで公開されました。v2.13.0 との違い：
 
 - **追加（オプトイン）。** `v2.AdmitDelegatedBundleV2`、`v2.AdmitSignedBundleV2FromBytes`、`v2.CreateMandateAcknowledgment`、`v2.EvaluateDelegationActivationV2`。デフォルトの処理からは呼び出されません（[ADMISSION.md](../../docs/ADMISSION.md#delegation-bytes-and-acknowledgments-opt-in)を参照）。
 - **受理の変更：Ed25519 P-ED-1。** V1 オブジェクトの検証とデフォルトの V2 Ed25519 プロバイダーは、正準なエンコーディングでない公開鍵や R、または位数が 8 を割り切る点である公開鍵や R も拒否します。失敗する証拠はそのまま保管してください。鍵が P-ED-1 を満たす場合は同じ鍵で署名し直し、正準でない公開鍵はローテーションし、小さい位数の鍵は置き換えてください。
 - **SLH-DSA-192f。** プロバイダーは秘密鍵と公開鍵をパニックなしで読み込みます。サイズの誤った入力はエラーか拒否になります。
 
-`SDKVersion` は `2.14.0` です。ワイヤーフォーマット、署名、プロファイル、`dcp-jcs-v1`、実験的なオプトイン `dcp-jcs-v2` API は変わりません。
+v2.14.0 では `SDKVersion` は `2.14.0` です。ワイヤーフォーマット、署名、プロファイル、`dcp-jcs-v1`、実験的なオプトイン `dcp-jcs-v2` API は変わりません。
+
+**Go SDK v2.15.0。** 以下のインストールコマンドはこのバージョンを指定しています。レジストリでの提供状況は[公開済みバージョン](../../../../docs/README.md#published-versions)を参照してください。v2.14.0 との違い：
+
+- **Go 1.26 以降が必要です。** `go.mod` は `go 1.26.0` と、v1.47.0 の OpenTelemetry Go（`otel`、`otel/metric`、`otel/sdk`、`otel/sdk/metric`、`otel/trace`。OTLP HTTP エクスポーターは v1.46.0 のまま）を宣言しています。
+- **追加（オプトイン）：`mpa-v1` のプロファイルによる複数当事者の認可。** `v2.EvaluateMultiPartyAuthorization`、`v2.NewMultiPartyPolicyStore`、`v2.NewMultiPartyRequest`、`v2.CreatePartyAuthorization`、`v2.BuildMultiPartyAuthorization`、`v2.CheckMultiPartyAuthorizationStructure`。デフォルトの処理からは呼び出されません（[spec/profiles/multi-party](../../spec/profiles/multi-party/README.md)を参照）。
+- **非推奨：`v2.VerifyMultiPartyAuthorization`。** パラメーターと結果はそのままです。レコードの形を確認するだけで、署名を 1 つも検証しません。
+
+`SDKVersion` は `2.15.0` です。ワイヤーフォーマット、署名、既存のプロファイル、`dcp-jcs-v1`、実験的なオプトイン `dcp-jcs-v2` API は変わりません。
 
 ```bash
-go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.14.0
+go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.15.0
 ```
 
 v2.10.0 から更新すると検証が厳密になり、以前受け入れられた不正形式や不整合の証拠が拒否される場合があります。V1 公開鍵の長さが不正な場合は panic せずエラーを返します。過去の証拠は保存してください。`dcp-jcs-v1` は規範的な既定値のままで、候補 API は実験的かつオプトインです。受け入れにはオペレーターの信頼設定が必要であり、行為を認可しません。
@@ -70,7 +78,7 @@ go mod edit -replace github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2=/path/to/dcp-a
 | セキュリティ階層の算出 | — | 対応 |
 | 所有証明 | — | 対応 |
 | 鍵のローテーション | — | 対応 |
-| DCP-04 A2A 探索、ハンドシェイク、AES-256-GCM セッション（標準ライブラリ。並行利用が安全で、ウィンドウ内の各メッセージは1回だけ受け入れる） | — | 対応 |
+| DCP-04 A2A 探索、ハンドシェイク、AES-256-GCM セッション（標準ライブラリ。並行利用が安全で、ウィンドウ内の各メッセージは1回だけ受け入れる）。相手方を認証しません（[DCP-04 §3](../../../../spec/DCP-04.md#3-handshake-protocol) は改訂中） | — | 対応 |
 | DCP-05 エージェントのライフサイクル（稼働開始 / 活力 / 稼働終了） | — | 対応 |
 | DCP-06 デジタル継承（遺言、記憶移転、セレモニー） | — | 対応 |
 | DCP-07 紛争解決、仲裁、判例 | — | 対応 |
@@ -79,7 +87,7 @@ go mod edit -replace github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2=/path/to/dcp-a
 | セッション nonce の補助関数、緊急失効 | — | 対応 |
 | 遅延 PQ チェックポイントと `PQCheckpointManager` | — | 対応 |
 | ブラインド化 RPR、アルゴリズム勧告の補助関数 | — | 対応 |
-| `mpa-v1` のプロファイルによる複数当事者の認可（`EvaluateMultiPartyAuthorization`、spec/profiles/multi-party） | — | `main` にあり、公開済みのバージョンにはありません。公開済みのバージョンにあるのは構造の確認（`VerifyMultiPartyAuthorization`）だけで、署名は 1 つも検証しません |
+| `mpa-v1` のプロファイルによる複数当事者の認可（`EvaluateMultiPartyAuthorization`、spec/profiles/multi-party） | — | 対応（v2.15.0）。それより前のバージョンにあるのは構造の確認（`VerifyMultiPartyAuthorization`）だけで、署名は 1 つも検証しません |
 | 共通のエラーコード（全 SDK で共有する 38 個）と `DetectWireFormat` | — | 対応 |
 | OpenTelemetry / OTLP エクスポーター（ビルドタグ `otlp`） | — | 対応 |
 | 正規化候補 `dcp-jcs-v2`（入力処理、ルーター、バイト列検証器、生成器） | — | 実験的かつ明示的な選択が必要。規範ではない |

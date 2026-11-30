@@ -1,6 +1,6 @@
 # DCP-AI API Reference
 
-Reference for the `@dcp-ai/sdk` TypeScript SDK as it is on `main` (package version 2.4.0, protocol DCP v2.0).
+Reference for the `@dcp-ai/sdk` TypeScript SDK as it is on `main` (package version 2.5.0, protocol DCP v2.0).
 
 > **npm versions (09/11/2026).** This TypeScript reference applies to published `@dcp-ai/sdk` 2.4.0, including principal trust, `strict-v1` and the experimental opt-in candidate APIs. See [published npm packages](NPM_RELEASES.md) and the SDK [installation instructions](../sdks/typescript/README.md#installation). `dcp-jcs-v1` remains the normative default.
 

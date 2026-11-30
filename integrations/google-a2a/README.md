@@ -7,12 +7,14 @@ It also maps A2A tasks onto DCP intents and audit entries.
 
 ## Installation
 
-**Published on npm (26/10/2026).** `@dcp-ai/google-a2a` 2.1.0 is `latest` and depends on `@dcp-ai/sdk` `^2.2.0`. The features described below are available from npm.
+**`@dcp-ai/google-a2a` 2.1.0.** Published on npm on 26/10/2026; it depends on `@dcp-ai/sdk` `^2.2.0`, and the features described below are available from npm.
+
+**`@dcp-ai/google-a2a` 2.1.1.** The installation command below names this version; for its registry availability, see the [npm release inventory](../../docs/NPM_RELEASES.md). Compared with 2.1.0, only this README and a comment in `src/passport.ts`, which the type declarations of the package carry, change: they no longer offer a DCP-04 A2A session as proof of possession, because [DCP-04 §3](../../spec/DCP-04.md#3-handshake-protocol) does not authenticate the parties. Its JavaScript and its dependencies do not change.
 
 `verifyAgentCardPassport` uses composite-signature helpers, not the full `verifySignedBundleV2` verifier; it does not establish principal trust or admission.
 
 ```bash
-npm install @dcp-ai/google-a2a@^2.1.0
+npm install @dcp-ai/google-a2a@^2.1.1
 ```
 
 See the [npm release inventory](../../docs/NPM_RELEASES.md) for all package versions.

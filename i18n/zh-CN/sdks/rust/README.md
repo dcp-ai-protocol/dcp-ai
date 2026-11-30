@@ -4,7 +4,7 @@
 
 **Rust 发布 (26/10/2026).** Rust `dcp-ai` 2.11.0 已在 crates.io 发布，包含验证器修复、准入和实验性显式启用 API。`dcp-jcs-v1` 仍是规范性默认配置。见 [Rust 2.11.0](../../../../docs/RUST_RELEASE.md).
 
-> 本文是[英文 README](../../../../sdks/rust/README.md)的参考译文，更新于 18/11/2026。为保留经过验证的示例，标识符和代码块（包括注释）均保持原文。
+> 本文是[英文 README](../../../../sdks/rust/README.md)的参考译文，更新于 30/11/2026。为保留经过验证的示例，标识符和代码块（包括注释）均保持原文。
 
 Digital Citizenship Protocol（DCP v2.0）的官方 Rust SDK。提供基于 Serde 的类型、混合后量子密码学（Ed25519 + ML-DSA-65 + SLH-DSA-192f + ML-KEM-768）、使用 `pq_over_classical` 绑定的复合签名、双哈希链、OpenTelemetry 可观测性、DCP-04..09 行为以及可选的 WebAssembly 支持。
 
@@ -27,32 +27,39 @@ Digital Citizenship Protocol（DCP v2.0）的官方 Rust SDK。提供基于 Serd
 
 在 2.13.0 中，遥测报告 `2.13.0`。传输格式、签名、配置文件、`dcp-jcs-v1` 和实验性显式启用的 `dcp-jcs-v2` API 均不变。参见[变更日志](../../../../CHANGELOG.md#unreleased)。2.13.0 的 crate 中的 README 是其发布前准备的版本，写着“prepared, not published”；已发布的 crate 无法更改。
 
-**Rust SDK 2.14.0。** 下面的安装命令指定的是此版本；它在注册表中的可用情况见[已发布版本](../../../../docs/README.md#published-versions)。与 2.13.0 相比：
+**Rust SDK 2.14.0。** 已于 09/11/2026 在 crates.io 上发布。与 2.13.0 相比：
 
 - **新增（显式启用）。** `admit_delegated_bundle_v2`、`admit_signed_bundle_v2_from_bytes`、`create_mandate_acknowledgment` 和 `evaluate_delegation_activation_v2` (`dcp_ai::v2`)；默认流程不会调用它们（参见[ADMISSION.md](../../docs/ADMISSION.md#delegation-bytes-and-acknowledgments-opt-in)）。
 - **接受范围变化：Ed25519 P-ED-1。** V1 对象验证和默认的 V2 Ed25519 提供方还会拒绝非规范编码的公钥或 R，以及阶整除 8 的公钥或 R。请保持验证失败的证据原样；密钥符合 P-ED-1 时用同一密钥重新签名，轮换非规范公钥，替换小阶密钥。
 - **`wasm` 特性。** 新的原始导出 `wasm_canonicalize_v2_result` 返回带标签的结果，各导出返回的 `{"error": …}` 是经过转义的 JSON。
 - **`otlp` 特性。** 它要求 `anyhow` 1.0.103 或更高版本以及 `tokio` 1.53.3 或更高版本（RUSTSEC-2026-0190、RUSTSEC-2026-0386）；默认构建和 `wasm` 构建都不会选择这两个 crate。自身的 `Cargo.lock` 启用了 `otlp` 的项目用 `cargo update -p anyhow -p tokio` 更新它们。启用 `otlp` 时，该最低版本也会排除已修复的 tokio 1.51.x 分支（1.51.6 或更高版本）；这并不意味着 1.51.6 存在漏洞，只是 Cargo 无法同时允许两个分支。
 
-遥测报告 `2.14.0`。传输格式、签名、配置文件、`dcp-jcs-v1` 和实验性显式启用的 `dcp-jcs-v2` API 均不变。
+在 2.14.0 中，遥测报告 `2.14.0`。传输格式、签名、配置文件、`dcp-jcs-v1` 和实验性显式启用的 `dcp-jcs-v2` API 均不变。
+
+**Rust SDK 2.15.0。** 下面的安装命令指定的是此版本；它在注册表中的可用情况见[已发布版本](../../../../docs/README.md#published-versions)。与 2.14.0 相比：
+
+- **新增（显式启用）：`mpa-v1` 配置文件下的多方授权。** `evaluate_multi_party_authorization`、`MultiPartyPolicyStore::from_json`、`create_multi_party_request`、`create_party_authorization`、`build_multi_party_authorization` 和 `check_multi_party_authorization_structure`（`dcp_ai::v2::multi_party_auth`）；默认流程不会调用它们（参见[spec/profiles/multi-party](../../spec/profiles/multi-party/README.md)）。
+- **已弃用：`verify_multi_party_authorization`。** 参数和结果不变，并标有 `#[deprecated]`：它只检查记录的形式，不验证任何签名。
+
+遥测报告 `2.15.0`。传输格式、签名、现有的配置文件、`dcp-jcs-v1` 和实验性显式启用的 `dcp-jcs-v2` API 均不变。
 
 ```toml
 [dependencies]
-dcp-ai = "2.14.0"
+dcp-ai = "2.15.0"
 ```
 
 启用 OpenTelemetry/OTLP 导出：
 
 ```toml
 [dependencies]
-dcp-ai = { version = "2.14.0", features = ["otlp"] }
+dcp-ai = { version = "2.15.0", features = ["otlp"] }
 ```
 
 启用 WebAssembly 支持：
 
 ```toml
 [dependencies]
-dcp-ai = { version = "2.14.0", features = ["wasm"] }
+dcp-ai = { version = "2.15.0", features = ["wasm"] }
 ```
 
 <a id="features"></a>
@@ -72,12 +79,12 @@ dcp-ai = { version = "2.14.0", features = ["wasm"] }
 | DCP-07 争议解决、仲裁与判例 | 支持 |
 | DCP-08 权利、义务与合规 | 支持 |
 | DCP-09 委托与可验证委托链（`create_sub_mandate`、`verify_mandate_chain`、§3.5）、认知阈值与责任主体镜像 | 支持 |
-| DCP-04 A2A 发现、握手与会话 ID 派生 | 支持 |
+| DCP-04 A2A 发现、握手与会话 ID 派生；不认证对方：[DCP-04 §3](../../../../spec/DCP-04.md#3-handshake-protocol) 正在修订 | 支持 |
 | DCP-04 A2A AES-256-GCM 会话加密 | _推迟到后续版本_ |
 | 会话 nonce 辅助函数、安全等级引擎（`compute_security_tier(&intent, Some(&policy_decision))`，规范 §14.2；`compute_security_tier_with_floor` 纳入委托链的等级）、紧急撤销 | 支持 |
 | 延迟 PQ 检查点与 `PQCheckpointManager` | 支持 |
 | 盲化 RPR、算法通告辅助函数 | 支持 |
-| `mpa-v1` 配置文件下的多方授权（`evaluate_multi_party_authorization`，spec/profiles/multi-party） | 在 `main` 上，未包含在任何已发布版本中。已发布版本只有结构检查（`verify_multi_party_authorization`），它不验证任何签名 |
+| `mpa-v1` 配置文件下的多方授权（`evaluate_multi_party_authorization`，spec/profiles/multi-party） | 支持（2.15.0）。更早的版本只有结构检查（`verify_multi_party_authorization`），它不验证任何签名 |
 | 通用错误码（所有 SDK 共享 38 个）与 `detect_wire_format` | 支持 |
 | OpenTelemetry / OTLP 导出器（可选 `otlp` 功能） | 支持 |
 | 准入：可信责任主体与 `strict-v1` 配置 | 支持 |
