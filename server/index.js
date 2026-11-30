@@ -1129,7 +1129,7 @@ const server = http.createServer(async (req, res) => {
 
     const rotation = await verifyKeyRotation(
       v2Registry,
-      { old_kid, new_kid: new_key.kid, timestamp, proof_of_possession, authorization_sig },
+      { old_kid, new_kid: new_key.kid, new_key, timestamp, proof_of_possession, authorization_sig },
       oldEntry.key.public_key_b64,
       new_key.public_key_b64,
     ).catch(() => ({ valid: false }));

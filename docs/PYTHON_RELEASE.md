@@ -63,6 +63,7 @@ The wire format, the signatures, the profiles, `dcp-jcs-v1` as the normative def
 Prepared on 30/11/2026 and not published; the installation commands above stay on 2.11.0 until 2.12.0 is published and checked.
 
 - **Added (opt-in).** Multi-party authorization under the `mpa-v1` profile: `evaluate_multi_party_authorization`, `create_multi_party_policy_store`, `create_multi_party_request`, `create_party_authorization`, `build_multi_party_authorization` and `check_multi_party_authorization_structure` ([changelog](../CHANGELOG.md#unreleased)).
+- **Fix and acceptance change: key rotation records.** `verify_key_rotation` takes each key only when it is canonical base64 and its signed kid is derived from it, and the record's `new_key` only when it is the key verified. In 2.11.0 and earlier, a record whose `new_key` had been replaced by another key, with a proof of possession signed by that key, verified. A record whose kids are not derived from its keys, or whose `new_key` is missing or is not the key verified, is no longer valid; records built by `create_key_rotation` with the keys' derived kids are not affected.
 - **Deprecated.** `verify_multi_party_authorization` keeps its parameters and its result and emits a `DeprecationWarning`: it checks the shape of a record and verifies no signature.
 - The wire format, the signatures, the existing profiles and `dcp-jcs-v1` are unchanged.
 

@@ -81,6 +81,7 @@ La 2.11.0 se publicó en PyPI el 09/11/2026 mediante el workflow de publicación
 Preparada el 30/11/2026 y no publicada; los comandos de instalación de arriba siguen en la 2.11.0 hasta que la 2.12.0 se publique y se compruebe.
 
 - **Añadido (activación explícita).** Autorización multiparte bajo el perfil `mpa-v1`: `evaluate_multi_party_authorization`, `create_multi_party_policy_store`, `create_multi_party_request`, `create_party_authorization`, `build_multi_party_authorization` y `check_multi_party_authorization_structure` ([registro de cambios](../../../CHANGELOG.md#unreleased)).
+- **Corrección y cambio de aceptación: registros de rotación de claves.** `verify_key_rotation` solo toma cada clave si está en base64 canónico y el kid firmado se deriva de ella, y el `new_key` del registro solo si es la clave verificada. En la 2.11.0 y anteriores, un registro cuyo `new_key` se hubiera sustituido por otra clave, con una prueba de posesión firmada por esa clave, se verificaba. Un registro cuyos kid no se derivan de sus claves, o cuyo `new_key` falta o no es la clave verificada, deja de ser válido; los registros creados con `create_key_rotation` con los kid derivados de las claves no cambian.
 - **Obsoleto.** `verify_multi_party_authorization` conserva sus parámetros y su resultado y emite un `DeprecationWarning`: comprueba la forma de un registro y no verifica ninguna firma.
 - No cambian el formato de transmisión, las firmas, los perfiles existentes ni `dcp-jcs-v1`.
 

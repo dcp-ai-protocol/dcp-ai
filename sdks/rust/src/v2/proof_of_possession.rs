@@ -3,7 +3,8 @@ use base64::engine::general_purpose::STANDARD as BASE64;
 use serde::{Deserialize, Serialize};
 
 use crate::v2::composite_sig::SignatureEntry;
-use crate::v2::crypto_provider::{CryptoError, CryptoProvider};
+use crate::v2::crypto_provider::{derive_kid, CryptoError, CryptoProvider};
+use crate::v2::verify_bundle::canonical_b64;
 use crate::v2::domain_separation::{
     domain_separated_message, CTX_KEY_ROTATION, CTX_PROOF_OF_POSSESSION,
 };
@@ -85,6 +86,8 @@ struct RotationPayload {
 }
 
 /// Create a key rotation record with proof-of-possession.
+///
+/// Fails if `new_alg` is not `new_provider`'s algorithm: that record would never verify.
 pub fn create_key_rotation(
     old_provider: &dyn CryptoProvider,
     new_provider: &dyn CryptoProvider,
@@ -97,6 +100,14 @@ pub fn create_key_rotation(
     timestamp: &str,
     expires_at: Option<&str>,
 ) -> Result<KeyRotationRecord, CryptoError> {
+    // new_key.alg must be the algorithm of the proof of possession, or the record never verifies.
+    if new_alg != new_provider.alg() {
+        return Err(CryptoError::SignatureError(format!(
+            "new_alg {} is not the new provider's algorithm {}",
+            new_alg,
+            new_provider.alg()
+        )));
+    }
     let payload = RotationPayload {
         old_kid: old_kid.to_string(),
         new_kid: new_kid.to_string(),
@@ -137,7 +148,19 @@ pub fn create_key_rotation(
     })
 }
 
+/// Whether `kid` identifies this public key under `alg`: canonical base64, and
+/// the kid derived from it (VERIFICATION.md V2-13).
+fn is_kid_of(kid: &str, alg: &str, public_key_b64: &str) -> bool {
+    canonical_b64(public_key_b64).is_some_and(|pk| derive_kid(alg, &pk) == kid)
+}
+
 /// Verify a key rotation record (both PoP and authorization signatures).
+///
+/// The signatures cover {old_kid, new_kid, timestamp}: kids, not keys. So each
+/// key counts only when the signed kid is derived from it and its provider is
+/// the signature's algorithm, and the record's `new_key` only when it is the
+/// key verified: same kid, algorithm and `public_key_b64`. `new_key.created_at`,
+/// `expires_at` and `status` are not signed.
 pub fn verify_key_rotation(
     old_provider: &dyn CryptoProvider,
     new_provider: &dyn CryptoProvider,
@@ -161,8 +184,19 @@ pub fn verify_key_rotation(
     let auth_sig = BASE64.decode(&record.authorization_sig.sig_b64)
         .map_err(|e| CryptoError::SignatureError(format!("base64 decode: {}", e)))?;
 
-    let pop_valid = new_provider.verify(&dsm, &pop_sig, new_public_key_b64)?;
-    let auth_valid = old_provider.verify(&dsm, &auth_sig, old_public_key_b64)?;
+    let (pop, auth, new_key) = (&record.proof_of_possession, &record.authorization_sig, &record.new_key);
+    let new_key_bound = new_provider.alg() == pop.alg
+        && pop.kid == record.new_kid
+        && new_key.kid == record.new_kid
+        && new_key.alg == pop.alg
+        && new_key.public_key_b64 == new_public_key_b64
+        && is_kid_of(&record.new_kid, &pop.alg, new_public_key_b64);
+    let old_key_bound = old_provider.alg() == auth.alg
+        && auth.kid == record.old_kid
+        && is_kid_of(&record.old_kid, &auth.alg, old_public_key_b64);
+
+    let pop_valid = new_key_bound && new_provider.verify(&dsm, &pop_sig, new_public_key_b64)?;
+    let auth_valid = old_key_bound && old_provider.verify(&dsm, &auth_sig, old_public_key_b64)?;
 
     Ok((pop_valid && auth_valid, pop_valid, auth_valid))
 }

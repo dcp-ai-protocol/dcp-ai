@@ -4,7 +4,7 @@
 
 # Especificación normativa de DCP-AI v2.0
 
-> Traducción informativa de [la especificación en inglés](../../../spec/DCP-AI-v2.0.md), actualizada el 23/11/2026. **La versión normativa es la inglesa**: esta traducción no tiene valor normativo y, si difieren, prevalece el inglés. Los identificadores y bloques de código se conservan sin traducir.
+> Traducción informativa de [la especificación en inglés](../../../spec/DCP-AI-v2.0.md), actualizada el 30/11/2026. **La versión normativa es la inglesa**: esta traducción no tiene valor normativo y, si difieren, prevalece el inglés. Los identificadores y bloques de código se conservan sin traducir.
 
 **Estado:** Final  
 **Versión:** 2.0.0  
@@ -729,6 +729,12 @@ Los verificadores V2 deben (MUST) admitir V1 indefinidamente. La migración es g
   del manifiesto. El contexto `DCP-AI.v2.AuditEvent` se usa en los checkpoints PQ y en la compactación de la auditoría,
   que produce quien llama con funciones auxiliares del SDK; nada los firma de forma automática. Los verificadores
   comprueban los checkpoints enumerados y la cadena SHA-256; desde `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1, `dcp-ai` 2.10.1 (PyPI), Go v2.11.1 y Rust `dcp-ai` 2.11.1 también comprueban los campos secundarios SHA3-256 presentes (errata de V2-11), que las versiones anteriores no comprueban.
+- **§11.1, rotación de claves.** Las dos firmas de un registro de rotación cubren `{old_kid, new_kid, timestamp}`: los
+  kid, no las claves. Los verificadores de los SDK en `main` solo aceptan cada clave si el kid firmado se deriva de
+  ella (§3.2), y el `new_key` del registro solo si es la clave verificada: mismo kid, mismo algoritmo y mismo
+  `public_key_b64` (`tests/interop/v2/key_rotation_vectors.json`). `@dcp-ai/sdk` 2.4.0, `dcp-ai` 2.11.0 (PyPI), Go
+  v2.14.0, Rust `dcp-ai` 2.14.0 y las versiones anteriores solo comprueban las dos firmas. `new_key.created_at`,
+  `new_key.expires_at` y `new_key.status` no están firmados.
 - **§11.3, revocación de emergencia.** Los esquemas del RPR no tienen `revocation_token`; el pasaporte V2 tiene un
   `emergency_revocation_token` opcional.
 - **§12.1, supresión.** El texto describe el efecto criptográfico de borrar la sal. No es una evaluación del

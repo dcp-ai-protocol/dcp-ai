@@ -201,6 +201,9 @@ jobs:
       - name: Multi-party vectors match their generator
         run: node tests/interop/v2/generate-multi-party-vectors.mjs --check
 
+      - name: Key rotation vectors match their generator
+        run: node tests/interop/v2/generate-key-rotation-vectors.mjs --check
+
       - name: Check protocol integrity
         run: node bin/dcp.js integrity
 

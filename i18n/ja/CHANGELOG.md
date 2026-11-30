@@ -35,6 +35,7 @@
 
 - **追加（オプトイン）。** TypeScript、Python、Go、Rust の SDK における、[`mpa-v1` のプロファイル](../../spec/profiles/multi-party/README.md)による複数当事者の認可：判断を行う評価（`evaluateMultiPartyAuthorization`、`evaluate_multi_party_authorization`、`EvaluateMultiPartyAuthorization`）、オペレーターのポリシーセットの読み込み、レコードを組み立てて署名する関数。`@dcp-ai/sdk` は複数当事者の関数を初めてエクスポートします。`[Unreleased]` を参照してください。
 - **修正。** TypeScript SDK：`canonicalizeV2` は配列の穴を `null` として書きます。以前のバージョンは、穴（`[1, , 3]`、`new Array(3)`、`delete` で取り除いた要素）についてカンマの間に何も書かず、その出力は JSON ではありませんでした（`[,]` は `[]` になりました）。JSON から読んだ値については検証の結果は変わりません。以前のバージョンが穴のある値に対して計算したハッシュは、メモリ上のその値とはもう一致しません。その値の JSON とは一度も一致していませんでした。`[Unreleased]` を参照してください。
+- **修正と受理の変更。** 鍵のローテーションのレコード：`verifyKeyRotation`（TypeScript）、`verify_key_rotation`（Python、Rust）、`VerifyKeyRotation`（Go）は、鍵が正規の base64 で、署名された kid がその鍵から導出されている場合にだけそれぞれの鍵を有効とし、レコードの `new_key` は検証した鍵と一致する場合にだけ有効とします。以前のバージョンでは、`new_key` を別の鍵に差し替え、その鍵で署名した所持証明を付けたレコードが検証を通っていました。kid が鍵から導出されていないレコード、および `new_key` がない、または検証した鍵と一致しないレコードは、有効ではなくなりました。`createKeyRotation` とその各 SDK 版で、鍵から導出した kid を使って作成したレコードには影響しません。Go と Rust の `CreateKeyRotation` と `create_key_rotation` は、新しいプロバイダーのものではない新しい鍵のアルゴリズムを拒否します。`[Unreleased]` を参照してください。
 - **非推奨。** `verify_multi_party_authorization`（Python、Rust）と `VerifyMultiPartyAuthorization`（Go）は、パラメーターと結果はそのままです。レコードの形を確認するだけで、署名を 1 つも検証しません。形の確認には `check_multi_party_authorization_structure` / `CheckMultiPartyAuthorizationStructure` を、判断には上記の評価を使ってください。
 - **Go。** v2.15.0 には Go 1.26 以降（v2.14.0 とそれ以前のリリースには Go 1.25）と、v1.47.0 の OpenTelemetry Go（`otel`、`otel/metric`、`otel/sdk`、`otel/sdk/metric`、`otel/trace`。OTLP HTTP エクスポーターは v1.46.0 のまま）が必要です。v1.47.0 は [GHSA-q7gw-24fr-5p69](https://github.com/advisories/GHSA-q7gw-24fr-5p69)（CVE-2026-128085）を修正します。SDK はこれらのモジュールを、オプションのテレメトリーブリッジ（ビルドタグ `otlp`）にだけコンパイルします。`SDKVersion` は `2.15.0` です。
 - **これらのパッケージには含まれないもの。** 09/11/2026 の公開以降に 4 つの SDK、`@dcp-ai/google-a2a`、2 つのひな形のテンプレート以外で行われた変更（リファレンスサーバーとサービス、`lib/`、CI、仕様など）は、リポジトリのソースにあり、レジストリのパッケージにはありません。
@@ -136,6 +137,29 @@
 <a id="security"></a>
 
 ### セキュリティ
+
+- **鍵のローテーションのレコード：鍵は、署名された kid がその鍵から導出されている場合にだけ有効です**（`main` のソース
+  のみで、公開済みのどのバージョンにも含まれません。バージョン番号は変わりません）。ローテーションのレコードの 2 つの
+  署名が対象とするのは `{old_kid, new_kid, timestamp}`、つまり kid であって鍵ではありません。`verifyKeyRotation`
+  （TypeScript）、`verify_key_rotation`（Python、Rust）、`VerifyKeyRotation`（Go）は、渡された鍵で 2 つの署名を検証する
+  だけで、その鍵が署名された kid の指す鍵かどうかを確認していませんでした。そのため、`new_key` を別の鍵に差し替え、
+  その鍵で署名した所持証明を付けたレコードが、古い鍵の認可をそのままにして検証を通っていました。現在は、
+  `proof_of_possession.kid` と `new_key.kid` が `new_kid` と等しく、`new_key.alg` が `proof_of_possession.alg` と
+  等しく、`new_key.public_key_b64` が渡された新しい鍵と等しく、その鍵が正規の base64 であり、`new_kid` がその鍵から
+  導出されている場合（仕様 §3.2）にだけ、所持証明が有効になります。認可は、`authorization_sig.kid` が `old_kid` と
+  等しく、渡された古い鍵が正規の base64 であり、`old_kid` がその鍵から導出されている場合にだけ有効です。呼び出し側が
+  プロバイダーを渡す Go と Rust では、それぞれのプロバイダーが対応する署名のアルゴリズムのものでなければならず、
+  そうでない場合、その署名は有効になりません。**受け入れの変更：** kid が鍵から導出されていないレコード、および
+  `new_key` がない、または検証した鍵と一致しないレコードは、有効ではなくなりました。`createKeyRotation` とその各 SDK 版
+  で、鍵から導出した kid を使って作成したレコードには影響しません。
+  Go と Rust の `CreateKeyRotation` と `create_key_rotation` は、新しいプロバイダーのものではない新しい鍵のアルゴリズムを拒否するようになりました。そのようなレコードは検証を通ることがないためです。
+  `new_key.created_at`、`new_key.expires_at`、
+  `new_key.status` は引き続き署名されません。レコードの中にこれらを証明するものはありません。リファレンスサーバーは
+  もともと新しい kid を自分で導出しており、影響を受けていませんでした。現在は `new_key` も検証者に渡し、
+  `proof_of_possession.kid` または `authorization_sig.kid` がその署名の対象の kid でないローテーションには 403 を
+  返します。4 つの SDK は `tests/interop/v2/key_rotation_vectors.json` の共有ケース（23 件、
+  `tests/interop/v2/generate-key-rotation-vectors.mjs` が生成）を実行します。ワイヤーフォーマットと署名の対象に変更は
+  ありません。
 
 - **`mpa-v1`：Go の署名関数はプロファイルのデータだけに署名します**（ソースは `main` にあり、公開済みのどのバージョンにも含まれません。バージョンの変更はありません）。
   Go SDK の `CreatePartyAuthorization` は、正規化で書き出せるペイロードであれば何にでも署名していました。

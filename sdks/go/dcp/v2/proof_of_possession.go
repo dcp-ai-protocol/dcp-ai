@@ -93,6 +93,7 @@ type rotationPayload struct {
 }
 
 // CreateKeyRotation creates a key rotation record with PoP and authorization.
+// It returns an error if newAlg is not newProvider's algorithm: that record would never verify.
 func CreateKeyRotation(
 	oldProvider CryptoProvider,
 	newProvider CryptoProvider,
@@ -105,6 +106,10 @@ func CreateKeyRotation(
 	timestamp string,
 	expiresAt *string,
 ) (*KeyRotationRecord, error) {
+	// new_key.alg must be the algorithm of the proof of possession, or the record never verifies.
+	if newAlg != newProvider.Alg() {
+		return nil, fmt.Errorf("newAlg %q is not the new provider's algorithm %q", newAlg, newProvider.Alg())
+	}
 	payload := rotationPayload{
 		OldKid:    oldKid,
 		NewKid:    newKid,
@@ -156,6 +161,12 @@ func CreateKeyRotation(
 
 // VerifyKeyRotation verifies a key rotation record.
 // Returns (valid, popValid, authValid).
+//
+// The two signatures cover {old_kid, new_kid, timestamp}: kids, not keys. So
+// each key counts only when the signed kid is derived from it and its provider
+// is the signature's algorithm, and the record's NewKey only when it is the
+// key verified: same kid, algorithm and PublicKeyB64. NewKey.CreatedAt,
+// ExpiresAt and Status are not signed.
 func VerifyKeyRotation(
 	oldProvider CryptoProvider,
 	newProvider CryptoProvider,
@@ -186,13 +197,23 @@ func VerifyKeyRotation(
 		return false, false, false, fmt.Errorf("decode auth sig: %w", err)
 	}
 
-	popValid, err := newProvider.Verify(dsm, popSig, newPublicKeyB64)
-	if err != nil {
-		return false, false, false, err
+	pop, auth := record.ProofOfPossession, record.AuthorizationSig
+	newKeyBound := newProvider.Alg() == pop.Alg && pop.Kid == record.NewKid &&
+		record.NewKey.Kid == record.NewKid && record.NewKey.Alg == pop.Alg && record.NewKey.PublicKeyB64 == newPublicKeyB64 &&
+		keyIdentityError(record.NewKid, pop.Alg, newPublicKeyB64) == nil
+	oldKeyBound := oldProvider.Alg() == auth.Alg && auth.Kid == record.OldKid &&
+		keyIdentityError(record.OldKid, auth.Alg, oldPublicKeyB64) == nil
+
+	popValid, authValid := false, false
+	if newKeyBound {
+		if popValid, err = newProvider.Verify(dsm, popSig, newPublicKeyB64); err != nil {
+			return false, false, false, err
+		}
 	}
-	authValid, err := oldProvider.Verify(dsm, authSig, oldPublicKeyB64)
-	if err != nil {
-		return false, false, false, err
+	if oldKeyBound {
+		if authValid, err = oldProvider.Verify(dsm, authSig, oldPublicKeyB64); err != nil {
+			return false, false, false, err
+		}
 	}
 
 	return popValid && authValid, popValid, authValid, nil

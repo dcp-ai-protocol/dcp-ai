@@ -9,9 +9,10 @@ from typing import Any
 
 from dcp_ai.v2.canonicalize import canonicalize_v2
 from dcp_ai.v2.composite_sig import SignatureEntry
-from dcp_ai.v2.crypto_provider import CryptoProvider
+from dcp_ai.v2.crypto_provider import CryptoProvider, derive_kid
 from dcp_ai.v2.crypto_registry import AlgorithmRegistry
 from dcp_ai.v2.domain_separation import DCP_CONTEXTS, domain_separated_message
+from dcp_ai.v2.verify import _canonical_b64_bytes
 
 
 async def generate_registration_pop(
@@ -117,6 +118,12 @@ async def create_key_rotation(
     }
 
 
+def _is_kid_of(kid: Any, alg: Any, public_key_b64: Any) -> bool:
+    """Whether `kid` identifies this public key under `alg`: canonical base64, and the kid derived from it (V2-13)."""
+    raw = _canonical_b64_bytes(public_key_b64)
+    return raw is not None and isinstance(alg, str) and derive_kid(alg, raw) == kid
+
+
 async def verify_key_rotation(
     registry: AlgorithmRegistry,
     record: dict[str, Any],
@@ -124,6 +131,11 @@ async def verify_key_rotation(
     new_public_key_b64: str,
 ) -> tuple[bool, bool, bool]:
     """Verify a key rotation record (both PoP and authorization signatures).
+
+    The signatures cover {old_kid, new_kid, timestamp}: kids, not keys. So each key
+    counts only when the signed kid is derived from it, and the record's ``new_key``
+    only when it is the key verified: same kid, algorithm and ``public_key_b64``.
+    ``new_key.created_at``, ``expires_at`` and ``status`` are not signed.
 
     Returns (valid, pop_valid, auth_valid).
     """
@@ -140,14 +152,26 @@ async def verify_key_rotation(
 
     pop = record["proof_of_possession"]
     auth = record["authorization_sig"]
+    new_key = record.get("new_key")
+    if not isinstance(new_key, dict):
+        new_key = {}
 
     new_provider = registry.get_signer(pop["alg"])
     old_provider = registry.get_signer(auth["alg"])
 
+    new_key_bound = (
+        pop["kid"] == record["new_kid"]
+        and new_key.get("kid") == record["new_kid"]
+        and new_key.get("alg") == pop["alg"]
+        and new_key.get("public_key_b64") == new_public_key_b64
+        and _is_kid_of(record["new_kid"], pop["alg"], new_public_key_b64)
+    )
+    old_key_bound = auth["kid"] == record["old_kid"] and _is_kid_of(record["old_kid"], auth["alg"], old_public_key_b64)
+
     pop_sig = base64.b64decode(pop["sig_b64"])
     auth_sig = base64.b64decode(auth["sig_b64"])
 
-    pop_valid = await new_provider.verify(dsm, pop_sig, new_public_key_b64)
-    auth_valid = await old_provider.verify(dsm, auth_sig, old_public_key_b64)
+    pop_valid = new_key_bound and await new_provider.verify(dsm, pop_sig, new_public_key_b64)
+    auth_valid = old_key_bound and await old_provider.verify(dsm, auth_sig, old_public_key_b64)
 
     return (pop_valid and auth_valid, pop_valid, auth_valid)

@@ -35,6 +35,7 @@ Preparadas en el repositorio el 30/11/2026 y **no publicadas**. [Versiones publi
 
 - **Añadido (activación explícita).** La autorización multiparte bajo el [perfil `mpa-v1`](../../spec/profiles/multi-party/README.md) en los SDK de TypeScript, Python, Go y Rust: la evaluación que decide (`evaluateMultiPartyAuthorization`, `evaluate_multi_party_authorization`, `EvaluateMultiPartyAuthorization`), la carga del conjunto de políticas del operador y las funciones que construyen y firman un registro. `@dcp-ai/sdk` exporta por primera vez sus funciones multiparte; véase `[Unreleased]`.
 - **Corregido.** SDK de TypeScript: `canonicalizeV2` escribe un hueco de un array como `null`. En las versiones anteriores, con un hueco (`[1, , 3]`, `new Array(3)`, un elemento eliminado con `delete`) no escribía nada entre las comas, lo que no es JSON, y `[,]` como `[]`. Ningún resultado de verificación cambia para un valor leído de JSON. Un hash que una versión anterior calculó sobre un valor con un hueco ya no coincide con ese valor en memoria; nunca coincidió con su JSON. Véase `[Unreleased]`.
+- **Corrección y cambio de aceptación.** Registros de rotación de claves: `verifyKeyRotation` (TypeScript), `verify_key_rotation` (Python, Rust) y `VerifyKeyRotation` (Go) solo toman cada clave si está en base64 canónico y el kid firmado se deriva de ella, y el `new_key` del registro solo si es la clave verificada. En las versiones anteriores, un registro cuyo `new_key` se hubiera sustituido por otra clave, con una prueba de posesión firmada por esa clave, se verificaba. Un registro cuyos kid no se derivan de sus claves, o cuyo `new_key` falta o no es la clave verificada, deja de ser válido; los registros creados con `createKeyRotation` y sus equivalentes con los kid derivados de las claves no cambian. En Go y Rust, `CreateKeyRotation` y `create_key_rotation` rechazan un algoritmo de la clave nueva que no sea el del proveedor nuevo. Véase `[Unreleased]`.
 - **Obsoleto.** `verify_multi_party_authorization` (Python, Rust) y `VerifyMultiPartyAuthorization` (Go) conservan sus parámetros y su resultado. Comprueban la forma de un registro y no verifican ninguna firma: usa `check_multi_party_authorization_structure` / `CheckMultiPartyAuthorizationStructure` para la forma, y la evaluación para la decisión.
 - **Go.** La v2.15.0 exige Go 1.26 o posterior (la v2.14.0 y las versiones anteriores necesitan Go 1.25) y OpenTelemetry Go v1.47.0 para `otel`, `otel/metric`, `otel/sdk`, `otel/sdk/metric` y `otel/trace` (los exportadores OTLP HTTP siguen en v1.46.0). La v1.47.0 corrige [GHSA-q7gw-24fr-5p69](https://github.com/advisories/GHSA-q7gw-24fr-5p69) (CVE-2026-128085); el SDK compila estos módulos solo en el puente de telemetría opcional (etiqueta de compilación `otlp`). `SDKVersion` es `2.15.0`.
 - **Fuera de estos paquetes.** Los cambios hechos después de las publicaciones del 09/11/2026 fuera de los cuatro SDK, de `@dcp-ai/google-a2a` y de las dos plantillas de andamiaje (entre ellos el servidor de referencia y los servicios, `lib/`, la CI y las especificaciones) están en el código fuente del repositorio, no en un paquete de registro.
@@ -137,6 +138,29 @@ Publicado el 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 y `@dcp-ai/cl
 <a id="security"></a>
 
 ### Seguridad
+
+- **Registros de rotación de claves: una clave solo cuenta si el kid firmado se deriva de ella** (código fuente en
+  `main`, no está en ninguna versión publicada; sin cambio de versión). Las dos firmas de un registro de rotación
+  cubren `{old_kid, new_kid, timestamp}`: los kid, no las claves. `verifyKeyRotation` (TypeScript),
+  `verify_key_rotation` (Python, Rust) y `VerifyKeyRotation` (Go) las verificaban con las claves que recibían, sin
+  comprobar que esas claves fueran las que nombran los kid firmados. Un registro cuyo `new_key` se hubiera sustituido
+  por otra clave, con una prueba de posesión firmada por esa clave, se verificaba con la autorización de la clave
+  antigua intacta. Ahora la prueba de posesión solo cuenta si `proof_of_possession.kid` y `new_key.kid` son iguales a
+  `new_kid`, `new_key.alg` es igual a `proof_of_possession.alg`, `new_key.public_key_b64` es igual a la clave nueva
+  recibida, y esa clave está en base64 canónico y `new_kid` se deriva de ella (§3.2 de la especificación). La
+  autorización solo cuenta si `authorization_sig.kid` es igual a `old_kid` y la clave antigua recibida está en base64
+  canónico y `old_kid` se deriva de ella. En Go y en Rust, donde quien llama pasa los proveedores, cada uno debe ser
+  el del algoritmo de su firma; si no, esa firma no cuenta. **Cambio de aceptación:** un registro cuyos kid no se
+  derivan de sus claves, o cuyo `new_key` falta o no es la clave verificada, deja de ser válido. Los registros creados
+  con `createKeyRotation` y sus equivalentes con los kid derivados de las claves no cambian. En Go y Rust,
+  `CreateKeyRotation` y `create_key_rotation` rechazan ahora un algoritmo de la clave nueva que no sea el del
+  proveedor nuevo: ese registro nunca se verificaría. `new_key.created_at`, `new_key.expires_at` y `new_key.status`
+  siguen sin firmarse: nada en el registro los prueba. El servidor de referencia ya derivaba el kid nuevo y no estaba
+  afectado; ahora pasa `new_key` al verificador, y una rotación cuyo `proof_of_possession.kid` o
+  `authorization_sig.kid` no es el kid por el que firma recibe 403. Los cuatro SDK ejecutan los casos compartidos de
+  `tests/interop/v2/key_rotation_vectors.json` (23, escritos por
+  `tests/interop/v2/generate-key-rotation-vectors.mjs`). Sin cambios en el formato de transmisión ni en lo que se
+  firma.
 
 - **`mpa-v1`: el firmante de Go solo firma datos del perfil** (código fuente en `main`, en ninguna versión publicada;
   sin cambio de versión). `CreatePartyAuthorization` del SDK de Go firmaba cualquier carga que la canonicalización
