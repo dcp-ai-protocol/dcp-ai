@@ -36,6 +36,7 @@ Digital Citizenship Protocol（DCP-AI）的官方 TypeScript SDK。使用后量�
 
 - **新增（显式启用）：`mpa-v1` 配置文件下的多方授权。** `evaluateMultiPartyAuthorization`、`createMultiPartyPolicyStore`、`createMultiPartyRequest`、`createPartyAuthorization`、`buildMultiPartyAuthorization` 和 `checkMultiPartyAuthorizationStructure`；默认流程不会调用它们（参见[多方授权](#multi-party-authorization-the-mpa-v1-profile)）。更早的版本只导出记录的类型。
 - **修复：`canonicalizeV2` 将数组中的空位写为 `null`。** 在 2.4.0 及更早版本中，对空位（`[1, , 3]`、`new Array(3)`、用 `delete` 删除的元素）在逗号之间什么都不写，输出不是 JSON（`[,]` 写成 `[]`）。对于从 JSON 读取的值，任何验证结果都不变。更早版本对含空位的值计算出的哈希，不再与内存中的该值匹配；它从未与该值的 JSON 匹配过。
+- **修复与接受范围变化：密钥轮换记录。** 只有当某个密钥是规范 base64、且已签名的 kid 由它派生而来时，`verifyKeyRotation` 才接受该密钥；只有当记录中的 `new_key` 就是被验证的那个密钥时，才接受该 `new_key`。在 2.4.0 及更早版本中，`new_key` 被换成另一个密钥、并附上由该密钥签名的持有证明的记录也能通过验证。kid 不是由其密钥派生的记录，以及 `new_key` 缺失或不是被验证的那个密钥的记录，不再有效；用 `createKeyRotation`、以密钥派生的 kid 创建的记录不受影响。
 
 传输格式、签名、现有的配置文件、`dcp-jcs-v1` 和实验性显式启用的 `dcp-jcs-v2` API 均不变。
 

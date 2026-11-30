@@ -34,6 +34,7 @@
 
 - **新增（显式启用）。** TypeScript、Python、Go 和 Rust SDK 中 [`mpa-v1` 配置文件](../../spec/profiles/multi-party/README.md)下的多方授权：作出决定的评估（`evaluateMultiPartyAuthorization`、`evaluate_multi_party_authorization`、`EvaluateMultiPartyAuthorization`）、运营方策略集的加载，以及构建和签名记录的函数。`@dcp-ai/sdk` 首次导出其多方授权函数；参见 `[Unreleased]`。
 - **修复。** TypeScript SDK：`canonicalizeV2` 将数组中的空位写为 `null`。在更早的版本中，对空位（`[1, , 3]`、`new Array(3)`、用 `delete` 删除的元素）在逗号之间什么都不写，输出不是 JSON（`[,]` 写成 `[]`）。对于从 JSON 读取的值，任何验证结果都不变。更早版本对含空位的值计算出的哈希，不再与内存中的该值匹配；它从未与该值的 JSON 匹配过。参见 `[Unreleased]`。
+- **修复与接受范围变化。** 密钥轮换记录：只有当某个密钥是规范 base64、且已签名的 kid 由它派生而来时，`verifyKeyRotation`（TypeScript）、`verify_key_rotation`（Python、Rust）和 `VerifyKeyRotation`（Go）才接受该密钥；只有当记录中的 `new_key` 就是被验证的那个密钥时，才接受该 `new_key`。在更早的版本中，`new_key` 被换成另一个密钥、并附上由该密钥签名的持有证明的记录也能通过验证。kid 不是由其密钥派生的记录，以及 `new_key` 缺失或不是被验证的那个密钥的记录，不再有效；用 `createKeyRotation` 及其在各 SDK 中的对应函数、以密钥派生的 kid 创建的记录不受影响。在 Go 和 Rust 中，`CreateKeyRotation` 和 `create_key_rotation` 拒绝与新提供方不一致的新密钥算法。参见 `[Unreleased]`。
 - **已弃用。** `verify_multi_party_authorization`（Python、Rust）和 `VerifyMultiPartyAuthorization`（Go）的参数和结果不变。它们只检查记录的形式，不验证任何签名：检查形式请用 `check_multi_party_authorization_structure` / `CheckMultiPartyAuthorizationStructure`，作出决定请用上述评估。
 - **Go。** v2.15.0 要求 Go 1.26 或更高版本（v2.14.0 及更早版本需要 Go 1.25）以及 v1.47.0 的 OpenTelemetry Go（`otel`、`otel/metric`、`otel/sdk`、`otel/sdk/metric` 和 `otel/trace`；OTLP HTTP 导出器仍为 v1.46.0）。v1.47.0 修复了 [GHSA-q7gw-24fr-5p69](https://github.com/advisories/GHSA-q7gw-24fr-5p69)（CVE-2026-128085）；SDK 只在可选的遥测桥接层（构建标签 `otlp`）中编译这些模块。`SDKVersion` 为 `2.15.0`。
 - **不在这些包中。** 09/11/2026 发布之后在四个 SDK、`@dcp-ai/google-a2a` 和两个脚手架模板之外所做的变更（包括参考服务器和服务、`lib/`、CI 和规范）位于仓库源代码中，不在任何注册表的包中。
@@ -132,6 +133,24 @@
 <a id="security"></a>
 
 ### 安全
+
+- **密钥轮换记录：只有当已签名的 kid 由某个密钥派生而来时，该密钥才算数**（仅 `main` 上的源代码，不在任何已发布版本中；
+  版本号不变）。轮换记录的两个签名覆盖的是 `{old_kid, new_kid, timestamp}`：是 kid，而不是密钥。`verifyKeyRotation`
+  （TypeScript）、`verify_key_rotation`（Python、Rust）和 `VerifyKeyRotation`（Go）用传入的密钥验证这两个签名，却没有
+  检查这些密钥是否就是已签名的 kid 所指的密钥。因此，`new_key` 被换成另一个密钥、并附上由该密钥签名的持有证明的记录，
+  在旧密钥的授权原封不动的情况下也能通过验证。现在，只有当 `proof_of_possession.kid` 和 `new_key.kid` 等于
+  `new_kid`、`new_key.alg` 等于 `proof_of_possession.alg`、`new_key.public_key_b64` 等于传入的新密钥，并且该密钥是
+  规范 base64、`new_kid` 由它派生而来（规范 §3.2）时，持有证明才算数。只有当 `authorization_sig.kid` 等于 `old_kid`，
+  并且传入的旧密钥是规范 base64、`old_kid` 由它派生而来时，授权才算数。在由调用方传入提供方的 Go 和 Rust 中，每个
+  提供方都必须是其签名所用算法的提供方；否则该签名不算数。**接受范围变更：** kid 不是由其密钥派生的记录，以及
+  `new_key` 缺失或不是被验证的那个密钥的记录，不再有效。用 `createKeyRotation` 及其在各 SDK 中的对应函数、以密钥派生的
+  kid 创建的记录不受影响。
+  在 Go 和 Rust 中，`CreateKeyRotation` 和 `create_key_rotation` 现在拒绝与新提供方不一致的新密钥算法：这样的记录永远无法通过验证。
+  `new_key.created_at`、`new_key.expires_at` 和 `new_key.status` 仍然没有被签名：记录中没有
+  任何内容能证明它们。参考服务器原本就自行派生新的 kid，不受影响；现在它还把 `new_key` 传给验证方，
+  `proof_of_possession.kid` 或 `authorization_sig.kid` 不是其签名所针对的 kid 的轮换会得到 403。四个 SDK 运行
+  `tests/interop/v2/key_rotation_vectors.json` 中的共享用例（23 个，由
+  `tests/interop/v2/generate-key-rotation-vectors.mjs` 生成）。传输格式和被签名的内容没有变化。
 
 - **`mpa-v1`：Go 的签名函数只对配置文件的数据签名**（源代码在 `main` 上，不在任何已发布版本中；版本号不变）。
   Go SDK 的 `CreatePartyAuthorization` 会对规范化能够写出的任何载荷签名。

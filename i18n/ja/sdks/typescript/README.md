@@ -36,6 +36,7 @@ Digital Citizenship Protocol（DCP-AI）の公式 TypeScript SDK です。ポス
 
 - **追加（オプトイン）：`mpa-v1` のプロファイルによる複数当事者の認可。** `evaluateMultiPartyAuthorization`、`createMultiPartyPolicyStore`、`createMultiPartyRequest`、`createPartyAuthorization`、`buildMultiPartyAuthorization`、`checkMultiPartyAuthorizationStructure`。デフォルトの処理からは呼び出されません（[複数当事者による認可](#multi-party-authorization-the-mpa-v1-profile)を参照）。それより前のバージョンがエクスポートするのはレコードの型だけです。
 - **修正：`canonicalizeV2` は配列の穴を `null` として書きます。** 2.4.0 以前は、穴（`[1, , 3]`、`new Array(3)`、`delete` で取り除いた要素）についてカンマの間に何も書かず、その出力は JSON ではありませんでした（`[,]` は `[]` になりました）。JSON から読んだ値については検証の結果は変わりません。以前のバージョンが穴のある値に対して計算したハッシュは、メモリ上のその値とはもう一致しません。その値の JSON とは一度も一致していませんでした。
+- **修正と受理の変更：鍵のローテーションのレコード。** `verifyKeyRotation` は、鍵が正規の base64 で、署名された kid がその鍵から導出されている場合にだけそれぞれの鍵を有効とし、レコードの `new_key` は検証した鍵と一致する場合にだけ有効とします。2.4.0 以前では、`new_key` を別の鍵に差し替え、その鍵で署名した所持証明を付けたレコードが検証を通っていました。kid が鍵から導出されていないレコード、および `new_key` がない、または検証した鍵と一致しないレコードは、有効ではなくなりました。`createKeyRotation` で、鍵から導出した kid を使って作成したレコードには影響しません。
 
 ワイヤーフォーマット、署名、既存のプロファイル、`dcp-jcs-v1`、実験的なオプトイン `dcp-jcs-v2` API は変わりません。
 

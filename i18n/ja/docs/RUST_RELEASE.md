@@ -91,6 +91,7 @@ dcp-ai = "2.14.0"
 30/11/2026 に準備し、公開していません。上記のインストールコマンドは、2.15.0 が公開されて確認されるまで 2.14.0 のままです。
 
 - **追加（オプトイン）。** `dcp_ai::v2::multi_party_auth` にある、`mpa-v1` のプロファイルによる複数当事者の認可：`evaluate_multi_party_authorization`、`MultiPartyPolicyStore::from_json`、`create_multi_party_request`、`create_party_authorization`、`build_multi_party_authorization`、`check_multi_party_authorization_structure`（[変更履歴](../../../CHANGELOG.md#unreleased)）。
+- **修正と受理の変更：鍵のローテーションのレコード。** `verify_key_rotation` は、鍵が正規の base64 で、署名された kid がその鍵から導出されている場合にだけそれぞれの鍵を有効とし、レコードの `new_key` は検証した鍵と一致する場合にだけ有効とします。渡すプロバイダーは、それぞれ対応する署名のアルゴリズムのものでなければなりません。`create_key_rotation` は、新しいプロバイダーのものではない新しい鍵のアルゴリズムを拒否します。2.14.0 以前では、`new_key` を別の鍵に差し替え、その鍵で署名した所持証明を付けたレコードが検証を通っていました。kid が鍵から導出されていないレコード、および `new_key` がない、または検証した鍵と一致しないレコードは、有効ではなくなりました。`create_key_rotation` で、鍵から導出した kid を使って作成したレコードには影響しません。
 - **非推奨。** `verify_multi_party_authorization` はパラメーターと結果はそのままで、`#[deprecated]` が付いています。レコードの形を確認するだけで、署名を 1 つも検証しません。
 - ワイヤーフォーマット、署名、既存のプロファイル、`dcp-jcs-v1` は変わりません。`@dcp-ai/wasm` には新しいバージョンはありません。
 

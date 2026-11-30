@@ -12,6 +12,8 @@
  */
 
 import type { CryptoProvider } from './crypto-provider.js';
+import { deriveKid } from './crypto-provider.js';
+import { canonicalB64Bytes } from './verify-v2.js';
 import type { SignatureEntry } from './composite-sig.js';
 import { DCP_CONTEXTS } from './domain-separation.js';
 import { domainSeparatedMessage } from './domain-separation.js';
@@ -156,10 +158,20 @@ export async function createKeyRotation(
   };
 }
 
+/** Whether `kid` identifies this public key under `alg`: canonical base64, and the kid derived from it (V2-13). */
+function isKidOf(kid: unknown, alg: string, publicKeyB64: unknown): boolean {
+  const bytes = canonicalB64Bytes(publicKeyB64);
+  return bytes !== undefined && deriveKid(alg, bytes) === kid;
+}
+
 /**
  * Verify a key rotation record.
  *
- * Checks both the PoP (new key) and authorization (old key) signatures.
+ * Checks both the PoP (new key) and authorization (old key) signatures. They
+ * cover {old_kid, new_kid, timestamp}: kids, not keys. So each key counts only
+ * when the signed kid is derived from it, and the record's `new_key` only when
+ * it is the key verified: same kid, algorithm and `public_key_b64`.
+ * `new_key.created_at`, `expires_at` and `status` are not signed.
  */
 export async function verifyKeyRotation(
   registry: AlgorithmRegistry,
@@ -179,19 +191,27 @@ export async function verifyKeyRotation(
     payloadBytes,
   );
 
-  const newProvider = registry.getSigner(record.proof_of_possession.alg);
-  const oldProvider = registry.getSigner(record.authorization_sig.alg);
+  const pop = record.proof_of_possession;
+  const auth = record.authorization_sig;
+  const newKey: Partial<KeyRotationRecord['new_key']> | null | undefined = record.new_key;
+  const newProvider = registry.getSigner(pop.alg);
+  const oldProvider = registry.getSigner(auth.alg);
 
-  const popSig = new Uint8Array(
-    Buffer.from(record.proof_of_possession.sig_b64, 'base64'),
-  );
-  const authSig = new Uint8Array(
-    Buffer.from(record.authorization_sig.sig_b64, 'base64'),
-  );
+  // isKidOf first: after it, new_kid is a string, so a missing new_key cannot equal it.
+  const newKeyBound =
+    isKidOf(record.new_kid, pop.alg, newPublicKeyB64) &&
+    pop.kid === record.new_kid &&
+    newKey?.kid === record.new_kid &&
+    newKey.alg === pop.alg &&
+    newKey.public_key_b64 === newPublicKeyB64;
+  const oldKeyBound = auth.kid === record.old_kid && isKidOf(record.old_kid, auth.alg, oldPublicKeyB64);
+
+  const popSig = new Uint8Array(Buffer.from(pop.sig_b64, 'base64'));
+  const authSig = new Uint8Array(Buffer.from(auth.sig_b64, 'base64'));
 
   const [popValid, authValid] = await Promise.all([
-    newProvider.verify(dsm, popSig, newPublicKeyB64),
-    oldProvider.verify(dsm, authSig, oldPublicKeyB64),
+    newKeyBound && newProvider.verify(dsm, popSig, newPublicKeyB64),
+    oldKeyBound && oldProvider.verify(dsm, authSig, oldPublicKeyB64),
   ]);
 
   return {

@@ -81,6 +81,7 @@ ML-DSA 依存関係は、回数制限のある署名試行を使い切ると `Va
 30/11/2026 に準備し、公開していません。上記のインストールコマンドは、2.12.0 が公開されて確認されるまで 2.11.0 のままです。
 
 - **追加（オプトイン）。** `mpa-v1` のプロファイルによる複数当事者の認可：`evaluate_multi_party_authorization`、`create_multi_party_policy_store`、`create_multi_party_request`、`create_party_authorization`、`build_multi_party_authorization`、`check_multi_party_authorization_structure`（[変更履歴](../../../CHANGELOG.md#unreleased)）。
+- **修正と受理の変更：鍵のローテーションのレコード。** `verify_key_rotation` は、鍵が正規の base64 で、署名された kid がその鍵から導出されている場合にだけそれぞれの鍵を有効とし、レコードの `new_key` は検証した鍵と一致する場合にだけ有効とします。2.11.0 以前では、`new_key` を別の鍵に差し替え、その鍵で署名した所持証明を付けたレコードが検証を通っていました。kid が鍵から導出されていないレコード、および `new_key` がない、または検証した鍵と一致しないレコードは、有効ではなくなりました。`create_key_rotation` で、鍵から導出した kid を使って作成したレコードには影響しません。
 - **非推奨。** `verify_multi_party_authorization` はパラメーターと結果はそのままで、`DeprecationWarning` を出します。レコードの形を確認するだけで、署名を 1 つも検証しません。
 - ワイヤーフォーマット、署名、既存のプロファイル、`dcp-jcs-v1` は変わりません。
 

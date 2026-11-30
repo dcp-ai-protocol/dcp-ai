@@ -4,7 +4,7 @@
 
 # Especificação normativa do DCP-AI v2.0
 
-> Tradução informativa da [especificação em inglês](../../../spec/DCP-AI-v2.0.md), atualizada em 23/11/2026. **A versão normativa é a inglesa**: esta tradução não tem valor normativo e, em caso de divergência, prevalece o inglês. Identificadores e blocos de código são mantidos sem tradução.
+> Tradução informativa da [especificação em inglês](../../../spec/DCP-AI-v2.0.md), atualizada em 30/11/2026. **A versão normativa é a inglesa**: esta tradução não tem valor normativo e, em caso de divergência, prevalece o inglês. Identificadores e blocos de código são mantidos sem tradução.
 
 **Status:** Final  
 **Versão:** 2.0.0  
@@ -728,6 +728,12 @@ Os verificadores V2 devem (MUST) oferecer suporte à V1 indefinidamente. A migra
 - **§10, trilha de auditoria.** As entradas de auditoria não são assinadas uma a uma: são cobertas pela assinatura do
   bundle por meio do manifesto. O contexto `DCP-AI.v2.AuditEvent` é usado nos checkpoints PQ e na compactação da
   auditoria, que quem chama produz com funções auxiliares do SDK; nada os assina automaticamente. Os verificadores checam os checkpoints listados e a cadeia SHA-256; desde `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1, `dcp-ai` 2.10.1 (PyPI), Go v2.11.1 e Rust `dcp-ai` 2.11.1, também checam os campos secundários SHA3-256 presentes (errata do V2-11), o que as versões anteriores não fazem.
+- **§11.1, rotação de chaves.** As duas assinaturas de um registro de rotação cobrem `{old_kid, new_kid, timestamp}`:
+  os kids, não as chaves. Os verificadores dos SDKs na `main` só aceitam cada chave se o kid assinado for derivado
+  dela (§3.2), e o `new_key` do registro só se for a chave verificada: mesmo kid, mesmo algoritmo e mesmo
+  `public_key_b64` (`tests/interop/v2/key_rotation_vectors.json`). `@dcp-ai/sdk` 2.4.0, `dcp-ai` 2.11.0 (PyPI), Go
+  v2.14.0, Rust `dcp-ai` 2.14.0 e as versões anteriores só checam as duas assinaturas. `new_key.created_at`,
+  `new_key.expires_at` e `new_key.status` não são assinados.
 - **§11.3, revogação de emergência.** Os schemas do RPR não têm `revocation_token`; o passaporte V2 tem um
   `emergency_revocation_token` opcional.
 - **§12.1, eliminação.** O texto descreve o efeito criptográfico de apagar o sal. Não é uma avaliação de conformidade

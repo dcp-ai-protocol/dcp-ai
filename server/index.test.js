@@ -620,6 +620,23 @@ test("key rotation needs proof of possession by the new key and authorization by
   assert.equal((await post("/v2/keys/rotate", rotation)).status, 403, "old key is retired");
 });
 
+test("key rotation takes each signature only for the kid it signs for", async () => {
+  const oscar = await newAgent("agent:oscar-0001");
+  assert.equal((await registerNew(base, oscar.signedPassport)).status, 201);
+
+  const next = await new Ed25519Provider().generateKeypair();
+  const rotation = await createKeyRotation(registry, {
+    oldKid: oscar.keys.classical.kid, oldAlg: "ed25519", oldSecretKeyB64: oscar.keys.classical.secretKeyB64,
+    newKid: next.kid, newAlg: "ed25519", newSecretKeyB64: next.secretKeyB64, newPublicKeyB64: next.publicKeyB64,
+    timestamp: new Date().toISOString(), expiresAt: null,
+  });
+  const popForAnotherKid = { ...rotation, proof_of_possession: { ...rotation.proof_of_possession, kid: rotation.old_kid } };
+  assert.equal((await post("/v2/keys/rotate", popForAnotherKid)).status, 403);
+  const authorizationForAnotherKid = { ...rotation, authorization_sig: { ...rotation.authorization_sig, kid: next.kid } };
+  assert.equal((await post("/v2/keys/rotate", authorizationForAnotherKid)).status, 403);
+  assert.equal((await post("/v2/keys/rotate", rotation)).status, 200);
+});
+
 test("rotation keeps at most four retired keys per agent", async () => {
   const lima = await newAgent("agent:lima-0001");
   assert.equal((await registerNew(base, lima.signedPassport)).status, 201);
