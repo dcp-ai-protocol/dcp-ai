@@ -41,7 +41,7 @@ Digital Citizenship Protocol（DCP）v1.0 和 v2.0 的官方 Go SDK。支持 Ed2
 
 **Go SDK v2.15.0。** 下面的安装命令指定的是此版本；它在注册表中的可用情况见[已发布版本](../../../../docs/README.md#published-versions)。与 v2.14.0 相比：
 
-- **要求 Go 1.26 或更高版本。** `go.mod` 声明 `go 1.26.0` 以及 v1.47.0 的 OpenTelemetry Go（`otel`、`otel/metric`、`otel/sdk`、`otel/sdk/metric` 和 `otel/trace`；OTLP HTTP 导出器仍为 v1.46.0）。
+- **要求 Go 1.26 或更高版本。** `go.mod` 声明 `go 1.26.0` 以及 v1.47.0 的 OpenTelemetry Go（`otel`、`otel/metric`、`otel/sdk`、`otel/sdk/metric` 和 `otel/trace`；OTLP HTTP 导出器仍为 v1.46.0）。v1.47.0 修复了 [GHSA-q7gw-24fr-5p69](https://github.com/advisories/GHSA-q7gw-24fr-5p69)（CVE-2026-128085）；SDK 只在可选的遥测桥接层（构建标签 `otlp`）中编译这些模块。
 - **新增（显式启用）：`mpa-v1` 配置文件下的多方授权。** `v2.EvaluateMultiPartyAuthorization`、`v2.NewMultiPartyPolicyStore`、`v2.NewMultiPartyRequest`、`v2.CreatePartyAuthorization`、`v2.BuildMultiPartyAuthorization` 和 `v2.CheckMultiPartyAuthorizationStructure`；默认流程不会调用它们（参见[spec/profiles/multi-party](../../spec/profiles/multi-party/README.md)）。
 - **已弃用：`v2.VerifyMultiPartyAuthorization`。** 参数和结果不变：它只检查记录的形式，不验证任何签名。
 

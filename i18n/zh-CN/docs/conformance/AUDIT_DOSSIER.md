@@ -164,7 +164,7 @@ node tools/difffuzz/run-mandates.mjs --iterations 120 --report /tmp/mandates.jso
 | 30/10/2026 准备（#114），从未发布，已被取代 | Go v2.12.0、Rust `dcp-ai` 2.12.0、`@dcp-ai/wasm` 2.1.2 | #106（WASM）、#107、#112；不含 #103 和 #116 至 #119 |
 | 此前发布（28/10/2026） | `@dcp-ai/sdk` 2.2.1、`@dcp-ai/wasm` 2.1.1、`@dcp-ai/cli` 2.1.1、`dcp-ai` 2.10.1（PyPI）、Go v2.11.1、Rust `dcp-ai` 2.11.1 | 26/10/2026 的验证器修复和 28/10/2026 的二级 SHA3-256 检查；不含下列任何修复 |
 
-仅凭版本号无法确定制品。`main` 上的清单文件带有 30/11/2026 准备、尚未发布的版本号（`@dcp-ai/sdk` 2.5.0、`dcp-ai` 2.12.0、Go v2.15.0、Rust `dcp-ai` 2.15.0、`@dcp-ai/google-a2a` 2.1.1 以及 `@dcp-ai/create-langchain` 和 `@dcp-ai/create-openai` 的 2.0.2），`@dcp-ai/wasm` 和 `@dcp-ai/cli` 仍为已发布的 2.2.0；30/10/2026 的候选版本针对较少的更改使用了 Go 和 Rust 2.12.0 以及 `@dcp-ai/wasm` 2.1.2，这些版本号不再使用。请使用下面的注册表标识符，或你所构建之物的哈希。对于 05/11/2026 的版本，npm tarball 就是发布前测试过的文件；PyPI 文件和 crate 是从 `main` 重新构建的，包含与测试过的制品相同的文件，唯一例外是 crate 的 `.cargo_vcs_info.json`，它指向 `main`。发布之后，于 05/11/2026 通过普通 TLS 再次读取了公开注册表：最新版本即上文所列，标识符如下：
+仅凭版本号无法确定制品。`main` 上的清单文件带有 30/11/2026 准备、尚未发布的版本号（`@dcp-ai/sdk` 2.5.0、`dcp-ai` 2.12.0（PyPI）、Go v2.15.0、Rust `dcp-ai` 2.15.0、`@dcp-ai/google-a2a` 2.1.1 以及 `@dcp-ai/create-langchain` 和 `@dcp-ai/create-openai` 的 2.0.2），`@dcp-ai/wasm` 和 `@dcp-ai/cli` 仍为已发布的 2.2.0；30/10/2026 的候选版本针对较少的更改使用了 Go 和 Rust 2.12.0 以及 `@dcp-ai/wasm` 2.1.2，这些版本号不再使用。请使用下面的注册表标识符，或你所构建之物的哈希。对于 05/11/2026 的版本，npm tarball 就是发布前测试过的文件；PyPI 文件和 crate 是从 `main` 重新构建的，包含与测试过的制品相同的文件，唯一例外是 crate 的 `.cargo_vcs_info.json`，它指向 `main`。发布之后，于 05/11/2026 通过普通 TLS 再次读取了公开注册表：最新版本即上文所列，标识符如下：
 
 | 注册表 | 版本 | 标识符 |
 |---|---|---|

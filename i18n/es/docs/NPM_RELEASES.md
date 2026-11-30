@@ -117,7 +117,7 @@ Corrige `dualMerkleRoot` y la exportación cruda `wasm_dual_merkle_root`: ahora 
 
 ## Preparada, no publicada: `@dcp-ai/sdk` 2.5.0
 
-Preparada el 30/11/2026 y no publicada; las versiones de arriba siguen siendo las del registro hasta que cada paquete se publique y se compruebe.
+Preparada el 30/11/2026 y no publicada; las versiones de arriba siguen siendo las del registro hasta que cada paquete se publique y se compruebe. No cambian el formato de transmisión, las firmas, los perfiles existentes, `dcp-jcs-v1` ni las API experimentales de activación explícita `dcp-jcs-v2`.
 
 - **`@dcp-ai/sdk` 2.5.0:** autorización multiparte bajo el perfil `mpa-v1`, de activación explícita (`evaluateMultiPartyAuthorization`, con las funciones que cargan el conjunto de políticas del operador y construyen un registro); las versiones anteriores solo exportan los tipos del registro ([registro de cambios](../../../CHANGELOG.md#unreleased)).
 - **`@dcp-ai/sdk` 2.5.0, `canonicalizeV2` (corrección):** un hueco de un array se escribe como `null`. En 2.4.0 y anteriores, con un hueco (`[1, , 3]`, `new Array(3)`, un elemento eliminado con `delete`) no escribía nada entre las comas, lo que no es JSON, y `[,]` como `[]`. Ningún resultado de verificación cambia para un valor leído de JSON. Un hash que una versión anterior calculó sobre un valor con un hueco ya no coincide con ese valor en memoria; nunca coincidió con su JSON.

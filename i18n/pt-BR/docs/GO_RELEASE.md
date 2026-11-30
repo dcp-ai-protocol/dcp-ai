@@ -81,9 +81,9 @@ A v2.14.0 foi publicada em 09/11/2026 pela tag `sdks/go/v2.14.0` na `main` (`cdb
 
 ## Preparada, não publicada: v2.15.0
 
-Preparada em 30/11/2026 e não publicada; ainda não existe a tag `sdks/go/v2.15.0`, e os comandos de instalação acima continuam na v2.14.0 até que a tag seja publicada e o proxy de módulos verificado.
+Preparada em 30/11/2026 e não publicada; ainda não existe a tag `sdks/go/v2.15.0`, e os comandos de instalação acima continuam na v2.14.0 até que a tag seja publicada e o proxy de módulos verificado. Não mudam o formato de transmissão, as assinaturas, os perfis existentes, `dcp-jcs-v1` nem as APIs experimentais de adesão explícita `dcp-jcs-v2`.
 
-- **Exige Go 1.26 ou posterior.** O `go.mod` declara `go 1.26.0` e o OpenTelemetry Go v1.47.0 para `otel`, `otel/metric`, `otel/sdk`, `otel/sdk/metric` e `otel/trace` (os exportadores OTLP HTTP continuam na v1.46.0); a v2.14.0 e as versões anteriores precisam do Go 1.25 ou posterior.
+- **Exige Go 1.26 ou posterior.** O `go.mod` declara `go 1.26.0` e o OpenTelemetry Go v1.47.0 para `otel`, `otel/metric`, `otel/sdk`, `otel/sdk/metric` e `otel/trace` (os exportadores OTLP HTTP continuam na v1.46.0); a v2.14.0 e as versões anteriores precisam do Go 1.25 ou posterior. A v1.47.0 corrige [GHSA-q7gw-24fr-5p69](https://github.com/advisories/GHSA-q7gw-24fr-5p69) (CVE-2026-128085); o SDK compila esses módulos apenas na ponte de telemetria opcional (build tag `otlp`).
 - **Adicionado (adesão explícita).** Autorização multipartes sob o perfil `mpa-v1`: `v2.EvaluateMultiPartyAuthorization`, `v2.NewMultiPartyPolicyStore`, `v2.NewMultiPartyRequest`, `v2.CreatePartyAuthorization`, `v2.BuildMultiPartyAuthorization` e `v2.CheckMultiPartyAuthorizationStructure` ([changelog](../../../CHANGELOG.md#unreleased)).
 - **Obsoleto.** `v2.VerifyMultiPartyAuthorization` mantém os parâmetros e o resultado: verifica a forma de um registro e não verifica nenhuma assinatura. `SDKVersion` é `2.15.0`.
 

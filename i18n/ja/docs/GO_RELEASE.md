@@ -81,9 +81,9 @@ v2.14.0 は 09/11/2026 に、`main`（`cdb7099b`）上の `sdks/go/v2.14.0` タ�
 
 ## 準備済み・未公開：v2.15.0
 
-30/11/2026 に準備し、公開していません。`sdks/go/v2.15.0` タグはまだなく、上記のインストールコマンドは、タグが公開されてモジュールプロキシが確認されるまで v2.14.0 のままです。
+30/11/2026 に準備し、公開していません。`sdks/go/v2.15.0` タグはまだなく、上記のインストールコマンドは、タグが公開されてモジュールプロキシが確認されるまで v2.14.0 のままです。ワイヤーフォーマット、署名、既存のプロファイル、`dcp-jcs-v1`、実験的なオプトイン `dcp-jcs-v2` API は変わりません。
 
-- **Go 1.26 以降が必要です。** `go.mod` は `go 1.26.0` と、v1.47.0 の OpenTelemetry Go（`otel`、`otel/metric`、`otel/sdk`、`otel/sdk/metric`、`otel/trace`。OTLP HTTP エクスポーターは v1.46.0 のまま）を宣言しています。v2.14.0 とそれ以前のリリースには Go 1.25 以降が必要です。
+- **Go 1.26 以降が必要です。** `go.mod` は `go 1.26.0` と、v1.47.0 の OpenTelemetry Go（`otel`、`otel/metric`、`otel/sdk`、`otel/sdk/metric`、`otel/trace`。OTLP HTTP エクスポーターは v1.46.0 のまま）を宣言しています。v2.14.0 とそれ以前のリリースには Go 1.25 以降が必要です。v1.47.0 は [GHSA-q7gw-24fr-5p69](https://github.com/advisories/GHSA-q7gw-24fr-5p69)（CVE-2026-128085）を修正します。SDK はこれらのモジュールを、オプションのテレメトリーブリッジ（ビルドタグ `otlp`）にだけコンパイルします。
 - **追加（オプトイン）。** `mpa-v1` のプロファイルによる複数当事者の認可：`v2.EvaluateMultiPartyAuthorization`、`v2.NewMultiPartyPolicyStore`、`v2.NewMultiPartyRequest`、`v2.CreatePartyAuthorization`、`v2.BuildMultiPartyAuthorization`、`v2.CheckMultiPartyAuthorizationStructure`（[変更履歴](../../../CHANGELOG.md#unreleased)）。
 - **非推奨。** `v2.VerifyMultiPartyAuthorization` はパラメーターと結果はそのままです。レコードの形を確認するだけで、署名を 1 つも検証しません。`SDKVersion` は `2.15.0` です。
 

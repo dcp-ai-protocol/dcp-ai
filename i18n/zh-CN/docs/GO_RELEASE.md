@@ -81,9 +81,9 @@ v2.14.0 于 09/11/2026 通过 `main`（`cdb7099b`）上的 `sdks/go/v2.14.0` 标
 
 ## 已准备、未发布：v2.15.0
 
-于 30/11/2026 准备，未发布；`sdks/go/v2.15.0` 标签尚不存在，在标签发布并核对模块代理之前，上面的安装命令仍指向 v2.14.0。
+于 30/11/2026 准备，未发布；`sdks/go/v2.15.0` 标签尚不存在，在标签发布并核对模块代理之前，上面的安装命令仍指向 v2.14.0。传输格式、签名、现有的配置文件、`dcp-jcs-v1` 和实验性显式启用的 `dcp-jcs-v2` API 均不变。
 
-- **要求 Go 1.26 或更高版本。** `go.mod` 声明 `go 1.26.0` 以及 v1.47.0 的 OpenTelemetry Go（`otel`、`otel/metric`、`otel/sdk`、`otel/sdk/metric` 和 `otel/trace`；OTLP HTTP 导出器仍为 v1.46.0）；v2.14.0 及更早版本需要 Go 1.25 或更高版本。
+- **要求 Go 1.26 或更高版本。** `go.mod` 声明 `go 1.26.0` 以及 v1.47.0 的 OpenTelemetry Go（`otel`、`otel/metric`、`otel/sdk`、`otel/sdk/metric` 和 `otel/trace`；OTLP HTTP 导出器仍为 v1.46.0）；v2.14.0 及更早版本需要 Go 1.25 或更高版本。v1.47.0 修复了 [GHSA-q7gw-24fr-5p69](https://github.com/advisories/GHSA-q7gw-24fr-5p69)（CVE-2026-128085）；SDK 只在可选的遥测桥接层（构建标签 `otlp`）中编译这些模块。
 - **新增（显式启用）。** `mpa-v1` 配置文件下的多方授权：`v2.EvaluateMultiPartyAuthorization`、`v2.NewMultiPartyPolicyStore`、`v2.NewMultiPartyRequest`、`v2.CreatePartyAuthorization`、`v2.BuildMultiPartyAuthorization` 和 `v2.CheckMultiPartyAuthorizationStructure`（[变更日志](../../../CHANGELOG.md#unreleased)）。
 - **已弃用。** `v2.VerifyMultiPartyAuthorization` 的参数和结果不变：它只检查记录的形式，不验证任何签名。`SDKVersion` 为 `2.15.0`。
 

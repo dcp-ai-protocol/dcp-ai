@@ -97,7 +97,7 @@ It corrects `dualMerkleRoot` and the raw export `wasm_dual_merkle_root`: they no
 
 ## Prepared, not published: `@dcp-ai/sdk` 2.5.0
 
-Prepared on 30/11/2026 and not published; the versions above stay the registry's until each package is published and checked.
+Prepared on 30/11/2026 and not published; the versions above stay the registry's until each package is published and checked. The wire format, the signatures, the existing profiles, `dcp-jcs-v1` and the experimental opt-in `dcp-jcs-v2` APIs are unchanged.
 
 - **`@dcp-ai/sdk` 2.5.0:** opt-in multi-party authorization under the `mpa-v1` profile (`evaluateMultiPartyAuthorization`, with the functions that load the operator's policy set and build a record); earlier versions export only the types of the record ([changelog](../CHANGELOG.md#unreleased)).
 - **`@dcp-ai/sdk` 2.5.0, `canonicalizeV2` (fix):** a hole in an array is written as `null`. In 2.4.0 and earlier, a hole (`[1, , 3]`, `new Array(3)`, an element removed with `delete`) was written as nothing between the commas, which is not JSON, and `[,]` as `[]`. No verification result changes for a value read from JSON. A hash that an earlier version computed over a value with a hole no longer matches that value in memory; it never matched its JSON.

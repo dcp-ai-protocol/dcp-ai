@@ -41,7 +41,7 @@ v2.14.0 では `SDKVersion` は `2.14.0` です。ワイヤーフォーマット
 
 **Go SDK v2.15.0。** 以下のインストールコマンドはこのバージョンを指定しています。レジストリでの提供状況は[公開済みバージョン](../../../../docs/README.md#published-versions)を参照してください。v2.14.0 との違い：
 
-- **Go 1.26 以降が必要です。** `go.mod` は `go 1.26.0` と、v1.47.0 の OpenTelemetry Go（`otel`、`otel/metric`、`otel/sdk`、`otel/sdk/metric`、`otel/trace`。OTLP HTTP エクスポーターは v1.46.0 のまま）を宣言しています。
+- **Go 1.26 以降が必要です。** `go.mod` は `go 1.26.0` と、v1.47.0 の OpenTelemetry Go（`otel`、`otel/metric`、`otel/sdk`、`otel/sdk/metric`、`otel/trace`。OTLP HTTP エクスポーターは v1.46.0 のまま）を宣言しています。v1.47.0 は [GHSA-q7gw-24fr-5p69](https://github.com/advisories/GHSA-q7gw-24fr-5p69)（CVE-2026-128085）を修正します。SDK はこれらのモジュールを、オプションのテレメトリーブリッジ（ビルドタグ `otlp`）にだけコンパイルします。
 - **追加（オプトイン）：`mpa-v1` のプロファイルによる複数当事者の認可。** `v2.EvaluateMultiPartyAuthorization`、`v2.NewMultiPartyPolicyStore`、`v2.NewMultiPartyRequest`、`v2.CreatePartyAuthorization`、`v2.BuildMultiPartyAuthorization`、`v2.CheckMultiPartyAuthorizationStructure`。デフォルトの処理からは呼び出されません（[spec/profiles/multi-party](../../spec/profiles/multi-party/README.md)を参照）。
 - **非推奨：`v2.VerifyMultiPartyAuthorization`。** パラメーターと結果はそのままです。レコードの形を確認するだけで、署名を 1 つも検証しません。
 

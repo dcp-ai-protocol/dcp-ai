@@ -43,7 +43,7 @@ En la v2.14.0, `SDKVersion` es `2.14.0`. No cambian el formato de transmisión, 
 
 **SDK Go v2.15.0.** Los comandos de instalación siguientes indican esta versión; para su disponibilidad en el registro, véase [Versiones publicadas](../../../../docs/README.md#published-versions). Frente a v2.14.0:
 
-- **Exige Go 1.26 o posterior.** `go.mod` declara `go 1.26.0` y OpenTelemetry Go v1.47.0 para `otel`, `otel/metric`, `otel/sdk`, `otel/sdk/metric` y `otel/trace` (los exportadores OTLP HTTP siguen en v1.46.0).
+- **Exige Go 1.26 o posterior.** `go.mod` declara `go 1.26.0` y OpenTelemetry Go v1.47.0 para `otel`, `otel/metric`, `otel/sdk`, `otel/sdk/metric` y `otel/trace` (los exportadores OTLP HTTP siguen en v1.46.0). La v1.47.0 corrige [GHSA-q7gw-24fr-5p69](https://github.com/advisories/GHSA-q7gw-24fr-5p69) (CVE-2026-128085); el SDK compila estos módulos solo en el puente de telemetría opcional (etiqueta de compilación `otlp`).
 - **Añadido (activación explícita): autorización multiparte bajo el perfil `mpa-v1`.** `v2.EvaluateMultiPartyAuthorization`, `v2.NewMultiPartyPolicyStore`, `v2.NewMultiPartyRequest`, `v2.CreatePartyAuthorization`, `v2.BuildMultiPartyAuthorization` y `v2.CheckMultiPartyAuthorizationStructure`; ningún valor predeterminado las llama (véase [spec/profiles/multi-party](../../spec/profiles/multi-party/README.md)).
 - **Obsoleto: `v2.VerifyMultiPartyAuthorization`.** Conserva sus parámetros y su resultado: comprueba la forma de un registro y no verifica ninguna firma.
 

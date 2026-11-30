@@ -35,7 +35,7 @@
 - **新增（显式启用）。** TypeScript、Python、Go 和 Rust SDK 中 [`mpa-v1` 配置文件](../../spec/profiles/multi-party/README.md)下的多方授权：作出决定的评估（`evaluateMultiPartyAuthorization`、`evaluate_multi_party_authorization`、`EvaluateMultiPartyAuthorization`）、运营方策略集的加载，以及构建和签名记录的函数。`@dcp-ai/sdk` 首次导出其多方授权函数；参见 `[Unreleased]`。
 - **修复。** TypeScript SDK：`canonicalizeV2` 将数组中的空位写为 `null`。在更早的版本中，对空位（`[1, , 3]`、`new Array(3)`、用 `delete` 删除的元素）在逗号之间什么都不写，输出不是 JSON（`[,]` 写成 `[]`）。对于从 JSON 读取的值，任何验证结果都不变。更早版本对含空位的值计算出的哈希，不再与内存中的该值匹配；它从未与该值的 JSON 匹配过。参见 `[Unreleased]`。
 - **已弃用。** `verify_multi_party_authorization`（Python、Rust）和 `VerifyMultiPartyAuthorization`（Go）的参数和结果不变。它们只检查记录的形式，不验证任何签名：检查形式请用 `check_multi_party_authorization_structure` / `CheckMultiPartyAuthorizationStructure`，作出决定请用上述评估。
-- **Go。** v2.15.0 要求 Go 1.26 或更高版本（v2.14.0 及更早版本需要 Go 1.25）以及 v1.47.0 的 OpenTelemetry Go（`otel`、`otel/metric`、`otel/sdk`、`otel/sdk/metric` 和 `otel/trace`；OTLP HTTP 导出器仍为 v1.46.0）。`SDKVersion` 为 `2.15.0`。
+- **Go。** v2.15.0 要求 Go 1.26 或更高版本（v2.14.0 及更早版本需要 Go 1.25）以及 v1.47.0 的 OpenTelemetry Go（`otel`、`otel/metric`、`otel/sdk`、`otel/sdk/metric` 和 `otel/trace`；OTLP HTTP 导出器仍为 v1.46.0）。v1.47.0 修复了 [GHSA-q7gw-24fr-5p69](https://github.com/advisories/GHSA-q7gw-24fr-5p69)（CVE-2026-128085）；SDK 只在可选的遥测桥接层（构建标签 `otlp`）中编译这些模块。`SDKVersion` 为 `2.15.0`。
 - **不在这些包中。** 09/11/2026 发布之后在四个 SDK、`@dcp-ai/google-a2a` 和两个脚手架模板之外所做的变更（包括参考服务器和服务、`lib/`、CI 和规范）位于仓库源代码中，不在任何注册表的包中。
 - **注意。** A2A 握手所依据的 [DCP-04 §3](../../spec/DCP-04.md#3-handshake-protocol) 正在修订：四个 SDK 的 A2A 函数没有变化，也不认证对方。参见 `[Unreleased]`。
 - **`@dcp-ai/google-a2a` 2.1.1。** 只有 README 和源代码中的一条注释（类型声明中也带有这条注释）有变化：它们不再把 DCP-04 A2A 会话列为持有证明的方式（见上面的注意事项）。JavaScript 不变。

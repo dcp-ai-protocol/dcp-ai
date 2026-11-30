@@ -117,7 +117,7 @@ Corrige `dualMerkleRoot` e a exportação bruta `wasm_dual_merkle_root`: agora c
 
 ## Preparada, não publicada: `@dcp-ai/sdk` 2.5.0
 
-Preparada em 30/11/2026 e não publicada; as versões acima continuam sendo as do registro até que cada pacote seja publicado e verificado.
+Preparada em 30/11/2026 e não publicada; as versões acima continuam sendo as do registro até que cada pacote seja publicado e verificado. Não mudam o formato de transmissão, as assinaturas, os perfis existentes, `dcp-jcs-v1` nem as APIs experimentais de adesão explícita `dcp-jcs-v2`.
 
 - **`@dcp-ai/sdk` 2.5.0:** autorização multipartes sob o perfil `mpa-v1`, de adesão explícita (`evaluateMultiPartyAuthorization`, com as funções que carregam o conjunto de políticas do operador e constroem um registro); as versões anteriores exportam apenas os tipos do registro ([changelog](../../../CHANGELOG.md#unreleased)).
 - **`@dcp-ai/sdk` 2.5.0, `canonicalizeV2` (correção):** um buraco de um array é escrito como `null`. Em 2.4.0 e anteriores, com um buraco (`[1, , 3]`, `new Array(3)`, um elemento removido com `delete`) não escrevia nada entre as vírgulas, o que não é JSON, e `[,]` como `[]`. Nenhum resultado de verificação muda para um valor lido de JSON. Um hash que uma versão anterior calculou sobre um valor com um buraco não coincide mais com esse valor em memória; nunca coincidiu com o seu JSON.
