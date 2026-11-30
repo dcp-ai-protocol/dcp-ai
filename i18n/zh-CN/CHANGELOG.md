@@ -845,6 +845,15 @@
 
 ### 修复
 
+- **TypeScript SDK：`canonicalizeV2` 将数组中的空位写为 `null`**（`main` 上的源代码，尚未发布；`@dcp-ai/sdk` 2.4.0 及更早版本仍有该缺陷；版本号不变）。
+  `dcp-jcs-v1` 的规则 6 把数组位置上的 `undefined` 输出为 `null`。
+  规范化器对显式的 `undefined` 是这样处理的，但对空位（`[1, , 3]`、`new Array(3)`、用 `delete` 删除的元素）则在逗号之间什么都不写：输出 `[1,,3]`（不是 JSON），对 `[,]` 则输出 `[]`。
+  `JSON.stringify` 把这样的值写为 `[1,null,3]`，因此对它签名的 bundle 一经序列化，就会被所有验证方拒绝，TypeScript SDK 自己的验证方也不例外。
+  现在空位输出为 `null`。
+  除非 `reviver` 函数删除了某个元素，否则 `JSON.parse` 不会返回空位，而任何验证路径都不这样做，因此对于从 JSON 读取的值，任何验证结果都不变，经过 JSON 往返后能通过验证的签名仍然能通过。
+  更早版本对含空位的值计算出的哈希，不再与内存中的该值匹配；它从未与该值的 JSON 匹配过。
+  配置文件、其他 SDK、模式和向量均无变化。
+
 - **WASM：区分错误结果与值**（仅本地源代码，不在 `@dcp-ai/wasm` 2.1.3 中）。
   - 对于规范形式以 `error` 成员开头的值（例如 `{ error: 'x' }`），`DcpWasm.canonicalize` 以前会抛出异常。现在它读取
     `wasm_canonicalize_v2_result`，这是一个返回带标签结果的新原始导出（仅新增）。

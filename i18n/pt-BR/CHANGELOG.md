@@ -1144,6 +1144,19 @@ Publicado em 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 e `@dcp-ai/cl
 
 ### Corrigido
 
+- **SDK de TypeScript: `canonicalizeV2` escreve um buraco de um array como `null`** (código-fonte em `main`, não
+  publicado; o `@dcp-ai/sdk` 2.4.0 e anteriores mantêm o defeito; sem mudança de versão). A regra 6 de
+  `dcp-jcs-v1` emite como `null` um `undefined` em uma posição de um array. O canonicalizador fazia isso com um
+  `undefined` explícito, mas com um buraco (`[1, , 3]`, `new Array(3)`, um elemento removido com `delete`) não
+  escrevia nada entre as vírgulas: `[1,,3]`, que não é JSON, e `[]` para `[,]`. `JSON.stringify` escreve esse
+  valor como `[1,null,3]`, de modo que, depois de serializado, um bundle assinado sobre ele era recusado por todos
+  os verificadores, inclusive o do SDK de TypeScript. Agora um buraco é emitido como `null`. `JSON.parse` não
+  devolve buracos, a menos que uma função `reviver` remova um elemento, o que nenhum caminho de verificação faz;
+  assim, nenhum resultado de verificação muda para um valor lido de JSON, e uma assinatura que verificava depois
+  de uma ida e volta por JSON continua verificando. Um hash que uma versão anterior calculou sobre um valor com um
+  buraco não coincide mais com esse valor em memória; nunca coincidiu com o seu JSON. O perfil, os demais SDKs, os
+  esquemas e os vetores não mudam.
+
 - **WASM: resultados de erro distinguidos de valores** (código-fonte local, não está em `@dcp-ai/wasm` 2.1.3).
   - `DcpWasm.canonicalize` lançava um erro para um valor cuja forma canônica começa com um membro `error`, como
     `{ error: 'x' }`. Agora lê `wasm_canonicalize_v2_result`, um export cru novo (aditivo) que devolve um resultado
