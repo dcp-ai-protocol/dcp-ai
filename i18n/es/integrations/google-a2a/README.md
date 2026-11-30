@@ -5,7 +5,7 @@
 
 # Puente DCP-AI ↔ protocolo A2A (Agent-to-Agent)
 
-> Traducción informativa de [la versión en inglés](../../../../integrations/google-a2a/README.md), actualizada el 23/11/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
+> Traducción informativa de [la versión en inglés](../../../../integrations/google-a2a/README.md), actualizada el 30/11/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
 
 Lleva el Agent Passport firmado de DCP dentro de la Agent Card de A2A, para que un consumidor de A2A pueda verificar
 sin conexión el hash y la autofirma del pasaporte antes de delegar una tarea. El pasaporte nombra a un principal
@@ -16,12 +16,14 @@ a intenciones y entradas de auditoría de DCP.
 
 ## Instalación
 
-**Publicado en npm (26/10/2026).** `@dcp-ai/google-a2a` 2.1.0 es `latest` y depende de `@dcp-ai/sdk` `^2.2.0`. Las funciones descritas abajo están disponibles en npm.
+**`@dcp-ai/google-a2a` 2.1.0.** Publicado en npm el 26/10/2026; depende de `@dcp-ai/sdk` `^2.2.0`, y las funciones descritas abajo están disponibles en npm.
+
+**`@dcp-ai/google-a2a` 2.1.1.** El comando de instalación de abajo nombra esta versión; para saber si ya está en el registro, consulta el [inventario de publicaciones npm](../../../../docs/NPM_RELEASES.md). Respecto a 2.1.0 solo cambian este README y un comentario de `src/passport.ts`, que llevan también las declaraciones de tipos del paquete: ya no ofrecen una sesión A2A de DCP-04 como prueba de posesión, porque [DCP-04 §3](../../../../spec/DCP-04.md#3-handshake-protocol) no autentica a las partes. Ni su JavaScript ni sus dependencias cambian.
 
 `verifyAgentCardPassport` usa auxiliares de firma compuesta, no el verificador completo `verifySignedBundleV2`; no establece confianza en el principal ni admisión.
 
 ```bash
-npm install @dcp-ai/google-a2a@^2.1.0
+npm install @dcp-ai/google-a2a@^2.1.1
 ```
 
 Consulta el [inventario de publicaciones npm](../../../../docs/NPM_RELEASES.md) para ver todas las versiones.

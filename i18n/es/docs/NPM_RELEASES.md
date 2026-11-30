@@ -2,7 +2,7 @@
 
 # Paquetes publicados en npm
 
-> Traducción informativa de [la versión en inglés](../../../docs/NPM_RELEASES.md), actualizada el 09/11/2026. Si difieren, prevalece la versión en inglés.
+> Traducción informativa de [la versión en inglés](../../../docs/NPM_RELEASES.md), actualizada el 30/11/2026. Si difieren, prevalece la versión en inglés.
 
 Verificado el 09/11/2026: `@dcp-ai/sdk` 2.4.0, `@dcp-ai/wasm` 2.2.0 y `@dcp-ai/cli` 2.2.0 están publicados con la etiqueta `latest`; los otros diez paquetes de abajo no cambian ([qué cambió](#what-changed-on-09112026)). El 05/11/2026 se publicaron `@dcp-ai/sdk` 2.3.0 y `@dcp-ai/wasm` 2.1.3 con la etiqueta `latest` ([qué cambió](#what-changed-on-05112026)), y el 28/10/2026, `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 y `@dcp-ai/cli` 2.1.1. Las versiones de los paquetes son independientes de la versión del formato de intercambio y de la especificación de DCP y de las etiquetas del repositorio.
 
@@ -112,6 +112,18 @@ Corrige `dualMerkleRoot` y la exportación cruda `wasm_dual_merkle_root`: ahora 
 - **`@dcp-ai/wasm` 2.2.0:** errores distinguidos de los valores (`canonicalize`, `hashObject`, `deriveKid`), P-ED-1 en el proveedor de Rust y un binario compilado sin las rutas locales de quien compila; sin API de admisión ni de cadenas de mandatos.
 - **`@dcp-ai/cli` 2.2.0:** P-ED-1 en `dcp-ai verify`, `@dcp-ai/sdk` `^2.4.0`, `LICENSE` en el paquete y la versión leída de `package.json`; véase [la guía de la CLI](../cli/README.md).
 - Los adaptadores no reciben versión nueva; sus rangos `^2.2.0` resuelven `@dcp-ai/sdk` 2.4.0 en una instalación nueva, y P-ED-1 con él. `@dcp-ai/express` 2.1.0 conserva sus archivos publicados, que no incluyen `LICENSE`; el archivo añadido a `integrations/express` está solo en el repositorio.
+
+<a id="prepared-not-published-dcp-aisdk-250"></a>
+
+## Preparada, no publicada: `@dcp-ai/sdk` 2.5.0
+
+Preparada el 30/11/2026 y no publicada; las versiones de arriba siguen siendo las del registro hasta que cada paquete se publique y se compruebe. No cambian el formato de transmisión, las firmas, los perfiles existentes, `dcp-jcs-v1` ni las API experimentales de activación explícita `dcp-jcs-v2`.
+
+- **`@dcp-ai/sdk` 2.5.0:** autorización multiparte bajo el perfil `mpa-v1`, de activación explícita (`evaluateMultiPartyAuthorization`, con las funciones que cargan el conjunto de políticas del operador y construyen un registro); las versiones anteriores solo exportan los tipos del registro ([registro de cambios](../../../CHANGELOG.md#unreleased)).
+- **`@dcp-ai/sdk` 2.5.0, `canonicalizeV2` (corrección):** un hueco de un array se escribe como `null`. En 2.4.0 y anteriores, con un hueco (`[1, , 3]`, `new Array(3)`, un elemento eliminado con `delete`) no escribía nada entre las comas, lo que no es JSON, y `[,]` como `[]`. Ningún resultado de verificación cambia para un valor leído de JSON. Un hash que una versión anterior calculó sobre un valor con un hueco ya no coincide con ese valor en memoria; nunca coincidió con su JSON.
+- `@dcp-ai/wasm` 2.2.0, `@dcp-ai/cli` 2.2.0 y los adaptadores salvo `@dcp-ai/google-a2a` no reciben versión nueva. En una instalación nueva, el rango `^2.4.0` de la CLI y los rangos `^2.2.0` de los adaptadores resuelven `@dcp-ai/sdk` 2.5.0.
+- **`@dcp-ai/google-a2a` 2.1.1:** solo cambian su README y un comentario de su código fuente: ya no ofrecen una sesión A2A de DCP-04 como prueba de posesión, porque [DCP-04 §3](../../../spec/DCP-04.md#3-handshake-protocol) no autentica a las partes.
+- **`@dcp-ai/create-langchain` y `@dcp-ai/create-openai` 2.0.2:** el `canonicalize` de los proyectos que generan escribe como `null` un hueco o un `undefined` de un array, y omite un miembro de objeto que es `undefined`, una función o un símbolo, igual que `JSON.stringify`. La 2.0.1 no escribía nada entre las comas (`[1,,3]`, que no es JSON, y `[]` para `[,]`) y escribía ese miembro como `"a":undefined`, que tampoco es JSON, así que quien recibía un valor así y lo analizaba calculaba un hash distinto del de quien lo enviaba ([registro de cambios](../../../CHANGELOG.md#unreleased)).
 
 <a id="related-releases"></a>
 

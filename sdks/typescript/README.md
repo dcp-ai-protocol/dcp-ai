@@ -18,15 +18,22 @@ Official TypeScript SDK for the Digital Citizenship Protocol (DCP-AI). Create, s
 
 The wire format, the signatures, the profiles, `dcp-jcs-v1` and the experimental opt-in `dcp-jcs-v2` APIs are unchanged. See the [changelog](../../CHANGELOG.md#unreleased). The README inside the 2.3.0 tarball is the one prepared before its publication and reads "prepared, not published"; published tarballs cannot change.
 
-**`@dcp-ai/sdk` 2.4.0.** The installation commands below name this version; for its registry availability, see [Published versions](../../docs/README.md#published-versions). Compared with 2.3.0:
+**`@dcp-ai/sdk` 2.4.0.** Published on npm on 09/11/2026. Compared with 2.3.0:
 
 - **Added (opt-in).** `admitDelegatedBundleV2`, `admitSignedBundleV2FromBytes`, `createMandateAcknowledgment` and `evaluateDelegationActivationV2`; no default calls them (see [ADMISSION.md](../../docs/ADMISSION.md#delegation-bytes-and-acknowledgments-opt-in)).
 - **Acceptance change: Ed25519 P-ED-1.** V1 object verification and the default V2 Ed25519 provider also reject a public key or R that is not a canonical encoding or is of order dividing 8. Keep failing evidence as it is; sign again with the same key when it meets P-ED-1, rotate a non-canonical public key and replace a key of small order.
 
 The wire format, the signatures, the profiles, `dcp-jcs-v1` and the experimental opt-in `dcp-jcs-v2` APIs are unchanged.
 
+**`@dcp-ai/sdk` 2.5.0.** The installation commands below name this version; for its registry availability, see [Published versions](../../docs/README.md#published-versions). Compared with 2.4.0:
+
+- **Added (opt-in): multi-party authorization under the `mpa-v1` profile.** `evaluateMultiPartyAuthorization`, `createMultiPartyPolicyStore`, `createMultiPartyRequest`, `createPartyAuthorization`, `buildMultiPartyAuthorization` and `checkMultiPartyAuthorizationStructure`; no default calls them (see [Multi-party authorization](#multi-party-authorization-the-mpa-v1-profile)). Earlier versions export only the types of the record.
+- **Fixed: `canonicalizeV2` writes a hole in an array as `null`.** In 2.4.0 and earlier, a hole (`[1, , 3]`, `new Array(3)`, an element removed with `delete`) was written as nothing between the commas, which is not JSON, and `[,]` as `[]`. No verification result changes for a value read from JSON. A hash that an earlier version computed over a value with a hole no longer matches that value in memory; it never matched its JSON.
+
+The wire format, the signatures, the existing profiles, `dcp-jcs-v1` and the experimental opt-in `dcp-jcs-v2` APIs are unchanged.
+
 ```bash
-npm install @dcp-ai/sdk@^2.4.0
+npm install @dcp-ai/sdk@^2.5.0
 ```
 
 See the [npm release inventory](../../docs/NPM_RELEASES.md) for all package versions.
@@ -369,7 +376,7 @@ const result = await evaluateMultiPartyAuthorization(record, registry, {
 - The policy set and the trust set come from your configuration, never from the record or a request. `required_parties` and the roles written in the record do not decide.
 - The evaluation keeps no state: if the operation is not idempotent, consume `request_id` and execute atomically.
 - `createMultiPartyRequest`, `createPartyAuthorization` and `buildMultiPartyAuthorization` build and sign a record; `checkMultiPartyAuthorizationStructure` checks its shape only and verifies no signature.
-- In the source on `main`, not in a published version. Spec and codes: [`spec/profiles/multi-party`](../../spec/profiles/multi-party/README.md).
+- From `@dcp-ai/sdk` 2.5.0. Spec and codes: [`spec/profiles/multi-party`](../../spec/profiles/multi-party/README.md).
 
 <a id="delegation-chains-dcp-09-35-unreleased"></a>
 

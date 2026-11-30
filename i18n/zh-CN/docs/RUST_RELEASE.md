@@ -2,7 +2,7 @@
 
 # 已发布的 Rust crate
 
-> [英文原文](../../../docs/RUST_RELEASE.md)的参考译文。更新于 09/11/2026；标识符与代码示例保持原样。
+> [英文原文](../../../docs/RUST_RELEASE.md)的参考译文。更新于 30/11/2026；标识符与代码示例保持原样。
 
 于 09/11/2026 核实：[`dcp-ai` 2.14.0](https://crates.io/crates/dcp-ai/2.14.0) 已在 crates.io 上提供（[更新内容](#what-changed-in-2140)）。之前的版本 [2.13.0](https://crates.io/crates/dcp-ai/2.13.0)（05/11/2026 核实）、[2.11.1](https://crates.io/crates/dcp-ai/2.11.1)（28/10/2026 核实）和 [2.11.0](https://crates.io/crates/dcp-ai/2.11.0)（26/10/2026 核实）的说明保留在下方。crate 版本独立于 DCP 传输格式/规范版本。Rust crate 独立于 npm、Python、Go 和容器发布。
 
@@ -83,6 +83,16 @@ dcp-ai = "2.14.0"
 - **新增（显式启用）。** `admit_delegated_bundle_v2`、`admit_signed_bundle_v2_from_bytes`、`create_mandate_acknowledgment` 和 `evaluate_delegation_activation_v2`（[变更日志](../../../CHANGELOG.md#unreleased)）。
 - **接受范围变化。** V1 对象验证和默认的 V2 Ed25519 提供方中的 P-ED-1；启用 `wasm` 特性时，提供原始导出 `wasm_canonicalize_v2_result`。
 - **`otlp` 特性。** 它要求导出器带入依赖图的 `anyhow` 1.0.103 或更高版本以及 `tokio` 1.53.3 或更高版本（RUSTSEC-2026-0190、RUSTSEC-2026-0386）；默认构建和 `wasm` 构建都不会选择这两个 crate。crate 自身的 `Cargo.lock` 不约束其使用方：锁文件启用了 `otlp` 的项目需运行 `cargo update -p anyhow -p tokio`。启用 `otlp` 时，该最低版本也会排除已修复的 tokio 1.51.x 分支（1.51.6 或更高版本）；这并不意味着 1.51.6 存在漏洞，只是 Cargo 无法同时允许两个分支。
+
+<a id="prepared-not-published-2150"></a>
+
+## 已准备、未发布：2.15.0
+
+于 30/11/2026 准备，未发布；在 2.15.0 发布并核对之前，上面的安装命令仍指向 2.14.0。
+
+- **新增（显式启用）。** `mpa-v1` 配置文件下的多方授权，位于 `dcp_ai::v2::multi_party_auth`：`evaluate_multi_party_authorization`、`MultiPartyPolicyStore::from_json`、`create_multi_party_request`、`create_party_authorization`、`build_multi_party_authorization` 和 `check_multi_party_authorization_structure`（[变更日志](../../../CHANGELOG.md#unreleased)）。
+- **已弃用。** `verify_multi_party_authorization` 的参数和结果不变，并标有 `#[deprecated]`：它只检查记录的形式，不验证任何签名。
+- 传输格式、签名、现有的配置文件和 `dcp-jcs-v1` 均不变。`@dcp-ai/wasm` 没有新版本。
 
 <a id="related-releases"></a>
 

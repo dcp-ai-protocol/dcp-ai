@@ -6,7 +6,7 @@
 
 **Go 发布 (26/10/2026).** Go SDK `v2.11.0` 已通过模块标签 `sdks/go/v2.11.0` 发布，包含验证器修复、准入和实验性显式启用 API。Rust 仍独立发布。见 [Go v2.11.0](../../../../docs/GO_RELEASE.md).
 
-> 本文是[英文 README](../../../../sdks/go/README.md)的参考译文，更新于 18/11/2026。为保留经过验证的示例，标识符和代码块（包括注释）均保持原文。
+> 本文是[英文 README](../../../../sdks/go/README.md)的参考译文，更新于 30/11/2026。为保留经过验证的示例，标识符和代码块（包括注释）均保持原文。
 
 Digital Citizenship Protocol（DCP）v1.0 和 v2.0 的官方 Go SDK。支持 Ed25519、ML-DSA-65、SLH-DSA-192f、ML-KEM-768、复合签名、双哈希链和 bundle 验证。
 
@@ -16,7 +16,7 @@ Digital Citizenship Protocol（DCP）v1.0 和 v2.0 的官方 Go SDK。支持 Ed2
 
 ## 安装
 
-**要求：** `main` 上的源代码和下一个版本需要 Go 1.26+。已发布的 v2.14.0 及更早版本需要 Go 1.25+。
+**要求：** 自 v2.15.0 起以及 `main` 上的源代码需要 Go 1.26+。v2.14.0 及更早版本需要 Go 1.25+。
 
 **Go SDK。** 自 v2.11.0 起，此 SDK 包含验证器修复、责任主体信任与 `strict-v1`、委托链、A2A 接收窗口和实验性显式启用的 `dcp-jcs-v2` API。v2.11.0 的模块标签为 `sdks/go/v2.11.0`，导入路径仍保留 `/v2`。变更继续记录在[变更日志](../../../../CHANGELOG.md#unreleased)中。
 
@@ -31,16 +31,24 @@ Digital Citizenship Protocol（DCP）v1.0 和 v2.0 的官方 Go SDK。支持 Ed2
 
 在 v2.13.0 中，`SDKVersion` 为 `2.13.0`。传输格式、签名、配置文件、`dcp-jcs-v1` 和实验性显式启用的 `dcp-jcs-v2` API 均不变。参见[变更日志](../../../../CHANGELOG.md#unreleased)。v2.13.0 的模块中的 README 是其发布前准备的版本，写着“prepared, not published”；已发布的模块无法更改。
 
-**Go SDK v2.14.0。** 下面的安装命令指定的是此版本；它在注册表中的可用情况见[已发布版本](../../../../docs/README.md#published-versions)。与 v2.13.0 相比：
+**Go SDK v2.14.0。** 已于 09/11/2026 通过 `sdks/go/v2.14.0` 标签发布。与 v2.13.0 相比：
 
 - **新增（显式启用）。** `v2.AdmitDelegatedBundleV2`、`v2.AdmitSignedBundleV2FromBytes`、`v2.CreateMandateAcknowledgment` 和 `v2.EvaluateDelegationActivationV2`；默认流程不会调用它们（参见[ADMISSION.md](../../docs/ADMISSION.md#delegation-bytes-and-acknowledgments-opt-in)）。
 - **接受范围变化：Ed25519 P-ED-1。** V1 对象验证和默认的 V2 Ed25519 提供方还会拒绝非规范编码的公钥或 R，以及阶整除 8 的公钥或 R。请保持验证失败的证据原样；密钥符合 P-ED-1 时用同一密钥重新签名，轮换非规范公钥，替换小阶密钥。
 - **SLH-DSA-192f。** 提供方读取私钥和公钥时不再 panic；大小错误的输入会产生错误或拒绝。
 
-`SDKVersion` 为 `2.14.0`。传输格式、签名、配置文件、`dcp-jcs-v1` 和实验性显式启用的 `dcp-jcs-v2` API 均不变。
+在 v2.14.0 中，`SDKVersion` 为 `2.14.0`。传输格式、签名、配置文件、`dcp-jcs-v1` 和实验性显式启用的 `dcp-jcs-v2` API 均不变。
+
+**Go SDK v2.15.0。** 下面的安装命令指定的是此版本；它在注册表中的可用情况见[已发布版本](../../../../docs/README.md#published-versions)。与 v2.14.0 相比：
+
+- **要求 Go 1.26 或更高版本。** `go.mod` 声明 `go 1.26.0` 以及 v1.47.0 的 OpenTelemetry Go（`otel`、`otel/metric`、`otel/sdk`、`otel/sdk/metric` 和 `otel/trace`；OTLP HTTP 导出器仍为 v1.46.0）。v1.47.0 修复了 [GHSA-q7gw-24fr-5p69](https://github.com/advisories/GHSA-q7gw-24fr-5p69)（CVE-2026-128085）；SDK 只在可选的遥测桥接层（构建标签 `otlp`）中编译这些模块。
+- **新增（显式启用）：`mpa-v1` 配置文件下的多方授权。** `v2.EvaluateMultiPartyAuthorization`、`v2.NewMultiPartyPolicyStore`、`v2.NewMultiPartyRequest`、`v2.CreatePartyAuthorization`、`v2.BuildMultiPartyAuthorization` 和 `v2.CheckMultiPartyAuthorizationStructure`；默认流程不会调用它们（参见[spec/profiles/multi-party](../../spec/profiles/multi-party/README.md)）。
+- **已弃用：`v2.VerifyMultiPartyAuthorization`。** 参数和结果不变：它只检查记录的形式，不验证任何签名。
+
+`SDKVersion` 为 `2.15.0`。传输格式、签名、现有的配置文件、`dcp-jcs-v1` 和实验性显式启用的 `dcp-jcs-v2` API 均不变。
 
 ```bash
-go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.14.0
+go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.15.0
 ```
 
 从 v2.10.0 升级后验证更严格，之前接受的格式错误或不一致证据可能被拒绝。V1 公钥长度无效时返回错误而非 panic。请保留历史证据。`dcp-jcs-v1` 仍是规范性默认值；候选 API 仍为实验性且须显式启用。准入仍需运营方配置信任，不授权任何操作。
@@ -70,7 +78,7 @@ go mod edit -replace github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2=/path/to/dcp-a
 | 安全等级计算 | — | 支持 |
 | 持有证明 | — | 支持 |
 | 密钥轮换 | — | 支持 |
-| DCP-04 A2A 发现、握手与 AES-256-GCM 会话（标准库；支持安全并发使用，窗口内每条消息只接受一次） | — | 支持 |
+| DCP-04 A2A 发现、握手与 AES-256-GCM 会话（标准库；支持安全并发使用，窗口内每条消息只接受一次）；不认证对方：[DCP-04 §3](../../../../spec/DCP-04.md#3-handshake-protocol) 正在修订 | — | 支持 |
 | DCP-05 智能体生命周期（启用 / 活力 / 停用） | — | 支持 |
 | DCP-06 数字继承（遗嘱、记忆转移、仪式） | — | 支持 |
 | DCP-07 争议解决、仲裁与判例 | — | 支持 |
@@ -79,7 +87,7 @@ go mod edit -replace github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2=/path/to/dcp-a
 | 会话 nonce 辅助函数、紧急撤销 | — | 支持 |
 | 延迟 PQ 检查点与 `PQCheckpointManager` | — | 支持 |
 | 盲化 RPR、算法通告辅助函数 | — | 支持 |
-| `mpa-v1` 配置文件下的多方授权（`EvaluateMultiPartyAuthorization`，spec/profiles/multi-party） | — | 在 `main` 上，未包含在任何已发布版本中。已发布版本只有结构检查（`VerifyMultiPartyAuthorization`），它不验证任何签名 |
+| `mpa-v1` 配置文件下的多方授权（`EvaluateMultiPartyAuthorization`，spec/profiles/multi-party） | — | 支持（v2.15.0）。更早的版本只有结构检查（`VerifyMultiPartyAuthorization`），它不验证任何签名 |
 | 通用错误码（所有 SDK 共享 38 个）与 `DetectWireFormat` | — | 支持 |
 | OpenTelemetry / OTLP 导出器（构建标签 `otlp`） | — | 支持 |
 | 规范化候选方案 `dcp-jcs-v2`（入口处理、路由器、字节验证器、生成器） | — | 实验性，须显式选择；非规范性 |

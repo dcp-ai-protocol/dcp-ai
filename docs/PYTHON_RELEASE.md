@@ -58,6 +58,14 @@ The wire format, the signatures, the profiles, `dcp-jcs-v1` as the normative def
 - **Acceptance change.** P-ED-1 in V1 object verification and the default V2 Ed25519 provider; the official PyNaCl build already rejected these signatures.
 - The wire format, the signatures, the profiles and `dcp-jcs-v1` are unchanged.
 
+## Prepared, not published: 2.12.0
+
+Prepared on 30/11/2026 and not published; the installation commands above stay on 2.11.0 until 2.12.0 is published and checked.
+
+- **Added (opt-in).** Multi-party authorization under the `mpa-v1` profile: `evaluate_multi_party_authorization`, `create_multi_party_policy_store`, `create_multi_party_request`, `create_party_authorization`, `build_multi_party_authorization` and `check_multi_party_authorization_structure` ([changelog](../CHANGELOG.md#unreleased)).
+- **Deprecated.** `verify_multi_party_authorization` keeps its parameters and its result and emits a `DeprecationWarning`: it checks the shape of a record and verifies no signature.
+- The wire format, the signatures, the existing profiles and `dcp-jcs-v1` are unchanged.
+
 ## Related releases
 
 The current versions in every registry are listed in [Published versions](README.md#published-versions). Other release notes: [npm packages](NPM_RELEASES.md), [Go v2.14.0](GO_RELEASE.md) and [Rust 2.14.0](RUST_RELEASE.md).

@@ -4,9 +4,9 @@
 
 # Referência da API do DCP-AI
 
-> Tradução informativa da [versão em inglês](../../../docs/API_REFERENCE.md), atualizada em 24/11/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
+> Tradução informativa da [versão em inglês](../../../docs/API_REFERENCE.md), atualizada em 30/11/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
 
-Referência do SDK TypeScript `@dcp-ai/sdk` como está em `main` (versão do pacote 2.4.0, protocolo DCP v2.0).
+Referência do SDK TypeScript `@dcp-ai/sdk` como está em `main` (versão do pacote 2.5.0, protocolo DCP v2.0).
 
 > **Versões npm (09/11/2026).** Esta referência de TypeScript se aplica ao `@dcp-ai/sdk` 2.4.0 publicado, incluindo confiança no principal, `strict-v1` e as APIs experimentais opt-in do candidato. Veja os [pacotes npm publicados](../../../docs/NPM_RELEASES.md) e as [instruções de instalação](../../../sdks/typescript/README.md#installation). `dcp-jcs-v1` continua sendo o padrão normativo.
 

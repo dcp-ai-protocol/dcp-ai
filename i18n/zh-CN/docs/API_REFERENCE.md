@@ -4,9 +4,9 @@
 
 # DCP-AI API 参考
 
-> 本文是[英文版](../../../docs/API_REFERENCE.md)的参考译文，更新于 24/11/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
+> 本文是[英文版](../../../docs/API_REFERENCE.md)的参考译文，更新于 30/11/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
 
-本文是 `main` 上的 TypeScript SDK `@dcp-ai/sdk`（软件包版本 2.4.0，协议 DCP v2.0）的参考文档。
+本文是 `main` 上的 TypeScript SDK `@dcp-ai/sdk`（软件包版本 2.5.0，协议 DCP v2.0）的参考文档。
 
 > **npm 版本（2026 年 11 月 9 日）。** 本 TypeScript 参考文档适用于已发布的 `@dcp-ai/sdk` 2.4.0，包括委托人信任、`strict-v1` 和需显式启用的候选实验性 API。见[已发布的 npm 软件包](../../../docs/NPM_RELEASES.md)与 SDK [安装说明](../../../sdks/typescript/README.md#installation)。`dcp-jcs-v1` 仍是规范性默认配置。
 

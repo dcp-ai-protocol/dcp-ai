@@ -18,6 +18,31 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 > actual, consulta el [README](../../README.md), la [documentación](../../docs/README.md), las [especificaciones](../../spec/README.md)
 > y la [referencia de la API](../../docs/API_REFERENCE.md).
 
+<a id="prepared-not-published-dcp-aisdk-250-dcp-ai-2120-go-v2150-and-rust-dcp-ai-2150"></a>
+
+## Preparadas, no publicadas: `@dcp-ai/sdk` 2.5.0, `dcp-ai` 2.12.0, Go v2.15.0 y Rust `dcp-ai` 2.15.0
+
+Preparadas en el repositorio el 30/11/2026 y **no publicadas**. [Versiones publicadas](../../docs/README.md#published-versions) sigue nombrando las versiones del registro hasta que cada paquete se publique y se compruebe su registro.
+
+| Paquete | Preparada | Publicada ahora |
+|---|---|---|
+| `@dcp-ai/sdk` | 2.5.0 | 2.4.0 |
+| `dcp-ai` (PyPI) | 2.12.0 | 2.11.0 |
+| Go `sdks/go/v2` | v2.15.0 | v2.14.0 |
+| Rust `dcp-ai` | 2.15.0 | 2.14.0 |
+| `@dcp-ai/google-a2a` | 2.1.1 | 2.1.0 |
+| `@dcp-ai/create-langchain`, `@dcp-ai/create-openai` | 2.0.2 | 2.0.1 |
+
+- **Añadido (activación explícita).** La autorización multiparte bajo el [perfil `mpa-v1`](../../spec/profiles/multi-party/README.md) en los SDK de TypeScript, Python, Go y Rust: la evaluación que decide (`evaluateMultiPartyAuthorization`, `evaluate_multi_party_authorization`, `EvaluateMultiPartyAuthorization`), la carga del conjunto de políticas del operador y las funciones que construyen y firman un registro. `@dcp-ai/sdk` exporta por primera vez sus funciones multiparte; véase `[Unreleased]`.
+- **Corregido.** SDK de TypeScript: `canonicalizeV2` escribe un hueco de un array como `null`. En las versiones anteriores, con un hueco (`[1, , 3]`, `new Array(3)`, un elemento eliminado con `delete`) no escribía nada entre las comas, lo que no es JSON, y `[,]` como `[]`. Ningún resultado de verificación cambia para un valor leído de JSON. Un hash que una versión anterior calculó sobre un valor con un hueco ya no coincide con ese valor en memoria; nunca coincidió con su JSON. Véase `[Unreleased]`.
+- **Obsoleto.** `verify_multi_party_authorization` (Python, Rust) y `VerifyMultiPartyAuthorization` (Go) conservan sus parámetros y su resultado. Comprueban la forma de un registro y no verifican ninguna firma: usa `check_multi_party_authorization_structure` / `CheckMultiPartyAuthorizationStructure` para la forma, y la evaluación para la decisión.
+- **Go.** La v2.15.0 exige Go 1.26 o posterior (la v2.14.0 y las versiones anteriores necesitan Go 1.25) y OpenTelemetry Go v1.47.0 para `otel`, `otel/metric`, `otel/sdk`, `otel/sdk/metric` y `otel/trace` (los exportadores OTLP HTTP siguen en v1.46.0). La v1.47.0 corrige [GHSA-q7gw-24fr-5p69](https://github.com/advisories/GHSA-q7gw-24fr-5p69) (CVE-2026-128085); el SDK compila estos módulos solo en el puente de telemetría opcional (etiqueta de compilación `otlp`). `SDKVersion` es `2.15.0`.
+- **Fuera de estos paquetes.** Los cambios hechos después de las publicaciones del 09/11/2026 fuera de los cuatro SDK, de `@dcp-ai/google-a2a` y de las dos plantillas de andamiaje (entre ellos el servidor de referencia y los servicios, `lib/`, la CI y las especificaciones) están en el código fuente del repositorio, no en un paquete de registro.
+- **Aviso.** [DCP-04 §3](../../spec/DCP-04.md#3-handshake-protocol), el handshake A2A, está en revisión: las funciones A2A de los cuatro SDK no cambian y no autentican a la contraparte. Véase `[Unreleased]`.
+- **`@dcp-ai/google-a2a` 2.1.1.** Solo cambian su README y un comentario de su código fuente, que llevan también sus declaraciones de tipos: ya no ofrecen una sesión A2A de DCP-04 como prueba de posesión (véase el aviso de arriba). Su JavaScript no cambia.
+- **`@dcp-ai/create-langchain` y `@dcp-ai/create-openai` 2.0.2.** El `canonicalize` de los proyectos que generan escribe como `null` un hueco o un `undefined` de un array, y omite un miembro de objeto que es `undefined`, una función o un símbolo, igual que `JSON.stringify`; la 2.0.1 no escribía nada entre las comas, `[,]` salía como `[]` y ese miembro como `"a":undefined`. Véase `[Unreleased]`.
+- **Sin cambios.** El formato de transmisión, las firmas, los perfiles existentes, `dcp-jcs-v1` y las API experimentales de activación explícita `dcp-jcs-v2`. `@dcp-ai/wasm` 2.2.0, `@dcp-ai/cli` 2.2.0 y los demás adaptadores npm no reciben versión nueva: una instalación nueva de la CLI resuelve `@dcp-ai/sdk` 2.5.0 mediante su rango `^2.4.0`, y la de un adaptador, mediante su rango `^2.2.0`.
+
 <a id="2026-11-09-six-releases"></a>
 
 ## [2026-11-09] Seis publicaciones

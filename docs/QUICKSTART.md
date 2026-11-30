@@ -28,7 +28,7 @@ Depending on which SDK you use:
 
 - **Node.js** 18+ — for the TypeScript SDK, CLI, WASM package, and the `@dcp-ai/*` integrations; the current LangChain.js (v1) in [QUICKSTART_LANGCHAIN.md](QUICKSTART_LANGCHAIN.md) needs Node.js 22+
 - **Python** 3.10+ — for the Python SDK; the separate `agno-dcp` package in [QUICKSTART_AGNO.md](QUICKSTART_AGNO.md) needs 3.11+
-- **Go** 1.25+ — for the Go SDK
+- **Go** 1.26+ — for the Go SDK from v2.15.0 and for the source on `main` (v2.14.0 and earlier releases: 1.25+)
 - **Rust** stable — for the Rust crate
 
 You only need the language you plan to build with. All SDKs implement the same V2 wire format; the [shared vectors](../tests/interop/v2/) and the [interoperability matrix](../tools/interop-matrix/README.md) test signing and verification across SDKs, and each SDK README lists its remaining gaps.

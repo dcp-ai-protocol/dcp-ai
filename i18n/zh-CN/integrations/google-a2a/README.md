@@ -5,7 +5,7 @@
 
 # DCP-AI ↔ A2A（Agent-to-Agent）协议桥接
 
-> 本文是[英文版](../../../../integrations/google-a2a/README.md)的参考译文，更新于 23/11/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
+> 本文是[英文版](../../../../integrations/google-a2a/README.md)的参考译文，更新于 30/11/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
 
 把已签名的 DCP Agent Passport 放进 A2A 的 Agent Card 中携带，使 A2A 使用方能够在委派任务之前离线验证护照的哈希和自签名。
 护照指明了一个责任委托人；该桥接不验证该委托人的 RPR，也不建立准入。它还把 A2A 任务映射为 DCP 意图和审计条目。
@@ -14,12 +14,14 @@
 
 ## 安装
 
-**已发布到 npm（2026 年 10 月 26 日）。** `@dcp-ai/google-a2a` 2.1.0 的标签为 `latest`，依赖 `@dcp-ai/sdk` `^2.2.0`。以下描述的功能已可从 npm 获取。
+**`@dcp-ai/google-a2a` 2.1.0。** 已于 2026 年 10 月 26 日发布到 npm，依赖 `@dcp-ai/sdk` `^2.2.0`。以下描述的功能已可从 npm 获取。
+
+**`@dcp-ai/google-a2a` 2.1.1。** 下面的安装命令指定的是这个版本；它是否已在注册表中，见 [npm 发布清单](../../../../docs/NPM_RELEASES.md)。与 2.1.0 相比，只有本 README 和 `src/passport.ts` 中的一条注释（包的类型声明中也带有这条注释）有变化：由于 [DCP-04 §3](../../../../spec/DCP-04.md#3-handshake-protocol) 不认证各方，它们不再把 DCP-04 A2A 会话列为持有证明的方式。JavaScript 和依赖均不变。
 
 `verifyAgentCardPassport` 使用复合签名辅助函数，而非完整的 `verifySignedBundleV2` 验证器；它不建立委托人信任或准入。
 
 ```bash
-npm install @dcp-ai/google-a2a@^2.1.0
+npm install @dcp-ai/google-a2a@^2.1.1
 ```
 
 所有软件包版本见 [npm 发布清单](../../../../docs/NPM_RELEASES.md)。

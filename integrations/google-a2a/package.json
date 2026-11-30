@@ -1,6 +1,6 @@
 {
   "name": "@dcp-ai/google-a2a",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "DCP-AI bridge for the A2A (Agent-to-Agent) protocol: the signed DCP Agent Passport inside the A2A Agent Card, tasks to intents",
   "type": "module",
   "main": "./dist/index.cjs",

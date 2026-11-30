@@ -4,7 +4,7 @@
 
 # DCP-AI 快速开始指南
 
-> 本文是[英文版](../../../docs/QUICKSTART.md)的参考译文，更新于 24/11/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
+> 本文是[英文版](../../../docs/QUICKSTART.md)的参考译文，更新于 30/11/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
 
 本指南说明如何用 SDK 生成并验证 DCP 证据，以及哪些工具只是演示。
 
@@ -33,7 +33,7 @@
 
 - **Node.js** 18+ — 用于 TypeScript SDK、CLI、WASM 软件包和 `@dcp-ai/*` 集成；[QUICKSTART_LANGCHAIN.md](../../../docs/QUICKSTART_LANGCHAIN.md) 中当前的 LangChain.js（v1）需要 Node.js 22+
 - **Python** 3.10+ — 用于 Python SDK；[QUICKSTART_AGNO.md](../../../docs/QUICKSTART_AGNO.md) 中单独的 `agno-dcp` 软件包需要 3.11+
-- **Go** 1.25+ — 用于 Go SDK
+- **Go** 1.26+ — 用于 v2.15.0 起的 Go SDK 和 `main` 上的源代码（v2.14.0 及更早版本：1.25+）
 - **Rust** 稳定版 — 用于 Rust crate
 
 你只需要打算使用的那种语言。所有 SDK 都实现同一 V2 传输格式；[共享向量](../../../tests/interop/v2/)和[互操作矩阵](../../../tools/interop-matrix/README.md)测试跨 SDK 的签名与验证，各 SDK 的 README 列出了其尚缺的部分。

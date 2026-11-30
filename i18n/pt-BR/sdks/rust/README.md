@@ -6,7 +6,7 @@
 
 **Publicação Rust (26/10/2026).** Rust `dcp-ai` 2.11.0 está publicado no crates.io, incluindo correções do verificador, admissão e APIs experimentais opt-in. `dcp-jcs-v1` continua sendo o perfil normativo padrão. Veja [Rust 2.11.0](../../../../docs/RUST_RELEASE.md).
 
-> Tradução informativa do [README em inglês](../../../../sdks/rust/README.md), atualizada em 18/11/2026. Identificadores e blocos de código, incluindo comentários, são preservados no idioma original para manter os exemplos verificados.
+> Tradução informativa do [README em inglês](../../../../sdks/rust/README.md), atualizada em 30/11/2026. Identificadores e blocos de código, incluindo comentários, são preservados no idioma original para manter os exemplos verificados.
 
 SDK oficial em Rust para o Digital Citizenship Protocol (DCP v2.0). Oferece tipos baseados em Serde, criptografia pós-quântica híbrida (Ed25519 + ML-DSA-65 + SLH-DSA-192f + ML-KEM-768), assinaturas compostas com vinculação `pq_over_classical`, cadeias de hash duplas, observabilidade com OpenTelemetry, comportamento DCP-04..09 e suporte opcional a WebAssembly.
 
@@ -29,32 +29,39 @@ A verificação confere a integridade e as assinaturas; não estabelece confian�
 
 Na 2.13.0, a telemetria informa `2.13.0`. Não mudam o formato de transmissão, as assinaturas, os perfis, `dcp-jcs-v1` nem as APIs experimentais de adesão explícita `dcp-jcs-v2`. Veja o [changelog](../../../../CHANGELOG.md#unreleased). O README do crate da 2.13.0 é o que foi preparado antes da publicação dele e diz "prepared, not published"; um crate publicado não pode mudar.
 
-**SDK Rust 2.14.0.** Os comandos de instalação abaixo indicam esta versão; para a disponibilidade dela no registro, veja [Versões publicadas](../../../../docs/README.md#published-versions). Em comparação com a 2.13.0:
+**SDK Rust 2.14.0.** Publicada no crates.io em 09/11/2026. Em comparação com a 2.13.0:
 
 - **Adicionado (adesão explícita).** `admit_delegated_bundle_v2`, `admit_signed_bundle_v2_from_bytes`, `create_mandate_acknowledgment` e `evaluate_delegation_activation_v2` (`dcp_ai::v2`); nenhum padrão as chama (veja [ADMISSION.md](../../docs/ADMISSION.md#delegation-bytes-and-acknowledgments-opt-in)).
 - **Mudança de aceitação: Ed25519 P-ED-1.** A verificação de objetos V1 e o provedor Ed25519 V2 padrão também rejeitam uma chave pública ou um R que não seja uma codificação canônica ou que seja de ordem divisora de 8. Mantenha a evidência que falha como está; assine de novo com a mesma chave quando ela cumprir P-ED-1, faça a rotação de uma chave pública não canônica e substitua uma chave de ordem pequena.
 - **Feature `wasm`.** O novo export cru `wasm_canonicalize_v2_result` devolve um resultado rotulado, e o `{"error": …}` que os exports devolvem é JSON escapado.
 - **Feature `otlp`.** Exige `anyhow` 1.0.103 ou posterior e `tokio` 1.53.3 ou posterior (RUSTSEC-2026-0190, RUSTSEC-2026-0386); os builds padrão e `wasm` não selecionam nenhum dos dois. Um projeto cujo próprio `Cargo.lock` ativa `otlp` os atualiza com `cargo update -p anyhow -p tokio`. O mínimo também deixa de fora a linha corrigida 1.51.x do tokio (1.51.6 ou posterior) ao ativar `otlp`; isso não significa que a 1.51.6 seja vulnerável: o Cargo não consegue aceitar as duas linhas.
 
-A telemetria informa `2.14.0`. Não mudam o formato de transmissão, as assinaturas, os perfis, `dcp-jcs-v1` nem as APIs experimentais de adesão explícita `dcp-jcs-v2`.
+Na 2.14.0, a telemetria informa `2.14.0`. Não mudam o formato de transmissão, as assinaturas, os perfis, `dcp-jcs-v1` nem as APIs experimentais de adesão explícita `dcp-jcs-v2`.
+
+**SDK Rust 2.15.0.** Os comandos de instalação abaixo indicam esta versão; para a disponibilidade dela no registro, veja [Versões publicadas](../../../../docs/README.md#published-versions). Em comparação com a 2.14.0:
+
+- **Adicionado (adesão explícita): autorização multipartes sob o perfil `mpa-v1`.** `evaluate_multi_party_authorization`, `MultiPartyPolicyStore::from_json`, `create_multi_party_request`, `create_party_authorization`, `build_multi_party_authorization` e `check_multi_party_authorization_structure`, em `dcp_ai::v2::multi_party_auth`; nenhum padrão as chama (veja [spec/profiles/multi-party](../../spec/profiles/multi-party/README.md)).
+- **Obsoleto: `verify_multi_party_authorization`.** Mantém os parâmetros e o resultado e leva `#[deprecated]`: verifica a forma de um registro e não verifica nenhuma assinatura.
+
+A telemetria informa `2.15.0`. Não mudam o formato de transmissão, as assinaturas, os perfis existentes, `dcp-jcs-v1` nem as APIs experimentais de adesão explícita `dcp-jcs-v2`.
 
 ```toml
 [dependencies]
-dcp-ai = "2.14.0"
+dcp-ai = "2.15.0"
 ```
 
 Com exportação OpenTelemetry/OTLP:
 
 ```toml
 [dependencies]
-dcp-ai = { version = "2.14.0", features = ["otlp"] }
+dcp-ai = { version = "2.15.0", features = ["otlp"] }
 ```
 
 Para suporte a WebAssembly:
 
 ```toml
 [dependencies]
-dcp-ai = { version = "2.14.0", features = ["wasm"] }
+dcp-ai = { version = "2.15.0", features = ["wasm"] }
 ```
 
 <a id="features"></a>
@@ -74,12 +81,12 @@ dcp-ai = { version = "2.14.0", features = ["wasm"] }
 | Resolução de disputas, arbitragem e jurisprudência DCP-07 | Sim |
 | Direitos, obrigações e conformidade DCP-08 | Sim |
 | Delegação DCP-09 e cadeias de delegação verificáveis (`create_sub_mandate`, `verify_mandate_chain`, §3.5), limiar de consciência e espelho do principal | Sim |
-| Descoberta A2A DCP-04, handshake e derivação do identificador de sessão | Sim |
+| Descoberta A2A DCP-04, handshake e derivação do identificador de sessão; não autentica a contraparte: o [DCP-04 §3](../../../../spec/DCP-04.md#3-handshake-protocol) está em revisão | Sim |
 | Criptografia de sessão A2A DCP-04 com AES-256-GCM | _Adiada para uma versão posterior_ |
 | Funções auxiliares de nonce de sessão, mecanismo de níveis de segurança (`compute_security_tier(&intent, Some(&policy_decision))`, especificação §14.2; `compute_security_tier_with_floor` acrescenta o nível de uma cadeia de delegação), revogação de emergência | Sim |
 | Checkpoints PQ adiados e `PQCheckpointManager` | Sim |
 | RPR ocultado e funções auxiliares de avisos sobre algoritmos | Sim |
-| Autorização multipartes sob o perfil `mpa-v1` (`evaluate_multi_party_authorization`, spec/profiles/multi-party) | Em `main`, em nenhuma versão publicada. As versões publicadas têm apenas a verificação da estrutura (`verify_multi_party_authorization`), que não verifica nenhuma assinatura |
+| Autorização multipartes sob o perfil `mpa-v1` (`evaluate_multi_party_authorization`, spec/profiles/multi-party) | Sim (2.15.0). As versões anteriores têm apenas a verificação da estrutura (`verify_multi_party_authorization`), que não verifica nenhuma assinatura |
 | Códigos de erro canônicos (38 compartilhados entre todos os SDKs) e `detect_wire_format` | Sim |
 | Exportador OpenTelemetry / OTLP (funcionalidade opcional `otlp`) | Sim |
 | Admissão: principais confiáveis e perfil `strict-v1` | Sim |

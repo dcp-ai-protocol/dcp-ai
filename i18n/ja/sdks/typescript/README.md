@@ -5,7 +5,7 @@
 
 # @dcp-ai/sdk — DCP-AI v2.0 用 TypeScript SDK
 
-> [英語版](../../../../sdks/typescript/README.md)の参考訳です（24/11/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
+> [英語版](../../../../sdks/typescript/README.md)の参考訳です（30/11/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
 
 Digital Citizenship Protocol（DCP-AI）の公式 TypeScript SDK です。ポスト量子のハイブリッド暗号（Ed25519 + ML-DSA-65）、複合署名、適応型セキュリティティア、エージェント間（A2A）通信、組み込みのオブザーバビリティ、本番向けの堅牢化を備え、Citizenship Bundle の作成、署名、検証を行えます。
 
@@ -25,15 +25,22 @@ Digital Citizenship Protocol（DCP-AI）の公式 TypeScript SDK です。ポス
 
 ワイヤーフォーマット、署名、プロファイル、`dcp-jcs-v1`、実験的なオプトイン `dcp-jcs-v2` API は変わりません。[変更履歴](../../../../CHANGELOG.md#unreleased)を参照してください。2.3.0 の tarball に含まれる README は、その公開前に準備したもので、「prepared, not published」と記載しています。公開済みの tarball は変更できません。
 
-**`@dcp-ai/sdk` 2.4.0。** 以下のインストールコマンドはこのバージョンを指定しています。レジストリでの提供状況は[公開済みバージョン](../../../../docs/README.md#published-versions)を参照してください。2.3.0 との違い：
+**`@dcp-ai/sdk` 2.4.0。** 09/11/2026 に npm で公開されました。2.3.0 との違い：
 
 - **追加（オプトイン）。** `admitDelegatedBundleV2`、`admitSignedBundleV2FromBytes`、`createMandateAcknowledgment`、`evaluateDelegationActivationV2`。デフォルトの処理からは呼び出されません（[ADMISSION.md](../../docs/ADMISSION.md#delegation-bytes-and-acknowledgments-opt-in)を参照）。
 - **受理の変更：Ed25519 P-ED-1。** V1 オブジェクトの検証とデフォルトの V2 Ed25519 プロバイダーは、正準なエンコーディングでない公開鍵や R、または位数が 8 を割り切る点である公開鍵や R も拒否します。失敗する証拠はそのまま保管してください。鍵が P-ED-1 を満たす場合は同じ鍵で署名し直し、正準でない公開鍵はローテーションし、小さい位数の鍵は置き換えてください。
 
 ワイヤーフォーマット、署名、プロファイル、`dcp-jcs-v1`、実験的なオプトイン `dcp-jcs-v2` API は変わりません。
 
+**`@dcp-ai/sdk` 2.5.0。** 以下のインストールコマンドはこのバージョンを指定しています。レジストリでの提供状況は[公開済みバージョン](../../../../docs/README.md#published-versions)を参照してください。2.4.0 との違い：
+
+- **追加（オプトイン）：`mpa-v1` のプロファイルによる複数当事者の認可。** `evaluateMultiPartyAuthorization`、`createMultiPartyPolicyStore`、`createMultiPartyRequest`、`createPartyAuthorization`、`buildMultiPartyAuthorization`、`checkMultiPartyAuthorizationStructure`。デフォルトの処理からは呼び出されません（[複数当事者による認可](#multi-party-authorization-the-mpa-v1-profile)を参照）。それより前のバージョンがエクスポートするのはレコードの型だけです。
+- **修正：`canonicalizeV2` は配列の穴を `null` として書きます。** 2.4.0 以前は、穴（`[1, , 3]`、`new Array(3)`、`delete` で取り除いた要素）についてカンマの間に何も書かず、その出力は JSON ではありませんでした（`[,]` は `[]` になりました）。JSON から読んだ値については検証の結果は変わりません。以前のバージョンが穴のある値に対して計算したハッシュは、メモリ上のその値とはもう一致しません。その値の JSON とは一度も一致していませんでした。
+
+ワイヤーフォーマット、署名、既存のプロファイル、`dcp-jcs-v1`、実験的なオプトイン `dcp-jcs-v2` API は変わりません。
+
 ```bash
-npm install @dcp-ai/sdk@^2.4.0
+npm install @dcp-ai/sdk@^2.5.0
 ```
 
 全パッケージのバージョンは [npm リリース一覧](../../../../docs/NPM_RELEASES.md)を参照してください。
@@ -409,7 +416,7 @@ const result = await evaluateMultiPartyAuthorization(record, registry, {
 - ポリシーセットと信頼セットは、あなたの設定から来ます。レコードやリクエストから来ることは決してありません。レコードに書かれた `required_parties` と役割は判断を左右しません。
 - 評価は状態を持ちません。操作が冪等でない場合は、`request_id` の消費と実行をアトミックに行ってください。
 - `createMultiPartyRequest`、`createPartyAuthorization`、`buildMultiPartyAuthorization` はレコードを作って署名します。`checkMultiPartyAuthorizationStructure` はその形だけを確認し、署名は 1 つも検証しません。
-- `main` のソースにあり、公開済みのバージョンにはありません。仕様とコード：[`spec/profiles/multi-party`](../../../../spec/profiles/multi-party/README.md)。
+- `@dcp-ai/sdk` 2.5.0 以降。仕様とコード：[`spec/profiles/multi-party`](../../../../spec/profiles/multi-party/README.md)。
 
 <a id="delegation-chains-dcp-09-35"></a>
 <a id="delegation-chains-dcp-09-35-unreleased"></a>

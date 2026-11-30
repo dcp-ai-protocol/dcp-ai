@@ -2,7 +2,7 @@
 
 # 已发布的 Python 软件包
 
-> [英文版](../../../docs/PYTHON_RELEASE.md)的参考译文，更新于 09/11/2026。如有差异，以英文版为准。
+> [英文版](../../../docs/PYTHON_RELEASE.md)的参考译文，更新于 30/11/2026。如有差异，以英文版为准。
 
 于 09/11/2026 核实：[`dcp-ai` 2.11.0](https://pypi.org/project/dcp-ai/2.11.0/) 已在 PyPI 上提供（[更新内容](#what-changed-in-2110)）。此 Python 包版本独立于 DCP 传输格式/规范版本。Python 包独立于 Go、Rust、npm 包和容器发布。之前的版本 [2.10.2](https://pypi.org/project/dcp-ai/2.10.2/)（05/11/2026 核实）、[2.10.1](https://pypi.org/project/dcp-ai/2.10.1/)（28/10/2026 核实）和 [2.10.0](https://pypi.org/project/dcp-ai/2.10.0/)（26/10/2026 核实）的说明保留在下方。
 
@@ -73,6 +73,16 @@ ML-DSA 依赖在有界签名尝试耗尽时可能抛出 `ValueError`。一个 CI
 - **新增（显式启用）。** `admit_delegated_bundle_v2`、`admit_signed_bundle_v2_from_bytes`、`create_mandate_acknowledgment` 和 `evaluate_delegation_activation_v2`（[变更日志](../../../CHANGELOG.md#unreleased)）。
 - **接受范围变化。** V1 对象验证和默认的 V2 Ed25519 提供方中的 P-ED-1；官方 PyNaCl 构建此前已拒绝这些签名。
 - 传输格式、签名、配置文件和 `dcp-jcs-v1` 均不变。
+
+<a id="prepared-not-published-2120"></a>
+
+## 已准备、未发布：2.12.0
+
+于 30/11/2026 准备，未发布；在 2.12.0 发布并核对之前，上面的安装命令仍指向 2.11.0。
+
+- **新增（显式启用）。** `mpa-v1` 配置文件下的多方授权：`evaluate_multi_party_authorization`、`create_multi_party_policy_store`、`create_multi_party_request`、`create_party_authorization`、`build_multi_party_authorization` 和 `check_multi_party_authorization_structure`（[变更日志](../../../CHANGELOG.md#unreleased)）。
+- **已弃用。** `verify_multi_party_authorization` 的参数和结果不变，并发出 `DeprecationWarning`：它只检查记录的形式，不验证任何签名。
+- 传输格式、签名、现有的配置文件和 `dcp-jcs-v1` 均不变。
 
 <a id="related-releases"></a>
 

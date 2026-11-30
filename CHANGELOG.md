@@ -12,6 +12,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 **Published versions (26/10/2026).** npm (13 packages, including `@dcp-ai/sdk` 2.2.0), Python `dcp-ai` 2.10.0, Go `v2.11.0` and Rust `dcp-ai` 2.11.0 are published, including the verifier fixes, admission and the experimental opt-in APIs; `dcp-jcs-v1` remains the normative default. See [Published versions](docs/README.md#published-versions). Entries below retain their development history; `[Unreleased]` does not mean these features are unpublished. The six patch releases of 28/10/2026 are in [their own section](#2026-10-28-sha3-patch-releases), the five releases of 05/11/2026 in [theirs](#2026-11-05-auditable-releases), and the six releases of 09/11/2026 in [theirs](#2026-11-09-six-releases).
 
+## Prepared, not published: `@dcp-ai/sdk` 2.5.0, `dcp-ai` 2.12.0, Go v2.15.0 and Rust `dcp-ai` 2.15.0
+
+Prepared in the repository on 30/11/2026 and **not published**. [Published versions](docs/README.md#published-versions) keeps naming the registry versions until each package is published and its registry checked.
+
+| Package | Prepared | Published now |
+|---|---|---|
+| `@dcp-ai/sdk` | 2.5.0 | 2.4.0 |
+| `dcp-ai` (PyPI) | 2.12.0 | 2.11.0 |
+| Go `sdks/go/v2` | v2.15.0 | v2.14.0 |
+| Rust `dcp-ai` | 2.15.0 | 2.14.0 |
+| `@dcp-ai/google-a2a` | 2.1.1 | 2.1.0 |
+| `@dcp-ai/create-langchain`, `@dcp-ai/create-openai` | 2.0.2 | 2.0.1 |
+
+- **Added (opt-in).** Multi-party authorization under the [`mpa-v1` profile](spec/profiles/multi-party/README.md) in the TypeScript, Python, Go and Rust SDKs: the evaluation that decides (`evaluateMultiPartyAuthorization`, `evaluate_multi_party_authorization`, `EvaluateMultiPartyAuthorization`), the loading of the operator's policy set and the functions that build and sign a record. `@dcp-ai/sdk` exports its multi-party functions for the first time; see `[Unreleased]`.
+- **Fixed.** TypeScript SDK: `canonicalizeV2` writes a hole in an array as `null`. In earlier versions, a hole (`[1, , 3]`, `new Array(3)`, an element removed with `delete`) was written as nothing between the commas, which is not JSON, and `[,]` as `[]`. No verification result changes for a value read from JSON. A hash that an earlier version computed over a value with a hole no longer matches that value in memory; it never matched its JSON. See `[Unreleased]`.
+- **Deprecated.** `verify_multi_party_authorization` (Python, Rust) and `VerifyMultiPartyAuthorization` (Go) keep their parameters and their result. They check the shape of a record and verify no signature: use `check_multi_party_authorization_structure` / `CheckMultiPartyAuthorizationStructure` for the shape, and the evaluation for the decision.
+- **Go.** v2.15.0 requires Go 1.26 or later (v2.14.0 and earlier releases need Go 1.25) and OpenTelemetry Go v1.47.0 for `otel`, `otel/metric`, `otel/sdk`, `otel/sdk/metric` and `otel/trace` (the OTLP HTTP exporters stay at v1.46.0). v1.47.0 fixes [GHSA-q7gw-24fr-5p69](https://github.com/advisories/GHSA-q7gw-24fr-5p69) (CVE-2026-128085); the SDK compiles these modules only into the optional telemetry bridge (build tag `otlp`). `SDKVersion` is `2.15.0`.
+- **Not in these packages.** The changes made after the releases of 09/11/2026 outside the four SDKs, `@dcp-ai/google-a2a` and the two scaffold templates (among them the reference server and services, `lib/`, the CI and the specifications) are in the repository source, not in a registry package.
+- **Notice.** [DCP-04 §3](spec/DCP-04.md#3-handshake-protocol), the A2A handshake, is under revision: the A2A functions of the four SDKs are unchanged and do not authenticate the counterparty. See `[Unreleased]`.
+- **`@dcp-ai/google-a2a` 2.1.1.** Only its README and a comment in its source, which its type declarations carry, change: they no longer offer a DCP-04 A2A session as proof of possession (see the notice above). Its JavaScript does not change.
+- **`@dcp-ai/create-langchain` and `@dcp-ai/create-openai` 2.0.2.** The `canonicalize` of the projects they generate writes a hole or an `undefined` in an array as `null`, and leaves out an object member that is `undefined`, a function or a symbol, as `JSON.stringify` does; 2.0.1 wrote nothing between the commas, `[]` for `[,]`, and such a member as `"a":undefined`. See `[Unreleased]`.
+- **Unchanged.** The wire format, the signatures, the existing profiles, `dcp-jcs-v1` and the experimental opt-in `dcp-jcs-v2` APIs. `@dcp-ai/wasm` 2.2.0, `@dcp-ai/cli` 2.2.0 and the other npm adapters get no new version: a new installation of the CLI resolves `@dcp-ai/sdk` 2.5.0 through its `^2.4.0` range, and one of an adapter through its `^2.2.0` range.
+
 ## [2026-11-09] Six releases
 
 Published on 09/11/2026 from `main` (`cdb7099b`, #140). The npm tarballs are the files tested before publication, with the same `sha512` integrity; the PyPI wheel and sdist and the crate were rebuilt from `main` by the release workflows and contain the same source files as the tested artifacts (the Python files differ only in metadata: Metadata-Version 2.5, hatchling 1.33.0 and the recomputed RECORD; the crate adds `.cargo_vcs_info.json`, which names `main`); the Go module is the tag `sdks/go/v2.14.0` on `main`, with the same files and `h1` as the tested module. See [Published versions](docs/README.md#published-versions).

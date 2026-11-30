@@ -5,7 +5,7 @@
 
 # @dcp-ai/sdk — SDK TypeScript para o DCP-AI v2.0
 
-> Tradução informativa da [versão em inglês](../../../../sdks/typescript/README.md), atualizada em 24/11/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
+> Tradução informativa da [versão em inglês](../../../../sdks/typescript/README.md), atualizada em 30/11/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
 
 SDK oficial em TypeScript para o Digital Citizenship Protocol (DCP-AI). Crie, assine e verifique Citizenship Bundles com criptografia híbrida pós-quântica (Ed25519 + ML-DSA-65), assinaturas compostas, níveis de segurança adaptativos, comunicação entre agentes (A2A), observabilidade integrada e reforço para produção.
 
@@ -25,15 +25,22 @@ SDK oficial em TypeScript para o Digital Citizenship Protocol (DCP-AI). Crie, as
 
 Não mudam o formato de transmissão, as assinaturas, os perfis, `dcp-jcs-v1` nem as APIs experimentais de adesão explícita `dcp-jcs-v2`. Veja o [changelog](../../../../CHANGELOG.md#unreleased). O README do tarball da 2.3.0 é o que foi preparado antes da publicação dela e diz "prepared, not published"; tarballs publicados não podem mudar.
 
-**`@dcp-ai/sdk` 2.4.0.** Os comandos de instalação abaixo indicam esta versão; para a disponibilidade dela no registro, veja [Versões publicadas](../../../../docs/README.md#published-versions). Em comparação com a 2.3.0:
+**`@dcp-ai/sdk` 2.4.0.** Publicada no npm em 09/11/2026. Em comparação com a 2.3.0:
 
 - **Adicionado (adesão explícita).** `admitDelegatedBundleV2`, `admitSignedBundleV2FromBytes`, `createMandateAcknowledgment` e `evaluateDelegationActivationV2`; nenhum padrão as chama (veja [ADMISSION.md](../../docs/ADMISSION.md#delegation-bytes-and-acknowledgments-opt-in)).
 - **Mudança de aceitação: Ed25519 P-ED-1.** A verificação de objetos V1 e o provedor Ed25519 V2 padrão também rejeitam uma chave pública ou um R que não seja uma codificação canônica ou que seja de ordem divisora de 8. Mantenha a evidência que falha como está; assine de novo com a mesma chave quando ela cumprir P-ED-1, faça a rotação de uma chave pública não canônica e substitua uma chave de ordem pequena.
 
 Não mudam o formato de transmissão, as assinaturas, os perfis, `dcp-jcs-v1` nem as APIs experimentais de adesão explícita `dcp-jcs-v2`.
 
+**`@dcp-ai/sdk` 2.5.0.** Os comandos de instalação abaixo indicam esta versão; para a disponibilidade dela no registro, veja [Versões publicadas](../../../../docs/README.md#published-versions). Em comparação com a 2.4.0:
+
+- **Adicionado (adesão explícita): autorização multipartes sob o perfil `mpa-v1`.** `evaluateMultiPartyAuthorization`, `createMultiPartyPolicyStore`, `createMultiPartyRequest`, `createPartyAuthorization`, `buildMultiPartyAuthorization` e `checkMultiPartyAuthorizationStructure`; nenhum padrão as chama (veja [Autorização multipartes](#multi-party-authorization-the-mpa-v1-profile)). As versões anteriores exportam apenas os tipos do registro.
+- **Corrigido: `canonicalizeV2` escreve um buraco de um array como `null`.** Em 2.4.0 e anteriores, com um buraco (`[1, , 3]`, `new Array(3)`, um elemento removido com `delete`) não escrevia nada entre as vírgulas, o que não é JSON, e `[,]` como `[]`. Nenhum resultado de verificação muda para um valor lido de JSON. Um hash que uma versão anterior calculou sobre um valor com um buraco não coincide mais com esse valor em memória; nunca coincidiu com o seu JSON.
+
+Não mudam o formato de transmissão, as assinaturas, os perfis existentes, `dcp-jcs-v1` nem as APIs experimentais de adesão explícita `dcp-jcs-v2`.
+
 ```bash
-npm install @dcp-ai/sdk@^2.4.0
+npm install @dcp-ai/sdk@^2.5.0
 ```
 
 Veja o [inventário de publicações npm](../../../../docs/NPM_RELEASES.md) para todas as versões.
@@ -409,7 +416,7 @@ const result = await evaluateMultiPartyAuthorization(record, registry, {
 - O conjunto de políticas e o conjunto de confiança vêm da sua configuração, nunca do registro nem de uma requisição. `required_parties` e os papéis escritos no registro não decidem.
 - A avaliação não guarda estado: se a operação não é idempotente, consuma `request_id` e execute de forma atômica.
 - `createMultiPartyRequest`, `createPartyAuthorization` e `buildMultiPartyAuthorization` constroem e assinam um registro; `checkMultiPartyAuthorizationStructure` verifica apenas a sua forma e não verifica nenhuma assinatura.
-- No código-fonte em `main`, em nenhuma versão publicada. Especificação e códigos: [`spec/profiles/multi-party`](../../../../spec/profiles/multi-party/README.md).
+- A partir de `@dcp-ai/sdk` 2.5.0. Especificação e códigos: [`spec/profiles/multi-party`](../../../../spec/profiles/multi-party/README.md).
 
 <a id="delegation-chains-dcp-09-35"></a>
 <a id="delegation-chains-dcp-09-35-unreleased"></a>
