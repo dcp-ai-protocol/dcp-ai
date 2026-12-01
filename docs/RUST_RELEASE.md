@@ -1,19 +1,19 @@
 # Published Rust crate
 
-Verified on 09/11/2026: [`dcp-ai` 2.14.0](https://crates.io/crates/dcp-ai/2.14.0) is available on crates.io ([what changed](#what-changed-in-2140)). The previous releases, [2.13.0](https://crates.io/crates/dcp-ai/2.13.0), verified on 05/11/2026, [2.11.1](https://crates.io/crates/dcp-ai/2.11.1), verified on 28/10/2026, and [2.11.0](https://crates.io/crates/dcp-ai/2.11.0), verified on 26/10/2026, keep their notes below. The crate version is independent of the DCP wire/specification version. The Rust crate is published independently of npm, Python, Go and containers.
+Verified on 30/11/2026: [`dcp-ai` 2.15.0](https://crates.io/crates/dcp-ai/2.15.0) is available on crates.io ([what changed](#what-changed-in-2150)). The previous releases, [2.14.0](https://crates.io/crates/dcp-ai/2.14.0), verified on 09/11/2026, [2.13.0](https://crates.io/crates/dcp-ai/2.13.0), verified on 05/11/2026, [2.11.1](https://crates.io/crates/dcp-ai/2.11.1), verified on 28/10/2026, and [2.11.0](https://crates.io/crates/dcp-ai/2.11.0), verified on 26/10/2026, keep their notes below. The crate version is independent of the DCP wire/specification version. The Rust crate is published independently of npm, Python, Go and containers.
 
 ## Install
 
-Run from your application crate using a current stable Rust toolchain. Commit the resulting `Cargo.toml` and `Cargo.lock`. These examples allow compatible 2.x updates; use `=2.14.0` in the manifest if an exact version is required.
+Run from your application crate using a current stable Rust toolchain. Commit the resulting `Cargo.toml` and `Cargo.lock`. These examples allow compatible 2.x updates; use `=2.15.0` in the manifest if an exact version is required.
 
 ```bash
-cargo add dcp-ai@2.14.0
+cargo add dcp-ai@2.15.0
 cargo check --locked
 ```
 
 ```toml
 [dependencies]
-dcp-ai = "2.14.0"
+dcp-ai = "2.15.0"
 ```
 
 Optional OTLP export and WebAssembly bindings are selected with `otlp` and `wasm`. Enable only the features your target needs. The separate npm WASM package is not republished by this Rust release.
@@ -66,9 +66,9 @@ The other APIs, `dcp-jcs-v1` and the experimental opt-in `dcp-jcs-v2` APIs are u
 - **Acceptance change.** P-ED-1 in V1 object verification and the default V2 Ed25519 provider; with the `wasm` feature, the raw export `wasm_canonicalize_v2_result`.
 - **`otlp` feature.** It requires `anyhow` 1.0.103 or later and `tokio` 1.53.3 or later (RUSTSEC-2026-0190, RUSTSEC-2026-0386), which the exporter brings into the graph; the default and `wasm` builds select neither. A crate's own `Cargo.lock` does not bind its consumers: a project with a lock that enables `otlp` runs `cargo update -p anyhow -p tokio`. The minimum also leaves out the fixed tokio 1.51.x line (1.51.6 or later) when `otlp` is enabled; that does not make 1.51.6 vulnerable, Cargo just cannot allow both lines.
 
-## Prepared, not published: 2.15.0
+## What changed in 2.15.0
 
-Prepared on 30/11/2026 and not published; the installation commands above stay on 2.14.0 until 2.15.0 is published and checked.
+2.15.0 was published on crates.io on 30/11/2026 by the release workflow, from `main` (`c2cce54d`). The 94 files of the candidate tested before publication are identical in the registry crate, which only adds `.cargo_vcs_info.json`, naming that commit.
 
 - **Added (opt-in).** Multi-party authorization under the `mpa-v1` profile, in `dcp_ai::v2::multi_party_auth`: `evaluate_multi_party_authorization`, `MultiPartyPolicyStore::from_json`, `create_multi_party_request`, `create_party_authorization`, `build_multi_party_authorization` and `check_multi_party_authorization_structure` ([changelog](../CHANGELOG.md#unreleased)).
 - **Fix and acceptance change: key rotation records.** `verify_key_rotation` takes each key only when it is canonical base64 and its signed kid is derived from it, and the record's `new_key` only when it is the key verified; each provider passed must be its signature's algorithm, and `create_key_rotation` refuses a new key algorithm that is not the new provider's. In 2.14.0 and earlier, a record whose `new_key` had been replaced by another key, with a proof of possession signed by that key, verified. A record whose kids are not derived from its keys, or whose `new_key` is missing or is not the key verified, is no longer valid; records built by `create_key_rotation` with the keys' derived kids are not affected.
@@ -77,4 +77,4 @@ Prepared on 30/11/2026 and not published; the installation commands above stay o
 
 ## Related releases
 
-The current versions in every registry are listed in [Published versions](README.md#published-versions). Other release notes: [npm packages](NPM_RELEASES.md), [Python 2.11.0](PYTHON_RELEASE.md) and [Go v2.14.0](GO_RELEASE.md).
+The current versions in every registry are listed in [Published versions](README.md#published-versions). Other release notes: [npm packages](NPM_RELEASES.md), [Python 2.12.0](PYTHON_RELEASE.md) and [Go v2.15.0](GO_RELEASE.md).

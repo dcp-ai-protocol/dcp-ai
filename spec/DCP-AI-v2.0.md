@@ -648,7 +648,7 @@ V2 verifiers MUST support V1 indefinitely. Migration is gradual.
   manifest. The `DCP-AI.v2.AuditEvent` context is used for PQ checkpoints and audit compaction, which the caller
   produces with SDK helpers; nothing signs them automatically. The verifiers check the listed checkpoints and the SHA-256 chain; from `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1, `dcp-ai` 2.10.1 (PyPI), Go v2.11.1 and Rust `dcp-ai` 2.11.1 they also check the secondary SHA3-256 fields that are present (V2-11 erratum), which earlier versions do not.
 - **§11.1, key rotation.** The two signatures of a rotation record cover `{old_kid, new_kid, timestamp}`: kids, not
-  keys. The SDK verifiers on `main` take each key only when the signed kid is derived from it (§3.2), and the
+  keys. From `@dcp-ai/sdk` 2.5.0, `dcp-ai` 2.12.0 (PyPI), Go v2.15.0 and Rust `dcp-ai` 2.15.0, the SDK verifiers take each key only when the signed kid is derived from it (§3.2), and the
   record's `new_key` only when it is the key verified: same kid, algorithm and `public_key_b64`
   (`tests/interop/v2/key_rotation_vectors.json`). `@dcp-ai/sdk` 2.4.0, `dcp-ai` 2.11.0 (PyPI), Go v2.14.0, Rust
   `dcp-ai` 2.14.0 and earlier versions check the two signatures only. `new_key.created_at`, `new_key.expires_at` and

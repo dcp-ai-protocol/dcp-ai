@@ -4,7 +4,7 @@
 
 # Documentação
 
-> Tradução informativa da [versão em inglês](../../../docs/README.md), atualizada em 09/11/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
+> Tradução informativa da [versão em inglês](../../../docs/README.md), atualizada em 30/11/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
 
 Este índice organiza a documentação do DCP-AI por tarefa: primeiros passos, arquitetura e segurança, testes, referência,
 operações, especificações e propostas. As versões atuais dos pacotes em cada registro estão em
@@ -14,26 +14,27 @@ operações, especificações e propostas. As versões atuais dos pacotes em cad
 
 ## Versões publicadas
 
-Verificadas em 09/11/2026. As versões dos pacotes são independentes da versão do formato de transmissão e da especificação do DCP (2.0).
+Verificadas em 30/11/2026. As versões dos pacotes são independentes da versão do formato de transmissão e da especificação do DCP (2.0).
 
 | Registro | Pacote | Versão | Notas de publicação |
 |---|---|---|---|
-| npm | [`@dcp-ai/sdk`](https://www.npmjs.com/package/@dcp-ai/sdk) (SDK TypeScript) | 2.4.0 | [pacotes npm](../../../docs/NPM_RELEASES.md) |
+| npm | [`@dcp-ai/sdk`](https://www.npmjs.com/package/@dcp-ai/sdk) (SDK TypeScript) | 2.5.0 | [pacotes npm](../../../docs/NPM_RELEASES.md) |
 | npm | [`@dcp-ai/wasm`](https://www.npmjs.com/package/@dcp-ai/wasm) | 2.2.0 | [pacotes npm](../../../docs/NPM_RELEASES.md) |
 | npm | [`@dcp-ai/cli`](https://www.npmjs.com/package/@dcp-ai/cli) | 2.2.0 | [pacotes npm](../../../docs/NPM_RELEASES.md) |
-| PyPI | [`dcp-ai`](https://pypi.org/project/dcp-ai/2.11.0/) (SDK Python) | 2.11.0 | [publicação Python](../../../docs/PYTHON_RELEASE.md) |
-| Go modules | `github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2` | v2.14.0 | [publicação Go](../../../docs/GO_RELEASE.md) |
-| crates.io | [`dcp-ai`](https://crates.io/crates/dcp-ai/2.14.0) (SDK Rust) | 2.14.0 | [publicação Rust](../../../docs/RUST_RELEASE.md) |
+| PyPI | [`dcp-ai`](https://pypi.org/project/dcp-ai/2.12.0/) (SDK Python) | 2.12.0 | [publicação Python](../../../docs/PYTHON_RELEASE.md) |
+| Go modules | `github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2` | v2.15.0 | [publicação Go](../../../docs/GO_RELEASE.md) |
+| crates.io | [`dcp-ai`](https://crates.io/crates/dcp-ai/2.15.0) (SDK Rust) | 2.15.0 | [publicação Rust](../../../docs/RUST_RELEASE.md) |
 
+- Publicadas em 30/11/2026 a partir da `main` (`c2cce54d`): `@dcp-ai/sdk` 2.5.0, `dcp-ai` 2.12.0, Go v2.15.0 e Rust `dcp-ai` 2.15.0, com `@dcp-ai/google-a2a` 2.1.1 e `@dcp-ai/create-langchain` e `@dcp-ai/create-openai` 2.0.2. Os quatro SDKs corrigem os verificadores de rotação de chaves ([GHSA-678r-m295-m7r5](https://github.com/dcp-ai-protocol/dcp-ai/security/advisories/GHSA-678r-m295-m7r5)), uma mudança de aceitação, e adicionam a autorização multipartes sob o perfil `mpa-v1`, de adesão explícita; o Go v2.15.0 exige Go 1.26. `@dcp-ai/wasm` e `@dcp-ai/cli` continuam na 2.2.0, e numa instalação nova a CLI e os demais adaptadores resolvem `@dcp-ai/sdk` 2.5.0. Veja o [changelog](../../../CHANGELOG.md#2026-11-30-security-releases) e as notas de publicação.
 - Publicadas em 09/11/2026 a partir da `main` (`cdb7099b`): `@dcp-ai/sdk` 2.4.0, `@dcp-ai/wasm` 2.2.0, `@dcp-ai/cli` 2.2.0,
   `dcp-ai` 2.11.0, Go v2.14.0 e Rust `dcp-ai` 2.14.0. Os quatro SDKs adicionam a admissão delegada, a admissão a partir
   de bytes e a confirmação de mandato, de adesão explícita, e todos os verificadores Ed25519 aplicam P-ED-1, uma mudança
   de aceitação que rejeita codificações não canônicas e pontos de ordem pequena. Mantêm a validação de esquemas V2-2 de
   05/11/2026 e, como as versões desde 28/10/2026, verificam os campos secundários SHA3-256 opcionais de V2-11 quando
   estão presentes. Veja o [changelog](../../../CHANGELOG.md#2026-11-09-six-releases) e as notas de publicação.
-- `@dcp-ai/cli` 2.2.0 requer `@dcp-ai/sdk` `^2.4.0`. Os adaptadores npm não foram republicados: seus intervalos `^2.2.0`
+- `@dcp-ai/cli` 2.2.0 requer `@dcp-ai/sdk` `^2.4.0`. Em 09/11/2026 os adaptadores npm não foram republicados: seus intervalos `^2.2.0`
   (`@dcp-ai/express`, `@dcp-ai/openclaw`, `@dcp-ai/anthropic-mcp` e `@dcp-ai/google-a2a`) aceitam `@dcp-ai/sdk`
-  2.4.0, e eles recebem suas verificações, P-ED-1 incluída, somente quando a instalação o resolve; um lockfile existente
+  2.4.0 e posteriores, e eles recebem suas verificações, P-ED-1 incluída, somente quando a instalação o resolve; um lockfile existente
   mantém a resolução anterior até que você o atualize.
 - O README de cada arquivo de 09/11/2026 indica a própria versão e remete a esta tabela para a disponibilidade no
   registro. As versões de 05/11/2026 e anteriores mantêm suas notas no

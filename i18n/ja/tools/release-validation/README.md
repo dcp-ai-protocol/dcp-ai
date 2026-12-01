@@ -4,7 +4,7 @@
 
 # リリース検証
 
-> [英語版](../../../../tools/release-validation/README.md)の参考訳です（10/11/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
+> [英語版](../../../../tools/release-validation/README.md)の参考訳です（30/11/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
 
 公開済みの DCP パッケージを公式レジストリから一時的なコンシューマーにインストールし、その同一性と取得元を確認したうえで、既存の外部適合性キット（[`tools/conformance`](../../../../tools/conformance/README.md)）をインストールされたものに対して実行します。カタログ、オラクル、適合性モデルは一切追加しません。読者向けのガイドは [docs/conformance/RELEASE_VALIDATION.md](../../../../docs/conformance/RELEASE_VALIDATION.md) です。このファイルは、ツールを実行・保守するためのリファレンスです。
 
@@ -43,14 +43,14 @@ Python、Go、Rust、Chrome はホストのツールです。`--python`、`--go`
 
 | レーン | 公開済みアーティファクト | 証拠 |
 |---|---|---|
-| `npm-sdk` | npm `@dcp-ai/sdk` 2.4.0 | 8 カタログ |
+| `npm-sdk` | npm `@dcp-ai/sdk` 2.5.0 | 8 カタログ |
 | `npm-wasm-node` | npm `@dcp-ai/wasm` 2.2.0（Node 上） | 6 カタログ |
 | `npm-wasm-browser` | 同じパッケージ。実際の Chrome 上の公開 API | 6 カタログとブロック `direct-sections`（103 ケース） |
 | `npm-cli` | npm `@dcp-ai/cli` 2.2.0 | カタログなし：ブロック `cli-suites`（218 テスト）と `cli-negative-control` |
-| `pypi-wheel` | PyPI `dcp-ai` 2.11.0、wheel | 8 カタログ |
-| `pypi-sdist` | PyPI `dcp-ai` 2.11.0、sdist（ここでビルド） | 8 カタログ |
-| `go` | Go モジュール `sdks/go/v2` v2.14.0 | 8 カタログ |
-| `crates-default` | crates.io `dcp-ai` 2.14.0、デフォルトの feature | 8 カタログ |
+| `pypi-wheel` | PyPI `dcp-ai` 2.12.0、wheel | 8 カタログ |
+| `pypi-sdist` | PyPI `dcp-ai` 2.12.0、sdist（ここでビルド） | 8 カタログ |
+| `go` | Go モジュール `sdks/go/v2` v2.15.0 | 8 カタログ |
+| `crates-default` | crates.io `dcp-ai` 2.15.0、デフォルトの feature | 8 カタログ |
 | `crates-otlp` | 同じクレート、`otlp` feature 付き | 8 カタログ |
 
 公開済みバージョンは 6 つ、レーンは 9 つです。6 つのレーンが 8 カタログを、WebAssembly の 2 つのレーンが 6 カタログを実行するため、カタログセルは 60、これにブロックが 3 つ加わります。`manifest.json` には、期待される同一性（監査ドシエのもの）、カタログ、レーンが記載されています。`expected-blocks.json` には、各ブロックが報告すべき識別子が記載されています。

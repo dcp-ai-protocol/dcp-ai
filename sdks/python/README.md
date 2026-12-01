@@ -24,7 +24,7 @@ The wire format, the signatures, the profiles, `dcp-jcs-v1` and the experimental
 
 The wire format, the signatures, the profiles, `dcp-jcs-v1` and the experimental opt-in `dcp-jcs-v2` APIs are unchanged.
 
-**Python SDK 2.12.0.** The installation commands below name this version; for its registry availability, see [Published versions](../../docs/README.md#published-versions). Compared with 2.11.0:
+**Python SDK 2.12.0.** Published on PyPI on 30/11/2026. Compared with 2.11.0:
 
 - **Added (opt-in): multi-party authorization under the `mpa-v1` profile.** `evaluate_multi_party_authorization`, `create_multi_party_policy_store`, `create_multi_party_request`, `create_party_authorization`, `build_multi_party_authorization` and `check_multi_party_authorization_structure`; no default calls them (see [spec/profiles/multi-party](../../spec/profiles/multi-party/README.md)).
 - **Fix and acceptance change: key rotation records.** `verify_key_rotation` takes each key only when it is canonical base64 and its signed kid is derived from it, and the record's `new_key` only when it is the key verified. In 2.11.0 and earlier, a record whose `new_key` had been replaced by another key, with a proof of possession signed by that key, verified. A record whose kids are not derived from its keys, or whose `new_key` is missing or is not the key verified, is no longer valid; records built by `create_key_rotation` with the keys' derived kids are not affected.

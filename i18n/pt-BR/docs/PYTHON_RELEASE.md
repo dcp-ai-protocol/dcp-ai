@@ -4,7 +4,7 @@
 
 > Tradução informativa da [versão em inglês](../../../docs/PYTHON_RELEASE.md), atualizada em 30/11/2026. Em caso de divergência, prevalece a versão em inglês.
 
-Verificado em 09/11/2026: [`dcp-ai` 2.11.0](https://pypi.org/project/dcp-ai/2.11.0/) está disponível no PyPI ([o que mudou](#what-changed-in-2110)). Esta versão do pacote Python é independente da versão do formato de transmissão e da especificação do DCP. O pacote Python é publicado independentemente de Go, Rust, pacotes npm e contêineres. As versões anteriores, [2.10.2](https://pypi.org/project/dcp-ai/2.10.2/), verificada em 05/11/2026, [2.10.1](https://pypi.org/project/dcp-ai/2.10.1/), verificada em 28/10/2026, e [2.10.0](https://pypi.org/project/dcp-ai/2.10.0/), verificada em 26/10/2026, mantêm suas notas abaixo.
+Verificado em 30/11/2026: [`dcp-ai` 2.12.0](https://pypi.org/project/dcp-ai/2.12.0/) está disponível no PyPI ([o que mudou](#what-changed-in-2120)). Esta versão do pacote Python é independente da versão do formato de transmissão e da especificação do DCP. O pacote Python é publicado independentemente de Go, Rust, pacotes npm e contêineres. As versões anteriores, [2.11.0](https://pypi.org/project/dcp-ai/2.11.0/), verificada em 09/11/2026, [2.10.2](https://pypi.org/project/dcp-ai/2.10.2/), verificada em 05/11/2026, [2.10.1](https://pypi.org/project/dcp-ai/2.10.1/), verificada em 28/10/2026, e [2.10.0](https://pypi.org/project/dcp-ai/2.10.0/), verificada em 26/10/2026, mantêm suas notas abaixo.
 
 <a id="install"></a>
 
@@ -13,12 +13,12 @@ Verificado em 09/11/2026: [`dcp-ai` 2.11.0](https://pypi.org/project/dcp-ai/2.11
 Requer Python 3.10 ou posterior. Atualize seu ambiente ou arquivo de lock. Os extras opcionais de integração continuam separados do núcleo do protocolo:
 
 ```bash
-pip install --upgrade "dcp-ai>=2.11.0,<3"
-pip install "dcp-ai[fastapi]>=2.11.0,<3"
-pip install "dcp-ai[langchain]>=2.11.0,<3"
-pip install "dcp-ai[openai]>=2.11.0,<3"
-pip install "dcp-ai[crewai]>=2.11.0,<3"
-pip install "dcp-ai[otlp]>=2.11.0,<3"
+pip install --upgrade "dcp-ai>=2.12.0,<3"
+pip install "dcp-ai[fastapi]>=2.12.0,<3"
+pip install "dcp-ai[langchain]>=2.12.0,<3"
+pip install "dcp-ai[openai]>=2.12.0,<3"
+pip install "dcp-ai[crewai]>=2.12.0,<3"
+pip install "dcp-ai[otlp]>=2.12.0,<3"
 ```
 
 <a id="what-changed-in-2101"></a>
@@ -74,11 +74,11 @@ A 2.11.0 foi publicada no PyPI em 09/11/2026 pelo workflow de publicação, a pa
 - **Mudança de aceitação.** P-ED-1 na verificação de objetos V1 e no provedor Ed25519 V2 padrão; a build oficial do PyNaCl já rejeitava essas assinaturas.
 - Não mudam o formato de transmissão, as assinaturas, os perfis nem `dcp-jcs-v1`.
 
-<a id="prepared-not-published-2120"></a>
+<a id="what-changed-in-2120"></a>
 
-## Preparada, não publicada: 2.12.0
+## O que mudou na 2.12.0
 
-Preparada em 30/11/2026 e não publicada; os comandos de instalação acima continuam na 2.11.0 até que a 2.12.0 seja publicada e verificada.
+A 2.12.0 foi publicada no PyPI em 30/11/2026 pelo workflow de publicação, com Trusted Publishing e atestações, a partir da `main` (`c2cce54d`). A distribuição de código-fonte é o arquivo testado antes da publicação; o wheel tem os mesmos arquivos que o wheel testado e só difere em `WHEEL` e `RECORD`, que indicam a versão do hatchling que o construiu.
 
 - **Adicionado (adesão explícita).** Autorização multipartes sob o perfil `mpa-v1`: `evaluate_multi_party_authorization`, `create_multi_party_policy_store`, `create_multi_party_request`, `create_party_authorization`, `build_multi_party_authorization` e `check_multi_party_authorization_structure` ([changelog](../../../CHANGELOG.md#unreleased)).
 - **Correção e mudança de aceitação: registros de rotação de chaves.** `verify_key_rotation` só aceita cada chave se estiver em base64 canônico e o kid assinado for derivado dela, e o `new_key` do registro só se for a chave verificada. Na 2.11.0 e anteriores, um registro cujo `new_key` tivesse sido substituído por outra chave, com uma prova de posse assinada por essa chave, era verificado. Um registro cujos kids não são derivados das suas chaves, ou cujo `new_key` falta ou não é a chave verificada, deixa de ser válido; os registros criados com `create_key_rotation` com os kids derivados das chaves não mudam.
@@ -89,4 +89,4 @@ Preparada em 30/11/2026 e não publicada; os comandos de instalação acima cont
 
 ## Publicações relacionadas
 
-As versões atuais em cada registro estão em [Versões publicadas](../../../docs/README.md#published-versions). Outras notas de publicação: [pacotes npm](../../../docs/NPM_RELEASES.md), [Go v2.14.0](../../../docs/GO_RELEASE.md) e [Rust 2.14.0](../../../docs/RUST_RELEASE.md).
+As versões atuais em cada registro estão em [Versões publicadas](../../../docs/README.md#published-versions). Outras notas de publicação: [pacotes npm](../../../docs/NPM_RELEASES.md), [Go v2.15.0](../../../docs/GO_RELEASE.md) e [Rust 2.15.0](../../../docs/RUST_RELEASE.md).

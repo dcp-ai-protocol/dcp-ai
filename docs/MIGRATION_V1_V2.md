@@ -1,8 +1,8 @@
 # Migration Guide: DCP-AI v1.0 to v2.0
 
 **Specification version:** 2.0
-**Last updated:** 09/11/2026
-**Applies to:** the SDKs on `main` and published `@dcp-ai/sdk` 2.4.0. npm versions were verified on 09/11/2026; see [NPM_RELEASES.md](NPM_RELEASES.md) and [SECURITY.md](../SECURITY.md#supported-versions). The versions of the other SDKs are in [Published versions](README.md#published-versions).
+**Last updated:** 30/11/2026
+**Applies to:** the SDKs on `main` and published `@dcp-ai/sdk` 2.5.0. npm versions were verified on 30/11/2026; see [NPM_RELEASES.md](NPM_RELEASES.md) and [SECURITY.md](../SECURITY.md#supported-versions). The versions of the other SDKs are in [Published versions](README.md#published-versions).
 
 This guide walks you through migrating an existing DCP-AI v1.0 integration to v2.0. The migration introduces post-quantum composite signatures, dual-hash chains, session binding, adaptive security tiers, and agent-to-agent communication — while valid v1.0 bundles keep verifying where the verifier's policy allows them (see 1.2).
 
@@ -54,12 +54,12 @@ The migration is **additive**: v2.0 introduces new fields and structures alongsi
 
 ### Step 1: Update SDK
 
-The examples work with published TypeScript SDK 2.4.0, Python `dcp-ai` 2.11.0, Go `v2.14.0` and Rust `dcp-ai` 2.14.0. See the [Python](PYTHON_RELEASE.md), [Go](GO_RELEASE.md) and [Rust](RUST_RELEASE.md) release notes and each SDK README for its documented limits.
+The examples work with published TypeScript SDK 2.5.0, Python `dcp-ai` 2.12.0, Go `v2.15.0` and Rust `dcp-ai` 2.15.0. See the [Python](PYTHON_RELEASE.md), [Go](GO_RELEASE.md) and [Rust](RUST_RELEASE.md) release notes and each SDK README for its documented limits.
 
-**TypeScript** (published: 2.4.0 on 09/11/2026):
+**TypeScript** (published: 2.5.0 on 30/11/2026):
 
 ```bash
-npm install @dcp-ai/sdk@^2.4.0
+npm install @dcp-ai/sdk@^2.5.0
 ```
 
 **Python:**
@@ -72,13 +72,13 @@ pip install -e /path/to/dcp-ai/sdks/python     # main
 **Go** (note the v2 major suffix required by Go modules):
 
 ```bash
-go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.14.0
+go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.15.0
 ```
 
 **Rust:**
 
 ```toml
-dcp-ai = "2.14.0"
+dcp-ai = "2.15.0"
 ```
 
 **WebAssembly:** install the published `@dcp-ai/wasm` 2.2.0 (`npm install @dcp-ai/wasm@^2.2.0`), or build `sdks/wasm` from a checkout (`npm run build`), then `npm install /path/to/dcp-ai/sdks/wasm`.

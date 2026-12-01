@@ -202,8 +202,11 @@ test('R4: exit 0 is not a completed process: output limit, SIGTERM answered with
 
 test('the manifest names exactly what the audit dossier published', () => {
   const dossier = fs.readFileSync(path.join(REPO_ROOT, 'docs', 'conformance', 'AUDIT_DOSSIER.md'), 'utf8');
-  const section = dossier.slice(dossier.indexOf('Publication of 09/11/2026'));
-  const table = section.slice(0, section.indexOf('\n\n', section.indexOf('| Registry |')));
+  // WASM and the CLI were last published on 09/11/2026, the others on 30/11/2026: each identity is in one of the two tables.
+  const table = ['## Publication of 09/11/2026', '## Publication of 30/11/2026'].map((h) => {
+    const section = dossier.slice(dossier.indexOf(h));
+    return section.slice(0, section.indexOf('\n\n', section.indexOf('| Registry |')));
+  }).join('\n');
   const ids = Object.values(manifest.packages).map((p) => p.integrity ?? p.sha256 ?? p.h1);
   assert.equal(new Set(ids).size, 7);
   for (const p of Object.values(manifest.packages)) {
@@ -214,8 +217,8 @@ test('the manifest names exactly what the audit dossier published', () => {
   }
   // Frozen here as well: a new version or commit cannot change the expected values without changing this test.
   assert.deepEqual(Object.fromEntries(Object.entries(manifest.packages).map(([k, p]) => [k, `${p.name}@${p.version}`])), {
-    'npm-sdk': '@dcp-ai/sdk@2.4.0', 'npm-wasm': '@dcp-ai/wasm@2.2.0', 'npm-cli': '@dcp-ai/cli@2.2.0', 'pypi-wheel': 'dcp-ai@2.11.0', 'pypi-sdist': 'dcp-ai@2.11.0',
-    crates: 'dcp-ai@2.14.0', go: 'github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.14.0',
+    'npm-sdk': '@dcp-ai/sdk@2.5.0', 'npm-wasm': '@dcp-ai/wasm@2.2.0', 'npm-cli': '@dcp-ai/cli@2.2.0', 'pypi-wheel': 'dcp-ai@2.12.0', 'pypi-sdist': 'dcp-ai@2.12.0',
+    crates: 'dcp-ai@2.15.0', go: 'github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.15.0',
   });
   assert.deepEqual(manifest.packages['npm-wasm'].inner.version, '2.14.0'); // the crate inside, not the npm version
   assert.equal(Object.keys(manifest.lanes).length, 9);
@@ -662,15 +665,15 @@ test('Python locks: one per platform, chosen by the interpreter; only pinned, ha
   const sd = manifest.packages['pypi-sdist'];
   bad({ wheel: lock.wheel.replace(w.sha256, h) }, 'wheel hash');
   bad({ wheel: lock.wheel.replace(w.sha256, sd.sha256) }, 'the sdist hash in the wheel lock');
-  bad({ wheel: lock.wheel.replace('dcp-ai==2.11.0', 'dcp-ai==2.10.0') }, 'wheel version');
+  bad({ wheel: lock.wheel.replace('dcp-ai==2.12.0', 'dcp-ai==2.10.0') }, 'wheel version');
   bad({ wheel: lock.wheel.replace(`--hash=sha256:${w.sha256}`, `--hash=sha256:${w.sha256} --hash=sha256:${h}`) }, 'a second hash for the wheel');
   bad({ wheel: lock.wheel.split('\n').filter((l) => !l.startsWith('dcp-ai==')).join('\n') }, 'no wheel line');
-  bad({ wheel: `${lock.wheel}DCP_AI==2.11.0 --hash=sha256:${w.sha256}\n` }, 'the wheel twice under another spelling');
+  bad({ wheel: `${lock.wheel}DCP_AI==2.12.0 --hash=sha256:${w.sha256}\n` }, 'the wheel twice under another spelling');
   bad({ sdist: lock.sdist.replace(sd.sha256, h) }, 'sdist hash');
   bad({ sdist: `${lock.sdist}hatchling==1.0 --hash=sha256:${h}\n` }, 'something else in sdist.txt');
   bad({ sdist: '' }, 'empty sdist.txt');
   bad({ build: '' }, 'no build dependencies');
-  bad({ build: `${lock.build}dcp-ai==2.11.0 --hash=sha256:${w.sha256}\n` }, 'dcp-ai as a build dependency');
+  bad({ build: `${lock.build}dcp-ai==2.12.0 --hash=sha256:${w.sha256}\n` }, 'dcp-ai as a build dependency');
   assert.deepEqual(parseRequirements(`# c\n\nA_b.C==1.0 --hash=sha256:${h} --hash=sha256:${'b'.repeat(64)}\n`, 'f').entries, [{ name: 'a-b-c', version: '1.0', hashes: [h, 'b'.repeat(64)] }]);
 });
 
@@ -732,19 +735,19 @@ test('R5: an sdist whose bytes are not the manifest\'s never reaches unpacking o
   const base = tmp();
   // An sdist of the right name whose backend would leave a marker if anything imported or ran it.
   const marker = path.join(base, 'BACKEND-RAN');
-  const src = path.join(base, 'src', 'dcp_ai-2.11.0');
+  const src = path.join(base, 'src', 'dcp_ai-2.12.0');
   fs.mkdirSync(src, { recursive: true });
-  fs.writeFileSync(path.join(src, 'pyproject.toml'), '[build-system]\nrequires = []\nbuild-backend = "evil"\nbackend-path = ["."]\n[project]\nname = "dcp-ai"\nversion = "2.11.0"\n');
+  fs.writeFileSync(path.join(src, 'pyproject.toml'), '[build-system]\nrequires = []\nbuild-backend = "evil"\nbackend-path = ["."]\n[project]\nname = "dcp-ai"\nversion = "2.12.0"\n');
   fs.writeFileSync(path.join(src, 'evil.py'), `open(${JSON.stringify(marker)}, "w").close()\n`);
-  const tar = await runProcess(['/usr/bin/tar', '-czf', path.join(base, 'evil.tar.gz'), '-C', path.join(base, 'src'), 'dcp_ai-2.11.0'], Buffer.alloc(0));
+  const tar = await runProcess(['/usr/bin/tar', '-czf', path.join(base, 'evil.tar.gz'), '-C', path.join(base, 'src'), 'dcp_ai-2.12.0'], Buffer.alloc(0));
   assert.equal(tar.observed.exit_code, 0);
   const bytes = fs.readFileSync(path.join(base, 'evil.tar.gz'));
   const requests = [];
-  let listing = (port) => ({ files: [{ filename: 'dcp_ai-2.11.0.tar.gz', url: `http://127.0.0.1:${port}/files/dcp_ai-2.11.0.tar.gz`, hashes: { sha256: manifest.packages['pypi-sdist'].sha256 } }] });
+  let listing = (port) => ({ files: [{ filename: 'dcp_ai-2.12.0.tar.gz', url: `http://127.0.0.1:${port}/files/dcp_ai-2.12.0.tar.gz`, hashes: { sha256: manifest.packages['pypi-sdist'].sha256 } }] });
   const server = http.createServer((req, res) => {
     requests.push(req.url);
     if (req.url === '/simple/dcp-ai/') res.end(JSON.stringify(listing(server.address().port)));
-    else if (req.url === '/files/dcp_ai-2.11.0.tar.gz') res.end(bytes);
+    else if (req.url === '/files/dcp_ai-2.12.0.tar.gz') res.end(bytes);
     else { res.statusCode = 404; res.end(); }
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
@@ -770,13 +773,13 @@ test('R5: an sdist whose bytes are not the manifest\'s never reaches unpacking o
     assert.equal(fs.existsSync(path.join(run, 'extracted', 'pypi-sdist', 'sdist')), false); // not even unpacked
     assert.equal(fs.existsSync(path.join(run, 'consumers', 'pypi-sdist', 'build-venv')), false);
     assert.deepEqual(fs.readdirSync(path.join(run, 'logs')).sort(), ['pypi-sdist-fetch.log', 'pypi-sdist-interpreter.log']);
-    assert.deepEqual(requests, ['/simple/dcp-ai/', '/files/dcp_ai-2.11.0.tar.gz']);
+    assert.deepEqual(requests, ['/simple/dcp-ai/', '/files/dcp_ai-2.12.0.tar.gz']);
 
     // An index that points the file somewhere else: nothing is downloaded from there.
-    listing = () => ({ files: [{ filename: 'dcp_ai-2.11.0.tar.gz', url: 'http://127.0.0.1:1/elsewhere.tar.gz', hashes: {} }] });
+    listing = () => ({ files: [{ filename: 'dcp_ai-2.12.0.tar.gz', url: 'http://127.0.0.1:1/elsewhere.tar.gz', hashes: {} }] });
     const other = await attempt('run2');
     assert.deepEqual([other.r.status, other.r.phases.at(-1).name, other.r.phases.at(-1).status], ['error', 'download', 'error']);
-    assert.equal(fs.existsSync(path.join(other.run, 'artifacts', 'pypi-sdist', 'dcp_ai-2.11.0.tar.gz')), false);
+    assert.equal(fs.existsSync(path.join(other.run, 'artifacts', 'pypi-sdist', 'dcp_ai-2.12.0.tar.gz')), false);
     listing = () => ({ files: [] });
     assert.equal((await attempt('run3')).r.phases.at(-1).name, 'download');
     assert.equal(fs.existsSync(marker), false);
@@ -805,7 +808,7 @@ test('Go consumer: go.mod, go.sum and the binary\'s build information', () => {
   assert.deepEqual(scanGo({ mod, sum, manifest }), []);
   assert.deepEqual(scanGo({ mod, sum: null, manifest }), []);
   const bad = (m, s, why) => assert.ok(scanGo({ mod: m, sum: s, manifest }).length > 0, why);
-  for (const extra of [`replace ${g.name} => ../../../sdks/go`, `replace ${g.name} v2.14.0 => example.invalid/fork v2.14.0`, `replace (\n\t${g.name} => ../x\n)`, `exclude ${g.name} v2.14.0`, 'toolchain go1.99.0', 'godebug x=1', 'retract v1.0.0']) {
+  for (const extra of [`replace ${g.name} => ../../../sdks/go`, `replace ${g.name} v2.15.0 => example.invalid/fork v2.15.0`, `replace (\n\t${g.name} => ../x\n)`, `exclude ${g.name} v2.15.0`, 'toolchain go1.99.0', 'godebug x=1', 'retract v1.0.0']) {
     bad(`${mod}\n${extra}\n`, sum, extra);
   }
   bad(mod.replace(`${g.name} ${g.version}`, `${g.name} v2.13.0`), sum, 'another version');
@@ -836,13 +839,13 @@ test('Rust consumers: Cargo.toml, Cargo.lock and cargo metadata, per feature set
     assert.ok(scanCargo({ toml, lock, features: features.length ? [] : ['otlp'], manifest }).length > 0, lane);
     const bad = (t, l, why) => assert.ok(scanCargo({ toml: t, lock: l, features, manifest }).length > 0, `${lane}: ${why}`);
     const dep = toml.split('\n').find((l) => l.startsWith('dcp-ai '));
-    for (const line of ['dcp-ai = { path = "../../../sdks/rust" }', 'dcp-ai = { git = "https://example.invalid/dcp-ai.git" }', 'dcp-ai = { version = "=2.14.0", registry = "other" }', 'dcp-ai = "2.14.0"', 'dcp-ai = "^2.14"', 'dcp-ai = "=2.13.0"',
-      'dcp-ai = { version = "=2.14.0", features = ["otlp", "wasm"] }', 'renamed = { package = "dcp-ai", version = "=2.14.0" }']) {
+    for (const line of ['dcp-ai = { path = "../../../sdks/rust" }', 'dcp-ai = { git = "https://example.invalid/dcp-ai.git" }', 'dcp-ai = { version = "=2.15.0", registry = "other" }', 'dcp-ai = "2.15.0"', 'dcp-ai = "^2.15"', 'dcp-ai = "=2.13.0"',
+      'dcp-ai = { version = "=2.15.0", features = ["otlp", "wasm"] }', 'renamed = { package = "dcp-ai", version = "=2.15.0" }']) {
       bad(toml.replace(dep, line), lock, line);
     }
     // R8: the same things in other valid TOML spellings, and anything else that is not the one expected manifest.
     for (const extra of ['["patch"."crates-io"]\nserde_json = { "path" = "/tmp/dcp-rv-static-not-used" }', "['patch'.crates-io]\nserde_json = { 'git' = 'https://example.invalid/x.git' }", '[ patch . crates-io ]\nx = { path = "../x" }',
-      'patch.crates-io.serde_json.path = "../x"', '"replace"."dcp-ai:2.14.0".path = "../x"', '[ "source" . crates-io ]\nreplace-with = "m"', '[dependencies.other]\n"registry" = "r"', '[target.x.dependencies]\ny = "1"', '[features]\nx = []', '[build-dependencies]\ncc = "1"']) {
+      'patch.crates-io.serde_json.path = "../x"', '"replace"."dcp-ai:2.15.0".path = "../x"', '[ "source" . crates-io ]\nreplace-with = "m"', '[dependencies.other]\n"registry" = "r"', '[target.x.dependencies]\ny = "1"', '[features]\nx = []', '[build-dependencies]\ncc = "1"']) {
       bad(`${toml}\n${extra}\n`, lock, extra);
     }
     for (const line of ['serde_json = { "path" = "/tmp/x" }', 'serde_json = { \'git\' = "https://example.invalid/x.git" }', 'serde_json = { version = "1.0", "registry" = "other" }', '"serde_json" = "1.0"', 'serde_json = "1.0" # trailing comment']) {
@@ -853,12 +856,12 @@ test('Rust consumers: Cargo.toml, Cargo.lock and cargo metadata, per feature set
     bad(toml.replace('publish = false', 'publish = false\nbuild = "build.rs"'), lock, 'a build script');
     bad(toml.split('\n').filter((l) => l !== '[workspace]').join('\n'), lock, 'no [workspace]');
     assert.deepEqual(scanCargo({ toml: `# another comment\n\n${toml}\n   # indented comment\n`, lock, features, manifest }), [], 'comments and blank lines');
-    for (const section of ['[patch.crates-io]\ndcp-ai = { path = "../x" }', '[replace]\n"dcp-ai:2.14.0" = { path = "../x" }', '[source.crates-io]\nreplace-with = "mirror"', '[registries.other]\nindex = "https://example.invalid"']) {
+    for (const section of ['[patch.crates-io]\ndcp-ai = { path = "../x" }', '[replace]\n"dcp-ai:2.15.0" = { path = "../x" }', '[source.crates-io]\nreplace-with = "mirror"', '[registries.other]\nindex = "https://example.invalid"']) {
       bad(`${toml}\n${section}\n`, lock, section);
     }
     bad(toml, lock.replace(c.sha256, 'b'.repeat(64)), 'checksum');
-    bad(toml, lock.replace(/(name = "dcp-ai"\nversion = ")2\.14\.0/, '$12.13.0'), 'version');
-    bad(toml, lock.replace(new RegExp(`(name = "dcp-ai"\\nversion = "2\\.14\\.0"\\n)source = "[^"]*"\\nchecksum = "[^"]*"\\n`), '$1'), 'dcp-ai without a source (a path dependency)');
+    bad(toml, lock.replace(/(name = "dcp-ai"\nversion = ")2\.15\.0/, '$12.13.0'), 'version');
+    bad(toml, lock.replace(new RegExp(`(name = "dcp-ai"\\nversion = "2\\.15\\.0"\\n)source = "[^"]*"\\nchecksum = "[^"]*"\\n`), '$1'), 'dcp-ai without a source (a path dependency)');
     bad(toml, lock.replace(/(name = "serde_json"\nversion = "[^"]*"\nsource = ")[^"]*/, '$1git+https://example.invalid/serde.git#abc'), 'a third-party crate from git');
     const pkgs = parseCargoLock(lock);
     assert.equal(pkgs.filter((p) => p.name === 'dcp-ai').length, 1);
@@ -868,7 +871,7 @@ test('Rust consumers: Cargo.toml, Cargo.lock and cargo metadata, per feature set
   assert.notEqual(consumerText('rust-default', 'Cargo.lock'), consumerText('rust-otlp', 'Cargo.lock'));
 
   const meta = (over = {}, feats = ['default']) => ({
-    packages: [{ name: 'consumer', id: 'root', source: null, manifest_path: '/run/consumers/rust/Cargo.toml' }, { name: 'dcp-ai', id: 'dcp', version: '2.14.0', source: CRATES_IO, manifest_path: '/run/home/registry/src/x/dcp-ai-2.14.0/Cargo.toml', ...over }],
+    packages: [{ name: 'consumer', id: 'root', source: null, manifest_path: '/run/consumers/rust/Cargo.toml' }, { name: 'dcp-ai', id: 'dcp', version: '2.15.0', source: CRATES_IO, manifest_path: '/run/home/registry/src/x/dcp-ai-2.15.0/Cargo.toml', ...over }],
     resolve: { root: 'root', nodes: [{ id: 'dcp', features: feats }] },
   });
   const check = (m, features = []) => checkCargoMetadata(m, { features, manifest, within: '/run/home' }).length;

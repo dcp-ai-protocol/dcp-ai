@@ -47,14 +47,14 @@ sdist lane reads `pyproject.toml` with `tomllib`); the committed locks are for C
 
 | Lane | Published artifact | Evidence |
 |---|---|---|
-| `npm-sdk` | npm `@dcp-ai/sdk` 2.4.0 | 8 catalogs |
+| `npm-sdk` | npm `@dcp-ai/sdk` 2.5.0 | 8 catalogs |
 | `npm-wasm-node` | npm `@dcp-ai/wasm` 2.2.0, in Node | 6 catalogs |
 | `npm-wasm-browser` | the same package, public API in a real Chrome | 6 catalogs and the block `direct-sections` (103 cases) |
 | `npm-cli` | npm `@dcp-ai/cli` 2.2.0 | no catalog: the blocks `cli-suites` (218 tests) and `cli-negative-control` |
-| `pypi-wheel` | PyPI `dcp-ai` 2.11.0, wheel | 8 catalogs |
-| `pypi-sdist` | PyPI `dcp-ai` 2.11.0, sdist, built here | 8 catalogs |
-| `go` | Go module `sdks/go/v2` v2.14.0 | 8 catalogs |
-| `crates-default` | crates.io `dcp-ai` 2.14.0, default features | 8 catalogs |
+| `pypi-wheel` | PyPI `dcp-ai` 2.12.0, wheel | 8 catalogs |
+| `pypi-sdist` | PyPI `dcp-ai` 2.12.0, sdist, built here | 8 catalogs |
+| `go` | Go module `sdks/go/v2` v2.15.0 | 8 catalogs |
+| `crates-default` | crates.io `dcp-ai` 2.15.0, default features | 8 catalogs |
 | `crates-otlp` | the same crate with the `otlp` feature | 8 catalogs |
 
 Six published versions and nine lanes. Six lanes run 8 catalogs and the two WebAssembly lanes run 6:

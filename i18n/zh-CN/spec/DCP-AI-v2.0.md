@@ -725,7 +725,7 @@ V2 验证方必须（MUST）无限期支持 V1。迁移是渐进的。
   只能通过实验性、需显式启用的 API 使用，不会改变默认验证方接受的内容。
 - **§10，审计轨迹。** 审计条目不是逐条签名的：它们通过清单由 bundle 签名覆盖。`DCP-AI.v2.AuditEvent` 上下文用于
   PQ 检查点和审计压缩，由调用方使用 SDK 辅助函数生成；没有任何机制自动签署它们。验证方检查所列的检查点和 SHA-256 链；自 `@dcp-ai/sdk` 2.2.1、`@dcp-ai/wasm` 2.1.1、`dcp-ai` 2.10.1（PyPI）、Go v2.11.1 和 Rust `dcp-ai` 2.11.1 起，它们也检查存在的辅助 SHA3-256 字段（V2-11 勘误），更早的版本则不检查。
-- **§11.1，密钥轮换。** 轮换记录的两个签名覆盖的是 `{old_kid, new_kid, timestamp}`：是 kid，而不是密钥。`main` 上的
+- **§11.1，密钥轮换。** 轮换记录的两个签名覆盖的是 `{old_kid, new_kid, timestamp}`：是 kid，而不是密钥。`@dcp-ai/sdk` 2.5.0、`dcp-ai` 2.12.0（PyPI）、Go v2.15.0 和 Rust `dcp-ai` 2.15.0 起的
   SDK 验证方只有在已签名的 kid 由某个密钥派生而来时（§3.2）才接受该密钥，并且只有在记录的 `new_key` 就是被验证的
   密钥（kid、算法和 `public_key_b64` 都相同）时才接受它（`tests/interop/v2/key_rotation_vectors.json`）。
   `@dcp-ai/sdk` 2.4.0、`dcp-ai` 2.11.0（PyPI）、Go v2.14.0、Rust `dcp-ai` 2.14.0 及更早的版本只检查这两个签名。

@@ -1,24 +1,24 @@
 # Published npm packages
 
-Verified on 09/11/2026: `@dcp-ai/sdk` 2.4.0, `@dcp-ai/wasm` 2.2.0 and `@dcp-ai/cli` 2.2.0 are published with the `latest` tag; the other ten packages below are unchanged ([what changed](#what-changed-on-09112026)). On 05/11/2026, `@dcp-ai/sdk` 2.3.0 and `@dcp-ai/wasm` 2.1.3 were published with the `latest` tag ([what changed](#what-changed-on-05112026)), and on 28/10/2026, `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/cli` 2.1.1. Package versions are separate from the DCP wire/specification version and repository tags.
+Verified on 30/11/2026: `@dcp-ai/sdk` 2.5.0, `@dcp-ai/google-a2a` 2.1.1, `@dcp-ai/create-langchain` 2.0.2 and `@dcp-ai/create-openai` 2.0.2 are published with the `latest` tag; the other nine packages below are unchanged ([what changed](#what-changed-on-30112026)). On 09/11/2026, `@dcp-ai/sdk` 2.4.0, `@dcp-ai/wasm` 2.2.0 and `@dcp-ai/cli` 2.2.0 were published with the `latest` tag ([what changed](#what-changed-on-09112026)). On 05/11/2026, `@dcp-ai/sdk` 2.3.0 and `@dcp-ai/wasm` 2.1.3 were published with the `latest` tag ([what changed](#what-changed-on-05112026)), and on 28/10/2026, `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/cli` 2.1.1. Package versions are separate from the DCP wire/specification version and repository tags.
 
-On 26/10/2026, 13 versions were published with the `latest` tag: `@dcp-ai/sdk` 2.2.0, `@dcp-ai/wasm` 2.1.0, `@dcp-ai/cli` 2.1.0 and the ten packages still listed below. Their registry integrity matched the tested tarballs, and a fresh installation from npm passed 383 checks.
+On 26/10/2026, 13 versions were published with the `latest` tag: `@dcp-ai/sdk` 2.2.0, `@dcp-ai/wasm` 2.1.0, `@dcp-ai/cli` 2.1.0 and ten other packages of the table below, three of which have a later version since 30/11/2026. Their registry integrity matched the tested tarballs, and a fresh installation from npm passed 383 checks.
 
 | Package | Version |
 |---|---|
-| [`@dcp-ai/sdk`](https://www.npmjs.com/package/@dcp-ai/sdk) | 2.4.0 |
+| [`@dcp-ai/sdk`](https://www.npmjs.com/package/@dcp-ai/sdk) | 2.5.0 |
 | [`@dcp-ai/wasm`](https://www.npmjs.com/package/@dcp-ai/wasm) | 2.2.0 |
 | [`@dcp-ai/cli`](https://www.npmjs.com/package/@dcp-ai/cli) | 2.2.0 |
 | [`@dcp-ai/anthropic-mcp`](https://www.npmjs.com/package/@dcp-ai/anthropic-mcp) | 2.1.0 |
 | [`@dcp-ai/autogen`](https://www.npmjs.com/package/@dcp-ai/autogen) | 2.0.1 |
 | [`@dcp-ai/express`](https://www.npmjs.com/package/@dcp-ai/express) | 2.1.0 |
-| [`@dcp-ai/google-a2a`](https://www.npmjs.com/package/@dcp-ai/google-a2a) | 2.1.0 |
+| [`@dcp-ai/google-a2a`](https://www.npmjs.com/package/@dcp-ai/google-a2a) | 2.1.1 |
 | [`@dcp-ai/openclaw`](https://www.npmjs.com/package/@dcp-ai/openclaw) | 2.1.0 |
 | [`@dcp-ai/w3c-did`](https://www.npmjs.com/package/@dcp-ai/w3c-did) | 2.0.1 |
 | [`@dcp-ai/create-crewai`](https://www.npmjs.com/package/@dcp-ai/create-crewai) | 2.0.1 |
 | [`@dcp-ai/create-express`](https://www.npmjs.com/package/@dcp-ai/create-express) | 2.0.1 |
-| [`@dcp-ai/create-langchain`](https://www.npmjs.com/package/@dcp-ai/create-langchain) | 2.0.1 |
-| [`@dcp-ai/create-openai`](https://www.npmjs.com/package/@dcp-ai/create-openai) | 2.0.1 |
+| [`@dcp-ai/create-langchain`](https://www.npmjs.com/package/@dcp-ai/create-langchain) | 2.0.2 |
+| [`@dcp-ai/create-openai`](https://www.npmjs.com/package/@dcp-ai/create-openai) | 2.0.2 |
 
 ## What changed on 28/10/2026
 
@@ -29,7 +29,7 @@ The three registry tarballs are byte-identical to the reviewed artifacts, with m
 ## Install the published versions
 
 ```bash
-npm install @dcp-ai/sdk@^2.4.0
+npm install @dcp-ai/sdk@^2.5.0
 npm install @dcp-ai/wasm@^2.2.0
 npm install @dcp-ai/express@^2.1.0 express
 npx --package=@dcp-ai/cli@2.2.0 dcp-ai --help
@@ -95,17 +95,17 @@ It corrects `dualMerkleRoot` and the raw export `wasm_dual_merkle_root`: they no
 - **`@dcp-ai/cli` 2.2.0:** P-ED-1 in `dcp-ai verify`, `@dcp-ai/sdk` `^2.4.0`, `LICENSE` in the package, and the version read from `package.json`; see [the CLI guide](../cli/README.md).
 - The adapters get no new version; their `^2.2.0` ranges resolve `@dcp-ai/sdk` 2.4.0 on a new installation, and P-ED-1 with it. `@dcp-ai/express` 2.1.0 keeps its published files, which include no `LICENSE`; the file added to `integrations/express` is in the repository only.
 
-## Prepared, not published: `@dcp-ai/sdk` 2.5.0
+## What changed on 30/11/2026
 
-Prepared on 30/11/2026 and not published; the versions above stay the registry's until each package is published and checked. The wire format, the signatures, the existing profiles, `dcp-jcs-v1` and the experimental opt-in `dcp-jcs-v2` APIs are unchanged.
+`@dcp-ai/sdk` 2.5.0, `@dcp-ai/google-a2a` 2.1.1 and `@dcp-ai/create-langchain` and `@dcp-ai/create-openai` 2.0.2 were published on 30/11/2026 from the tarballs tested before publication, built from `main` (`c2cce54d`); their registry `sha512` integrity is the tested one. In UTC, the registry dates the two templates 01/12/2026. The wire format, the signatures, the existing profiles, `dcp-jcs-v1` and the experimental opt-in `dcp-jcs-v2` APIs are unchanged.
 
 - **`@dcp-ai/sdk` 2.5.0:** opt-in multi-party authorization under the `mpa-v1` profile (`evaluateMultiPartyAuthorization`, with the functions that load the operator's policy set and build a record); earlier versions export only the types of the record ([changelog](../CHANGELOG.md#unreleased)).
 - **`@dcp-ai/sdk` 2.5.0, `canonicalizeV2` (fix):** a hole in an array is written as `null`. In 2.4.0 and earlier, a hole (`[1, , 3]`, `new Array(3)`, an element removed with `delete`) was written as nothing between the commas, which is not JSON, and `[,]` as `[]`. No verification result changes for a value read from JSON. A hash that an earlier version computed over a value with a hole no longer matches that value in memory; it never matched its JSON.
 - **`@dcp-ai/sdk` 2.5.0, key rotation records (fix and acceptance change):** `verifyKeyRotation` takes each key only when it is canonical base64 and its signed kid is derived from it, and the record's `new_key` only when it is the key verified. In 2.4.0 and earlier, a record whose `new_key` had been replaced by another key, with a proof of possession signed by that key, verified. A record whose kids are not derived from its keys, or whose `new_key` is missing or is not the key verified, is no longer valid; records built by `createKeyRotation` with the keys' derived kids are not affected.
 - `@dcp-ai/wasm` 2.2.0, `@dcp-ai/cli` 2.2.0 and the adapters other than `@dcp-ai/google-a2a` get no new version. On a new installation, the `^2.4.0` range of the CLI and the `^2.2.0` ranges of the adapters resolve `@dcp-ai/sdk` 2.5.0.
-- **`@dcp-ai/google-a2a` 2.1.1:** only its README and a comment in its source change: they no longer offer a DCP-04 A2A session as proof of possession, because [DCP-04 §3](../spec/DCP-04.md#3-handshake-protocol) does not authenticate the parties.
+- **`@dcp-ai/google-a2a` 2.1.1:** its README and a comment in its source change: they no longer offer a DCP-04 A2A session as proof of possession, because [DCP-04 §3](../spec/DCP-04.md#3-handshake-protocol) does not authenticate the parties. Its JavaScript does not change; the package no longer includes the four translated READMEs, which are in the repository under `i18n/`.
 - **`@dcp-ai/create-langchain` and `@dcp-ai/create-openai` 2.0.2:** the `canonicalize` of the projects they generate writes a hole or an `undefined` in an array as `null`, and leaves out an object member that is `undefined`, a function or a symbol, as `JSON.stringify` does. 2.0.1 wrote nothing between the commas (`[1,,3]`, which is not JSON, and `[]` for `[,]`) and wrote such a member as `"a":undefined`, which is not JSON either, so whoever received such a value and parsed it computed a hash other than the sender's ([changelog](../CHANGELOG.md#unreleased)).
 
 ## Related releases
 
-The current versions in every registry are listed in [Published versions](README.md#published-versions). Other release notes: [Python 2.11.0](PYTHON_RELEASE.md), [Go v2.14.0](GO_RELEASE.md) and [Rust 2.14.0](RUST_RELEASE.md).
+The current versions in every registry are listed in [Published versions](README.md#published-versions). Other release notes: [Python 2.12.0](PYTHON_RELEASE.md), [Go v2.15.0](GO_RELEASE.md) and [Rust 2.15.0](RUST_RELEASE.md).

@@ -4,7 +4,7 @@
 
 # 发布验证
 
-> 本文是[英文版](../../../../tools/release-validation/README.md)的参考译文，更新于 10/11/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
+> 本文是[英文版](../../../../tools/release-validation/README.md)的参考译文，更新于 30/11/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
 
 从官方注册表把已发布的 DCP 包安装到临时消费者中，检查它们的身份和来源，然后针对安装结果运行现有的外部一致性工具包（[`tools/conformance`](../../../../tools/conformance/README.md)）。本工具不增加任何目录、判定依据或一致性模型。面向读者的指南是 [docs/conformance/RELEASE_VALIDATION.md](../../../../docs/conformance/RELEASE_VALIDATION.md)；本文件是运行和维护该工具的参考。
 
@@ -43,14 +43,14 @@ Python、Go、Rust 和 Chrome 是主机上的工具：使用 `--python`、`--go`
 
 | 通道 | 已发布的制品 | 证据 |
 |---|---|---|
-| `npm-sdk` | npm `@dcp-ai/sdk` 2.4.0 | 8 个目录 |
+| `npm-sdk` | npm `@dcp-ai/sdk` 2.5.0 | 8 个目录 |
 | `npm-wasm-node` | npm `@dcp-ai/wasm` 2.2.0，在 Node 中 | 6 个目录 |
 | `npm-wasm-browser` | 同一个包，在真实 Chrome 中的公开 API | 6 个目录和区块 `direct-sections`（103 个用例） |
 | `npm-cli` | npm `@dcp-ai/cli` 2.2.0 | 没有目录：区块 `cli-suites`（218 个测试）和 `cli-negative-control` |
-| `pypi-wheel` | PyPI `dcp-ai` 2.11.0，wheel | 8 个目录 |
-| `pypi-sdist` | PyPI `dcp-ai` 2.11.0，sdist，在此构建 | 8 个目录 |
-| `go` | Go 模块 `sdks/go/v2` v2.14.0 | 8 个目录 |
-| `crates-default` | crates.io `dcp-ai` 2.14.0，默认 feature | 8 个目录 |
+| `pypi-wheel` | PyPI `dcp-ai` 2.12.0，wheel | 8 个目录 |
+| `pypi-sdist` | PyPI `dcp-ai` 2.12.0，sdist，在此构建 | 8 个目录 |
+| `go` | Go 模块 `sdks/go/v2` v2.15.0 | 8 个目录 |
+| `crates-default` | crates.io `dcp-ai` 2.15.0，默认 feature | 8 个目录 |
 | `crates-otlp` | 同一个 crate，启用 `otlp` feature | 8 个目录 |
 
 六个已发布版本、九条通道。六条通道各运行 8 个目录，两条 WebAssembly 通道各运行 6 个目录：共 60 个目录单元，另加 3 个区块。`manifest.json` 保存预期的身份（即审计档案中的身份）、目录和通道；`expected-blocks.json` 保存每个区块必须报告的标识符。

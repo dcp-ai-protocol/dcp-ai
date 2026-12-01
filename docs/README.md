@@ -6,26 +6,27 @@ operations, specifications and proposals. The current package versions for every
 
 ## Published versions
 
-Verified on 09/11/2026. Package versions are independent of the DCP wire and specification version (2.0).
+Verified on 30/11/2026. Package versions are independent of the DCP wire and specification version (2.0).
 
 | Registry | Package | Version | Release notes |
 |---|---|---|---|
-| npm | [`@dcp-ai/sdk`](https://www.npmjs.com/package/@dcp-ai/sdk) (TypeScript SDK) | 2.4.0 | [npm packages](NPM_RELEASES.md) |
+| npm | [`@dcp-ai/sdk`](https://www.npmjs.com/package/@dcp-ai/sdk) (TypeScript SDK) | 2.5.0 | [npm packages](NPM_RELEASES.md) |
 | npm | [`@dcp-ai/wasm`](https://www.npmjs.com/package/@dcp-ai/wasm) | 2.2.0 | [npm packages](NPM_RELEASES.md) |
 | npm | [`@dcp-ai/cli`](https://www.npmjs.com/package/@dcp-ai/cli) | 2.2.0 | [npm packages](NPM_RELEASES.md) |
-| PyPI | [`dcp-ai`](https://pypi.org/project/dcp-ai/2.11.0/) (Python SDK) | 2.11.0 | [Python release](PYTHON_RELEASE.md) |
-| Go modules | `github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2` | v2.14.0 | [Go release](GO_RELEASE.md) |
-| crates.io | [`dcp-ai`](https://crates.io/crates/dcp-ai/2.14.0) (Rust SDK) | 2.14.0 | [Rust release](RUST_RELEASE.md) |
+| PyPI | [`dcp-ai`](https://pypi.org/project/dcp-ai/2.12.0/) (Python SDK) | 2.12.0 | [Python release](PYTHON_RELEASE.md) |
+| Go modules | `github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2` | v2.15.0 | [Go release](GO_RELEASE.md) |
+| crates.io | [`dcp-ai`](https://crates.io/crates/dcp-ai/2.15.0) (Rust SDK) | 2.15.0 | [Rust release](RUST_RELEASE.md) |
 
+- Published on 30/11/2026 from `main` (`c2cce54d`): `@dcp-ai/sdk` 2.5.0, `dcp-ai` 2.12.0, Go v2.15.0 and Rust `dcp-ai` 2.15.0, with `@dcp-ai/google-a2a` 2.1.1 and `@dcp-ai/create-langchain` and `@dcp-ai/create-openai` 2.0.2. The four SDKs fix the key rotation verifiers ([GHSA-678r-m295-m7r5](https://github.com/dcp-ai-protocol/dcp-ai/security/advisories/GHSA-678r-m295-m7r5)), an acceptance change, and add opt-in multi-party authorization under the `mpa-v1` profile; Go v2.15.0 requires Go 1.26. `@dcp-ai/wasm` and `@dcp-ai/cli` stay at 2.2.0, and on a new installation the CLI and the other adapters resolve `@dcp-ai/sdk` 2.5.0. See the [changelog](../CHANGELOG.md#2026-11-30-security-releases) and the release notes.
 - Published on 09/11/2026 from `main` (`cdb7099b`): `@dcp-ai/sdk` 2.4.0, `@dcp-ai/wasm` 2.2.0, `@dcp-ai/cli` 2.2.0,
   `dcp-ai` 2.11.0, Go v2.14.0 and Rust `dcp-ai` 2.14.0. The four SDKs add opt-in delegated admission, admission from
   bytes and mandate acknowledgment, and every Ed25519 verifier applies P-ED-1, an acceptance change that rejects
   non-canonical encodings and points of small order. They keep the V2-2 schema validation of 05/11/2026 and, like the
   versions since 28/10/2026, verify the optional secondary SHA3-256 fields of V2-11 when they are present. See the
   [changelog](../CHANGELOG.md#2026-11-09-six-releases) and the release notes.
-- `@dcp-ai/cli` 2.2.0 requires `@dcp-ai/sdk` `^2.4.0`. The npm adapters were not republished: their `^2.2.0` ranges
+- `@dcp-ai/cli` 2.2.0 requires `@dcp-ai/sdk` `^2.4.0`. On 09/11/2026 the npm adapters were not republished: their `^2.2.0` ranges
   (`@dcp-ai/express`, `@dcp-ai/openclaw`, `@dcp-ai/anthropic-mcp` and `@dcp-ai/google-a2a`) accept `@dcp-ai/sdk`
-  2.4.0, and they get its checks, P-ED-1 included, only when the installation resolves it; an existing lockfile keeps
+  2.4.0 and later, and they get its checks, P-ED-1 included, only when the installation resolves it; an existing lockfile keeps
   its older resolution until you update it.
 - The README inside each archive of 09/11/2026 names its own version and points to this table for registry
   availability. The versions of 05/11/2026 and earlier keep their notes in the

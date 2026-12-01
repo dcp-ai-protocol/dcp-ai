@@ -4,25 +4,25 @@
 
 > Traducción informativa de [la versión en inglés](../../../docs/NPM_RELEASES.md), actualizada el 30/11/2026. Si difieren, prevalece la versión en inglés.
 
-Verificado el 09/11/2026: `@dcp-ai/sdk` 2.4.0, `@dcp-ai/wasm` 2.2.0 y `@dcp-ai/cli` 2.2.0 están publicados con la etiqueta `latest`; los otros diez paquetes de abajo no cambian ([qué cambió](#what-changed-on-09112026)). El 05/11/2026 se publicaron `@dcp-ai/sdk` 2.3.0 y `@dcp-ai/wasm` 2.1.3 con la etiqueta `latest` ([qué cambió](#what-changed-on-05112026)), y el 28/10/2026, `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 y `@dcp-ai/cli` 2.1.1. Las versiones de los paquetes son independientes de la versión del formato de intercambio y de la especificación de DCP y de las etiquetas del repositorio.
+Verificado el 30/11/2026: `@dcp-ai/sdk` 2.5.0, `@dcp-ai/google-a2a` 2.1.1, `@dcp-ai/create-langchain` 2.0.2 y `@dcp-ai/create-openai` 2.0.2 están publicados con la etiqueta `latest`; los otros nueve paquetes de abajo no cambian ([qué cambió](#what-changed-on-30112026)). El 09/11/2026 se publicaron `@dcp-ai/sdk` 2.4.0, `@dcp-ai/wasm` 2.2.0 y `@dcp-ai/cli` 2.2.0 con la etiqueta `latest` ([qué cambió](#what-changed-on-09112026)). El 05/11/2026 se publicaron `@dcp-ai/sdk` 2.3.0 y `@dcp-ai/wasm` 2.1.3 con la etiqueta `latest` ([qué cambió](#what-changed-on-05112026)), y el 28/10/2026, `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 y `@dcp-ai/cli` 2.1.1. Las versiones de los paquetes son independientes de la versión del formato de intercambio y de la especificación de DCP y de las etiquetas del repositorio.
 
-El 26/10/2026 se publicaron 13 versiones con la etiqueta `latest`: `@dcp-ai/sdk` 2.2.0, `@dcp-ai/wasm` 2.1.0, `@dcp-ai/cli` 2.1.0 y los diez paquetes que siguen en la tabla. Su integridad en el registro coincidió con los tarballs probados y una instalación nueva desde npm pasó 383 comprobaciones.
+El 26/10/2026 se publicaron 13 versiones con la etiqueta `latest`: `@dcp-ai/sdk` 2.2.0, `@dcp-ai/wasm` 2.1.0, `@dcp-ai/cli` 2.1.0 y otros diez paquetes de la tabla, tres de los cuales tienen una versión posterior desde el 30/11/2026. Su integridad en el registro coincidió con los tarballs probados y una instalación nueva desde npm pasó 383 comprobaciones.
 
 | Paquete | Versión |
 |---|---|
-| [`@dcp-ai/sdk`](https://www.npmjs.com/package/@dcp-ai/sdk) | 2.4.0 |
+| [`@dcp-ai/sdk`](https://www.npmjs.com/package/@dcp-ai/sdk) | 2.5.0 |
 | [`@dcp-ai/wasm`](https://www.npmjs.com/package/@dcp-ai/wasm) | 2.2.0 |
 | [`@dcp-ai/cli`](https://www.npmjs.com/package/@dcp-ai/cli) | 2.2.0 |
 | [`@dcp-ai/anthropic-mcp`](https://www.npmjs.com/package/@dcp-ai/anthropic-mcp) | 2.1.0 |
 | [`@dcp-ai/autogen`](https://www.npmjs.com/package/@dcp-ai/autogen) | 2.0.1 |
 | [`@dcp-ai/express`](https://www.npmjs.com/package/@dcp-ai/express) | 2.1.0 |
-| [`@dcp-ai/google-a2a`](https://www.npmjs.com/package/@dcp-ai/google-a2a) | 2.1.0 |
+| [`@dcp-ai/google-a2a`](https://www.npmjs.com/package/@dcp-ai/google-a2a) | 2.1.1 |
 | [`@dcp-ai/openclaw`](https://www.npmjs.com/package/@dcp-ai/openclaw) | 2.1.0 |
 | [`@dcp-ai/w3c-did`](https://www.npmjs.com/package/@dcp-ai/w3c-did) | 2.0.1 |
 | [`@dcp-ai/create-crewai`](https://www.npmjs.com/package/@dcp-ai/create-crewai) | 2.0.1 |
 | [`@dcp-ai/create-express`](https://www.npmjs.com/package/@dcp-ai/create-express) | 2.0.1 |
-| [`@dcp-ai/create-langchain`](https://www.npmjs.com/package/@dcp-ai/create-langchain) | 2.0.1 |
-| [`@dcp-ai/create-openai`](https://www.npmjs.com/package/@dcp-ai/create-openai) | 2.0.1 |
+| [`@dcp-ai/create-langchain`](https://www.npmjs.com/package/@dcp-ai/create-langchain) | 2.0.2 |
+| [`@dcp-ai/create-openai`](https://www.npmjs.com/package/@dcp-ai/create-openai) | 2.0.2 |
 
 <a id="what-changed-on-28102026"></a>
 
@@ -37,7 +37,7 @@ Los tres tarballs del registro son idénticos byte a byte a los artefactos revis
 ## Instalar las versiones publicadas
 
 ```bash
-npm install @dcp-ai/sdk@^2.4.0
+npm install @dcp-ai/sdk@^2.5.0
 npm install @dcp-ai/wasm@^2.2.0
 npm install @dcp-ai/express@^2.1.0 express
 npx --package=@dcp-ai/cli@2.2.0 dcp-ai --help
@@ -113,21 +113,21 @@ Corrige `dualMerkleRoot` y la exportación cruda `wasm_dual_merkle_root`: ahora 
 - **`@dcp-ai/cli` 2.2.0:** P-ED-1 en `dcp-ai verify`, `@dcp-ai/sdk` `^2.4.0`, `LICENSE` en el paquete y la versión leída de `package.json`; véase [la guía de la CLI](../cli/README.md).
 - Los adaptadores no reciben versión nueva; sus rangos `^2.2.0` resuelven `@dcp-ai/sdk` 2.4.0 en una instalación nueva, y P-ED-1 con él. `@dcp-ai/express` 2.1.0 conserva sus archivos publicados, que no incluyen `LICENSE`; el archivo añadido a `integrations/express` está solo en el repositorio.
 
-<a id="prepared-not-published-dcp-aisdk-250"></a>
+<a id="what-changed-on-30112026"></a>
 
-## Preparada, no publicada: `@dcp-ai/sdk` 2.5.0
+## Qué cambió el 30/11/2026
 
-Preparada el 30/11/2026 y no publicada; las versiones de arriba siguen siendo las del registro hasta que cada paquete se publique y se compruebe. No cambian el formato de transmisión, las firmas, los perfiles existentes, `dcp-jcs-v1` ni las API experimentales de activación explícita `dcp-jcs-v2`.
+`@dcp-ai/sdk` 2.5.0, `@dcp-ai/google-a2a` 2.1.1 y `@dcp-ai/create-langchain` y `@dcp-ai/create-openai` 2.0.2 se publicaron el 30/11/2026 a partir de los tarballs probados antes de la publicación, construidos desde `main` (`c2cce54d`); su integridad `sha512` en el registro es la probada. En UTC, el registro fecha las dos plantillas el 01/12/2026. No cambian el formato de transmisión, las firmas, los perfiles existentes, `dcp-jcs-v1` ni las API experimentales de activación explícita `dcp-jcs-v2`.
 
 - **`@dcp-ai/sdk` 2.5.0:** autorización multiparte bajo el perfil `mpa-v1`, de activación explícita (`evaluateMultiPartyAuthorization`, con las funciones que cargan el conjunto de políticas del operador y construyen un registro); las versiones anteriores solo exportan los tipos del registro ([registro de cambios](../../../CHANGELOG.md#unreleased)).
 - **`@dcp-ai/sdk` 2.5.0, `canonicalizeV2` (corrección):** un hueco de un array se escribe como `null`. En 2.4.0 y anteriores, con un hueco (`[1, , 3]`, `new Array(3)`, un elemento eliminado con `delete`) no escribía nada entre las comas, lo que no es JSON, y `[,]` como `[]`. Ningún resultado de verificación cambia para un valor leído de JSON. Un hash que una versión anterior calculó sobre un valor con un hueco ya no coincide con ese valor en memoria; nunca coincidió con su JSON.
 - **`@dcp-ai/sdk` 2.5.0, registros de rotación de claves (corrección y cambio de aceptación):** `verifyKeyRotation` solo toma cada clave si está en base64 canónico y el kid firmado se deriva de ella, y el `new_key` del registro solo si es la clave verificada. En la 2.4.0 y anteriores, un registro cuyo `new_key` se hubiera sustituido por otra clave, con una prueba de posesión firmada por esa clave, se verificaba. Un registro cuyos kid no se derivan de sus claves, o cuyo `new_key` falta o no es la clave verificada, deja de ser válido; los registros creados con `createKeyRotation` con los kid derivados de las claves no cambian.
 - `@dcp-ai/wasm` 2.2.0, `@dcp-ai/cli` 2.2.0 y los adaptadores salvo `@dcp-ai/google-a2a` no reciben versión nueva. En una instalación nueva, el rango `^2.4.0` de la CLI y los rangos `^2.2.0` de los adaptadores resuelven `@dcp-ai/sdk` 2.5.0.
-- **`@dcp-ai/google-a2a` 2.1.1:** solo cambian su README y un comentario de su código fuente: ya no ofrecen una sesión A2A de DCP-04 como prueba de posesión, porque [DCP-04 §3](../../../spec/DCP-04.md#3-handshake-protocol) no autentica a las partes.
+- **`@dcp-ai/google-a2a` 2.1.1:** cambian su README y un comentario de su código fuente: ya no ofrecen una sesión A2A de DCP-04 como prueba de posesión, porque [DCP-04 §3](../../../spec/DCP-04.md#3-handshake-protocol) no autentica a las partes. Su JavaScript no cambia; el paquete ya no incluye los cuatro README traducidos, que están en el repositorio bajo `i18n/`.
 - **`@dcp-ai/create-langchain` y `@dcp-ai/create-openai` 2.0.2:** el `canonicalize` de los proyectos que generan escribe como `null` un hueco o un `undefined` de un array, y omite un miembro de objeto que es `undefined`, una función o un símbolo, igual que `JSON.stringify`. La 2.0.1 no escribía nada entre las comas (`[1,,3]`, que no es JSON, y `[]` para `[,]`) y escribía ese miembro como `"a":undefined`, que tampoco es JSON, así que quien recibía un valor así y lo analizaba calculaba un hash distinto del de quien lo enviaba ([registro de cambios](../../../CHANGELOG.md#unreleased)).
 
 <a id="related-releases"></a>
 
 ## Publicaciones relacionadas
 
-Las versiones actuales en cada registro están en [Versiones publicadas](../../../docs/README.md#published-versions). Otras notas de publicación: [Python 2.11.0](../../../docs/PYTHON_RELEASE.md), [Go v2.14.0](../../../docs/GO_RELEASE.md) y [Rust 2.14.0](../../../docs/RUST_RELEASE.md).
+Las versiones actuales en cada registro están en [Versiones publicadas](../../../docs/README.md#published-versions). Otras notas de publicación: [Python 2.12.0](../../../docs/PYTHON_RELEASE.md), [Go v2.15.0](../../../docs/GO_RELEASE.md) y [Rust 2.15.0](../../../docs/RUST_RELEASE.md).

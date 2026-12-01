@@ -730,7 +730,7 @@ Los verificadores V2 deben (MUST) admitir V1 indefinidamente. La migración es g
   que produce quien llama con funciones auxiliares del SDK; nada los firma de forma automática. Los verificadores
   comprueban los checkpoints enumerados y la cadena SHA-256; desde `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1, `dcp-ai` 2.10.1 (PyPI), Go v2.11.1 y Rust `dcp-ai` 2.11.1 también comprueban los campos secundarios SHA3-256 presentes (errata de V2-11), que las versiones anteriores no comprueban.
 - **§11.1, rotación de claves.** Las dos firmas de un registro de rotación cubren `{old_kid, new_kid, timestamp}`: los
-  kid, no las claves. Los verificadores de los SDK en `main` solo aceptan cada clave si el kid firmado se deriva de
+  kid, no las claves. Desde `@dcp-ai/sdk` 2.5.0, `dcp-ai` 2.12.0 (PyPI), Go v2.15.0 y Rust `dcp-ai` 2.15.0, los verificadores de los SDK solo aceptan cada clave si el kid firmado se deriva de
   ella (§3.2), y el `new_key` del registro solo si es la clave verificada: mismo kid, mismo algoritmo y mismo
   `public_key_b64` (`tests/interop/v2/key_rotation_vectors.json`). `@dcp-ai/sdk` 2.4.0, `dcp-ai` 2.11.0 (PyPI), Go
   v2.14.0, Rust `dcp-ai` 2.14.0 y las versiones anteriores solo comprueban las dos firmas. `new_key.created_at`,

@@ -196,13 +196,13 @@ verifier gets P-ED-1 only from the SDK it loads.
 |---|---|---|
 | Reference V1 (`tools/crypto.js` `verifyObject`): `lib/verify.js` and `bin/dcp.js` V1, transparency-log gossip, revocation service | Its own check, then TweetNaCl | In the source; `tools/ed25519-ped1-consumers.test.mjs` |
 | `dcp-ai verify` on V1 files | Its own check (`cli/lib/ed25519-ped1.js`) | In the source and in `@dcp-ai/cli` 2.2.0; not in 2.1.1 and earlier |
-| `dcp-ai verify` on V2 files, reference V2, server | The installed `@dcp-ai/sdk` | Only with an SDK that has it: `@dcp-ai/sdk` 2.4.0, not 2.3.0 and earlier nor copies installed from them. CI builds and installs the workspace SDK |
+| `dcp-ai verify` on V2 files, reference V2, server | The installed `@dcp-ai/sdk` | Only with an SDK that has it: `@dcp-ai/sdk` 2.4.0 and later, not 2.3.0 and earlier nor copies installed from them. CI builds and installs the workspace SDK |
 | Playground (a demo whose PQ signatures are simulated) | Its own check | In the source |
 | Express, OpenClaw | `@dcp-ai/sdk` locked at 2.2.0 | Not with the lock; CI also runs their tests on the workspace SDK |
 | Anthropic MCP, Google A2A | `@dcp-ai/sdk` locked at 2.2.0 | Not applied (a recorded limit) |
 | FastAPI, LangChain, OpenAI, CrewAI | The Python SDK of this tree | Applied |
 
-The locks above are the repository's. An installation of the published adapters from npm resolves `@dcp-ai/sdk` 2.4.0 through their `^2.2.0` range unless a lockfile keeps an earlier version, and gets P-ED-1 with it; that resolution was checked for `@dcp-ai/express` 2.1.0.
+The locks above are the repository's. An installation of the published adapters from npm resolves `@dcp-ai/sdk` 2.5.0 through their `^2.2.0` range unless a lockfile keeps an earlier version, and gets P-ED-1 with it; that resolution was checked for `@dcp-ai/express` 2.1.0 on 09/11/2026, when it resolved `@dcp-ai/sdk` 2.4.0.
 
 **Errors, rejections and missing results.** Each public function keeps its own error contract; none is normalized.
 P-ED-1 rejects only inputs that passed the earlier type, size and decoding checks of the function: what was an error

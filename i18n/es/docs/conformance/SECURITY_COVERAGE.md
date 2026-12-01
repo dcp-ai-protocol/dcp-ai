@@ -4,7 +4,7 @@
 
 # Garantías de seguridad y cobertura de conformidad
 
-> Traducción informativa de [la versión en inglés](../../../../docs/conformance/SECURITY_COVERAGE.md), actualizada el 09/11/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
+> Traducción informativa de [la versión en inglés](../../../../docs/conformance/SECURITY_COVERAGE.md), actualizada el 30/11/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
 
 Este mapa informativo relaciona los requisitos normativos con las pruebas ejecutables del repositorio. No es un perfil nuevo, una certificación, una afirmación de que se han probado todas las entradas ni evidencia de que un despliegue concreto haya aprobado. Cada resultado corresponde a la implementación, entradas, política, instante de verificación y versión de la herramienta exactos registrados en esa ejecución.
 
@@ -226,13 +226,13 @@ los demás verificadores obtienen P-ED-1 solo del SDK que cargan.
 |---|---|---|
 | V1 de referencia (`verifyObject` de `tools/crypto.js`): V1 de `lib/verify.js` y `bin/dcp.js`, gossip del transparency log, servicio de revocación | Su propia comprobación y después TweetNaCl | En el código fuente; `tools/ed25519-ped1-consumers.test.mjs` |
 | `dcp-ai verify` sobre ficheros V1 | Su propia comprobación (`cli/lib/ed25519-ped1.js`) | En el código fuente y en `@dcp-ai/cli` 2.2.0; no en 2.1.1 ni anteriores |
-| `dcp-ai verify` sobre ficheros V2, V2 de referencia, servidor | El `@dcp-ai/sdk` instalado | Solo con un SDK que lo tenga: `@dcp-ai/sdk` 2.4.0, no 2.3.0 ni anteriores ni las copias instaladas desde ellas. CI compila e instala el SDK del workspace |
+| `dcp-ai verify` sobre ficheros V2, V2 de referencia, servidor | El `@dcp-ai/sdk` instalado | Solo con un SDK que lo tenga: `@dcp-ai/sdk` 2.4.0 y posteriores, no 2.3.0 ni anteriores ni las copias instaladas desde ellas. CI compila e instala el SDK del workspace |
 | Playground (una demo cuyas firmas PQ son simuladas) | Su propia comprobación | En el código fuente |
 | Express, OpenClaw | `@dcp-ai/sdk` fijado en 2.2.0 | No con el lock; la CI también ejecuta sus pruebas con el SDK del workspace |
 | Anthropic MCP, Google A2A | `@dcp-ai/sdk` fijado en 2.2.0 | No se aplica (un límite registrado) |
 | FastAPI, LangChain, OpenAI, CrewAI | El SDK de Python de este árbol | Se aplica |
 
-Los locks de arriba son los del repositorio. Una instalación de los adaptadores publicados desde npm resuelve `@dcp-ai/sdk` 2.4.0 mediante su rango `^2.2.0`, salvo que un lockfile mantenga una versión anterior, y obtiene P-ED-1 con él; esa resolución se comprobó para `@dcp-ai/express` 2.1.0.
+Los locks de arriba son los del repositorio. Una instalación de los adaptadores publicados desde npm resuelve `@dcp-ai/sdk` 2.5.0 mediante su rango `^2.2.0`, salvo que un lockfile mantenga una versión anterior, y obtiene P-ED-1 con él; esa resolución se comprobó para `@dcp-ai/express` 2.1.0 el 09/11/2026, cuando resolvía `@dcp-ai/sdk` 2.4.0.
 
 **Errores, rechazos y resultados ausentes.** Cada función pública conserva su propio contrato de errores; ninguno se
 normaliza. P-ED-1 solo rechaza entradas que superaron las comprobaciones previas de tipo, tamaño y decodificación de la

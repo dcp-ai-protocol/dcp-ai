@@ -8,7 +8,7 @@
 
 `main` にある TypeScript SDK `@dcp-ai/sdk`（パッケージのバージョン 2.5.0、プロトコル DCP v2.0）のリファレンスです。
 
-> **npm バージョン（2026 年 11 月 9 日）。** この TypeScript リファレンスは公開済みの `@dcp-ai/sdk` 2.4.0 に適用され、プリンシパルの信頼、`strict-v1`、明示的な選択が必要な候補の実験的 API を含みます。[公開済み npm パッケージ](../../../docs/NPM_RELEASES.md)と SDK の[インストール手順](../../../sdks/typescript/README.md#installation)を参照してください。`dcp-jcs-v1` が規範的な既定のままです。
+> **npm バージョン（2026 年 11 月 30 日）。** この TypeScript リファレンスは公開済みの `@dcp-ai/sdk` 2.5.0 に適用され、プリンシパルの信頼、`strict-v1`、明示的な選択が必要な候補の実験的 API を含みます。[公開済み npm パッケージ](../../../docs/NPM_RELEASES.md)と SDK の[インストール手順](../../../sdks/typescript/README.md#installation)を参照してください。`dcp-jcs-v1` が規範的な既定のままです。
 
 このページのコードブロックは宣言や断片であり、完全なプログラムではありません。`registry`、`keys`、
 `payloadBytes`、`signedBundle` などの名前は、TypeScript SDK の
@@ -892,7 +892,7 @@ Python：`admit_delegated_bundle_v2`, `admit_signed_bundle_v2_from_bytes`, `eval
 
 ### 複数当事者による認可：`mpa-v1` のプロファイル
 
-[`spec/profiles/multi-party`](../../../spec/profiles/multi-party/README.md) で定義されています。オプトインで、`main` の SDK にあり、公開済みのバージョンにはありません。
+[`spec/profiles/multi-party`](../../../spec/profiles/multi-party/README.md) で定義されています。オプトインで、`@dcp-ai/sdk` 2.5.0、`dcp-ai` 2.12.0（PyPI）、Go v2.15.0、Rust `dcp-ai` 2.15.0 で公開されています。
 
 | 関数 | 説明 |
 |----------|-------------|

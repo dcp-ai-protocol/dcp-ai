@@ -6,7 +6,7 @@
 
 > Tradução informativa da [versão em inglês](../../CHANGELOG.md), atualizada em 30/11/2026. Cada entrada, inclusive as de `[Unreleased]`, descreve uma mudança no momento em que foi feita e não garante o comportamento atual; as versões publicadas são **registro histórico datado**. Em caso de divergência, prevalece a versão em inglês.
 
-**Versões publicadas (26/10/2026).** Estão publicados npm (13 pacotes, incluindo `@dcp-ai/sdk` 2.2.0), Python `dcp-ai` 2.10.0, Go `v2.11.0` e Rust `dcp-ai` 2.11.0, com as correções do verificador, a admissão e as APIs experimentais opt-in; `dcp-jcs-v1` continua sendo o padrão normativo. Veja [Versões publicadas](../../docs/README.md#published-versions). As entradas abaixo mantêm seu histórico de desenvolvimento; `[Unreleased]` não significa que essas funcionalidades não estejam publicadas. As seis publicações de correção de 28/10/2026 estão em [sua própria seção](#2026-10-28-sha3-patch-releases). As cinco publicações de 05/11/2026 estão na [delas](#2026-11-05-auditable-releases), e as seis de 09/11/2026, na [delas](#2026-11-09-six-releases).
+**Versões publicadas (26/10/2026).** Estão publicados npm (13 pacotes, incluindo `@dcp-ai/sdk` 2.2.0), Python `dcp-ai` 2.10.0, Go `v2.11.0` e Rust `dcp-ai` 2.11.0, com as correções do verificador, a admissão e as APIs experimentais opt-in; `dcp-jcs-v1` continua sendo o padrão normativo. Veja [Versões publicadas](../../docs/README.md#published-versions). As entradas abaixo mantêm seu histórico de desenvolvimento; `[Unreleased]` não significa que essas funcionalidades não estejam publicadas. As seis publicações de correção de 28/10/2026 estão em [sua própria seção](#2026-10-28-sha3-patch-releases). As cinco publicações de 05/11/2026 estão na [delas](#2026-11-05-auditable-releases), as seis de 09/11/2026, na [delas](#2026-11-09-six-releases), e as de segurança de 30/11/2026, na [delas](#2026-11-30-security-releases).
 
 Todas as alterações relevantes deste projeto serão documentadas neste arquivo.
 
@@ -18,13 +18,13 @@ O formato se baseia no [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 > atual, consulte o [README](../../README.md), a [documentação](../../docs/README.md), as [especificações](../../spec/README.md) e a
 > [referência da API](../../docs/API_REFERENCE.md).
 
-<a id="prepared-not-published-dcp-aisdk-250-dcp-ai-2120-go-v2150-and-rust-dcp-ai-2150"></a>
+<a id="2026-11-30-security-releases"></a>
 
-## Preparadas, não publicadas: `@dcp-ai/sdk` 2.5.0, `dcp-ai` 2.12.0, Go v2.15.0 e Rust `dcp-ai` 2.15.0
+## [2026-11-30] Publicações de segurança
 
-Preparadas no repositório em 30/11/2026 e **não publicadas**. [Versões publicadas](../../docs/README.md#published-versions) continua indicando as versões do registro até que cada pacote seja publicado e o registro dele verificado.
+Publicadas em 30/11/2026 a partir da `main` (`c2cce54d`, #158 e #159). Os tarballs do npm são os arquivos testados antes da publicação. O sdist do PyPI é o arquivo testado, e o wheel, reconstruído pelo workflow de publicação, só difere do testado em `WHEEL` e `RECORD`; o crate, reconstruído pelo workflow de publicação, tem os arquivos testados e adiciona `.cargo_vcs_info.json`, com o nome desse commit; o módulo Go é a tag `sdks/go/v2.15.0` na `main`, com o mesmo `h1` que o módulo testado. A correção da rotação de chaves é [GHSA-678r-m295-m7r5](https://github.com/dcp-ai-protocol/dcp-ai/security/advisories/GHSA-678r-m295-m7r5). Veja [Versões publicadas](../../docs/README.md#published-versions).
 
-| Pacote | Preparada | Publicada agora |
+| Pacote | Publicada | Anterior |
 |---|---|---|
 | `@dcp-ai/sdk` | 2.5.0 | 2.4.0 |
 | `dcp-ai` (PyPI) | 2.12.0 | 2.11.0 |
@@ -40,7 +40,7 @@ Preparadas no repositório em 30/11/2026 e **não publicadas**. [Versões public
 - **Go.** A v2.15.0 exige Go 1.26 ou posterior (a v2.14.0 e as versões anteriores precisam do Go 1.25) e o OpenTelemetry Go v1.47.0 para `otel`, `otel/metric`, `otel/sdk`, `otel/sdk/metric` e `otel/trace` (os exportadores OTLP HTTP continuam na v1.46.0). A v1.47.0 corrige [GHSA-q7gw-24fr-5p69](https://github.com/advisories/GHSA-q7gw-24fr-5p69) (CVE-2026-128085); o SDK compila esses módulos apenas na ponte de telemetria opcional (build tag `otlp`). `SDKVersion` é `2.15.0`.
 - **Fora destes pacotes.** As mudanças feitas depois das publicações de 09/11/2026 fora dos quatro SDKs, do `@dcp-ai/google-a2a` e dos dois templates de scaffold (entre elas o servidor de referência e os serviços, `lib/`, a CI e as especificações) estão no código-fonte do repositório, não em um pacote de registro.
 - **Aviso.** O [DCP-04 §3](../../spec/DCP-04.md#3-handshake-protocol), o handshake A2A, está em revisão: as funções A2A dos quatro SDKs não mudam e não autenticam a contraparte. Veja `[Unreleased]`.
-- **`@dcp-ai/google-a2a` 2.1.1.** Só mudam o README e um comentário do código-fonte, que as declarações de tipos também levam: eles não oferecem mais uma sessão A2A do DCP-04 como prova de posse (veja o aviso acima). O JavaScript não muda.
+- **`@dcp-ai/google-a2a` 2.1.1.** Mudam o README e um comentário do código-fonte, que as declarações de tipos também levam: eles não oferecem mais uma sessão A2A do DCP-04 como prova de posse (veja o aviso acima). O JavaScript não muda; o pacote não inclui mais os quatro READMEs traduzidos, que estão no repositório em `i18n/`.
 - **`@dcp-ai/create-langchain` e `@dcp-ai/create-openai` 2.0.2.** O `canonicalize` dos projetos que eles geram escreve como `null` um buraco ou um `undefined` de um array, e omite um membro de objeto que é `undefined`, uma função ou um símbolo, como `JSON.stringify`; a 2.0.1 não escrevia nada entre as vírgulas, `[,]` saía como `[]` e esse membro como `"a":undefined`. Veja `[Unreleased]`.
 - **Sem mudanças.** O formato de transmissão, as assinaturas, os perfis existentes, `dcp-jcs-v1` e as APIs experimentais de adesão explícita `dcp-jcs-v2`. `@dcp-ai/wasm` 2.2.0, `@dcp-ai/cli` 2.2.0 e os demais adaptadores npm não recebem versão nova: uma instalação nova da CLI resolve `@dcp-ai/sdk` 2.5.0 pelo intervalo `^2.4.0`, e a de um adaptador, pelo intervalo `^2.2.0`.
 

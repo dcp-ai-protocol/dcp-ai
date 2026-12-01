@@ -4,22 +4,22 @@
 
 > Tradução informativa do [original em inglês](../../../docs/RUST_RELEASE.md), revisada em 30/11/2026. Os identificadores e exemplos de código são preservados sem tradução.
 
-Verificado em 09/11/2026: [`dcp-ai` 2.14.0](https://crates.io/crates/dcp-ai/2.14.0) está disponível no crates.io ([o que mudou](#what-changed-in-2140)). As versões anteriores, [2.13.0](https://crates.io/crates/dcp-ai/2.13.0), verificada em 05/11/2026, [2.11.1](https://crates.io/crates/dcp-ai/2.11.1), verificada em 28/10/2026, e [2.11.0](https://crates.io/crates/dcp-ai/2.11.0), verificada em 26/10/2026, mantêm suas notas abaixo. A versão do crate é independente da versão do formato de transmissão e da especificação do DCP. O crate Rust é publicado independentemente de npm, Python, Go e contêineres.
+Verificado em 30/11/2026: [`dcp-ai` 2.15.0](https://crates.io/crates/dcp-ai/2.15.0) está disponível no crates.io ([o que mudou](#what-changed-in-2150)). As versões anteriores, [2.14.0](https://crates.io/crates/dcp-ai/2.14.0), verificada em 09/11/2026, [2.13.0](https://crates.io/crates/dcp-ai/2.13.0), verificada em 05/11/2026, [2.11.1](https://crates.io/crates/dcp-ai/2.11.1), verificada em 28/10/2026, e [2.11.0](https://crates.io/crates/dcp-ai/2.11.0), verificada em 26/10/2026, mantêm suas notas abaixo. A versão do crate é independente da versão do formato de transmissão e da especificação do DCP. O crate Rust é publicado independentemente de npm, Python, Go e contêineres.
 
 <a id="install"></a>
 
 ## Instalação
 
-Execute no crate da aplicação com uma versão estável atual do Rust. Registre as alterações em `Cargo.toml` e `Cargo.lock`. Estes exemplos permitem atualizações compatíveis 2.x; use `=2.14.0` no manifest se precisar fixar a versão exata.
+Execute no crate da aplicação com uma versão estável atual do Rust. Registre as alterações em `Cargo.toml` e `Cargo.lock`. Estes exemplos permitem atualizações compatíveis 2.x; use `=2.15.0` no manifest se precisar fixar a versão exata.
 
 ```bash
-cargo add dcp-ai@2.14.0
+cargo add dcp-ai@2.15.0
 cargo check --locked
 ```
 
 ```toml
 [dependencies]
-dcp-ai = "2.14.0"
+dcp-ai = "2.15.0"
 ```
 
 A exportação OTLP e os bindings WebAssembly opcionais são selecionados com `otlp` e `wasm`. Ative apenas as funcionalidades necessárias ao destino. Esta versão Rust não republica o pacote WASM separado do npm.
@@ -84,11 +84,11 @@ A 2.14.0 foi publicada no crates.io em 09/11/2026 pelo workflow de publicação,
 - **Mudança de aceitação.** P-ED-1 na verificação de objetos V1 e no provedor Ed25519 V2 padrão; com a feature `wasm`, o export cru `wasm_canonicalize_v2_result`.
 - **Feature `otlp`.** Exige `anyhow` 1.0.103 ou posterior e `tokio` 1.53.3 ou posterior (RUSTSEC-2026-0190, RUSTSEC-2026-0386), que o exportador traz para o grafo; os builds padrão e `wasm` não selecionam nenhum dos dois. O `Cargo.lock` próprio de um crate não obriga os consumidores dele: um projeto com um lock que ativa `otlp` executa `cargo update -p anyhow -p tokio`. O mínimo também deixa de fora a linha corrigida 1.51.x do tokio (1.51.6 ou posterior) ao ativar `otlp`; isso não significa que a 1.51.6 seja vulnerável: o Cargo não consegue aceitar as duas linhas.
 
-<a id="prepared-not-published-2150"></a>
+<a id="what-changed-in-2150"></a>
 
-## Preparada, não publicada: 2.15.0
+## O que mudou na 2.15.0
 
-Preparada em 30/11/2026 e não publicada; os comandos de instalação acima continuam na 2.14.0 até que a 2.15.0 seja publicada e verificada.
+A 2.15.0 foi publicada no crates.io em 30/11/2026 pelo workflow de publicação, a partir da `main` (`c2cce54d`). Os 94 arquivos do candidato testado antes da publicação são idênticos no crate do registro, que só adiciona `.cargo_vcs_info.json`, com o nome desse commit.
 
 - **Adicionado (adesão explícita).** Autorização multipartes sob o perfil `mpa-v1`, em `dcp_ai::v2::multi_party_auth`: `evaluate_multi_party_authorization`, `MultiPartyPolicyStore::from_json`, `create_multi_party_request`, `create_party_authorization`, `build_multi_party_authorization` e `check_multi_party_authorization_structure` ([changelog](../../../CHANGELOG.md#unreleased)).
 - **Correção e mudança de aceitação: registros de rotação de chaves.** `verify_key_rotation` só aceita cada chave se estiver em base64 canônico e o kid assinado for derivado dela, e o `new_key` do registro só se for a chave verificada; cada provedor recebido deve ser o do algoritmo da sua assinatura, e `create_key_rotation` recusa um algoritmo da chave nova que não seja o do novo provedor. Na 2.14.0 e anteriores, um registro cujo `new_key` tivesse sido substituído por outra chave, com uma prova de posse assinada por essa chave, era verificado. Um registro cujos kids não são derivados das suas chaves, ou cujo `new_key` falta ou não é a chave verificada, deixa de ser válido; os registros criados com `create_key_rotation` com os kids derivados das chaves não mudam.
@@ -99,4 +99,4 @@ Preparada em 30/11/2026 e não publicada; os comandos de instalação acima cont
 
 ## Publicações relacionadas
 
-As versões atuais em cada registro estão em [Versões publicadas](../../../docs/README.md#published-versions). Outras notas de publicação: [pacotes npm](../../../docs/NPM_RELEASES.md), [Python 2.11.0](../../../docs/PYTHON_RELEASE.md) e [Go v2.14.0](../../../docs/GO_RELEASE.md).
+As versões atuais em cada registro estão em [Versões publicadas](../../../docs/README.md#published-versions). Outras notas de publicação: [pacotes npm](../../../docs/NPM_RELEASES.md), [Python 2.12.0](../../../docs/PYTHON_RELEASE.md) e [Go v2.15.0](../../../docs/GO_RELEASE.md).

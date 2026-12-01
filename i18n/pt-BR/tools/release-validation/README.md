@@ -4,7 +4,7 @@
 
 # Validação de publicações
 
-> Tradução informativa da [versão em inglês](../../../../tools/release-validation/README.md), atualizada em 10/11/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
+> Tradução informativa da [versão em inglês](../../../../tools/release-validation/README.md), atualizada em 30/11/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
 
 Instala os pacotes DCP publicados a partir de seus registros oficiais em consumidores temporários,
 verifica sua identidade e sua origem e executa o kit externo de conformidade já existente
@@ -50,14 +50,14 @@ Python, Go, Rust e Chrome são ferramentas do host: o caminho indicado com `--py
 
 | Lane | Artefato publicado | Evidência |
 |---|---|---|
-| `npm-sdk` | npm `@dcp-ai/sdk` 2.4.0 | 8 catálogos |
+| `npm-sdk` | npm `@dcp-ai/sdk` 2.5.0 | 8 catálogos |
 | `npm-wasm-node` | npm `@dcp-ai/wasm` 2.2.0, no Node | 6 catálogos |
 | `npm-wasm-browser` | o mesmo pacote, API pública em um Chrome real | 6 catálogos e o bloco `direct-sections` (103 casos) |
 | `npm-cli` | npm `@dcp-ai/cli` 2.2.0 | sem catálogo: os blocos `cli-suites` (218 testes) e `cli-negative-control` |
-| `pypi-wheel` | PyPI `dcp-ai` 2.11.0, wheel | 8 catálogos |
-| `pypi-sdist` | PyPI `dcp-ai` 2.11.0, sdist, construído aqui | 8 catálogos |
-| `go` | módulo Go `sdks/go/v2` v2.14.0 | 8 catálogos |
-| `crates-default` | crates.io `dcp-ai` 2.14.0, features padrão | 8 catálogos |
+| `pypi-wheel` | PyPI `dcp-ai` 2.12.0, wheel | 8 catálogos |
+| `pypi-sdist` | PyPI `dcp-ai` 2.12.0, sdist, construído aqui | 8 catálogos |
+| `go` | módulo Go `sdks/go/v2` v2.15.0 | 8 catálogos |
+| `crates-default` | crates.io `dcp-ai` 2.15.0, features padrão | 8 catálogos |
 | `crates-otlp` | o mesmo crate com a feature `otlp` | 8 catálogos |
 
 Seis versões publicadas e nove lanes. Seis lanes executam 8 catálogos e os dois lanes de WebAssembly

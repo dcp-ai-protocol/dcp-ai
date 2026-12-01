@@ -4,7 +4,7 @@
 
 # Validación de publicaciones
 
-> Traducción informativa de [la versión en inglés](../../../../tools/release-validation/README.md), actualizada el 10/11/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
+> Traducción informativa de [la versión en inglés](../../../../tools/release-validation/README.md), actualizada el 30/11/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
 
 Instala los paquetes DCP publicados desde sus registros oficiales en consumidores temporales, comprueba
 su identidad y su origen, y ejecuta el kit externo de conformidad que ya existe
@@ -51,14 +51,14 @@ Python, Go, Rust y Chrome son herramientas del host: la ruta indicada con `--pyt
 
 | Lane | Artefacto publicado | Evidencia |
 |---|---|---|
-| `npm-sdk` | npm `@dcp-ai/sdk` 2.4.0 | 8 catálogos |
+| `npm-sdk` | npm `@dcp-ai/sdk` 2.5.0 | 8 catálogos |
 | `npm-wasm-node` | npm `@dcp-ai/wasm` 2.2.0, en Node | 6 catálogos |
 | `npm-wasm-browser` | el mismo paquete, API pública en un Chrome real | 6 catálogos y el bloque `direct-sections` (103 casos) |
 | `npm-cli` | npm `@dcp-ai/cli` 2.2.0 | sin catálogo: los bloques `cli-suites` (218 pruebas) y `cli-negative-control` |
-| `pypi-wheel` | PyPI `dcp-ai` 2.11.0, wheel | 8 catálogos |
-| `pypi-sdist` | PyPI `dcp-ai` 2.11.0, sdist, construido aquí | 8 catálogos |
-| `go` | módulo Go `sdks/go/v2` v2.14.0 | 8 catálogos |
-| `crates-default` | crates.io `dcp-ai` 2.14.0, features por defecto | 8 catálogos |
+| `pypi-wheel` | PyPI `dcp-ai` 2.12.0, wheel | 8 catálogos |
+| `pypi-sdist` | PyPI `dcp-ai` 2.12.0, sdist, construido aquí | 8 catálogos |
+| `go` | módulo Go `sdks/go/v2` v2.15.0 | 8 catálogos |
+| `crates-default` | crates.io `dcp-ai` 2.15.0, features por defecto | 8 catálogos |
 | `crates-otlp` | el mismo crate con la feature `otlp` | 8 catálogos |
 
 Seis versiones publicadas y nueve lanes. Seis lanes ejecutan 8 catálogos y los dos lanes de WebAssembly

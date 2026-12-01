@@ -4,16 +4,16 @@
 
 > Traducción informativa de [la versión en inglés](../../../docs/GO_RELEASE.md), actualizada el 30/11/2026. Si difieren, prevalece la versión en inglés.
 
-Verificado el 09/11/2026: el SDK de Go `v2.14.0` está publicado mediante la [etiqueta `sdks/go/v2.14.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.14.0/sdks/go), y el proxy público de módulos y la base de datos de checksums lo sirven ([qué cambió](#what-changed-in-v2140)). Las versiones anteriores, `v2.13.0` ([`sdks/go/v2.13.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.13.0/sdks/go)), verificada el 05/11/2026, `v2.11.1` ([`sdks/go/v2.11.1`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.11.1/sdks/go)), verificada el 28/10/2026, y `v2.11.0` ([`sdks/go/v2.11.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.11.0/sdks/go)), verificada el 26/10/2026, conservan sus notas más abajo. El módulo y sus rutas de importación conservan `/v2`. La versión del SDK es independiente de la versión del formato de intercambio y de la especificación de DCP. Go no necesita un token de registro aparte: los consumidores resuelven la etiqueta del repositorio mediante el sistema de módulos de Go.
+Verificado el 30/11/2026: el SDK de Go `v2.15.0` está publicado mediante la [etiqueta `sdks/go/v2.15.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.15.0/sdks/go), y el proxy público de módulos y la base de datos de checksums lo sirven ([qué cambió](#what-changed-in-v2150)). Las versiones anteriores, `v2.14.0` ([`sdks/go/v2.14.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.14.0/sdks/go)), verificada el 09/11/2026, `v2.13.0` ([`sdks/go/v2.13.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.13.0/sdks/go)), verificada el 05/11/2026, `v2.11.1` ([`sdks/go/v2.11.1`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.11.1/sdks/go)), verificada el 28/10/2026, y `v2.11.0` ([`sdks/go/v2.11.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.11.0/sdks/go)), verificada el 26/10/2026, conservan sus notas más abajo. El módulo y sus rutas de importación conservan `/v2`. La versión del SDK es independiente de la versión del formato de intercambio y de la especificación de DCP. Go no necesita un token de registro aparte: los consumidores resuelven la etiqueta del repositorio mediante el sistema de módulos de Go.
 
 <a id="install"></a>
 
 ## Instalar
 
-Requiere Go 1.25+. Ejecuta desde el módulo de tu aplicación. Actualiza y guarda sus archivos `go.mod` y `go.sum`:
+Requiere Go 1.26+ (la v2.14.0 y las versiones anteriores: Go 1.25+). Ejecuta desde el módulo de tu aplicación. Actualiza y guarda sus archivos `go.mod` y `go.sum`:
 
 ```bash
-go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.14.0
+go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.15.0
 go mod verify
 ```
 
@@ -77,11 +77,11 @@ La v2.14.0 se publicó el 09/11/2026 mediante la etiqueta `sdks/go/v2.14.0` en `
 - **Cambio de aceptación.** P-ED-1 en la verificación de objetos V1 y en el proveedor Ed25519 V2 predeterminado.
 - **Corrección.** El proveedor SLH-DSA-192f lee las claves sin pánico. `SDKVersion` es `2.14.0`.
 
-<a id="prepared-not-published-v2150"></a>
+<a id="what-changed-in-v2150"></a>
 
-## Preparada, no publicada: v2.15.0
+## Qué cambió en v2.15.0
 
-Preparada el 30/11/2026 y no publicada; todavía no existe la etiqueta `sdks/go/v2.15.0`, y los comandos de instalación de arriba siguen en la v2.14.0 hasta que se publique la etiqueta y se compruebe el proxy de módulos. No cambian el formato de transmisión, las firmas, los perfiles existentes, `dcp-jcs-v1` ni las API experimentales de activación explícita `dcp-jcs-v2`.
+La v2.15.0 se publicó el 30/11/2026 mediante la etiqueta `sdks/go/v2.15.0` en `main` (`c2cce54d`). El módulo tiene los mismos 109 archivos y el mismo hash, `h1:YFiBPh95Tzf3J4rFSTA9ptr/h6Kq7Jdj+BGS5p8xn6k=`, que el módulo probado antes de la publicación. No cambian el formato de transmisión, las firmas, los perfiles existentes, `dcp-jcs-v1` ni las API experimentales de activación explícita `dcp-jcs-v2`.
 
 - **Exige Go 1.26 o posterior.** `go.mod` declara `go 1.26.0` y OpenTelemetry Go v1.47.0 para `otel`, `otel/metric`, `otel/sdk`, `otel/sdk/metric` y `otel/trace` (los exportadores OTLP HTTP siguen en v1.46.0); la v2.14.0 y las versiones anteriores necesitan Go 1.25 o posterior. La v1.47.0 corrige [GHSA-q7gw-24fr-5p69](https://github.com/advisories/GHSA-q7gw-24fr-5p69) (CVE-2026-128085); el SDK compila estos módulos solo en el puente de telemetría opcional (etiqueta de compilación `otlp`).
 - **Añadido (activación explícita).** Autorización multiparte bajo el perfil `mpa-v1`: `v2.EvaluateMultiPartyAuthorization`, `v2.NewMultiPartyPolicyStore`, `v2.NewMultiPartyRequest`, `v2.CreatePartyAuthorization`, `v2.BuildMultiPartyAuthorization` y `v2.CheckMultiPartyAuthorizationStructure` ([registro de cambios](../../../CHANGELOG.md#unreleased)).
@@ -92,4 +92,4 @@ Preparada el 30/11/2026 y no publicada; todavía no existe la etiqueta `sdks/go/
 
 ## Publicaciones relacionadas
 
-Las versiones actuales en cada registro están en [Versiones publicadas](../../../docs/README.md#published-versions). Otras notas de publicación: [paquetes npm](../../../docs/NPM_RELEASES.md), [Python 2.11.0](../../../docs/PYTHON_RELEASE.md) y [Rust 2.14.0](../../../docs/RUST_RELEASE.md).
+Las versiones actuales en cada registro están en [Versiones publicadas](../../../docs/README.md#published-versions). Otras notas de publicación: [paquetes npm](../../../docs/NPM_RELEASES.md), [Python 2.12.0](../../../docs/PYTHON_RELEASE.md) y [Rust 2.15.0](../../../docs/RUST_RELEASE.md).
