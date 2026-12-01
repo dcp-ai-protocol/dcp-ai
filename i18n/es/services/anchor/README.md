@@ -51,19 +51,21 @@ curl http://localhost:3001/health
 
 ### `POST /anchor`
 
-Envía un hash de bundle para anclarlo: `sha256:` seguido de 64 caracteres hexadecimales en minúscula (el prefijo es opcional). Cualquier otro formato, o un cuerpo mayor de 1 MB, devuelve 400.
+Envía un hash de bundle para anclarlo: `sha256:` seguido de 64 caracteres hexadecimales en minúscula (el prefijo es opcional). Cualquier otro formato, o un cuerpo mayor de 1 MB, devuelve 400. Solo el operador envía hashes: exige `Authorization: Bearer <OPERATOR_TOKEN>` (401 sin él, y siempre si no hay `OPERATOR_TOKEN` configurado), y cuando el servicio ha aceptado `MAX_HASHES` hashes responde 507.
 
 ```bash
 curl -X POST http://localhost:3001/anchor \
+  -H "Authorization: Bearer $OPERATOR_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"bundle_hash": "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"}'
 ```
 
-**Modo individual** — Registra el hash inmediatamente, de forma local: `anchored: true` significa que este servicio lo registró, no que esté on-chain (`onchain: false`, `tx_hash: null`):
+**Modo individual** — Registra el hash inmediatamente, de forma local: `recorded: true` significa que este servicio lo registró; `anchored` sigue siendo `false` hasta que el registro esté on-chain (`onchain: false`, `tx_hash: null`):
 
 ```json
 {
-  "anchored": true,
+  "anchored": false,
+  "recorded": true,
   "hash": "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
   "count": 1,
   "timestamp": "2025-01-01T00:00:00.000Z",
@@ -80,7 +82,7 @@ curl -X POST http://localhost:3001/anchor \
   "accepted": true,
   "bundle_hash": "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
   "position": 3,
-  "hint": "Will be anchored in next batch (interval: 60000ms)"
+  "hint": "Will be recorded in the next batch (interval: 60000ms)"
 }
 ```
 
@@ -94,7 +96,8 @@ curl http://localhost:3001/status/sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1
 
 ```json
 {
-  "anchored": true,
+  "anchored": false,
+  "recorded": true,
   "hash": "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
   "count": 1,
   "timestamp": "2025-01-01T00:00:00.000Z",
@@ -104,30 +107,32 @@ curl http://localhost:3001/status/sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1
 }
 ```
 
-Si todavía no está anclado pero está pendiente:
+`anchored` es `true` solo para un registro on-chain, que este servicio todavía no envía; `recorded` es `true` en cuanto este servicio guarda el hash. Si está pendiente:
 
 ```json
 {
   "anchored": false,
+  "recorded": false,
   "pending": true
 }
 ```
 
-Un registro solo se encuentra por el hash que almacena. En modo individual, y para un lote de un solo hash, es el hash enviado (con el prefijo `sha256:`). Para un lote de varios hashes, es únicamente su raíz Merkle, de modo que cada uno de esos hashes pasa a responder `{"anchored": false, "pending": false}`; todavía no hay pruebas de inclusión por hash. Mientras está pendiente, el hash se compara tal como se envió (con o sin prefijo). Los registros están en memoria y se pierden al reiniciar.
+Un hash se compara con o sin el prefijo `sha256:`. En modo individual, y para un lote de un solo hash, el `hash` del registro es el hash enviado, con el prefijo `sha256:`. Un hash enviado de nuevo conserva su primer registro. Para un lote de varios hashes, es su raíz Merkle (RFC 6962, como en el registro de transparencia: hoja `SHA-256(0x00 || "sha256:<hex>")`, nodo `SHA-256(0x01 || left || right)`), y la respuesta añade `leaf_index`, `leaf_hash` y `proof`, la ruta de auditoría desde esa hoja hasta la raíz en el formato del registro de transparencia. Un hash que nunca se envió responde `{"anchored": false, "recorded": false, "pending": false}`. Los registros están en memoria y se pierden al reiniciar.
 
 ### `GET /anchored`
 
-Enumera todos los registros anclados.
+Enumera los registros, una página cada vez: `start` es el primer índice (0 por defecto) y `limit` el número de registros (1000 por defecto y como máximo). `total` es el número de registros. Un `start` o un `limit` que no sea un entero no negativo devuelve 400.
 
 ```bash
-curl http://localhost:3001/anchored
+curl "http://localhost:3001/anchored?start=0&limit=100"
 ```
 
 ```json
 {
   "records": [
     { "hash": "sha256:...", "count": 1, "timestamp": "...", "tx_hash": null, "onchain": false, "chain": "base" }
-  ]
+  ],
+  "total": 1
 }
 ```
 
@@ -160,7 +165,8 @@ curl -X POST http://localhost:3001/flush -H "Authorization: Bearer $OPERATOR_TOK
 | `ANCHOR_PRIVATE_KEY` | — | Clave privada de la cartera para firmar transacciones (todavía no se usa) |
 | `ANCHOR_CONTRACT` | — | Dirección del contrato DCPAnchor desplegado (todavía no se usa) |
 | `ANCHOR_CHAIN` | `"base"` | Identificador de la cadena |
-| `OPERATOR_TOKEN` | — | Token Bearer para `POST /flush`. Sin configurar: bloqueado |
+| `OPERATOR_TOKEN` | — | Token Bearer para `POST /anchor` y `POST /flush`. Sin configurar: bloqueado |
+| `MAX_HASHES` | `100000` | Hashes aceptados, pendientes o registrados, antes de que `POST /anchor` responda 507 |
 
 <a id="operating-modes"></a>
 
@@ -168,7 +174,7 @@ curl -X POST http://localhost:3001/flush -H "Authorization: Bearer $OPERATOR_TOK
 
 **Individual (`ANCHOR_MODE=individual`):** Cada hash obtiene su propio registro local de inmediato. Cuando se conecte el envío on-chain, cada uno sería una transacción separada.
 
-**Por lotes (`ANCHOR_MODE=batch`):** Los hashes se acumulan y se registran como una única raíz Merkle cada `BATCH_INTERVAL_MS` milisegundos, o inmediatamente mediante `POST /flush`. Cuando se conecte el envío on-chain, cada lote sería una transacción.
+**Por lotes (`ANCHOR_MODE=batch`):** Los hashes se acumulan y se registran como una única raíz Merkle de RFC 6962 cada `BATCH_INTERVAL_MS` milisegundos, o inmediatamente mediante `POST /flush`. Cuando se conecte el envío on-chain, cada lote sería una transacción.
 
 <a id="integration-with-dcpanchorsol"></a>
 
@@ -187,11 +193,12 @@ Consulta [contracts/ethereum/README.md](../../../../contracts/ethereum/README.md
 
 ```bash
 # Start in development mode, from the repo root
-PORT=3001 ANCHOR_MODE=batch node services/anchor/index.js
+PORT=3001 ANCHOR_MODE=batch OPERATOR_TOKEN="$(openssl rand -hex 32)" node services/anchor/index.js
 
-# Test with curl
+# Test with curl, with the same OPERATOR_TOKEN in the shell
 curl http://localhost:3001/health
 curl -X POST http://localhost:3001/anchor \
+  -H "Authorization: Bearer $OPERATOR_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"bundle_hash": "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"}'
 ```

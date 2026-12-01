@@ -98,12 +98,13 @@ fly deploy --config verification.toml
 
 fly launch --config anchor.toml          --no-deploy
 # on-chain submission is not implemented: no RPC URL, wallet key or contract is read
-fly secrets set --app dcp-ai-anchor OPERATOR_TOKEN="$(openssl rand -hex 32)"   # unlocks POST /flush
+fly secrets set --app dcp-ai-anchor OPERATOR_TOKEN="$(openssl rand -hex 32)"   # unlocks POST /anchor and POST /flush
 fly deploy --config anchor.toml
 
 fly launch --config transparency-log.toml --no-deploy
 fly secrets set --app dcp-ai-transparency-log \
   OPERATOR_KEY="$(openssl rand -hex 32)" \
+  OPERATOR_TOKEN="$(openssl rand -hex 32)" \
   GOSSIP_PEERS="https://<your-second-log>.fly.dev#<its /health public_key>"
 fly deploy --config transparency-log.toml
 
@@ -122,7 +123,8 @@ hashes pendientes y sus registros locales. Solo el servicio de revocación puede
 pon `REVOCATION_STATE_PATH` en un volumen, como muestra el comentario de `revocation.toml`. El registro de
 transparencia no tiene opción de persistencia.
 Define también `OPERATOR_TOKEN` en la aplicación de revocación, porque registrar un `agent_id` nuevo allí lo necesita,
-y en las aplicaciones de anclaje y de registro de transparencia si necesitas `POST /flush` o `POST /gossip/peers`.
+y en las aplicaciones de anclaje y de registro de transparencia, cuyas escrituras (`POST /anchor`, `POST /add`) y rutas
+de administración (`POST /flush`, `POST /gossip/peers`) lo necesitan.
 
 Para producción conviene tener **dos** instancias del registro de transparencia en regiones distintas, cada una con su propia `OPERATOR_KEY` y apuntando a la otra mediante `GOSSIP_PEERS` con la clave pública de la otra fijada. Cada registro es entonces testigo de las cabezas de árbol firmadas del otro, consultándolo y mediante `POST /gossip/exchange`, y emite una alerta cuando un registro (su clave fijada y su `log_id` exacto) ha firmado dos raíces distintas para el mismo tamaño de árbol, con las dos cabezas firmadas como evidencia. Los dos registros contienen entradas distintas y nunca se comparan entre sí. Los registros no se replican las entradas, y las cabezas de tamaños distintos no se comparan (no hay prueba de consistencia). Un registro reiniciado con la misma `OPERATOR_KEY` y el mismo `LOG_ID` empieza un árbol vacío con la misma identidad, y su par informa de una vista dividida si aún conserva una cabeza anterior en un tamaño que el árbol nuevo firma con otra raíz; véase [el README del registro de transparencia](../services/transparency-log/README.md#gossip).
 

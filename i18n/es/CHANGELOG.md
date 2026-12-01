@@ -139,6 +139,26 @@ Publicado el 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 y `@dcp-ai/cl
 
 ### Seguridad
 
+- **Servicios de registro de transparencia y de anclaje: las escrituras exigen el token del operador y tienen un
+  límite, las listas se sirven por páginas y un registro local ya no se llama anclado** (código fuente en `main`, no
+  está en ninguna versión publicada; sin cambio de versión). `POST /add` (registro de transparencia) y `POST /anchor`
+  (servicio de anclaje) aceptaban cualquier hash de cualquiera, sin límite, y `GET /entries` y `GET /anchored` lo
+  devolvían todo; además, el registro de transparencia volvía a calcular los hashes de todo su árbol en cada entrada,
+  raíz, prueba y cabeza de árbol firmada. Ahora las dos escrituras exigen `Authorization: Bearer <OPERATOR_TOKEN>`, y
+  un servicio lleno responde 507 (`MAX_LOG_ENTRIES`, `MAX_HASHES`, 100000 por defecto). Las dos listas aceptan
+  `?start=&limit=`, como máximo 1000 por página. El registro de transparencia conserva las raíces de sus subárboles
+  completos (`lib/merkle.js`), así que una raíz o una prueba ya no recalcula los hashes de todas las entradas; las
+  raíces y las pruebas no cambian. El servicio de anclaje respondía `anchored: true` para un registro que solo
+  guardaba localmente (`onchain: false`, `tx_hash: null`): ahora `anchored` solo es verdadero on-chain, y
+  `recorded: true` indica que el servicio guarda el hash. Un lote de varios hashes es un árbol de RFC 6962, como en el
+  registro de transparencia (su raíz duplicaba la última hoja y no distinguía las hojas de los nodos), y
+  `GET /status/:hash` encuentra ahora cada hash de un lote, con su `leaf_index`, su `leaf_hash` y su `proof` de
+  inclusión; antes, un hash así respondía `pending: false` y nada mostraba que estuviera en el lote. Un hash enviado de
+  nuevo conserva su primer registro, y `GET /status/:hash` lo encuentra con o sin el prefijo `sha256:`. **Cambio de
+  comportamiento:** una escritura sin el token del operador recibe 401; `GET /entries` y `GET /anchored` devuelven por
+  defecto los 1000 primeros; `anchored` es `false` en todos los registros del servicio de anclaje de referencia; las
+  raíces de los lotes cambian. El servicio no envía nada on-chain, así que ninguna raíz anclada se ve afectada.
+
 - **Servicios de revocación y de registro de transparencia: revocar un kid revoca solo esa clave, y una clave fijada que
   firma más registros de los que se siguen genera una alerta** (código fuente en `main`, no está en ninguna versión
   publicada; sin cambio de versión). `POST /v2/revoke` del servicio de revocación también registraba una revocación del

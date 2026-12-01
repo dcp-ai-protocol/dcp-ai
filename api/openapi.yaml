@@ -255,7 +255,9 @@ paths:
         by: api_key
       description: |
         Anchors a bundle hash (or batch of hashes) to an L2 blockchain.
-        Returns 501 on the reference gateway; use the anchor service (port 3001) directly.
+        Returns 501 on the reference gateway; use the anchor service (port 3001) directly. There it
+        takes the operator token (Authorization: Bearer <OPERATOR_TOKEN>) and records the hash
+        locally: `anchored` stays false until on-chain submission is implemented, `recorded` is true.
       requestBody:
         required: true
         content:
@@ -281,6 +283,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AnchorReceipt"
+        "401":
+          description: Operator token missing or wrong (anchor service)
+        "507":
+          description: MAX_HASHES hashes already accepted (anchor service)
         "501":
           description: Anchoring not configured
           content:
@@ -369,7 +375,9 @@ paths:
         rate: 60/minute
         burst: 10
         by: api_key
-      description: Available on the transparency-log service (port 3002).
+      description: >-
+        Available on the transparency-log service (port 3002), with the operator token
+        (Authorization: Bearer <OPERATOR_TOKEN>).
       requestBody:
         required: true
         content:
@@ -396,6 +404,10 @@ paths:
                     type: string
                   size:
                     type: integer
+        "401":
+          description: Operator token missing or wrong
+        "507":
+          description: The log holds MAX_LOG_ENTRIES entries
 
   /transparency-log/root:
     get:
@@ -1822,10 +1834,14 @@ components:
       properties:
         anchored:
           type: boolean
+          description: True only once the record is on chain; the reference anchor service does not submit yet.
+        recorded:
+          type: boolean
+          description: True once the anchor service holds the hash (reference anchor service).
         chain:
           type: string
         tx_hash:
-          type: string
+          type: [string, "null"]
         bundle_hash:
           type: string
         timestamp:

@@ -122,7 +122,7 @@ DCP の API の正式な定義です。HTTP/REST 向けの OpenAPI 3.1 の仕様
 
 | メソッド | パス | 説明 |
 |--------|------|-------------|
-| `POST /anchor` | バンドルのハッシュをアンカーする | アンカーサービス（`:3001`）では：リクエスト `{ bundle_hash }` → レスポンス `{ anchored, chain, tx_hash }`（オンチェーンへの送信が実装されるまで `tx_hash: null`）、またはバッチモードでは 202。ゲートウェイ（`:3000`）では 501 |
+| `POST /anchor` | バンドルのハッシュをアンカーする | アンカーサービス（`:3001`）では、オペレーターのトークンを付けて：リクエスト `{ bundle_hash }` → レスポンス `{ anchored, recorded, chain, tx_hash, … }`（オンチェーンへの送信が実装されるまで `anchored: false` と `tx_hash: null`。ローカルの記録には `recorded: true`）、またはバッチモードでは 202。ゲートウェイ（`:3000`）では 501 |
 
 <a id="revocation-service-on-port-3003"></a>
 
@@ -144,7 +144,7 @@ DCP の API の正式な定義です。HTTP/REST 向けの OpenAPI 3.1 の仕様
 
 | メソッド | ゲートウェイのパス | 直接のパス（`:3002`） | 説明 |
 |--------|-------------|----------------------|-------------|
-| `POST` | `/transparency-log/add` | `/add` | エントリを追加する |
+| `POST` | `/transparency-log/add` | `/add` | エントリを追加する（オペレーターのトークン） |
 | `GET` | `/transparency-log/root` | `/root` | 現在のマークルルート |
 | `GET` | `/transparency-log/proof/{index}` | `/proof/{index}` | 包含証明 |
 

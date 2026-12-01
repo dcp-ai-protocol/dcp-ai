@@ -142,7 +142,7 @@ Un servidor de solo anexado que recibe hashes y los organiza en un árbol de Mer
 
 **API sugerida** (el servicio de referencia de `services/transparency-log/` tiene estas rutas, además de `GET /entries` y gossip entre registros; guarda su árbol en memoria):
 
-- `POST /add` — recibe `bundle_hash`; en este diseño devuelve `{ log_index, timestamp }` (el servicio de referencia devuelve `{ index, leaf_hash, root, size }`).
+- `POST /add` — recibe `bundle_hash`; en este diseño devuelve `{ log_index, timestamp }` (el servicio de referencia exige el token del operador y devuelve `{ index, leaf_hash, root, size }`).
 - `GET /proof/:log_index` — devuelve la prueba de inclusión de Merkle (array de hashes + raíz).
 - `GET /root` — devuelve la raíz actual del árbol y el tamaño del registro.
 - `GET /root/signed` — devuelve la raíz del árbol firmada por el operador del registro (para auditoría).

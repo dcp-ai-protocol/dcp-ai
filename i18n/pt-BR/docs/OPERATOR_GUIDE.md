@@ -173,6 +173,8 @@ Para manter a memória limitada, os registros de identidades, chaves e revogaç�
 | Revogação | 20 registros por cliente por hora (429) | `REGISTRATIONS_PER_HOUR` |
 | Revogação | 10.000 agentes registrados; depois disso, os novos recebem 507 | `MAX_AGENTS` |
 | Revogação | Campos de texto de no máximo 256 caracteres; 5 revogações de emergência por cliente por minuto | — |
+| Log de transparência | Adicionar uma entrada exige o token do operador (401); 100.000 entradas, depois 507 | `OPERATOR_TOKEN`, `MAX_LOG_ENTRIES` |
+| Ancoragem | Enviar um hash exige o token do operador (401); 100.000 hashes aceitos, depois 507 | `OPERATOR_TOKEN`, `MAX_HASHES` |
 | Log de transparência | As trocas de gossip exigem uma cabeça de árvore assinada por um par fixado (`GOSSIP_PEERS=<url>#<key>`); corpos de 16 KB; os últimos 100 alertas distintos; as sondagens leem no máximo 16 KB, expiram após um intervalo e nunca se sobrepõem; por chave fixada, no máximo 8 logs observados de 256 tamanhos de árvore cada um, em memória | `GOSSIP_PEERS` |
 | Endpoints que leem um corpo | Corpos de requisição de 1 MB (413); `POST /v2/disputes/:id/escalate` e `POST /v2/delegation/mandate/:id/revoke` não leem o deles | — |
 

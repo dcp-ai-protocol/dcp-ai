@@ -142,7 +142,7 @@ Um servidor só de anexação que recebe hashes e os organiza em uma árvore de 
 
 **API sugerida** (o serviço de referência em `services/transparency-log/` tem essas rotas, mais `GET /entries` e gossip entre logs; ele guarda a árvore em memória):
 
-- `POST /add` — recebe `bundle_hash`; neste projeto retorna `{ log_index, timestamp }` (o serviço de referência retorna `{ index, leaf_hash, root, size }`).
+- `POST /add` — recebe `bundle_hash`; neste projeto retorna `{ log_index, timestamp }` (o serviço de referência exige o token do operador e retorna `{ index, leaf_hash, root, size }`).
 - `GET /proof/:log_index` — retorna a prova de inclusão de Merkle (array de hashes + raiz).
 - `GET /root` — retorna a raiz atual da árvore e o tamanho do log.
 - `GET /root/signed` — retorna a raiz da árvore assinada pelo operador do log (para auditoria).

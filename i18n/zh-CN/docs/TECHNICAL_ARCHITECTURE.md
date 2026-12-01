@@ -142,7 +142,7 @@ SDK 不依赖文件系统。它接收对象并返回结构化结果。schema 以
 
 **建议的 API**（`services/transparency-log/` 中的参考服务具有这些路由，另有 `GET /entries` 和日志之间的 gossip；它把树保存在内存中）：
 
-- `POST /add` — 接收 `bundle_hash`；在这一设计中返回 `{ log_index, timestamp }`（参考服务返回 `{ index, leaf_hash, root, size }`）。
+- `POST /add` — 接收 `bundle_hash`；在这一设计中返回 `{ log_index, timestamp }`（参考服务需要运营方令牌，并返回 `{ index, leaf_hash, root, size }`）。
 - `GET /proof/:log_index` — 返回 Merkle 包含证明（哈希数组 + 根）。
 - `GET /root` — 返回当前的树根和日志大小。
 - `GET /root/signed` — 返回由日志运营方签名的树根（用于审计）。

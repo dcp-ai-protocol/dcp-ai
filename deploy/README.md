@@ -86,12 +86,13 @@ fly deploy --config verification.toml
 
 fly launch --config anchor.toml          --no-deploy
 # on-chain submission is not implemented: no RPC URL, wallet key or contract is read
-fly secrets set --app dcp-ai-anchor OPERATOR_TOKEN="$(openssl rand -hex 32)"   # unlocks POST /flush
+fly secrets set --app dcp-ai-anchor OPERATOR_TOKEN="$(openssl rand -hex 32)"   # unlocks POST /anchor and POST /flush
 fly deploy --config anchor.toml
 
 fly launch --config transparency-log.toml --no-deploy
 fly secrets set --app dcp-ai-transparency-log \
   OPERATOR_KEY="$(openssl rand -hex 32)" \
+  OPERATOR_TOKEN="$(openssl rand -hex 32)" \
   GOSSIP_PEERS="https://<your-second-log>.fly.dev#<its /health public_key>"
 fly deploy --config transparency-log.toml
 
@@ -110,7 +111,8 @@ and local records. Only the revocation service can keep its state across restart
 `REVOCATION_STATE_PATH` on a volume, as the comment in `revocation.toml` shows. The transparency
 log has no persistence option.
 Set `OPERATOR_TOKEN` on the revocation app too, since registering a new `agent_id` there needs it,
-and on the anchor and transparency-log apps if you need `POST /flush` or `POST /gossip/peers`.
+and on the anchor and transparency-log apps, whose writes (`POST /anchor`, `POST /add`) and admin
+routes (`POST /flush`, `POST /gossip/peers`) need it.
 
 For production you want **two** transparency-log instances in different regions, each with its own `OPERATOR_KEY` and pointing at the other via `GOSSIP_PEERS` with the other's public key pinned. Each log then witnesses the other's signed tree heads, by polling and through `POST /gossip/exchange`, and raises an alert when one log (its pinned key and exact `log_id`) has signed two different roots for the same tree size, with both signed heads as evidence. The two logs hold different entries and are never compared with each other. The logs do not replicate entries, and heads of different sizes are not compared (there is no consistency proof). A log restarted with the same `OPERATOR_KEY` and `LOG_ID` starts an empty tree under the same identity, and its peer reports a split view if it still holds an earlier head at a size the new tree signs with another root; see [the transparency log README](../services/transparency-log/README.md#gossip).
 

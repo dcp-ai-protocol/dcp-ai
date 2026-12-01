@@ -116,7 +116,7 @@ An append-only server that receives hashes and organizes them in a Merkle tree. 
 
 **Suggested API** (the reference service in `services/transparency-log/` has these routes, plus `GET /entries` and gossip between logs; it keeps its tree in memory):
 
-- `POST /add` — receives `bundle_hash`; returns `{ log_index, timestamp }` in this design (the reference service returns `{ index, leaf_hash, root, size }`).
+- `POST /add` — receives `bundle_hash`; returns `{ log_index, timestamp }` in this design (the reference service takes the operator token and returns `{ index, leaf_hash, root, size }`).
 - `GET /proof/:log_index` — returns Merkle inclusion proof (array of hashes + root).
 - `GET /root` — returns current tree root and log size.
 - `GET /root/signed` — returns tree root signed by the log operator (for auditing).

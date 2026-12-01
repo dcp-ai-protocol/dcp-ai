@@ -11,7 +11,8 @@
  *   PORT          — HTTP port (default 3002)
  *   LOG_ID        — Unique identifier for this log instance
  *   OPERATOR_KEY  — Ed25519 seed for signing STHs: 64 hex chars (openssl rand -hex 32)
- *   OPERATOR_TOKEN — Bearer token required by POST /gossip/peers
+ *   OPERATOR_TOKEN — Bearer token required by POST /add and POST /gossip/peers
+ *   MAX_LOG_ENTRIES — entries before POST /add answers 507 (default 100000)
  *   GOSSIP_PEERS  — Comma-separated peers, each "<endpoint>#<base64 Ed25519 public key>"
  *                   (e.g. "http://log-b:3002#q1w2..."); tree heads from unpinned peers are ignored
  *   GOSSIP_INTERVAL_MS — Gossip polling interval in ms (default 30000)
@@ -21,11 +22,13 @@ import http from "http";
 import crypto from "crypto";
 import nacl from "tweetnacl";
 import { GossipManager, isWellFormedSTH } from "./gossip.js";
-import { isOperator, parseBody } from "../../lib/http.js";
+import { isOperator, pageOf, parseBody } from "../../lib/http.js";
+import { MerkleTree, leafHash } from "../../lib/merkle.js";
 
 const PORT = Number(process.env.PORT) || 3002;
 const GOSSIP_INTERVAL_MS = Number(process.env.GOSSIP_INTERVAL_MS) || 30_000;
 const LOG_ID = process.env.LOG_ID || `log-${crypto.randomUUID().slice(0, 8)}`;
+const MAX_LOG_ENTRIES = Number(process.env.MAX_LOG_ENTRIES) || 100_000;
 
 // STHs are Ed25519-signed so anyone holding the public key can verify them.
 // OPERATOR_KEY is the 32-byte seed itself: a passphrase (like the old compose
@@ -47,51 +50,12 @@ const operatorKeyPair = {
 
 // ── Append-only log ──
 const log = [];
-let treeHashes = [];
+const tree = new MerkleTree(); // RFC 6962, with the roots of its complete subtrees kept
 const alerts = [];
 const MAX_ALERTS = 100; // the most recent ones
 
-function sha256Hex(data) {
-  return crypto.createHash("sha256").update(data).digest("hex");
-}
-
-// RFC 6962 §2.1: leaves and interior nodes hash with distinct prefixes, so a
-// leaf can never pass for a subtree root.
-function leafHash(data) {
-  return sha256Hex(Buffer.concat([Buffer.from([0x00]), Buffer.from(data, "utf8")]));
-}
-
-function nodeHash(left, right) {
-  return sha256Hex(Buffer.concat([Buffer.from([0x01]), Buffer.from(left, "hex"), Buffer.from(right, "hex")]));
-}
-
-// Largest power of two below n (n >= 2). Splitting here instead of duplicating
-// the last node keeps [a,b,c] and [a,b,c,c] from sharing a root.
-function splitPoint(n) {
-  let k = 1;
-  while (k * 2 < n) k *= 2;
-  return k;
-}
-
-// ponytail: recomputed per request, O(n); cache subtree roots if the log grows large.
-function computeMerkleRoot(leaves, lo = 0, hi = leaves.length) {
-  if (hi === lo) return null;
-  if (hi - lo === 1) return leaves[lo];
-  const k = lo + splitPoint(hi - lo);
-  return nodeHash(computeMerkleRoot(leaves, lo, k), computeMerkleRoot(leaves, k, hi));
-}
-
-// Audit path, leaf to root; `direction` is the side the sibling hash goes on.
-function computeInclusionProof(index, leaves, lo = 0, hi = leaves.length) {
-  if (hi - lo === 1) return [];
-  const k = lo + splitPoint(hi - lo);
-  return index < k
-    ? [...computeInclusionProof(index, leaves, lo, k), { hash: computeMerkleRoot(leaves, k, hi), direction: "right" }]
-    : [...computeInclusionProof(index, leaves, k, hi), { hash: computeMerkleRoot(leaves, lo, k), direction: "left" }];
-}
-
 function getLocalSTH() {
-  return { root: computeMerkleRoot(treeHashes), size: log.length };
+  return { root: tree.root(), size: log.length };
 }
 
 // ── Gossip Manager ──
@@ -142,8 +106,16 @@ async function handle(req, res) {
     return;
   }
 
-  // Add entry
+  // Add entry. Only the operator writes: entries are kept in memory and published.
   if (req.method === "POST" && req.url === "/add") {
+    if (!isOperator(req)) {
+      res.setHeader("WWW-Authenticate", "Bearer");
+      return send(res, 401, { error: "Operator token required (Authorization: Bearer <OPERATOR_TOKEN>)" });
+    }
+    if (log.length >= MAX_LOG_ENTRIES) {
+      return send(res, 507, { error: "Log full" });
+    }
+
     let body;
     try { body = await parseBody(req); }
     catch { return send(res, 400, { error: "Invalid JSON" }); }
@@ -153,6 +125,10 @@ async function handle(req, res) {
       return send(res, 400, { error: "bundle_hash must be sha256:<64 hex chars>" });
     }
 
+    // Again: requests whose bodies arrived together all passed the check above.
+    if (log.length >= MAX_LOG_ENTRIES) {
+      return send(res, 507, { error: "Log full" });
+    }
     const index = log.length;
     const leaf = leafHash(bundleHash);
     const entry = {
@@ -162,24 +138,21 @@ async function handle(req, res) {
       index,
     };
     log.push(entry);
-    treeHashes.push(leaf);
+    tree.append(leaf);
 
-    const root = computeMerkleRoot(treeHashes);
-    send(res, 200, { index, leaf_hash: leaf, root, size: log.length });
+    send(res, 200, { index, leaf_hash: leaf, root: tree.root(), size: log.length });
     return;
   }
 
   // Get root
   if (req.method === "GET" && req.url === "/root") {
-    const root = computeMerkleRoot(treeHashes);
-    send(res, 200, { root, size: log.length });
+    send(res, 200, { root: tree.root(), size: log.length });
     return;
   }
 
   // Get signed root (Signed Tree Head)
   if (req.method === "GET" && req.url === "/root/signed") {
-    const root = computeMerkleRoot(treeHashes);
-    const sth = gossipManager.signTreeHead(root, log.length);
+    const sth = gossipManager.signTreeHead(tree.root(), log.length);
     send(res, 200, sth);
     return;
   }
@@ -192,21 +165,21 @@ async function handle(req, res) {
       return send(res, 404, { error: `Index ${index} not found (log size: ${log.length})` });
     }
 
-    const proof = computeInclusionProof(index, treeHashes);
-    const root = computeMerkleRoot(treeHashes);
     send(res, 200, {
       index,
-      leaf_hash: treeHashes[index],
+      leaf_hash: tree.leaf(index),
       entry: log[index],
-      root,
-      proof,
+      root: tree.root(),
+      proof: tree.proof(index),
     });
     return;
   }
 
-  // List entries
-  if (req.method === "GET" && req.url === "/entries") {
-    send(res, 200, { entries: log, size: log.length });
+  // List entries, a page at a time: ?start=<index>&limit=<count>, at most 1000
+  if (req.method === "GET" && (req.url === "/entries" || req.url.startsWith("/entries?"))) {
+    const page = pageOf(req);
+    if (!page) return send(res, 400, { error: "start and limit must be non-negative integers" });
+    send(res, 200, { entries: log.slice(page.start, page.start + page.limit), size: log.length });
     return;
   }
 
@@ -289,11 +262,11 @@ const server = http.createServer((req, res) => {
 server.listen(PORT, () => {
   console.log(`DCP Transparency Log [${LOG_ID}] listening on port ${PORT}`);
   console.log(`  STH public key (Ed25519): ${operatorKeyPair.publicKey}`);
-  console.log("  POST /add              — add bundle_hash to log");
+  console.log("  POST /add              — add bundle_hash to log (operator token)");
   console.log("  GET  /root             — current Merkle root");
   console.log("  GET  /root/signed      — signed tree head (STH)");
   console.log("  GET  /proof/:index     — Merkle inclusion proof");
-  console.log("  GET  /entries          — list all entries");
+  console.log("  GET  /entries          — list entries (?start=&limit=, at most 1000)");
   console.log("  GET  /gossip/peers     — list gossip peers");
   console.log("  POST /gossip/exchange  — gossip STH exchange");
   console.log("  POST /gossip/peers     — add gossip peer (operator token)");

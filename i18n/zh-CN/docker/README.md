@@ -111,7 +111,8 @@ curl http://localhost:3000/.well-known/dcp-capabilities.json
 | `ANCHOR_RPC_URL` | — | L2 节点的 JSON-RPC URL |
 | `ANCHOR_PRIVATE_KEY` | — | 钱包私钥 |
 | `ANCHOR_CONTRACT` | — | DCPAnchor 合约地址 |
-| `OPERATOR_TOKEN` | — | `POST /flush` 的 Bearer 令牌（从主机环境传入） |
+| `OPERATOR_TOKEN` | — | `POST /anchor` 和 `POST /flush` 的 Bearer 令牌（从主机环境传入） |
+| `MAX_HASHES` | `100000` | `POST /anchor` 返回 507 之前接受的哈希数量 |
 
 链上提交尚未实现，因此这三个 `ANCHOR_*` 链设置都不会被使用。
 
@@ -122,7 +123,8 @@ curl http://localhost:3000/.well-known/dcp-capabilities.json
 | `PORT` | `3002` | HTTP 端口 |
 | `LOG_ID` | 自动生成 | 此日志实例的唯一标识符 |
 | `OPERATOR_KEY` | 临时 | 签署 STH 的密钥的 Ed25519 种子：64 个十六进制字符（`openssl rand -hex 32`），每个日志一个。其他任何值都会使服务停止 |
-| `OPERATOR_TOKEN` | — | `POST /gossip/peers` 的 Bearer 令牌（从主机环境传入） |
+| `OPERATOR_TOKEN` | — | `POST /add` 和 `POST /gossip/peers` 的 Bearer 令牌（从主机环境传入） |
+| `MAX_LOG_ENTRIES` | `100000` | `POST /add` 返回 507 之前的条目数量 |
 | `GOSSIP_PEERS` | — | 以逗号分隔的对等节点，每个为 `<endpoint>#<base64 Ed25519 public key>`（例如 `http://log-b:3002#q1w2...`）；未固定的对等节点的树头会被忽略 |
 | `GOSSIP_INTERVAL_MS` | `30000` | Gossip 轮询间隔（毫秒） |
 
@@ -220,7 +222,8 @@ docker compose -f docker/docker-compose.yml build
 
 ```bash
 # Run from the repo root: the example files are under tests/.
-# 1. Start services
+# 1. Start services. Anchoring and adding to the log take the operator token.
+export OPERATOR_TOKEN=$(openssl rand -hex 32)
 docker compose -f docker/docker-compose.yml up -d
 
 # 2. Verify a signed bundle (note: body must wrap in signed_bundle key)
@@ -231,11 +234,13 @@ curl -X POST http://localhost:3000/verify \
 # 3. Take the bundle_hash the signature carries (computed over the canonical bundle) and anchor it
 HASH=$(node -e 'console.log(require("./tests/conformance/examples/citizenship_bundle.signed.json").signature.bundle_hash)')
 curl -X POST http://localhost:3001/anchor \
+  -H "Authorization: Bearer $OPERATOR_TOKEN" \
   -H "Content-Type: application/json" \
   -d "{\"bundle_hash\": \"$HASH\"}"
 
 # 4. Add to transparency log (service on port 3002, route is /add)
 curl -X POST http://localhost:3002/add \
+  -H "Authorization: Bearer $OPERATOR_TOKEN" \
   -H "Content-Type: application/json" \
   -d "{\"bundle_hash\": \"$HASH\"}"
 

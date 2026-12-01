@@ -8,6 +8,7 @@ import nacl from "tweetnacl";
 import { post as postTo, sha256Hex, startService } from "../../tests/helpers.js";
 import { signObject, verifyObject } from "../../tools/crypto.js";
 import { GossipManager } from "./gossip.js";
+import { MerkleTree } from "../../lib/merkle.js";
 
 const TLOG = fileURLToPath(new URL("./index.js", import.meta.url));
 const b64 = (bytes) => Buffer.from(bytes).toString("base64");
@@ -75,7 +76,7 @@ async function startLog(extra) {
   at.exchange = (sth) => at.post("/gossip/exchange", { sth });
   at.alerts = async () => (await at.get("/gossip/alerts")).alerts;
   at.peers = async () => (await at.get("/gossip/peers")).peers;
-  at.add = (label) => at.post("/add", { bundle_hash: `sha256:${sha256Hex(label)}` });
+  at.add = (label) => at.post("/add", { bundle_hash: `sha256:${sha256Hex(label)}` }, asOperator);
   return at;
 }
 
@@ -152,13 +153,13 @@ function assertEquivocation(alert, { key, logId, size, observed, conflicting, so
 }
 
 test("Merkle tree uses RFC 6962 leaf/node prefixes and inclusion proofs verify", async () => {
-  assert.equal((await post("/add", { bundle_hash: 1 })).status, 400);
+  assert.equal((await post("/add", { bundle_hash: 1 }, asOperator)).status, 400);
 
   const leaves = [];
   for (let i = 0; i < 7; i++) {
     const bundleHash = `sha256:${sha256Hex(`bundle-${i}`)}`;
     leaves.push(h(0x00, Buffer.from(bundleHash, "utf8")));
-    assert.equal((await post("/add", { bundle_hash: bundleHash })).body.leaf_hash, leaves[i]);
+    assert.equal((await post("/add", { bundle_hash: bundleHash }, asOperator)).body.leaf_hash, leaves[i]);
     if (i === 2) {
       // Size 3 splits as [l0 l1] [l2]: no duplicated last node.
       assert.equal((await get("/root")).root, h(0x01, hex(h(0x01, hex(leaves[0]), hex(leaves[1]))), hex(leaves[2])));
@@ -173,6 +174,64 @@ test("Merkle tree uses RFC 6962 leaf/node prefixes and inclusion proofs verify",
       direction === "left" ? h(0x01, hex(hash), hex(acc)) : h(0x01, hex(acc), hex(hash)), leaf_hash);
     assert.equal(computed, root, `inclusion proof for index ${i}`);
   }
+});
+
+test("the kept subtree roots give the roots and proofs of a full RFC 6962 pass, at every size", () => {
+  const node = (left, right) => h(0x01, hex(left), hex(right));
+  const split = (n) => 2 ** Math.ceil(Math.log2(n) - 1);
+  const full = (leaves) => (leaves.length === 1 ? leaves[0] : node(full(leaves.slice(0, split(leaves.length))), full(leaves.slice(split(leaves.length)))));
+  const tree = new MerkleTree();
+  const leaves = [];
+  assert.equal(tree.root(), null);
+  assert.throws(() => tree.proof(0), RangeError);
+  for (let n = 1; n <= 130; n++) {
+    leaves.push(h(0x00, Buffer.from(`entry-${n}`)));
+    tree.append(leaves.at(-1));
+    assert.equal(tree.root(), full(leaves), `root of ${n}`);
+    assert.throws(() => tree.proof(n), RangeError);
+    for (let i = 0; i < n; i++) {
+      const computed = tree.proof(i).reduce((acc, { hash, direction }) => (direction === "left" ? node(hash, acc) : node(acc, hash)), leaves[i]);
+      assert.equal(computed, tree.root(), `proof of ${i} in ${n}`);
+    }
+  }
+});
+
+test("only the operator adds entries, up to MAX_LOG_ENTRIES, and entries are listed a page at a time", async () => {
+  const log = await startLog({ MAX_LOG_ENTRIES: "3" });
+  const entry = (label) => ({ bundle_hash: `sha256:${sha256Hex(label)}` });
+  assert.equal((await log.post("/add", entry("no token"))).status, 401);
+  assert.equal((await log.post("/add", entry("wrong token"), { authorization: "Bearer not-the-token" })).status, 401);
+  for (const label of ["a", "b", "c"]) assert.equal((await log.add(label)).status, 200);
+  assert.equal((await log.add("d")).status, 507);
+
+  const page = async (query) => (await fetch(`${log.base}/entries${query}`)).json();
+  assert.deepEqual((await page("")).entries.map((e) => e.index), [0, 1, 2]);
+  assert.deepEqual((await page("?start=1&limit=1")), { entries: [(await page("")).entries[1]], size: 3 });
+  assert.deepEqual((await page("?start=3")).entries, []);
+  assert.equal((await page("?limit=5000")).entries.length, 3, "a limit over 1000 is cut to 1000");
+  assert.deepEqual((await page("?start=99999999999&limit=99999999999")).entries, []);
+  for (const bad of ["?start=-1", "?limit=1.5", "?start=x", "?start=1e3"]) {
+    assert.equal((await fetch(`${log.base}/entries${bad}`)).status, 400, bad);
+  }
+});
+
+test("MAX_LOG_ENTRIES holds for requests whose bodies arrive together", async () => {
+  const log = await startLog({ MAX_LOG_ENTRIES: "1" });
+  // Three requests send their headers first, so each passes the check made before the body is read.
+  const requests = ["a", "b", "c"].map((label) => {
+    const body = JSON.stringify({ bundle_hash: `sha256:${sha256Hex(`held-${label}`)}` });
+    const req = http.request(`${log.base}/add`, {
+      method: "POST",
+      headers: { ...asOperator, "content-type": "application/json", "content-length": Buffer.byteLength(body) },
+    });
+    const status = new Promise((resolve, reject) => req.on("response", (res) => { res.resume(); resolve(res.statusCode); }).on("error", reject));
+    req.flushHeaders();
+    return { req, body, status };
+  });
+  await new Promise((resolve) => setTimeout(resolve, 150));
+  for (const { req, body } of requests) req.end(body);
+  assert.deepEqual((await Promise.all(requests.map((r) => r.status))).sort(), [200, 507, 507]);
+  assert.equal((await log.get("/root")).size, 1);
 });
 
 test("signed tree heads verify with the published Ed25519 key, which survives restarts", async () => {

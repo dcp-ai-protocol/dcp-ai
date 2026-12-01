@@ -47,10 +47,13 @@ curl http://localhost:3002/health
 ### `POST /add`
 
 Añade un hash de bundle al registro: `sha256:` seguido de 64 caracteres hexadecimales en minúscula. Cualquier otra
-cosa, o un cuerpo de más de 1 MB, da un 400.
+cosa, o un cuerpo de más de 1 MB, da un 400. Solo el operador añade entradas: exige
+`Authorization: Bearer <OPERATOR_TOKEN>` (401 sin él, y siempre si no hay `OPERATOR_TOKEN` configurado), y cuando el
+registro contiene `MAX_LOG_ENTRIES` entradas responde 507.
 
 ```bash
 curl -X POST http://localhost:3002/add \
+  -H "Authorization: Bearer $OPERATOR_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"bundle_hash": "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"}'
 ```
@@ -142,10 +145,12 @@ La prueba permite verificar que una entrada está incluida en el árbol de Merkl
 
 ### `GET /entries`
 
-Enumera todas las entradas del registro.
+Enumera las entradas del registro, una página cada vez: `start` es el primer índice (0 por defecto) y `limit` el número
+de entradas (1000 por defecto y como máximo). `size` es el tamaño del registro. Un `start` o un `limit` que no sea un
+entero no negativo da un 400.
 
 ```bash
-curl http://localhost:3002/entries
+curl "http://localhost:3002/entries?start=0&limit=2"
 ```
 
 ```json
@@ -234,7 +239,8 @@ máximo 256 × 8 cabezas por clave fijada, así que el total crece con el númer
 | `PORT` | `3002` | Puerto HTTP |
 | `LOG_ID` | aleatorio | Identificador de esta instancia del registro |
 | `OPERATOR_KEY` | — | Semilla Ed25519 de la clave que firma las STH: 64 caracteres hexadecimales (`openssl rand -hex 32`). Cualquier otro valor detiene el servicio; sin definir, se usa una clave efímera |
-| `OPERATOR_TOKEN` | — | Token Bearer para `POST /gossip/peers`. Sin definir: bloqueado |
+| `OPERATOR_TOKEN` | — | Token Bearer para `POST /add` y `POST /gossip/peers`. Sin definir: bloqueado |
+| `MAX_LOG_ENTRIES` | `100000` | Entradas antes de que `POST /add` responda 507 |
 | `GOSSIP_PEERS` | — | Pares separados por comas, cada uno `<endpoint>#<base64 Ed25519 public key>` (la `public_key` de `/health` del par, fijada por su `OPERATOR_KEY`), consultados cada `GOSSIP_INTERVAL_MS` |
 | `GOSSIP_INTERVAL_MS` | `30000` | Intervalo de consulta del gossip |
 
@@ -248,6 +254,8 @@ El registro sigue un formato inspirado en Certificate Transparency (RFC 6962):
 2. **Árbol de Merkle:** RFC 6962 §2.1. `leaf_hash = SHA-256(0x00 || UTF-8(entry.hash))` y los nodos internos son
    `SHA-256(0x01 || left || right)`, así que una hoja nunca puede hacerse pasar por un subárbol. Un árbol de `n` hojas
    se divide en la mayor potencia de dos menor que `n`; el último nodo nunca se duplica.
+   Las raíces de los subárboles completos se conservan a medida que llegan las entradas, así que una raíz o una prueba
+   no vuelve a calcular los hashes de todo el registro.
 3. **Pruebas de inclusión:** cualquiera puede verificar con la prueba que una entrada existe en el registro
 4. **Raíz firmada:** cabezas de árbol firmadas con Ed25519 (`GET /root/signed`)
 
@@ -273,11 +281,12 @@ Para verificar que una entrada está en el registro:
 
 ```bash
 # Start in development mode, from the root of a checkout
-PORT=3002 node services/transparency-log/index.js
+PORT=3002 OPERATOR_TOKEN="$(openssl rand -hex 32)" node services/transparency-log/index.js
 
-# Test
+# Test, with the same OPERATOR_TOKEN in the shell
 curl http://localhost:3002/health
 curl -X POST http://localhost:3002/add \
+  -H "Authorization: Bearer $OPERATOR_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"bundle_hash": "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"}'
 curl http://localhost:3002/root

@@ -49,10 +49,13 @@ curl http://localhost:3002/health
 ### `POST /add`
 
 バンドルのハッシュをログに追加します。`sha256:` の後に小文字の 16 進数 64 文字が続く形式です。それ以外のもの、または
-1 MB を超えるボディは 400 になります。
+1 MB を超えるボディは 400 になります。エントリを追加できるのはオペレーターだけです。
+`Authorization: Bearer <OPERATOR_TOKEN>` が必要で（ない場合は 401、`OPERATOR_TOKEN` を設定していない場合は常に
+401）、ログのエントリが `MAX_LOG_ENTRIES` 個に達すると 507 を返します。
 
 ```bash
 curl -X POST http://localhost:3002/add \
+  -H "Authorization: Bearer $OPERATOR_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"bundle_hash": "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"}'
 ```
@@ -144,10 +147,12 @@ curl http://localhost:3002/proof/5
 
 ### `GET /entries`
 
-ログのすべてのエントリを一覧します。
+ログのエントリを 1 ページずつ一覧します。`start` は最初のインデックス（既定値 0）、`limit` はエントリの数
+（既定値・上限ともに 1000）です。`size` はログのサイズです。`start` または `limit` が非負の整数でない場合は 400
+になります。
 
 ```bash
-curl http://localhost:3002/entries
+curl "http://localhost:3002/entries?start=0&limit=2"
 ```
 
 ```json
@@ -233,7 +238,8 @@ curl http://localhost:3002/entries
 | `PORT` | `3002` | HTTP のポート |
 | `LOG_ID` | ランダム | このログのインスタンスの識別子 |
 | `OPERATOR_KEY` | — | STH に署名する鍵の Ed25519 のシード：16 進数 64 文字（`openssl rand -hex 32`）。それ以外の値ではサービスが停止します。未設定なら一時的な鍵を使います |
-| `OPERATOR_TOKEN` | — | `POST /gossip/peers` の Bearer トークン。未設定ならロックされます |
+| `OPERATOR_TOKEN` | — | `POST /add` と `POST /gossip/peers` の Bearer トークン。未設定ならロックされます |
+| `MAX_LOG_ENTRIES` | `100000` | `POST /add` が 507 を返すまでのエントリの数 |
 | `GOSSIP_PEERS` | — | カンマ区切りのピア。それぞれ `<endpoint>#<base64 Ed25519 public key>`（そのピアの `/health` の `public_key` で、その `OPERATOR_KEY` で決まります）で、`GOSSIP_INTERVAL_MS` ごとに取得します |
 | `GOSSIP_INTERVAL_MS` | `30000` | ゴシップの取得間隔 |
 
@@ -247,6 +253,8 @@ curl http://localhost:3002/entries
 2. **マークルツリー：** RFC 6962 §2.1。`leaf_hash = SHA-256(0x00 || UTF-8(entry.hash))`、内部ノードは
    `SHA-256(0x01 || left || right)` なので、葉が部分木になりすますことはできません。`n` 枚の葉を持つツリーは、`n`
    より小さい最大の 2 のべき乗で分割され、最後のノードが複製されることはありません。
+   完全な部分木のルートはエントリが届くたびに保持されるため、ルートや証明のためにログ全体のハッシュを
+   計算し直すことはありません。
 3. **包含証明：** 誰でも証明を使って、エントリがログに存在することを検証できます
 4. **署名付きルート：** Ed25519 で署名したツリーヘッド（`GET /root/signed`）
 
@@ -271,11 +279,12 @@ curl http://localhost:3002/entries
 
 ```bash
 # Start in development mode, from the root of a checkout
-PORT=3002 node services/transparency-log/index.js
+PORT=3002 OPERATOR_TOKEN="$(openssl rand -hex 32)" node services/transparency-log/index.js
 
-# Test
+# Test, with the same OPERATOR_TOKEN in the shell
 curl http://localhost:3002/health
 curl -X POST http://localhost:3002/add \
+  -H "Authorization: Bearer $OPERATOR_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"bundle_hash": "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"}'
 curl http://localhost:3002/root

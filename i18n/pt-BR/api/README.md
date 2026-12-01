@@ -121,7 +121,7 @@ O que elas cobrem (25/10/2026):
 
 | Método | Caminho | Descrição |
 |--------|------|-------------|
-| `POST /anchor` | Ancora um hash de bundle | No serviço de ancoragem (`:3001`): requisição `{ bundle_hash }` → resposta `{ anchored, chain, tx_hash }` (`tx_hash: null` até que o envio on-chain seja implementado), ou 202 no modo em lote. No gateway (`:3000`): 501 |
+| `POST /anchor` | Ancora um hash de bundle | No serviço de ancoragem (`:3001`), com o token do operador: requisição `{ bundle_hash }` → resposta `{ anchored, recorded, chain, tx_hash, … }` (`anchored: false` e `tx_hash: null` até que o envio on-chain seja implementado; `recorded: true` para o registro local), ou 202 no modo em lote. No gateway (`:3000`): 501 |
 
 <a id="revocation-service-on-port-3003"></a>
 
@@ -143,7 +143,7 @@ O que elas cobrem (25/10/2026):
 
 | Método | Caminho no gateway | Caminho direto (`:3002`) | Descrição |
 |--------|-------------|----------------------|-------------|
-| `POST` | `/transparency-log/add` | `/add` | Acrescenta uma entrada |
+| `POST` | `/transparency-log/add` | `/add` | Acrescenta uma entrada (token do operador) |
 | `GET` | `/transparency-log/root` | `/root` | Raiz de Merkle atual |
 | `GET` | `/transparency-log/proof/{index}` | `/proof/{index}` | Prova de inclusão |
 

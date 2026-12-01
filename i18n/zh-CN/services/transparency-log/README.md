@@ -48,10 +48,13 @@ curl http://localhost:3002/health
 
 ### `POST /add`
 
-向日志添加一个 bundle 哈希：`sha256:` 后跟 64 个小写十六进制字符。其他任何内容，或超过 1 MB 的请求体，都会返回 400。
+向日志添加一个 bundle 哈希：`sha256:` 后跟 64 个小写十六进制字符。其他任何内容，或超过 1 MB 的请求体，都会返回 400。只有
+运营者可以添加条目：需要 `Authorization: Bearer <OPERATOR_TOKEN>`（缺少时返回 401；未配置 `OPERATOR_TOKEN` 时始终返回
+401），日志中的条目达到 `MAX_LOG_ENTRIES` 个后返回 507。
 
 ```bash
 curl -X POST http://localhost:3002/add \
+  -H "Authorization: Bearer $OPERATOR_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"bundle_hash": "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"}'
 ```
@@ -141,10 +144,11 @@ curl http://localhost:3002/proof/5
 
 ### `GET /entries`
 
-列出日志的所有条目。
+分页列出日志条目：`start` 是第一个索引（默认 0），`limit` 是条目数量（默认且最多 1000）。`size` 是日志的大小。`start` 或
+`limit` 不是非负整数时返回 400。
 
 ```bash
-curl http://localhost:3002/entries
+curl "http://localhost:3002/entries?start=0&limit=2"
 ```
 
 ```json
@@ -218,7 +222,8 @@ curl http://localhost:3002/entries
 | `PORT` | `3002` | HTTP 端口 |
 | `LOG_ID` | 随机 | 此日志实例的标识符 |
 | `OPERATOR_KEY` | — | 签署 STH 的密钥的 Ed25519 种子：64 个十六进制字符（`openssl rand -hex 32`）。任何其他值都会使服务停止；未设置时使用临时密钥 |
-| `OPERATOR_TOKEN` | — | `POST /gossip/peers` 的 Bearer 令牌。未设置时锁定 |
+| `OPERATOR_TOKEN` | — | `POST /add` 和 `POST /gossip/peers` 的 Bearer 令牌。未设置时锁定 |
+| `MAX_LOG_ENTRIES` | `100000` | `POST /add` 返回 507 之前的条目数量 |
 | `GOSSIP_PEERS` | — | 以逗号分隔的对等节点，每个为 `<endpoint>#<base64 Ed25519 public key>`（对等节点 `/health` 中的 `public_key`，由其 `OPERATOR_KEY` 决定），每 `GOSSIP_INTERVAL_MS` 轮询一次 |
 | `GOSSIP_INTERVAL_MS` | `30000` | Gossip 轮询间隔 |
 
@@ -232,6 +237,7 @@ curl http://localhost:3002/entries
 2. **Merkle 树：** RFC 6962 §2.1。`leaf_hash = SHA-256(0x00 || UTF-8(entry.hash))`，内部节点为
    `SHA-256(0x01 || left || right)`，因此叶子永远无法冒充子树。`n` 片叶子的树在小于 `n` 的最大 2 的幂处分割；最后一个
    节点永远不会被复制。
+   完整子树的根会随着条目的到来而保存，因此计算根或证明时不会再对整个日志重新计算哈希。
 3. **包含证明：** 任何人都可以用证明来验证某个条目存在于日志中
 4. **已签名的根：** 以 Ed25519 签名的树头（`GET /root/signed`）
 
@@ -255,11 +261,12 @@ curl http://localhost:3002/entries
 
 ```bash
 # Start in development mode, from the root of a checkout
-PORT=3002 node services/transparency-log/index.js
+PORT=3002 OPERATOR_TOKEN="$(openssl rand -hex 32)" node services/transparency-log/index.js
 
-# Test
+# Test, with the same OPERATOR_TOKEN in the shell
 curl http://localhost:3002/health
 curl -X POST http://localhost:3002/add \
+  -H "Authorization: Bearer $OPERATOR_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"bundle_hash": "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"}'
 curl http://localhost:3002/root
