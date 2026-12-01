@@ -134,6 +134,13 @@
 
 ### 安全
 
+- **`DCPAnchor` 合约：所有权分两步变更，前任所有者无法再提交**（仅 `main` 上的源代码；本仓库不部署任何内容；版本号不变）。
+  `transferOwnership` 此前会立即把合约交给任意非零地址，而部署时被授权为提交者的前任所有者仍保留这项权利。现在
+  `transferOwnership` 只指定 `pendingOwner`，且不能是所有者自己（零地址会取消该指定），被指定的地址通过 `acceptOwnership` 接管，接受时会把
+  前任所有者从 `authorizedSubmitters` 中移除。合约的头部注释不再把提交-揭示说成防抢跑保护：正如 README 已经说明的，另一个
+  授权提交者仍可以先用 `anchorBundle` 锚定某个哈希，而批次的 `count` 是提交者自行声明的值。**接口变更：** 新所有者必须调用
+  `acceptOwnership`；只调用 `transferOwnership` 的脚本或运维手册不会改变所有者。
+
 - **参考 CLI：秘密值不再出现在命令行和终端中，并通过 https 传输**（仅 `main` 上的源代码，不在任何已发布版本中；版本号不变）。
   `dcp emergency-revoke` 此前以 `--token <secret>` 接收吊销秘密值，而本机的其他用户可以在进程列表中读到它，它还会留在 shell
   历史中：现在它从 `--secret-file <file>` 读取，或通过 `--secret-file -` 从标准输入读取，并拒绝 `--token`。

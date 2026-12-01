@@ -83,12 +83,15 @@ Remove um remetente autorizado. Só o dono do contrato pode chamá-la.
 
 Mecanismo de pausa de emergência. Em pausa, todas as funções de ancoragem revertem. Só o dono do contrato pode chamá-las.
 
-#### `transferOwnership(address newOwner)`
+<a id="transferownershipaddress-newowner-and-acceptownership"></a>
 
-Transfere a propriedade do contrato. Ela não altera `authorizedSubmitters`: o dono anterior, que o construtor autorizou
-como implantador, continua sendo um remetente autorizado até que o novo dono chame `removeSubmitter` para ele. O dono
-atual sempre passa na checagem de remetente, mesmo depois de `removeSubmitter(owner)`. Ao trocar o dono, remova também a
-entrada de remetente do dono anterior.
+#### `transferOwnership(address newOwner)` e `acceptOwnership()`
+
+Transfere a propriedade do contrato em duas etapas. `transferOwnership` só designa o `pendingOwner`; o endereço zero
+cancela uma transferência pendente, e o dono atual não pode designar a si mesmo. O endereço designado assume ao chamar
+`acceptOwnership`, e nesse momento o dono anterior perde a sua entrada em `authorizedSubmitters`, tivesse ela desde a
+implantação ou por `addSubmitter` (o novo dono pode adicioná-lo de volta com `addSubmitter`). O dono atual sempre passa na checagem de remetente, mesmo depois de
+`removeSubmitter(owner)`.
 
 <a id="write-functions"></a>
 
@@ -178,6 +181,7 @@ Consulta se uma raiz de Merkle de lote está ancorada.
 | Variável | Tipo | Descrição |
 |----------|------|-------------|
 | `owner` | `address` | Dono do contrato |
+| `pendingOwner` | `address` | Dono designado por `transferOwnership` até que ele chame `acceptOwnership` (zero quando não há nenhum) |
 | `paused` | `bool` | Estado da pausa de emergência |
 | `authorizedSubmitters` | `mapping(address => bool)` | Remetentes autorizados |
 | `bundles` | `mapping(bytes32 => AnchorRecord)` | Registros de bundles individuais |
@@ -226,6 +230,7 @@ event SubmitterRemoved(address indexed submitter);
 event Paused(address indexed by);
 event Unpaused(address indexed by);
 event OwnerTransferred(address indexed oldOwner, address indexed newOwner);
+event OwnershipTransferStarted(address indexed owner, address indexed pendingOwner);
 ```
 
 <a id="deploy-1"></a>
