@@ -139,6 +139,19 @@ Publicado el 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 y `@dcp-ai/cl
 
 ### Seguridad
 
+- **CLI de referencia: los secretos no pasan por la línea de comandos ni por la terminal, y viajan por https** (código
+  fuente en `main`, no está en ninguna versión publicada; sin cambio de versión). `dcp emergency-revoke` recibía el
+  secreto de revocación como `--token <secret>`, donde otros usuarios de la máquina pueden leerlo en la lista de
+  procesos y donde queda en el historial de la shell: ahora lo lee de `--secret-file <file>`, o de la entrada
+  estándar con `--secret-file -`, y rechaza `--token`. `dcp recovery-reconstruct` imprimía el secreto maestro
+  reconstruido, y con menos partes que el umbral imprimía otro secreto como si fuera un éxito: ahora lo escribe en
+  `--out <file>`, que es obligatorio y no puede ser uno de los archivos de entrada, con modo 0600, y rechaza menos partes que el
+  umbral de `--config <recovery_config.json>`, también obligatorio, y partes que la configuración no lista o que se
+  repiten. Los comandos que comprueban su endpoint (`emergency-revoke`, `rotate-key`, `capabilities`, `keys certify`)
+  solo aceptan `http://` sin cifrar hacia `localhost` o 127.0.0.0/8, y `emergency-revoke` no sigue redirecciones.
+  **Cambio de comportamiento:** un script que pasa `--token`, ejecuta `recovery-reconstruct` sin `--out` o sin
+  `--config` o indica un endpoint `http://` en otra máquina recibe el código de salida 2.
+
 - **SDK: el secreto de revocación de emergencia tiene una sola grafía, y `shamirReconstruct` comprueba sus partes**
   (código fuente en `main`, no está en ninguna versión publicada; va con la siguiente versión menor de cada SDK, sin
   cambio de versión todavía). `verifyEmergencyRevocationSecret` (TypeScript), `verify_emergency_revocation_secret`

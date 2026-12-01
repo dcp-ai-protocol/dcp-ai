@@ -159,3 +159,74 @@ test("the working directory or another directory is not a file to write", () => 
   }
   assert.deepEqual(fs.readdirSync(root).sort(), ["outside", "work"]);
 });
+
+test("a reconstructed recovery secret goes to a 0600 file, never to the terminal", { skip: process.platform === "win32" }, () => {
+  const { work } = sandbox();
+  assert.equal(run(work, "recovery-setup", "--threshold", "2", "--shares", "3", "recovery").status, 0);
+  const shares = ["recovery/share_1.txt", "recovery/share_3.txt"];
+  const config = ["--config", "recovery/recovery_config.json"];
+  assert.equal(run(work, "recovery-reconstruct", ...shares, ...config).status, 2, "--out is required");
+  assert.equal(run(work, "recovery-reconstruct", ...shares, "--out", "master.txt").status, 2, "--config is required");
+  const r = run(work, "recovery-reconstruct", ...shares, ...config, "--out", "master.txt");
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const secret = fs.readFileSync(path.join(work, "master.txt"), "utf8").trim();
+  assert.match(secret, /^[0-9a-f]{128}$/);
+  assert.ok(!(r.stdout + r.stderr).includes(secret));
+  assert.equal(fs.statSync(path.join(work, "master.txt")).mode & 0o777, 0o600);
+});
+
+test("recovery-reconstruct refuses fewer shares than the config's threshold, and repeated or unlisted shares", () => {
+  const { work } = sandbox();
+  assert.equal(run(work, "recovery-setup", "--threshold", "3", "--shares", "4", "recovery").status, 0);
+  const config = ["--config", "recovery/recovery_config.json", "--out", "master.txt"];
+  const few = run(work, "recovery-reconstruct", "recovery/share_1.txt", "recovery/share_2.txt", ...config);
+  assert.equal(few.status, 2);
+  assert.match(few.stderr, /needs 3 shares/);
+  fs.copyFileSync(path.join(work, "recovery/share_1.txt"), path.join(work, "copy.txt"));
+  const repeated = run(work, "recovery-reconstruct", "recovery/share_1.txt", "copy.txt", "recovery/share_2.txt", ...config);
+  assert.equal(repeated.status, 2);
+  assert.equal(fs.existsSync(path.join(work, "master.txt")), false);
+  // A copy of share 1 relabelled 3 still carries share 1.
+  const relabelled = JSON.parse(fs.readFileSync(path.join(work, "recovery/share_1.txt"), "utf8"));
+  fs.writeFileSync(path.join(work, "relabelled.txt"), JSON.stringify({ ...relabelled, index: 3 }));
+  assert.equal(run(work, "recovery-reconstruct", "recovery/share_1.txt", "relabelled.txt", "recovery/share_2.txt", ...config).status, 2);
+  fs.writeFileSync(path.join(work, "null.json"), "null");
+  assert.equal(run(work, "recovery-reconstruct", "recovery/share_1.txt", "recovery/share_2.txt", "recovery/share_4.txt",
+    "--config", "null.json", "--out", "master.txt").status, 2);
+  const onConfig = run(work, "recovery-reconstruct", "recovery/share_1.txt", "recovery/share_2.txt", "recovery/share_4.txt",
+    "--config", "recovery/recovery_config.json", "--out", "recovery/recovery_config.json");
+  assert.equal(onConfig.status, 2, "--out cannot overwrite the config");
+  const onShare = run(work, "recovery-reconstruct", "recovery/share_1.txt", "recovery/share_2.txt", "recovery/share_4.txt",
+    "--config", "recovery/recovery_config.json", "--out", "recovery/share_4.txt");
+  assert.equal(onShare.status, 2, "--out cannot overwrite a share");
+  const ok = run(work, "recovery-reconstruct", "recovery/share_1.txt", "recovery/share_2.txt", "recovery/share_4.txt", ...config);
+  assert.equal(ok.status, 0, ok.stdout + ok.stderr);
+});
+
+test("emergency-revoke reads the secret from a file or standard input, never from an argument", () => {
+  const { work } = sandbox();
+  const secret = "ab".repeat(32);
+  const token = run(work, "emergency-revoke", "--agent", "agent:x", "--token", secret);
+  assert.equal(token.status, 2);
+  assert.match(token.stderr, /--token is no longer accepted/);
+  // A closed port on this machine: the request fails after the secret was read and checked.
+  fs.writeFileSync(path.join(work, "secret.txt"), `${secret}\n`);
+  const endpoint = ["--endpoint", "http://127.0.0.1:9"];
+  const fromFile = run(work, "emergency-revoke", "--agent", "agent:x", "--secret-file", "secret.txt", ...endpoint);
+  assert.match(fromFile.stderr, /Failed to connect/);
+  const stdin = spawnSync(process.execPath, [CLI, "emergency-revoke", "--agent", "agent:x", "--secret-file", "-", ...endpoint],
+    { cwd: work, encoding: "utf8", input: "not a secret\n" });
+  assert.match(stdin.stderr, /revocation_secret must be 64 hex characters/);
+});
+
+test("plain http endpoints are refused unless they are on this machine", () => {
+  const { work } = sandbox();
+  fs.writeFileSync(path.join(work, "secret.txt"), `${"ab".repeat(32)}\n`);
+  const r = run(work, "emergency-revoke", "--agent", "agent:x", "--secret-file", "secret.txt", "--endpoint", "http://revocation.example.org");
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /must be https/);
+  assert.doesNotMatch(run(work, "capabilities", "http://localhost:9").stderr, /must be https/);
+  const odd = run(work, "capabilities", "http://127.999.0.1");
+  assert.equal(odd.status, 2);
+  assert.match(odd.stderr, /invalid endpoint URL/);
+});
