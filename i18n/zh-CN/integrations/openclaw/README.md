@@ -191,7 +191,7 @@ configureVerifier({
 });
 ```
 
-使用 `trustedPrincipals` 时，结果会增加 `admitted`、`principal_trust`、`profile`、`profile_compliance`、`codes`、`recorded_decision`、`trust_set_version` 和 `action_authorized`（始终为 `false`），并且只对通过准入的 bundle 给出代理和委托人（`docs/ADMISSION.md`、`spec/profiles/admission`）。`verified` 保持其含义，即验证器的判定。在配置文件下，模型的 `verifier_policy` 参数会被拒绝，即使是更严格的也一样，工具未定义的参数（信任集、受众、吊销快照）会被忽略。遇到矛盾（带 `verifierPolicy` 的配置文件，或没有受信任的委托人或吊销来源的配置文件）时，`configureVerifier` 抛出 `AdmissionConfigError` 并保留之前的配置。抛出异常或返回 `undefined`、`null` 或无效信任集的 `trustedPrincipals` 函数会得到 `admitted: false`，原因在 `errors` 中；工具不会抛出异常。可运行示例：`examples/strict-v1.mjs`。
+已验证的 bundle 的结果包含 `recorded_decision`，即 bundle 记录的 `approve`、`escalate` 或 `block`：这是证据，而不是执行操作的授权。使用 `trustedPrincipals` 时，结果会增加 `admitted`、`principal_trust`、`profile`、`profile_compliance`、`codes`、`recorded_decision`、`trust_set_version` 和 `action_authorized`（始终为 `false`），并且只对通过准入的 bundle 给出代理和委托人（`docs/ADMISSION.md`、`spec/profiles/admission`）。`verified` 保持其含义，即验证器的判定。在配置文件下，模型的 `verifier_policy` 参数会被拒绝，即使是更严格的也一样，工具未定义的参数（信任集、受众、吊销快照）会被忽略。遇到矛盾（带 `verifierPolicy` 的配置文件，或没有受信任的委托人或吊销来源的配置文件）时，`configureVerifier` 抛出 `AdmissionConfigError` 并保留之前的配置。抛出异常或返回 `undefined`、`null` 或无效信任集的 `trustedPrincipals` 函数会得到 `admitted: false`，原因在 `errors` 中；工具不会抛出异常。可运行示例：`examples/strict-v1.mjs`。
 
 测试会运行 `tests/interop/v2/bundle_vectors.json` 中的每个用例，每个都在运营方策略及其 `verifier_policy_overrides` 下进行。
 

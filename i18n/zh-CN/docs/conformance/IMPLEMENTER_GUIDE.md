@@ -23,6 +23,12 @@ DCP 是可以独立实现的协议。本指南帮助实现者和审查者在不�
 
 核心与配置文件的划分用于组织规范，并不免除 V2 实现的必需检查。应用、网络信息源、缓存和受保护的处理程序属于集成层。应将它们是否落实控制措施的主张与核心验证分开。
 
+<a id="start-from-the-strict-v1-profile"></a>
+
+## 从 strict-v1 配置文件开始
+
+在默认验证器策略下验证通过的 bundle 是一种持有者凭证：验证不保存任何状态，策略既不要求过期时间，也不要求受众。任何人只要见过某个 bundle 一次，就可以把它出示给另一个验证器。接受来自代理的 bundle 的部署应从准入配置文件的 [`strict-v1`](../../spec/profiles/admission/README.md) 开始，只在部署记录了理由的地方偏离它（采用配置文件之外的自有策略）；该配置文件要求最长 300 秒的会话窗口、等于验证器 `verifier_id` 的 `intended_verifier`、受信任的责任主体以及新近的吊销应答，签名方随后显式传入 `session_expires_at` 和 `intended_verifier`。在配置文件之外，带有 `require_audience_binding` 的验证器策略必须指明其 `verifier_id`；SDK 验证器把缺少它的策略视为配置错误。验证是证据，而不是授权：验证通过的 bundle 可能记录了 `block` 决定，Express、FastAPI 和 OpenClaw 集成会公开这一记录的决定，供应用据此采取行动。
+
 如需安全审查，请从[审计资料](AUDIT_DOSSIER.md)开始：其中给出基准、复现命令、制品和已知限制。规范具有权威性。Rust/WASM 和其他 SDK 是实现参考，不是替代性的规范定义。复用参考库可能是合适的做法，但应披露这种依赖，而不是将结果称为对其验证逻辑的独立实现。
 
 <a id="freeze-a-reproducible-input-set"></a>

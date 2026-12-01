@@ -368,6 +368,14 @@ def test_v1_follows_the_whole_policy(policy, reason):
     assert _fastapi_status(V1_SIGNED_BUNDLE, verifier_policy=policy) == 403
 
 
+def test_audience_binding_without_verifier_id_is_a_configuration_error():
+    """Without verifier_id, require_audience_binding would accept a bundle bound to any verifier."""
+    for verifier_id in (None, ""):
+        with pytest.raises(ValidationError, match="require_audience_binding needs verifier_id"):
+            VerifierPolicy(require_audience_binding=True, verifier_id=verifier_id)
+    assert VerifierPolicy(require_audience_binding=True, verifier_id="verifier:a").verifier_id == "verifier:a"
+
+
 def test_verifier_policy_instances_are_validated():
     """A VerifierPolicy built without validation is validated like a dict."""
     unvalidated = VerifierPolicy.model_construct(default_mode="classical_only", risk_overrides=None, allow_v1_bundles="no")

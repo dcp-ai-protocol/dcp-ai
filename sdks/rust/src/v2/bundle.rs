@@ -326,9 +326,15 @@ mod tests {
             verifier_id: verifier_id.map(str::to_string),
             ..VerifierPolicy::default()
         };
-        for verifier_id in [None, Some("verifier:a")] {
+        let result = verify_signed_bundle_v2_with_policy(&signed, &audience(Some("verifier:a")));
+        assert!(result.verified, "{:?}", result.errors);
+        // Without verifier_id the policy is a configuration error, whatever the bundle.
+        for verifier_id in [None, Some("")] {
             let result = verify_signed_bundle_v2_with_policy(&signed, &audience(verifier_id));
-            assert!(result.verified, "{verifier_id:?}: {:?}", result.errors);
+            assert_eq!(
+                result.errors,
+                ["Verifier policy sets require_audience_binding without verifier_id"]
+            );
         }
         let result = verify_signed_bundle_v2_with_policy(&signed, &audience(Some("verifier:b")));
         assert_eq!(

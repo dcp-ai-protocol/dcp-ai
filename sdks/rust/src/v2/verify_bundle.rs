@@ -203,6 +203,12 @@ fn verify(
         );
         return r;
     }
+    // A configuration error, not a verdict: without verifier_id, a bundle bound to any verifier would pass.
+    if policy.require_audience_binding && policy.verifier_id.as_deref().is_none_or(str::is_empty) {
+        r.errors
+            .push("Verifier policy sets require_audience_binding without verifier_id".to_string());
+        return r;
+    }
 
     // V2-2 over the value, before any hash, key or signature work.
     match validate_signed_bundle_v2_schema(signed_bundle, accepted_profile) {
@@ -652,8 +658,9 @@ fn session_time_errors(manifest: &Value, max_seconds: Option<u64>, now: i64) -> 
 /// What the verifier policy demands of the manifest, as in TypeScript:
 /// `require_session_expiry` needs `session_expires_at`, and
 /// `require_audience_binding` needs `intended_verifier`, which must be
-/// `verifier_id` when that is set. An `intended_verifier` that is empty or not
-/// a string counts as none.
+/// `verifier_id`. A policy without `verifier_id` is refused before, as a
+/// configuration error; here it matches no bundle. An `intended_verifier`
+/// that is empty or not a string counts as none.
 fn manifest_policy_errors(manifest: &Value, policy: &VerifierPolicy) -> Vec<String> {
     let mut errors = Vec::new();
     if policy.require_session_expiry && manifest.get("session_expires_at").is_none_or(Value::is_null) {
@@ -663,12 +670,15 @@ fn manifest_policy_errors(manifest: &Value, policy: &VerifierPolicy) -> Vec<Stri
         match manifest.get("intended_verifier").and_then(Value::as_str).filter(|v| !v.is_empty()) {
             None => errors
                 .push("Policy requires audience binding but manifest does not include intended_verifier".to_string()),
-            Some(intended) => match policy.verifier_id.as_deref() {
-                Some(verifier_id) if !verifier_id.is_empty() && verifier_id != intended => {
-                    errors.push(format!("Bundle intended for verifier '{}', not '{}'", intended, verifier_id))
+            Some(intended) => {
+                let verifier_id = policy.verifier_id.as_deref().unwrap_or_default();
+                if intended != verifier_id {
+                    errors.push(format!(
+                        "Bundle intended for verifier '{}', not '{}'",
+                        intended, verifier_id
+                    ))
                 }
-                _ => {}
-            },
+            }
         }
     }
     errors
@@ -1349,7 +1359,11 @@ mod tests {
         let manifest = json!({ "session_expires_at": "2099-12-31T23:59:59Z", "intended_verifier": "verifier:a" });
         let errors = |manifest: &Value, policy: &VerifierPolicy| manifest_policy_errors(manifest, policy).join("\n");
         // Off by default; on, a manifest that has what they ask passes.
-        for p in [policy(false, false, None), policy(true, true, None), policy(true, true, Some("verifier:a"))] {
+        for p in [
+            policy(false, false, None),
+            policy(true, false, None),
+            policy(true, true, Some("verifier:a")),
+        ] {
             assert_eq!(errors(&manifest, &p), "", "{p:?}");
         }
         assert_eq!(
@@ -1357,7 +1371,14 @@ mod tests {
             "",
             "verifier_id alone binds nothing"
         );
-        assert_eq!(errors(&manifest, &policy(false, true, Some(""))), "", "an empty verifier_id is none");
+        // Without verifier_id (a configuration error, refused before) no bundle matches.
+        let unnamed = "Bundle intended for verifier 'verifier:a', not ''";
+        for verifier_id in [None, Some("")] {
+            assert_eq!(
+                errors(&manifest, &policy(false, true, verifier_id)),
+                unnamed
+            );
+        }
 
         let expiry = "Policy requires session_expires_at but manifest does not include it";
         let audience = "Policy requires audience binding but manifest does not include intended_verifier";

@@ -300,12 +300,12 @@ class DCPAgentContext:
     mandate_id: str = ""                   # DCP-09
     mandate_valid: bool = False            # DCP-09
     warnings: list[str] = field(default_factory=list)  # V2: verifier warnings
+    recorded_decision: str | None = None   # approve, escalate or block, also without admission: evidence, not a permission
     # Admission: set only with trusted_principals (admitted stays False otherwise)
     admitted: bool = False
     principal_trust: str = "not_evaluated" # "trusted" when admitted with trusted_principals
     profile: str | None = None             # "strict-v1" under the profile
     profile_compliance: str = "not_evaluated"
-    recorded_decision: str | None = None   # approve, escalate or block
     trust_set_version: str | None = None
     action_authorized: bool = False        # always False
 ```

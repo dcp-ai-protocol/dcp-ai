@@ -674,10 +674,10 @@ async def _verify(
         if not manifest.get("intended_verifier"):
             errors.append("Policy requires audience binding but manifest does not include intended_verifier")
             return
-        if policy.get("verifier_id") and manifest["intended_verifier"] != policy["verifier_id"]:
-            errors.append(
-                f"Bundle intended for verifier '{manifest['intended_verifier']}', not '{policy['verifier_id']}'"
-            )
+        # Fails closed: a policy without verifier_id is refused when validated, and here would match no bundle.
+        verifier_id = policy.get("verifier_id") or ""
+        if manifest["intended_verifier"] != verifier_id:
+            errors.append(f"Bundle intended for verifier '{manifest['intended_verifier']}', not '{verifier_id}'")
             return
 
     # 4. Manifest integrity. Per spec/CANONICALIZATION_PROFILE.md § 4 a missing

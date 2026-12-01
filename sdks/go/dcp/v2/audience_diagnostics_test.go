@@ -28,7 +28,7 @@ func TestAudienceDiagnosticPreservesBindingControls(t *testing.T) {
 		{"missing audience", "", "expected", true, 1},
 		{"ordinary mismatch", "other", "expected", true, 1},
 		{"binding disabled", "other", "expected", false, 0},
-		{"no configured verifier", "other", "", true, 0},
+		{"no configured verifier fails closed", "other", "", true, 1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			result := V2VerificationResult{}

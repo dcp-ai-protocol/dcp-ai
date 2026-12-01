@@ -357,10 +357,12 @@ pub struct VerifierPolicy {
     #[serde(default)]
     pub require_session_expiry: bool,
     /// A manifest without `intended_verifier`, or with one other than
-    /// `verifier_id` when that is set, fails verification. Absent means false.
+    /// `verifier_id`, fails verification. It requires `verifier_id`: a policy
+    /// with it and without a non-empty `verifier_id` is a configuration error,
+    /// and verifies no bundle. Absent means false.
     #[serde(default)]
     pub require_audience_binding: bool,
-    /// This verifier's identity, for `require_audience_binding`.
+    /// This verifier's identity, required by `require_audience_binding`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub verifier_id: Option<String>,
 }

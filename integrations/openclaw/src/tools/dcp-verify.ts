@@ -166,6 +166,10 @@ export function resolveVerifierPolicy(
     ...fields,
     risk_overrides: { ...tierModes, ...fields.risk_overrides } as VerifierPolicy['risk_overrides'],
   };
+  // Without verifier_id, a bundle bound to any verifier would pass: a configuration error, at configuration time.
+  if (policy.require_audience_binding && !policy.verifier_id) {
+    throw new TypeError(`${label}.require_audience_binding needs ${label}.verifier_id`);
+  }
   if (requireHybrid) {
     policy.default_mode = stricterMode(policy.default_mode, 'hybrid_required');
     for (const tier of RISK_TIERS) policy.risk_overrides[tier] = stricterMode(policy.risk_overrides[tier], 'hybrid_required');

@@ -118,6 +118,9 @@ describe('dcpVerify middleware', () => {
       expect(req.dcpAgent).toBeDefined();
       expect(req.dcpAgent!.dcpVersion).toBe('2.0');
       expect(req.dcpAgent!.agentId).toBe('agent:interop-bot');
+      // The recorded decision is exposed without admission too: evidence for the application, not a permission.
+      expect(req.dcpAgent!.recordedDecision).toBe(honestBundle().bundle.policy_decision.payload.decision);
+      expect(req.dcpAgent!.admission).toBeUndefined();
     });
   });
 
@@ -328,6 +331,13 @@ describe('V2 bundle validation', () => {
   it('refuses an unknown verification mode when the middleware is created', () => {
     expect(() => dcpVerify({ verifierPolicy: { default_mode: 'none' as any } })).toThrow(/default_mode/);
   });
+
+  it('refuses require_audience_binding without verifier_id when the middleware is created', () => {
+    // Without verifier_id, a bundle bound to any verifier would pass.
+    expect(() => dcpVerify({ verifierPolicy: { require_audience_binding: true } })).toThrow(/verifier_id/);
+    expect(() => dcpVerify({ verifierPolicy: { require_audience_binding: true, verifier_id: '' } })).toThrow(/verifier_id/);
+    expect(() => dcpVerify({ verifierPolicy: { require_audience_binding: true, verifier_id: 'verifier:a' } })).not.toThrow();
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -493,6 +503,15 @@ describe('V1 bundles', () => {
 
     expect(next).toHaveBeenCalled();
     expect(req.dcpAgent!.dcpVersion).toBe('1.0');
+  });
+
+  it('exposes the decision a verified V1 bundle records, as for V2', async () => {
+    const { req, next } = await run(dcpVerify(), headerReq(clone(V1_SIGNED_BUNDLE)));
+
+    expect(next).toHaveBeenCalled();
+    // Evidence for the application, not a permission.
+    expect(req.dcpAgent!.recordedDecision).toBe(V1_SIGNED_BUNDLE.bundle.policy_decision.decision);
+    expect(req.dcpAgent!.recordedDecision).toBe('approve');
   });
 
   it('refuses a V1 payment intent under the default policy without trying the V1 verifier', async () => {

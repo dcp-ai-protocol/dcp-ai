@@ -237,9 +237,12 @@ export interface VerifierPolicy {
   require_session_expiry?: boolean;
   /** Max allowed session duration in seconds (0 = no limit) */
   max_session_duration_seconds?: number;
-  /** Require bundles to include intended_verifier matching this verifier's ID */
+  /**
+   * Require bundles to include an intended_verifier equal to verifier_id, which it requires: with it and without a
+   * non-empty verifier_id, verifySignedBundleV2 throws a TypeError (a configuration error).
+   */
   require_audience_binding?: boolean;
-  /** This verifier's identity for audience binding checks */
+  /** This verifier's identity, required by require_audience_binding */
   verifier_id?: string;
 }
 

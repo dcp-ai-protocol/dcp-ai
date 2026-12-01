@@ -245,8 +245,10 @@ type VerifierPolicy struct {
 
 	// RequireSessionExpiry rejects a bundle whose manifest has no
 	// session_expires_at. RequireAudienceBinding rejects one whose manifest has
-	// no intended_verifier, or, when VerifierID is set, another one than
-	// VerifierID, this verifier's identity. Zero values turn them off.
+	// no intended_verifier, or another one than VerifierID, this verifier's
+	// identity, which it requires: a policy with RequireAudienceBinding and no
+	// VerifierID is a configuration error, and verifies no bundle. Zero values
+	// turn them off.
 	RequireSessionExpiry   bool   `json:"require_session_expiry,omitempty"`
 	RequireAudienceBinding bool   `json:"require_audience_binding,omitempty"`
 	VerifierID             string `json:"verifier_id,omitempty"`

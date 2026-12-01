@@ -346,9 +346,9 @@ const POLICY_CONTRACT_MAX_SESSION = 2147483647;
  * the values that add none. min_pq 1; min_classical 1, or 0 when every mode is pq_only; require_composite_binding
  * true, or false when every mode is pq_only; require_session_binding true; accepted_hash_algs exactly the set
  * {sha256, sha384}; max_key_age_days 365 (it changes warnings only, never a verdict); max_session_duration_seconds
- * from 0 to 2147483647. The other members are applied by every SDK verifier, or have no effect by norm
- * (allow_v1_bundles: admission § 5.1 step 2; the warnings of V2-10). Anything else is CONFIG_INVALID_VALUE: a
- * control that would not be applied.
+ * from 0 to 2147483647; require_audience_binding true only with a non-empty verifier_id. The other members are
+ * applied by every SDK verifier, or have no effect by norm (allow_v1_bundles: admission § 5.1 step 2; the warnings
+ * of V2-10). Anything else is CONFIG_INVALID_VALUE: a control that would not be applied.
  */
 function checkPolicyContract(p: Record<string, unknown>): void {
   const o = p.risk_overrides as Record<string, unknown>;
@@ -363,6 +363,10 @@ function checkPolicyContract(p: Record<string, unknown>): void {
   if (p.max_key_age_days !== 365) invalid('max_key_age_days must be 365');
   if (p.max_session_duration_seconds !== undefined && (p.max_session_duration_seconds as number) > POLICY_CONTRACT_MAX_SESSION) {
     invalid(`max_session_duration_seconds must be at most ${POLICY_CONTRACT_MAX_SESSION}`);
+  }
+  // Without verifier_id, a bundle bound to any verifier would pass: refused here, before the evidence.
+  if (p.require_audience_binding === true && !(typeof p.verifier_id === 'string' && p.verifier_id !== '')) {
+    invalid('require_audience_binding needs a non-empty verifier_id');
   }
 }
 
