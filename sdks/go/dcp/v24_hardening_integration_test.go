@@ -1,6 +1,8 @@
 package dcp_test
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"strings"
 	"testing"
 
@@ -101,6 +103,18 @@ func TestEmergencyRevocationRoundTrip(t *testing.T) {
 	}
 	if v2.VerifyEmergencyRevocationSecret("ab", pair.EmergencyRevocationToken) {
 		t.Fatalf("bad length should not verify")
+	}
+	secret := pair.RevocationSecret[:63] + "a"
+	secretBytes, _ := hex.DecodeString(secret)
+	sum := sha256.Sum256(secretBytes)
+	token := "sha256:" + hex.EncodeToString(sum[:])
+	if !v2.VerifyEmergencyRevocationSecret(secret, token) {
+		t.Fatalf("lowercase secret should verify")
+	}
+	for i, spelling := range []string{strings.ToUpper(secret), secret + "\n", secret + "zz", " " + secret} {
+		if v2.VerifyEmergencyRevocationSecret(spelling, token) {
+			t.Fatalf("spelling %d of the secret verified", i)
+		}
 	}
 	req := v2.BuildEmergencyRevocation("agent_X", "human_1", pair.RevocationSecret)
 	if req["type"] != "emergency_revocation" {

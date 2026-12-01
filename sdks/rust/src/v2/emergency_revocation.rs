@@ -25,17 +25,22 @@ pub fn generate_emergency_revocation_token() -> EmergencyRevocationTokenPair {
     }
 }
 
-/// Constant-time verification that `sha256(secret) == commitment`.
+/// Constant-time verification that `sha256(secret) == commitment`. The secret is exactly
+/// 64 lowercase hex characters, as generated: `hex::decode` alone would also take upper case.
 pub fn verify_emergency_revocation_secret(revocation_secret: &str, commitment_token: &str) -> bool {
     let Some(expected_hex) = commitment_token.strip_prefix("sha256:") else {
         return false;
     };
+    if revocation_secret.len() != 64
+        || !revocation_secret
+            .bytes()
+            .all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+    {
+        return false;
+    }
     let Ok(secret_bytes) = hex::decode(revocation_secret) else {
         return false;
     };
-    if secret_bytes.len() != 32 {
-        return false;
-    }
     let mut hasher = Sha256::new();
     hasher.update(&secret_bytes);
     let actual = hex::encode(hasher.finalize());

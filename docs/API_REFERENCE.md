@@ -1842,12 +1842,12 @@ interface ShamirShare {
 }
 ```
 
-### `shamirReconstruct(shares)`
+### `shamirReconstruct(shares, threshold?)`
 
-Reconstruct a secret from Shamir shares.
+Reconstruct a secret from Shamir shares. It throws when two shares have the same index, an index is not an integer from 1 to 255, the shares differ in length, are empty or have `data` that is not a `Uint8Array` (shares read back from JSON need converting), and, given `threshold` (the recovery config's; 2 by default), when there are fewer shares. A wrong share still gives a wrong secret, without error: compare the result with what the secret derives (its public key, say) before using it.
 
 ```typescript
-function shamirReconstruct(shares: ShamirShare[]): Uint8Array;
+function shamirReconstruct(shares: ShamirShare[], threshold?: number): Uint8Array;
 ```
 
 ### `setupKeyRecovery({ humanId, masterSecret, threshold, holders })`
@@ -1887,7 +1887,7 @@ interface EmergencyRevocationTokenPair {
 
 ### `verifyEmergencyRevocationSecret(revocationSecret, commitmentToken)`
 
-Verify an emergency revocation secret against the commitment token from the passport.
+Verify an emergency revocation secret against the commitment token from the passport. The secret is exactly 64 lowercase hex characters, as `generateEmergencyRevocationToken` writes it: any other spelling returns `false`.
 
 ```typescript
 function verifyEmergencyRevocationSecret(revocationSecret: string, commitmentToken: string): boolean;

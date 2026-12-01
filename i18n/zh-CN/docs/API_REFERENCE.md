@@ -1877,12 +1877,12 @@ interface ShamirShare {
 }
 ```
 
-### `shamirReconstruct(shares)`
+### `shamirReconstruct(shares, threshold?)`
 
-用 Shamir 份额重建秘密值。
+用 Shamir 份额重建秘密值。当两个份额的索引相同、某个索引不是 1 到 255 之间的整数、份额长度不同、份额为空或 `data` 不是 `Uint8Array` 时（从 JSON 读回的份额需要先转换），它会抛出错误；如果传入 `threshold`（恢复配置中的阈值，默认为 2），份额少于该数量时也会抛出错误。错误的份额仍会不报错地得出错误的秘密值：使用前，请将结果与该秘密值派生出的内容（例如其公钥）进行比对。
 
 ```typescript
-function shamirReconstruct(shares: ShamirShare[]): Uint8Array;
+function shamirReconstruct(shares: ShamirShare[], threshold?: number): Uint8Array;
 ```
 
 ### `setupKeyRecovery({ humanId, masterSecret, threshold, holders })`
@@ -1924,7 +1924,7 @@ interface EmergencyRevocationTokenPair {
 
 ### `verifyEmergencyRevocationSecret(revocationSecret, commitmentToken)`
 
-对照护照中的承诺令牌验证紧急吊销秘密值。
+对照护照中的承诺令牌验证紧急吊销秘密值。秘密值恰好是 64 个小写十六进制字符，与 `generateEmergencyRevocationToken` 写出的一致：任何其他写法都返回 `false`。
 
 ```typescript
 function verifyEmergencyRevocationSecret(revocationSecret: string, commitmentToken: string): boolean;

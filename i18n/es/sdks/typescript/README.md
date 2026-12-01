@@ -360,7 +360,7 @@ Estas funciones construyen los mensajes `A2A_HELLO` y `A2A_WELCOME` y cifran los
 | `generateEmergencyRevocationToken()` | Genera un secreto de revocación y su compromiso de token `sha256:` |
 | `buildEmergencyRevocation({ agentId, humanId, revocationSecret })` | Construye una solicitud de revocación de emergencia a partir del secreto de revocación |
 | `shamirSplit(secret, threshold, totalShares)` | Divide un secreto en `totalShares` partes; cualquier `threshold` de ellas lo reconstruye |
-| `shamirReconstruct(shares)` | Reconstruye un secreto a partir de al menos `threshold` partes |
+| `shamirReconstruct(shares, threshold?)` | Reconstruye un secreto a partir de al menos `threshold` partes (2 por defecto), con índices distintos de 1 a 255 |
 | `generatePiiSalt()` | Genera un `pii_salt` (32 bytes aleatorios en hexadecimal). Asígnalo al RPR antes de firmarlo y mantenlo privado: `blindRpr` lo omite del registro cegado, pero el RPR completo lo conserva |
 | `blindRpr(rpr)` | Sustituye los datos personales de un RPR (`legal_name`, `contact`) por un compromiso de hash con sal; lanza una excepción si falta `rpr.pii_salt` o está mal formado |
 | `verifyBlindedRpr(fullRpr, blindedRpr)` | Comprueba que un RPR cegado corresponde al registro completo; `warnings` señala un compromiso heredado sin sal |
