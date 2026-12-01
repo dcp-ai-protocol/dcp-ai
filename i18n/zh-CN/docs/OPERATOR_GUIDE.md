@@ -355,8 +355,8 @@ V2 服务公开 `GET /.well-known/dcp-capabilities.json`。参考服务器的响
     "emergency_revocation": true,
     "multi_party_auth": false,
     "pq_only_mode": true,
-    "advisory_auto_response": true,
-    "governance_keys": true,
+    "advisory_auto_response": false,
+    "governance_keys": false,
     "hsm_provider": false,
     "agent_lifecycle": false,
     "succession": false,
@@ -373,7 +373,7 @@ V2 服务公开 `GET /.well-known/dcp-capabilities.json`。参考服务器的响
 }
 ```
 
-这是服务器所声明的内容，而不是经过检查的保证清单。虽然列出了 `application/cbor`，但其端点只读取 JSON 请求体。自 06/11/2026 起，它声明 `hsm_provider: false`：仓库中没有 HSM 提供者（[SECURITY_MODEL.md](../../../docs/SECURITY_MODEL.md)）。只有在运营方配置了多方授权策略集时，`multi_party_auth` 才为 `true`（`DCP_MULTI_PARTY_POLICY_FILE`，[server/README.md](../../../server/README.md)）。该端点需要运营方令牌。自 07/11/2026 起，DCP-05 至 DCP-09 的功能为 `false`：服务器没有规范性地实现其中任何一项。`dcp05_09_demo_endpoints` 和 `demo_endpoints` 说明[演示端点](#dcp-0509-service-endpoints)是否已启用；它们不具规范性，不验证签名，并需要运营方令牌。
+这是服务器所声明的内容，而不是经过检查的保证清单。虽然列出了 `application/cbor`，但其端点只读取 JSON 请求体。自 06/11/2026 起，它声明 `hsm_provider: false`：仓库中没有 HSM 提供者（[SECURITY_MODEL.md](../../../docs/SECURITY_MODEL.md)）。自 01/12/2026 起，在由治理方签名的公告有经过评审的设计之前，`governance_keys` 和 `advisory_auto_response` 也为 `false`：服务器凭运营方令牌应用公告，不验证治理签名。只有在运营方配置了多方授权策略集时，`multi_party_auth` 才为 `true`（`DCP_MULTI_PARTY_POLICY_FILE`，[server/README.md](../../../server/README.md)）。该端点需要运营方令牌。自 07/11/2026 起，DCP-05 至 DCP-09 的功能为 `false`：服务器没有规范性地实现其中任何一项。`dcp05_09_demo_endpoints` 和 `demo_endpoints` 说明[演示端点](#dcp-0509-service-endpoints)是否已启用；它们不具规范性，不验证签名，并需要运营方令牌。
 
 <a id="observability"></a>
 

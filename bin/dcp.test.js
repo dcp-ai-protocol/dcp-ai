@@ -55,15 +55,10 @@ test("ordinary paths inside the working directory still work", () => {
   assert.ok(fs.existsSync(path.join(work, "keys", "secret_key.txt")));
 });
 
-test("key rotation and advisory signing cannot read key directories outside", () => {
+test("key rotation cannot read key directories outside", () => {
   const { work, outside } = sandbox();
   fs.writeFileSync(path.join(outside, "kid.txt"), "outside-kid\n");
-  fs.writeFileSync(path.join(outside, "participant.json"), JSON.stringify({ participant_id: "p" }));
-  fs.writeFileSync(path.join(work, "advisory.json"), JSON.stringify({ advisory_id: "a" }));
-  for (const args of [
-    ["keys", "rotate", "--key-dir", outside],
-    ["governance", "sign-advisory", "advisory.json", "--key-dir", outside],
-  ]) {
+  for (const args of [["keys", "rotate", "--key-dir", outside]]) {
     const r = run(work, ...args);
     assert.equal(r.status, 2, `${args.join(" ")}: ${r.stdout}${r.stderr}`);
     assert.doesNotMatch(r.stdout, /outside-kid/);
@@ -75,13 +70,14 @@ test("key rotation and advisory signing cannot read key directories outside", ()
   assert.doesNotMatch(rotate.stdout, /outside-kid/);
 });
 
-test("advisory verification cannot read signatures outside", () => {
-  const { work, outside } = sandbox();
-  fs.writeFileSync(path.join(outside, "sig.json"), "{}");
-  fs.writeFileSync(path.join(work, "advisory.json"), JSON.stringify({ advisory_id: "a" }));
-  fs.writeFileSync(path.join(work, "keys.json"), JSON.stringify({ participants: [] }));
-  const r = run(work, "governance", "verify-advisory", "advisory.json", "--keys", "keys.json", "--sigs", path.join(outside, "sig.json"));
-  assert.equal(r.status, 2, r.stdout + r.stderr);
+test("the governance commands are removed, and say so", () => {
+  const { work } = sandbox();
+  for (const sub of ["ceremony", "sign-advisory", "verify-advisory"]) {
+    const r = run(work, "governance", sub);
+    assert.equal(r.status, 2, r.stdout + r.stderr);
+    assert.match(r.stderr, /dcp governance was removed/);
+  }
+  assert.doesNotMatch(run(work, "help").stdout, /dcp governance/);
 });
 
 test("a secret key replaces a hard link instead of writing through it, and gets mode 0600", () => {
@@ -120,7 +116,7 @@ test("the CLI runs its own tools, not a tools/ directory planted in the working 
   assert.equal(fs.existsSync(marker), false);
 });
 
-test("audit gaps never counts Gap #11 (HSM) as closed, whatever files exist", () => {
+test("audit gaps never counts Gap #4 (governance advisories) or #11 (HSM) as closed, whatever files exist", () => {
   const { work } = sandbox();
   // Every file `audit gaps` looks for, the removed hsm-provider.ts included, each with every marker.
   const markers = "pq_only HsmCryptoProvider executeGovernanceCeremony autoApplyAdvisoriesToPolicy Key Rotation Ceremony Normative Specification";
@@ -139,8 +135,9 @@ test("audit gaps never counts Gap #11 (HSM) as closed, whatever files exist", ()
   const r = run(work, "audit", "gaps");
   assert.equal(r.status, 1, r.stdout + r.stderr);
   assert.match(r.stdout, /❌ Gap #11: Secure Memory \/ HSM Provider\n\s+Open: no HSM backend in this repository\n/);
-  assert.equal(r.stdout.match(/✅ Gap #/g).length, 12);
-  assert.doesNotMatch(r.stdout, /ALL 13 GAPS|HsmCryptoProvider/);
+  assert.match(r.stdout, /❌ Gap # 4: Algorithm Deprecation Protocol\n\s+Open: no reviewed design for governance-signed advisories yet\n/);
+  assert.equal(r.stdout.match(/✅ Gap #/g).length, 11);
+  assert.doesNotMatch(r.stdout, /ALL 13 GAPS|HsmCryptoProvider|Governance ceremony|Advisory auto-response/);
 });
 
 test("the working directory or another directory is not a file to write", () => {

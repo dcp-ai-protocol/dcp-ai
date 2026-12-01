@@ -34,7 +34,7 @@ node server/index.js
 | 方法 | 路径 | 说明 |
 |--------|------|-------------|
 | GET | `/` , `/health` | 健康检查：`{ ok, service, supported_versions, registered_agents, registered_keys }` |
-| GET | `/.well-known/dcp-capabilities.json` | 协议能力发现（算法、功能、线上格式）。这是服务器声明的内容，并非经过检查的保证：它列出了 `application/cbor`，但请求体只按 JSON 读取；由于没有 HSM，`hsm_provider` 为 `false`；DCP-05 至 DCP-09 的功能为 `false`，`demo_endpoints` 描述下文的演示端点 |
+| GET | `/.well-known/dcp-capabilities.json` | 协议能力发现（算法、功能、线上格式）。这是服务器声明的内容，并非经过检查的保证：它列出了 `application/cbor`，但请求体只按 JSON 读取；由于没有 HSM，`hsm_provider` 为 `false`；在由治理方签名的通告有经过评审的设计之前，`governance_keys` 和 `advisory_auto_response` 为 `false`；DCP-05 至 DCP-09 的功能为 `false`，`demo_endpoints` 描述下文的演示端点 |
 | POST | `/verify` | 按 `VERIFIER_POLICY` 验证已签名的 bundle（自动识别 V1 或 V2）。V1 bundle 没有后量子签名，因此只有在仅经典签名的 bundle 能通过的情况下才能通过（见 `ALLOW_V1_BUNDLES`） |
 | POST | `/v2/admit` | 依据运营方信任的委托人进行准入，配置后还会执行 strict-v1（`docs/ADMISSION.md`）。只读取请求体中的 `signed_bundle`。未配置时返回 501 |
 | POST | `/anchor` | 桩实现：返回 501（由各运营方实现） |

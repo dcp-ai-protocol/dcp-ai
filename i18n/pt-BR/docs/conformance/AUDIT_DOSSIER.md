@@ -221,6 +221,7 @@ Outras mudanças posteriores às versões de 28/10/2026:
 - **Nenhum provedor HSM.** O `HsmCryptoProvider` simulado foi removido do código TypeScript em 06/11/2026; nenhum SDK tem um provedor HSM, o servidor de referência anuncia `hsm_provider: false` e `dcp audit gaps` mantém a lacuna nº 11 aberta ([NIST_CONFORMITY.md](../../../../docs/NIST_CONFORMITY.md)).
 - **Recuperação de chaves.** As partes não são cifradas com o KEM híbrido.
 - **Servidor de referência.** Verifica a estrutura da assinatura de um aviso, não a assinatura ([server/README.md](../../../../server/README.md)).
+- **Nenhum aviso assinado pela governança.** Os módulos de avisos e de governança do TypeScript e os comandos `dcp governance` foram removidos em 01/12/2026, à espera de um design revisado; nenhum SDK verifica assinaturas de governança, o servidor de referência anuncia `governance_keys: false` e `advisory_auto_response: false`, e `dcp audit gaps` mantém a lacuna nº 4 aberta.
 - **WASM.** Não exporta verificação de cadeias de mandatos.
 - **Rust.** Falta-lhe a cifragem de sessão A2A AES-256-GCM e a sua janela de repetição ([RUST_RELEASE.md](../../../../docs/RUST_RELEASE.md)).
 - **Versões publicadas antes de 05/11/2026.** Não contêm as mudanças de [Artefatos](#artifacts).

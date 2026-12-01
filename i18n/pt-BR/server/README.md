@@ -32,7 +32,7 @@ Porta padrão: `3000`. Altere com `PORT=4000 node server/index.js`. Defina `OPER
 | Método | Caminho | Descrição |
 |--------|------|-------------|
 | GET | `/` , `/health` | Checagem de saúde: `{ ok, service, supported_versions, registered_agents, registered_keys }` |
-| GET | `/.well-known/dcp-capabilities.json` | Descoberta das capacidades do protocolo (algoritmos, funcionalidades, formatos de transmissão). É o que o servidor anuncia, não garantias checadas: lista `application/cbor`, mas os corpos só são lidos como JSON; `hsm_provider` é `false`, pois não há nenhum HSM; as funcionalidades do DCP-05 ao DCP-09 são `false`, e `demo_endpoints` descreve os endpoints demo abaixo |
+| GET | `/.well-known/dcp-capabilities.json` | Descoberta das capacidades do protocolo (algoritmos, funcionalidades, formatos de transmissão). É o que o servidor anuncia, não garantias checadas: lista `application/cbor`, mas os corpos só são lidos como JSON; `hsm_provider` é `false`, pois não há nenhum HSM; `governance_keys` e `advisory_auto_response` são `false` até que os avisos assinados pela governança tenham um design revisado; as funcionalidades do DCP-05 ao DCP-09 são `false`, e `demo_endpoints` descreve os endpoints demo abaixo |
 | POST | `/verify` | Verifica um bundle assinado (detecta V1 ou V2) contra `VERIFIER_POLICY`. Um bundle V1 não tem assinatura pós-quântica, então só passa onde um bundle somente clássico passaria (veja `ALLOW_V1_BUNDLES`) |
 | POST | `/v2/admit` | Admissão em relação aos principais confiáveis do operador, e strict-v1 quando configurado (`docs/ADMISSION.md`). Do corpo, só lê `signed_bundle`. 501 quando não está configurada |
 | POST | `/anchor` | Esboço: retorna 501 (cada operador implementa) |

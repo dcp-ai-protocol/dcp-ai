@@ -55,7 +55,10 @@ See [DCP-AI v2.0](../../DCP-AI-v2.0.md) Section 11.1.
 
 ### Governance Key Ceremonies
 
-M-of-N multi-party governance operations for signing algorithm advisories and protocol decisions.
+M-of-N multi-party governance operations for signing algorithm advisories and protocol decisions. The reference
+implementation has none: since 01/12/2026 the TypeScript modules and the `dcp governance` commands are removed until
+governance-signed advisories have a reviewed design, and the reference server advertises `governance_keys: false`
+(Gap #4 of the [AUDIT report](../../AUDIT-v2.0-FINAL.md)).
 
 See [DCP-AI v2.0](../../DCP-AI-v2.0.md) Section 13.1 and the [AUDIT report](../../AUDIT-v2.0-FINAL.md) "Governance Key Ceremony".
 

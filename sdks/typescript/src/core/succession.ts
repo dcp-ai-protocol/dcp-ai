@@ -2,8 +2,7 @@
  * DCP-06 v2.0 Digital Succession.
  *
  * Implements digital testaments, succession ceremonies, and memory transfer
- * manifests. Builds on DCP-05 lifecycle states and reuses M-of-N ceremony
- * patterns from governance.ts.
+ * manifests. Builds on DCP-05 lifecycle states and M-of-N ceremony patterns.
  */
 
 import { createHash } from 'crypto';

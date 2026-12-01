@@ -68,7 +68,7 @@ See [spec/core/](spec/core/) for the core specification.
 
 - **Crypto Profile** — algorithm selection, hybrid post-quantum signatures, crypto-agility, verifier policy ([spec/profiles/crypto/](spec/profiles/crypto/))
 - **Agent-to-Agent (A2A) Profile** — discovery, handshake, session management, transport bindings ([spec/profiles/a2a/](spec/profiles/a2a/))
-- **Governance Profile** — risk tiers, jurisdiction attestation, revocation, key recovery, governance ceremonies ([spec/profiles/governance/](spec/profiles/governance/))
+- **Governance Profile** — risk tiers, jurisdiction attestation, revocation, key recovery, governance ceremonies (specified, without a reference implementation) ([spec/profiles/governance/](spec/profiles/governance/))
 
 ### Services
 
