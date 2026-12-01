@@ -11,7 +11,7 @@ hide:
 
 # DCP-AI — Digital Citizenship Protocol para agentes de IA
 
-> Traducción informativa de [la versión en inglés](../../../scripts/docs-index.md), actualizada el 24/11/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
+> Traducción informativa de [la versión en inglés](../../../scripts/docs-index.md), actualizada el 30/11/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
 
 > Una capa portátil de rendición de cuentas para agentes de IA en redes abiertas.
 
@@ -34,7 +34,7 @@ Identidad verificable criptográficamente, intención legible por máquinas, tra
 === "Node.js"
 
     ```bash
-    npm install @dcp-ai/sdk@^2.4.0 @dcp-ai/cli
+    npm install @dcp-ai/sdk@^2.5.0 @dcp-ai/cli
     ```
 
 === "Python"
@@ -46,13 +46,13 @@ Identidad verificable criptográficamente, intención legible por máquinas, tra
 === "Go"
 
     ```bash
-    go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.14.0
+    go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.15.0
     ```
 
 === "Rust"
 
     ```bash
-    cargo add dcp-ai@2.14.0
+    cargo add dcp-ai@2.15.0
     ```
 
 === "WebAssembly"

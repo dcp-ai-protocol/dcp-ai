@@ -32,7 +32,7 @@ Digital Citizenship Protocol（DCP-AI）の公式 TypeScript SDK です。ポス
 
 ワイヤーフォーマット、署名、プロファイル、`dcp-jcs-v1`、実験的なオプトイン `dcp-jcs-v2` API は変わりません。
 
-**`@dcp-ai/sdk` 2.5.0。** 以下のインストールコマンドはこのバージョンを指定しています。レジストリでの提供状況は[公開済みバージョン](../../../../docs/README.md#published-versions)を参照してください。2.4.0 との違い：
+**`@dcp-ai/sdk` 2.5.0。** 30/11/2026 に npm で公開されました。2.4.0 との違い：
 
 - **追加（オプトイン）：`mpa-v1` のプロファイルによる複数当事者の認可。** `evaluateMultiPartyAuthorization`、`createMultiPartyPolicyStore`、`createMultiPartyRequest`、`createPartyAuthorization`、`buildMultiPartyAuthorization`、`checkMultiPartyAuthorizationStructure`。デフォルトの処理からは呼び出されません（[複数当事者による認可](#multi-party-authorization-the-mpa-v1-profile)を参照）。それより前のバージョンがエクスポートするのはレコードの型だけです。
 - **修正：`canonicalizeV2` は配列の穴を `null` として書きます。** 2.4.0 以前は、穴（`[1, , 3]`、`new Array(3)`、`delete` で取り除いた要素）についてカンマの間に何も書かず、その出力は JSON ではありませんでした（`[,]` は `[]` になりました）。JSON から読んだ値については検証の結果は変わりません。以前のバージョンが穴のある値に対して計算したハッシュは、メモリ上のその値とはもう一致しません。その値の JSON とは一度も一致していませんでした。

@@ -32,7 +32,7 @@ No cambian el formato de transmisión, las firmas, los perfiles, `dcp-jcs-v1` ni
 
 No cambian el formato de transmisión, las firmas, los perfiles, `dcp-jcs-v1` ni las API experimentales de activación explícita `dcp-jcs-v2`.
 
-**`@dcp-ai/sdk` 2.5.0.** Los comandos de instalación siguientes indican esta versión; para su disponibilidad en el registro, véase [Versiones publicadas](../../../../docs/README.md#published-versions). Frente a 2.4.0:
+**`@dcp-ai/sdk` 2.5.0.** Publicada en npm el 30/11/2026. Frente a 2.4.0:
 
 - **Añadido (activación explícita): autorización multiparte bajo el perfil `mpa-v1`.** `evaluateMultiPartyAuthorization`, `createMultiPartyPolicyStore`, `createMultiPartyRequest`, `createPartyAuthorization`, `buildMultiPartyAuthorization` y `checkMultiPartyAuthorizationStructure`; ningún valor predeterminado las llama (véase [Autorización multiparte](#multi-party-authorization-the-mpa-v1-profile)). Las versiones anteriores solo exportan los tipos del registro.
 - **Corregido: `canonicalizeV2` escribe un hueco de un array como `null`.** En 2.4.0 y anteriores, con un hueco (`[1, , 3]`, `new Array(3)`, un elemento eliminado con `delete`) no escribía nada entre las comas, lo que no es JSON, y `[,]` como `[]`. Ningún resultado de verificación cambia para un valor leído de JSON. Un hash que una versión anterior calculó sobre un valor con un hueco ya no coincide con ese valor en memoria; nunca coincidió con su JSON.

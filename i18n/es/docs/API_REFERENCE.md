@@ -8,7 +8,7 @@
 
 Referencia del SDK de TypeScript `@dcp-ai/sdk` tal como está en `main` (versión del paquete 2.5.0, protocolo DCP v2.0).
 
-> **Versiones npm (09/11/2026).** Esta referencia de TypeScript se aplica a `@dcp-ai/sdk` 2.4.0 publicado, incluida la confianza en el principal, `strict-v1` y las API experimentales opt-in del candidato. Véanse los [paquetes npm publicados](../../../docs/NPM_RELEASES.md) y las [instrucciones de instalación](../../../sdks/typescript/README.md#installation). `dcp-jcs-v1` sigue siendo el predeterminado normativo.
+> **Versiones npm (30/11/2026).** Esta referencia de TypeScript se aplica a `@dcp-ai/sdk` 2.5.0 publicado, incluida la confianza en el principal, `strict-v1` y las API experimentales opt-in del candidato. Véanse los [paquetes npm publicados](../../../docs/NPM_RELEASES.md) y las [instrucciones de instalación](../../../sdks/typescript/README.md#installation). `dcp-jcs-v1` sigue siendo el predeterminado normativo.
 
 Los bloques de código de esta página son declaraciones o fragmentos, no programas completos: nombres como `registry`, `keys`,
 `payloadBytes` o `signedBundle` representan valores construidos como en el
@@ -894,7 +894,7 @@ Python: `admit_delegated_bundle_v2`, `admit_signed_bundle_v2_from_bytes`, `evalu
 
 ### Autorización multiparte: el perfil `mpa-v1`
 
-Definida en [`spec/profiles/multi-party`](../../../spec/profiles/multi-party/README.md). Opt-in; está en los SDK de `main` y en ninguna versión publicada.
+Definida en [`spec/profiles/multi-party`](../../../spec/profiles/multi-party/README.md). Opt-in; publicada en `@dcp-ai/sdk` 2.5.0, `dcp-ai` 2.12.0 (PyPI), Go v2.15.0 y Rust `dcp-ai` 2.15.0.
 
 | Función | Descripción |
 |----------|-------------|

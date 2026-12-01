@@ -46,7 +46,7 @@
 
 ## 公開パッケージとこのガイド
 
-TypeScript の例は公開済みの `@dcp-ai/sdk` 2.4.0、npm CLI は `@dcp-ai/cli` 2.2.0、Python は PyPI の `dcp-ai` 2.11.0 を使います。[npm](../../../docs/NPM_RELEASES.md)、[Python](../../../docs/PYTHON_RELEASE.md)、[SECURITY.md](../../../SECURITY.md#supported-versions) を参照してください。Go と Rust の公開は別です。ソース開発には次を使います。
+TypeScript の例は公開済みの `@dcp-ai/sdk` 2.5.0、npm CLI は `@dcp-ai/cli` 2.2.0、Python は PyPI の `dcp-ai` 2.12.0 を使います。[npm](../../../docs/NPM_RELEASES.md)、[Python](../../../docs/PYTHON_RELEASE.md)、[SECURITY.md](../../../SECURITY.md#supported-versions) を参照してください。Go と Rust の公開は別です。ソース開発には次を使います。
 
 ```bash
 git clone https://github.com/dcp-ai-protocol/dcp-ai.git
@@ -115,7 +115,7 @@ npx @dcp-ai/cli init   # or: node /path/to/dcp-ai/cli/bin/dcp-ai.js init
 
 ## 3. TypeScript SDK
 
-以下の TypeScript の例は npm SDK 2.4.0 または開発用チェックアウトで動作します（[公開パッケージとこのガイド](#published-packages-and-this-guide)を参照）。
+以下の TypeScript の例は npm SDK 2.5.0 または開発用チェックアウトで動作します（[公開パッケージとこのガイド](#published-packages-and-this-guide)を参照）。
 
 次のどちらかをインストールします。
 
@@ -125,10 +125,10 @@ npx @dcp-ai/cli init   # or: node /path/to/dcp-ai/cli/bin/dcp-ai.js init
   npm install /path/to/dcp-ai/sdks/typescript
   ```
 
-- または、これらの修正と機能を含む公開済み SDK 2.4.0：
+- または、これらの修正と機能を含む公開済み SDK 2.5.0：
 
   ```bash
-  npm install @dcp-ai/sdk@^2.4.0
+  npm install @dcp-ai/sdk@^2.5.0
   ```
 
 <a id="create-and-sign-a-bundle-v1--ed25519"></a>
@@ -298,10 +298,10 @@ console.log(result.verified, result.errors); // true []
   pip install -e /path/to/dcp-ai/sdks/python
   ```
 
-- または、ここで説明する修正と API を含む公開済みの 2.11.0：
+- または、ここで説明する修正と API を含む公開済みの 2.12.0：
 
   ```bash
-  pip install "dcp-ai>=2.11.0,<3"
+  pip install "dcp-ai>=2.12.0,<3"
   ```
 
 <a id="create-and-verify-a-bundle"></a>
@@ -466,7 +466,7 @@ const encrypted = encryptMessage(session, { action: 'transfer', amount: 100 });
 ### Go
 
 ```bash
-go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.14.0
+go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.15.0
 ```
 
 ```go
@@ -479,7 +479,7 @@ canonical, _ := dcp.Canonicalize(map[string]string{"b": "2", "a": "1"})
 ### Rust
 
 ```bash
-cargo add dcp-ai@2.14.0
+cargo add dcp-ai@2.15.0
 ```
 
 ML-DSA-65、ML-KEM-768、SLH-DSA-192f、Ed25519 のプロバイダーは `dcp_ai::providers::*` にあります。すべての API は [docs.rs の `dcp-ai` クレートのドキュメント](https://docs.rs/dcp-ai)を参照してください。

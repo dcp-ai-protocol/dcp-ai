@@ -4,7 +4,7 @@
 
 # 監査資料
 
-> [英語版](../../../../docs/conformance/AUDIT_DOSSIER.md)の参考訳です（30/11/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
+> [英語版](../../../../docs/conformance/AUDIT_DOSSIER.md)の参考訳です（01/12/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
 
 DCP-AI の独立したセキュリティレビューのための入口です。何をレビューするか、リポジトリの証拠をどう再現するか、その証拠が何を示し何を対象外とするかを示します。これは仕様でも認証でも監査報告書でもありません。リポジトリには独立した外部監査の報告書は含まれておらず、リポジトリ外で行われた作業を認証するものでもありません。
 
@@ -81,6 +81,24 @@ Go は `replace` なしのローカルファイルプロキシ、Rust は展開�
 - **リリース検証。** [RELEASE_VALIDATION.md](../../../../docs/conformance/RELEASE_VALIDATION.md) は、レジストリからのこのインストールを繰り返し、インストールされたパッケージに対して外部カタログを実行するツールについて説明し、10/11/2026 に実行したローカル macOS と GitHub Ubuntu 24.04 の完全なキャンペーンを記録しています。これはプロジェクト自身による確認であり、外部監査ではありません。
 - **MP-06 凍結時のパッケージングの項目。** これらのバージョンでは、WASM のバイナリはローカルのビルドパスを含まずにビルドされ、公開ゲートがパッケージされたファイルを検査します。`@dcp-ai/cli` は `LICENSE` を含み、Rust の `otlp` feature は `anyhow` 1.0.103 以上と `tokio` 1.53.3 以上を必要とします。デフォルトと `wasm` のビルドはどちらも選びません。`integrations/express` に追加した `LICENSE` はリポジトリ内にだけあり、公開済みの `@dcp-ai/express` 2.1.0 の tarball には今も含まれていません。
 - **対象外。** 上の MP-06 凍結と[既知の制限と除外](#known-limits-and-exclusions)の除外は引き続き有効です。ただし、ここでこれらのバージョンについて解決したパッケージングと依存関係の項目（WASM のビルドパス、CLI の `LICENSE`、OTLP の最小値）は除きます。上の MP-06 のスナップショットは記録されたとおりに保ちます。有限の検査は脆弱性がないことを示すものではありません。
+
+<a id="publication-of-30112026"></a>
+
+## 30/11/2026 の公開
+
+**ソース：** `main` の `c2cce54dda3688b64d5ea807839cf6b5acd4b1c2`（[PR #158](https://github.com/dcp-ai-protocol/dcp-ai/pull/158) と [PR #159](https://github.com/dcp-ai-protocol/dcp-ai/pull/159)）、ツリー `276f46ac685b39a04a42ae07a35c28413ce3f093`。候補をビルドしたエクスポートと同じツリーです。[そのコミットの CI](https://github.com/dcp-ai-protocol/dcp-ai/actions/runs/46507441391) は成功し、[PyPI](https://github.com/dcp-ai-protocol/dcp-ai/actions/runs/46511098037) と [crates.io](https://github.com/dcp-ai-protocol/dcp-ai/actions/runs/46511104746) のファイルを再ビルドして公開したリリースワークフローも成功しました。これらはプロジェクト自身の検査であり、外部監査ではありません。このコミットから npm の `@dcp-ai/sdk` 2.5.0、PyPI の `dcp-ai` 2.12.0、crates.io の Rust `dcp-ai` 2.15.0、Go モジュール v2.15.0 を公開しました。これらは [GHSA-678r-m295-m7r5](https://github.com/dcp-ai-protocol/dcp-ai/security/advisories/GHSA-678r-m295-m7r5) を修正します。内部検証を経たレジストリへの公開であり、外部監査や認証ではありません。`@dcp-ai/wasm` と `@dcp-ai/cli` は 2.2.0 のままです。
+
+| レジストリ | バージョン | 識別子 |
+|---|---|---|
+| npm `@dcp-ai/sdk` | 2.5.0 | `sha512-eqd4WyOeNZ51+O0d5I19y+G2M5omyzLZ/OSe4GgKRo2nrtCAUad+O5SOOIq+blYEAQim3/HfvOYTAg5xGgomsw==` |
+| PyPI `dcp-ai` | 2.12.0 | wheel `3a20034541d08cf5a8fc6971b49ec59c92c8ce40db96a6f737103b9c9ba47e2b`、sdist `57f07b501f8e177acf846c665ff8f82005d617d5fe7407a1973fed1824755eb9`（SHA-256） |
+| crates.io `dcp-ai` | 2.15.0 | `9523a6b88899f9dfd51e52171f437b822a0a2ae1dd4ff8af05d2524e5b5572d0`（チェックサム） |
+| Go モジュール `sdks/go/v2` | v2.15.0 | タグ `sdks/go/v2.15.0`、コミット `c2cce54dda3688b64d5ea807839cf6b5acd4b1c2`、`h1:YFiBPh95Tzf3J4rFSTA9ptr/h6Kq7Jdj+BGS5p8xn6k=` |
+
+- **テスト済みの成果物との同一性。** `@dcp-ai/sdk` 2.5.0、`@dcp-ai/google-a2a` 2.1.1、`@dcp-ai/create-langchain` と `@dcp-ai/create-openai` 2.0.2 の npm の tarball と PyPI の sdist は、公開前にテストしたファイルそのものです。wheel と crate はリリースワークフローが `main` から再ビルドしたもので、テスト済みの成果物と同じファイルを含みます。wheel が異なるのは `WHEEL` と `RECORD` だけで（hatchling 1.33.0。テストしたものは 1.32.4）、crate にはそのコミットを示す `.cargo_vcs_info.json` が加わります。プロキシが提供する Go モジュールは、テスト済みのモジュールと同じ 109 ファイル、同じ `h1` を持ち、異なるのは zip の圧縮だけです。
+- **公開前。** そのコミットのエクスポートからビルドした候補は、インストールした 6 つの利用側（TypeScript の ESM と CJS、wheel、sdist、ローカルプロキシ経由の Go、展開した crate からの Rust）で 8 つの外部カタログに合格し（48 セル、4,962 ケース）、TypeScript と Python で鍵のローテーションの共有ケース 23 件にも合格しました。インストールした `@dcp-ai/cli` 2.2.0 と SDK に依存する 4 つのアダプターは、候補の `@dcp-ai/sdk` 2.5.0 でそれぞれのスイートに合格しました。
+- **レジストリからのインストール。** 新しい利用側が、パス依存、`replace`、`[patch]`、オーバーライドなしで、PyPI の wheel と sdist、デフォルトと `otlp` の feature を有効にした crate、そしてチェックサムデータベースを有効にし Go 1.26.0 で `proxy.golang.org` から取得した Go モジュールを、名前とバージョンでインストールしました。[リリース検証](../../../../docs/conformance/RELEASE_VALIDATION.md)ツールはこの 5 つのレーンで 40 セル中 40 セル、4,135 ケースを失敗なしで実行しました（完全なキャンペーンではありません）。鍵のローテーションの共有ケース 23 件は Python と、Rust および Go のテストで合格しました。その後、リリース検証の完全なキャンペーンが 01/12/2026 に GitHub で、npm を含む 9 つのレーンすべてについて 6,142 ケースで合格しました（[これまでに実行したもの](../../../../docs/conformance/RELEASE_VALIDATION.md#what-has-been-run)）。
+- **対象外。** [既知の制限と除外](#known-limits-and-exclusions)の除外は引き続き有効です。この公開にはイメージは含まれません。リリース検証は `@dcp-ai/google-a2a` 2.1.1、`@dcp-ai/create-langchain` 2.0.2、`@dcp-ai/create-openai` 2.0.2 を対象とせず、その完全なキャンペーンは Linux x86_64 という 1 つの環境で実行されました。有限の検査は脆弱性がないことを示すものではありません。
 
 <a id="reproduce"></a>
 
@@ -159,12 +177,13 @@ node tools/difffuzz/run-mandates.mjs --iterations 120 --report /tmp/mandates.jso
 | 成果物 | バージョン | 含まれるもの |
 |---|---|---|
 | レビュー対象のソース | 基準時点の `main` | 以下のすべての修正 |
+| 公開（30/11/2026） | `@dcp-ai/sdk` 2.5.0、`dcp-ai` 2.12.0（PyPI）、Go v2.15.0、Rust `dcp-ai` 2.15.0 | 下のすべての SDK の変更に加え、鍵のローテーションの修正とオプトインの `mpa-v1` の複数当事者による認可（[30/11/2026 の公開](#publication-of-30112026)） |
 | 公開（09/11/2026） | `@dcp-ai/sdk` 2.4.0、`@dcp-ai/wasm` 2.2.0、`@dcp-ai/cli` 2.2.0、`dcp-ai` 2.11.0（PyPI）、Go v2.14.0、Rust `dcp-ai` 2.14.0 | 下のすべての SDK の変更に加え、P-ED-1 とオプトインの委任アドミッション API（[09/11/2026 の公開](#publication-of-09112026)） |
 | 公開（05/11/2026） | `@dcp-ai/sdk` 2.3.0、`@dcp-ai/wasm` 2.1.3、`dcp-ai` 2.10.2（PyPI）、Go v2.13.0、Rust `dcp-ai` 2.13.0 | 以下の SDK の変更すべて |
 | 30/10/2026 に準備（#114）、公開されずに置き換え | Go v2.12.0、Rust `dcp-ai` 2.12.0、`@dcp-ai/wasm` 2.1.2 | #106（WASM）、#107、#112。#103 と #116〜#119 は含みません |
 | 以前の公開（28/10/2026） | `@dcp-ai/sdk` 2.2.1、`@dcp-ai/wasm` 2.1.1、`@dcp-ai/cli` 2.1.1、`dcp-ai` 2.10.1（PyPI）、Go v2.11.1、Rust `dcp-ai` 2.11.1 | 26/10/2026 の検証器の修正と 28/10/2026 の二次 SHA3-256 の確認。以下の修正はどれも含みません |
 
-バージョン番号だけでは成果物を特定できません。`main` のマニフェストには、30/11/2026 に準備した未公開の番号（`@dcp-ai/sdk` 2.5.0、`dcp-ai` 2.12.0（PyPI）、Go v2.15.0、Rust `dcp-ai` 2.15.0、`@dcp-ai/google-a2a` 2.1.1、`@dcp-ai/create-langchain` と `@dcp-ai/create-openai` の 2.0.2）が記載されており、`@dcp-ai/wasm` と `@dcp-ai/cli` は公開済みの 2.2.0 のままです。30/10/2026 の候補は、より少ない変更に対して Go と Rust の 2.12.0 と `@dcp-ai/wasm` 2.1.2 を使っており、これらの番号は再利用されません。以下のレジストリの識別子か、ビルドしたもののハッシュを使ってください。05/11/2026 のバージョンについては、npm の tarball は公開前にテストしたファイルそのものです。PyPI のファイルと crate は `main` から再ビルドされ、テスト済みの成果物と同じファイルを含みます。例外は crate の `.cargo_vcs_info.json` で、`main` を示します。公開後の 05/11/2026 に公開レジストリを通常の TLS で改めて読み取りました。最新バージョンは上記のとおりで、識別子は以下のとおりです。
+バージョン番号だけでは成果物を特定できません。`main` のマニフェストには、30/11/2026 に公開した番号（`@dcp-ai/sdk` 2.5.0、`dcp-ai` 2.12.0（PyPI）、Go v2.15.0、Rust `dcp-ai` 2.15.0、`@dcp-ai/google-a2a` 2.1.1、`@dcp-ai/create-langchain` と `@dcp-ai/create-openai` の 2.0.2）が記載されており、`@dcp-ai/wasm` と `@dcp-ai/cli` は公開済みの 2.2.0 のままです。30/10/2026 の候補は、より少ない変更に対して Go と Rust の 2.12.0 と `@dcp-ai/wasm` 2.1.2 を使っており、これらの番号は再利用されません。以下のレジストリの識別子か、ビルドしたもののハッシュを使ってください。05/11/2026 のバージョンについては、npm の tarball は公開前にテストしたファイルそのものです。PyPI のファイルと crate は `main` から再ビルドされ、テスト済みの成果物と同じファイルを含みます。例外は crate の `.cargo_vcs_info.json` で、`main` を示します。公開後の 05/11/2026 に公開レジストリを通常の TLS で改めて読み取りました。最新バージョンは上記のとおりで、識別子は以下のとおりです。
 
 | レジストリ | バージョン | 識別子 |
 |---|---|---|

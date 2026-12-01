@@ -4,7 +4,7 @@
 
 > [英文版](../../../docs/PYTHON_RELEASE.md)的参考译文，更新于 30/11/2026。如有差异，以英文版为准。
 
-于 09/11/2026 核实：[`dcp-ai` 2.11.0](https://pypi.org/project/dcp-ai/2.11.0/) 已在 PyPI 上提供（[更新内容](#what-changed-in-2110)）。此 Python 包版本独立于 DCP 传输格式/规范版本。Python 包独立于 Go、Rust、npm 包和容器发布。之前的版本 [2.10.2](https://pypi.org/project/dcp-ai/2.10.2/)（05/11/2026 核实）、[2.10.1](https://pypi.org/project/dcp-ai/2.10.1/)（28/10/2026 核实）和 [2.10.0](https://pypi.org/project/dcp-ai/2.10.0/)（26/10/2026 核实）的说明保留在下方。
+于 30/11/2026 核实：[`dcp-ai` 2.12.0](https://pypi.org/project/dcp-ai/2.12.0/) 已在 PyPI 上提供（[更新内容](#what-changed-in-2120)）。此 Python 包版本独立于 DCP 传输格式/规范版本。Python 包独立于 Go、Rust、npm 包和容器发布。之前的版本 [2.11.0](https://pypi.org/project/dcp-ai/2.11.0/)（09/11/2026 核实）、[2.10.2](https://pypi.org/project/dcp-ai/2.10.2/)（05/11/2026 核实）、[2.10.1](https://pypi.org/project/dcp-ai/2.10.1/)（28/10/2026 核实）和 [2.10.0](https://pypi.org/project/dcp-ai/2.10.0/)（26/10/2026 核实）的说明保留在下方。
 
 <a id="install"></a>
 
@@ -13,12 +13,12 @@
 需要 Python 3.10 或更高版本。请更新环境或锁定文件。可选集成 extras 仍与协议核心分离：
 
 ```bash
-pip install --upgrade "dcp-ai>=2.11.0,<3"
-pip install "dcp-ai[fastapi]>=2.11.0,<3"
-pip install "dcp-ai[langchain]>=2.11.0,<3"
-pip install "dcp-ai[openai]>=2.11.0,<3"
-pip install "dcp-ai[crewai]>=2.11.0,<3"
-pip install "dcp-ai[otlp]>=2.11.0,<3"
+pip install --upgrade "dcp-ai>=2.12.0,<3"
+pip install "dcp-ai[fastapi]>=2.12.0,<3"
+pip install "dcp-ai[langchain]>=2.12.0,<3"
+pip install "dcp-ai[openai]>=2.12.0,<3"
+pip install "dcp-ai[crewai]>=2.12.0,<3"
+pip install "dcp-ai[otlp]>=2.12.0,<3"
 ```
 
 <a id="what-changed-in-2101"></a>
@@ -74,11 +74,11 @@ ML-DSA 依赖在有界签名尝试耗尽时可能抛出 `ValueError`。一个 CI
 - **接受范围变化。** V1 对象验证和默认的 V2 Ed25519 提供方中的 P-ED-1；官方 PyNaCl 构建此前已拒绝这些签名。
 - 传输格式、签名、配置文件和 `dcp-jcs-v1` 均不变。
 
-<a id="prepared-not-published-2120"></a>
+<a id="what-changed-in-2120"></a>
 
-## 已准备、未发布：2.12.0
+## 2.12.0 的更新内容
 
-于 30/11/2026 准备，未发布；在 2.12.0 发布并核对之前，上面的安装命令仍指向 2.11.0。
+2.12.0 于 30/11/2026 由发布工作流通过 Trusted Publishing 并附带证明（attestation），从 `main`（`c2cce54d`）发布到 PyPI。源码分发就是发布前测试过的文件；wheel 与测试过的 wheel 包含相同的文件，只有记录构建它的 hatchling 版本的 `WHEEL` 和 `RECORD` 不同。
 
 - **新增（显式启用）。** `mpa-v1` 配置文件下的多方授权：`evaluate_multi_party_authorization`、`create_multi_party_policy_store`、`create_multi_party_request`、`create_party_authorization`、`build_multi_party_authorization` 和 `check_multi_party_authorization_structure`（[变更日志](../../../CHANGELOG.md#unreleased)）。
 - **修复与接受范围变化：密钥轮换记录。** 只有当某个密钥是规范 base64、且已签名的 kid 由它派生而来时，`verify_key_rotation` 才接受该密钥；只有当记录中的 `new_key` 就是被验证的那个密钥时，才接受该 `new_key`。在 2.11.0 及更早版本中，`new_key` 被换成另一个密钥、并附上由该密钥签名的持有证明的记录也能通过验证。kid 不是由其密钥派生的记录，以及 `new_key` 缺失或不是被验证的那个密钥的记录，不再有效；用 `create_key_rotation`、以密钥派生的 kid 创建的记录不受影响。
@@ -89,4 +89,4 @@ ML-DSA 依赖在有界签名尝试耗尽时可能抛出 `ValueError`。一个 CI
 
 ## 相关发布
 
-各注册表中的当前版本见[已发布版本](../../../docs/README.md#published-versions)。其他发布说明：[npm 软件包](../../../docs/NPM_RELEASES.md)、[Go v2.14.0](../../../docs/GO_RELEASE.md)、[Rust 2.14.0](../../../docs/RUST_RELEASE.md)。
+各注册表中的当前版本见[已发布版本](../../../docs/README.md#published-versions)。其他发布说明：[npm 软件包](../../../docs/NPM_RELEASES.md)、[Go v2.15.0](../../../docs/GO_RELEASE.md)、[Rust 2.15.0](../../../docs/RUST_RELEASE.md)。

@@ -4,22 +4,22 @@
 
 > [英語原文](../../../docs/RUST_RELEASE.md)の参考訳。30/11/2026 更新。識別子とコード例は原文のままです。
 
-09/11/2026 に確認：[`dcp-ai` 2.14.0](https://crates.io/crates/dcp-ai/2.14.0) が crates.io で利用できます（[変更点](#what-changed-in-2140)）。以前のリリースである [2.13.0](https://crates.io/crates/dcp-ai/2.13.0)（05/11/2026 に確認）、[2.11.1](https://crates.io/crates/dcp-ai/2.11.1)（28/10/2026 に確認）、[2.11.0](https://crates.io/crates/dcp-ai/2.11.0)（26/10/2026 に確認）の注記は下に残しています。crate のバージョンは DCP のワイヤー／仕様のバージョンとは独立しています。Rust crate は npm、Python、Go、コンテナとは別に公開されます。
+30/11/2026 に確認：[`dcp-ai` 2.15.0](https://crates.io/crates/dcp-ai/2.15.0) が crates.io で利用できます（[変更点](#what-changed-in-2150)）。以前のリリースである [2.14.0](https://crates.io/crates/dcp-ai/2.14.0)（09/11/2026 に確認）、[2.13.0](https://crates.io/crates/dcp-ai/2.13.0)（05/11/2026 に確認）、[2.11.1](https://crates.io/crates/dcp-ai/2.11.1)（28/10/2026 に確認）、[2.11.0](https://crates.io/crates/dcp-ai/2.11.0)（26/10/2026 に確認）の注記は下に残しています。crate のバージョンは DCP のワイヤー／仕様のバージョンとは独立しています。Rust crate は npm、Python、Go、コンテナとは別に公開されます。
 
 <a id="install"></a>
 
 ## インストール
 
-現在の安定版 Rust ツールチェーンを使い、アプリケーションの crate から実行します。変更後の `Cargo.toml` と `Cargo.lock` をコミットしてください。この例は互換性のある 2.x 更新を許可します。完全固定が必要なら manifest で `=2.14.0` を指定します。
+現在の安定版 Rust ツールチェーンを使い、アプリケーションの crate から実行します。変更後の `Cargo.toml` と `Cargo.lock` をコミットしてください。この例は互換性のある 2.x 更新を許可します。完全固定が必要なら manifest で `=2.15.0` を指定します。
 
 ```bash
-cargo add dcp-ai@2.14.0
+cargo add dcp-ai@2.15.0
 cargo check --locked
 ```
 
 ```toml
 [dependencies]
-dcp-ai = "2.14.0"
+dcp-ai = "2.15.0"
 ```
 
 任意の OTLP エクスポートと WebAssembly バインディングは `otlp` と `wasm` で選択します。対象に必要な機能だけを有効にしてください。この Rust リリースで別の npm WASM パッケージは再公開しません。
@@ -84,11 +84,11 @@ dcp-ai = "2.14.0"
 - **受理の変更。** V1 オブジェクトの検証とデフォルトの V2 Ed25519 プロバイダーにおける P-ED-1。`wasm` フィーチャーでは、生のエクスポート `wasm_canonicalize_v2_result`。
 - **`otlp` フィーチャー。** エクスポーターがグラフに持ち込む `anyhow` 1.0.103 以降と `tokio` 1.53.3 以降を必要とします（RUSTSEC-2026-0190、RUSTSEC-2026-0386）。デフォルトと `wasm` のビルドはどちらも選択しません。crate 自身の `Cargo.lock` は利用者を拘束しません。`otlp` を有効にするロックを持つプロジェクトは `cargo update -p anyhow -p tokio` を実行します。`otlp` を有効にすると、この最小バージョンは修正済みの tokio 1.51.x 系（1.51.6 以降）も除外します。これは 1.51.6 が脆弱であることを意味しません。Cargo では両方の系列を許可できないだけです。
 
-<a id="prepared-not-published-2150"></a>
+<a id="what-changed-in-2150"></a>
 
-## 準備済み・未公開：2.15.0
+## 2.15.0 の変更点
 
-30/11/2026 に準備し、公開していません。上記のインストールコマンドは、2.15.0 が公開されて確認されるまで 2.14.0 のままです。
+2.15.0 は 30/11/2026 に、リリースワークフローにより `main`（`c2cce54d`）から crates.io に公開されました。公開前にテストした候補の 94 ファイルはレジストリの crate でも同一で、crate はその commit を示す `.cargo_vcs_info.json` を追加するだけです。
 
 - **追加（オプトイン）。** `dcp_ai::v2::multi_party_auth` にある、`mpa-v1` のプロファイルによる複数当事者の認可：`evaluate_multi_party_authorization`、`MultiPartyPolicyStore::from_json`、`create_multi_party_request`、`create_party_authorization`、`build_multi_party_authorization`、`check_multi_party_authorization_structure`（[変更履歴](../../../CHANGELOG.md#unreleased)）。
 - **修正と受理の変更：鍵のローテーションのレコード。** `verify_key_rotation` は、鍵が正規の base64 で、署名された kid がその鍵から導出されている場合にだけそれぞれの鍵を有効とし、レコードの `new_key` は検証した鍵と一致する場合にだけ有効とします。渡すプロバイダーは、それぞれ対応する署名のアルゴリズムのものでなければなりません。`create_key_rotation` は、新しいプロバイダーのものではない新しい鍵のアルゴリズムを拒否します。2.14.0 以前では、`new_key` を別の鍵に差し替え、その鍵で署名した所持証明を付けたレコードが検証を通っていました。kid が鍵から導出されていないレコード、および `new_key` がない、または検証した鍵と一致しないレコードは、有効ではなくなりました。`create_key_rotation` で、鍵から導出した kid を使って作成したレコードには影響しません。
@@ -99,4 +99,4 @@ dcp-ai = "2.14.0"
 
 ## 関連するリリース
 
-各レジストリの現在のバージョンは[公開済みバージョン](../../../docs/README.md#published-versions)にあります。その他のリリースノート：[npm パッケージ](../../../docs/NPM_RELEASES.md)、[Python 2.11.0](../../../docs/PYTHON_RELEASE.md)、[Go v2.14.0](../../../docs/GO_RELEASE.md)。
+各レジストリの現在のバージョンは[公開済みバージョン](../../../docs/README.md#published-versions)にあります。その他のリリースノート：[npm パッケージ](../../../docs/NPM_RELEASES.md)、[Python 2.12.0](../../../docs/PYTHON_RELEASE.md)、[Go v2.15.0](../../../docs/GO_RELEASE.md)。

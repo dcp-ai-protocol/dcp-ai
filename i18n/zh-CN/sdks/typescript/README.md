@@ -32,7 +32,7 @@ Digital Citizenship Protocol（DCP-AI）的官方 TypeScript SDK。使用后量�
 
 传输格式、签名、配置文件、`dcp-jcs-v1` 和实验性显式启用的 `dcp-jcs-v2` API 均不变。
 
-**`@dcp-ai/sdk` 2.5.0。** 下面的安装命令指定的是此版本；它在注册表中的可用情况见[已发布版本](../../../../docs/README.md#published-versions)。与 2.4.0 相比：
+**`@dcp-ai/sdk` 2.5.0。** 已于 30/11/2026 在 npm 上发布。与 2.4.0 相比：
 
 - **新增（显式启用）：`mpa-v1` 配置文件下的多方授权。** `evaluateMultiPartyAuthorization`、`createMultiPartyPolicyStore`、`createMultiPartyRequest`、`createPartyAuthorization`、`buildMultiPartyAuthorization` 和 `checkMultiPartyAuthorizationStructure`；默认流程不会调用它们（参见[多方授权](#multi-party-authorization-the-mpa-v1-profile)）。更早的版本只导出记录的类型。
 - **修复：`canonicalizeV2` 将数组中的空位写为 `null`。** 在 2.4.0 及更早版本中，对空位（`[1, , 3]`、`new Array(3)`、用 `delete` 删除的元素）在逗号之间什么都不写，输出不是 JSON（`[,]` 写成 `[]`）。对于从 JSON 读取的值，任何验证结果都不变。更早版本对含空位的值计算出的哈希，不再与内存中的该值匹配；它从未与该值的 JSON 匹配过。

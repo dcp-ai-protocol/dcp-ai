@@ -25,7 +25,7 @@ Cryptographically verifiable identity, machine-readable intent, tamper-evident a
 === "Node.js"
 
     ```bash
-    npm install @dcp-ai/sdk@^2.4.0 @dcp-ai/cli
+    npm install @dcp-ai/sdk@^2.5.0 @dcp-ai/cli
     ```
 
 === "Python"
@@ -37,13 +37,13 @@ Cryptographically verifiable identity, machine-readable intent, tamper-evident a
 === "Go"
 
     ```bash
-    go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.14.0
+    go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.15.0
     ```
 
 === "Rust"
 
     ```bash
-    cargo add dcp-ai@2.14.0
+    cargo add dcp-ai@2.15.0
     ```
 
 === "WebAssembly"

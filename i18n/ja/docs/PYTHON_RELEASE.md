@@ -4,7 +4,7 @@
 
 > [英語版](../../../docs/PYTHON_RELEASE.md)の参考訳。30/11/2026 更新。相違がある場合は英語版が優先されます。
 
-09/11/2026 に確認：[`dcp-ai` 2.11.0](https://pypi.org/project/dcp-ai/2.11.0/) が PyPI で利用できます（[変更点](#what-changed-in-2110)）。この Python パッケージのバージョンは、DCP のワイヤー／仕様のバージョンとは独立しています。Python パッケージは Go、Rust、npm パッケージ、コンテナとは別に公開されます。以前のリリースである [2.10.2](https://pypi.org/project/dcp-ai/2.10.2/)（05/11/2026 に確認）、[2.10.1](https://pypi.org/project/dcp-ai/2.10.1/)（28/10/2026 に確認）、[2.10.0](https://pypi.org/project/dcp-ai/2.10.0/)（26/10/2026 に確認）の注記は下に残しています。
+30/11/2026 に確認：[`dcp-ai` 2.12.0](https://pypi.org/project/dcp-ai/2.12.0/) が PyPI で利用できます（[変更点](#what-changed-in-2120)）。この Python パッケージのバージョンは、DCP のワイヤー／仕様のバージョンとは独立しています。Python パッケージは Go、Rust、npm パッケージ、コンテナとは別に公開されます。以前のリリースである [2.11.0](https://pypi.org/project/dcp-ai/2.11.0/)（09/11/2026 に確認）、[2.10.2](https://pypi.org/project/dcp-ai/2.10.2/)（05/11/2026 に確認）、[2.10.1](https://pypi.org/project/dcp-ai/2.10.1/)（28/10/2026 に確認）、[2.10.0](https://pypi.org/project/dcp-ai/2.10.0/)（26/10/2026 に確認）の注記は下に残しています。
 
 <a id="install"></a>
 
@@ -13,12 +13,12 @@
 Python 3.10 以降が必要です。環境またはロックファイルを更新してください。任意の統合 extras はプロトコルのコアから分離されています。
 
 ```bash
-pip install --upgrade "dcp-ai>=2.11.0,<3"
-pip install "dcp-ai[fastapi]>=2.11.0,<3"
-pip install "dcp-ai[langchain]>=2.11.0,<3"
-pip install "dcp-ai[openai]>=2.11.0,<3"
-pip install "dcp-ai[crewai]>=2.11.0,<3"
-pip install "dcp-ai[otlp]>=2.11.0,<3"
+pip install --upgrade "dcp-ai>=2.12.0,<3"
+pip install "dcp-ai[fastapi]>=2.12.0,<3"
+pip install "dcp-ai[langchain]>=2.12.0,<3"
+pip install "dcp-ai[openai]>=2.12.0,<3"
+pip install "dcp-ai[crewai]>=2.12.0,<3"
+pip install "dcp-ai[otlp]>=2.12.0,<3"
 ```
 
 <a id="what-changed-in-2101"></a>
@@ -74,11 +74,11 @@ ML-DSA 依存関係は、回数制限のある署名試行を使い切ると `Va
 - **受理の変更。** V1 オブジェクトの検証とデフォルトの V2 Ed25519 プロバイダーにおける P-ED-1。公式の PyNaCl ビルドはすでにこれらの署名を拒否していました。
 - ワイヤーフォーマット、署名、プロファイル、`dcp-jcs-v1` は変わりません。
 
-<a id="prepared-not-published-2120"></a>
+<a id="what-changed-in-2120"></a>
 
-## 準備済み・未公開：2.12.0
+## 2.12.0 の変更点
 
-30/11/2026 に準備し、公開していません。上記のインストールコマンドは、2.12.0 が公開されて確認されるまで 2.11.0 のままです。
+2.12.0 は 30/11/2026 に、リリースワークフローにより Trusted Publishing と attestation 付きで `main`（`c2cce54d`）から PyPI に公開されました。ソース配布物は公開前にテストしたファイルそのものです。wheel はテストした wheel と同じファイルを含み、異なるのはそれを構築した hatchling のバージョンを示す `WHEEL` と `RECORD` だけです。
 
 - **追加（オプトイン）。** `mpa-v1` のプロファイルによる複数当事者の認可：`evaluate_multi_party_authorization`、`create_multi_party_policy_store`、`create_multi_party_request`、`create_party_authorization`、`build_multi_party_authorization`、`check_multi_party_authorization_structure`（[変更履歴](../../../CHANGELOG.md#unreleased)）。
 - **修正と受理の変更：鍵のローテーションのレコード。** `verify_key_rotation` は、鍵が正規の base64 で、署名された kid がその鍵から導出されている場合にだけそれぞれの鍵を有効とし、レコードの `new_key` は検証した鍵と一致する場合にだけ有効とします。2.11.0 以前では、`new_key` を別の鍵に差し替え、その鍵で署名した所持証明を付けたレコードが検証を通っていました。kid が鍵から導出されていないレコード、および `new_key` がない、または検証した鍵と一致しないレコードは、有効ではなくなりました。`create_key_rotation` で、鍵から導出した kid を使って作成したレコードには影響しません。
@@ -89,4 +89,4 @@ ML-DSA 依存関係は、回数制限のある署名試行を使い切ると `Va
 
 ## 関連するリリース
 
-各レジストリの現在のバージョンは[公開済みバージョン](../../../docs/README.md#published-versions)にあります。その他のリリースノート：[npm パッケージ](../../../docs/NPM_RELEASES.md)、[Go v2.14.0](../../../docs/GO_RELEASE.md)、[Rust 2.14.0](../../../docs/RUST_RELEASE.md)。
+各レジストリの現在のバージョンは[公開済みバージョン](../../../docs/README.md#published-versions)にあります。その他のリリースノート：[npm パッケージ](../../../docs/NPM_RELEASES.md)、[Go v2.15.0](../../../docs/GO_RELEASE.md)、[Rust 2.15.0](../../../docs/RUST_RELEASE.md)。

@@ -10,13 +10,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 > [README](README.md), the [documentation](docs/README.md), the [specifications](spec/README.md) and the
 > [API reference](docs/API_REFERENCE.md).
 
-**Published versions (26/10/2026).** npm (13 packages, including `@dcp-ai/sdk` 2.2.0), Python `dcp-ai` 2.10.0, Go `v2.11.0` and Rust `dcp-ai` 2.11.0 are published, including the verifier fixes, admission and the experimental opt-in APIs; `dcp-jcs-v1` remains the normative default. See [Published versions](docs/README.md#published-versions). Entries below retain their development history; `[Unreleased]` does not mean these features are unpublished. The six patch releases of 28/10/2026 are in [their own section](#2026-10-28-sha3-patch-releases), the five releases of 05/11/2026 in [theirs](#2026-11-05-auditable-releases), and the six releases of 09/11/2026 in [theirs](#2026-11-09-six-releases).
+**Published versions (26/10/2026).** npm (13 packages, including `@dcp-ai/sdk` 2.2.0), Python `dcp-ai` 2.10.0, Go `v2.11.0` and Rust `dcp-ai` 2.11.0 are published, including the verifier fixes, admission and the experimental opt-in APIs; `dcp-jcs-v1` remains the normative default. See [Published versions](docs/README.md#published-versions). Entries below retain their development history; `[Unreleased]` does not mean these features are unpublished. The six patch releases of 28/10/2026 are in [their own section](#2026-10-28-sha3-patch-releases), the five releases of 05/11/2026 in [theirs](#2026-11-05-auditable-releases), the six releases of 09/11/2026 in [theirs](#2026-11-09-six-releases), and the security releases of 30/11/2026 in [theirs](#2026-11-30-security-releases).
 
-## Prepared, not published: `@dcp-ai/sdk` 2.5.0, `dcp-ai` 2.12.0, Go v2.15.0 and Rust `dcp-ai` 2.15.0
+## [2026-11-30] Security releases
 
-Prepared in the repository on 30/11/2026 and **not published**. [Published versions](docs/README.md#published-versions) keeps naming the registry versions until each package is published and its registry checked.
+Published on 30/11/2026 from `main` (`c2cce54d`, #158 and #159). The npm tarballs are the files tested before publication. The PyPI sdist is the tested file, and the wheel, rebuilt by the release workflow, differs from the tested one only in `WHEEL` and `RECORD`; the crate, rebuilt by the release workflow, has the tested files and adds `.cargo_vcs_info.json`, which names that commit; the Go module is the tag `sdks/go/v2.15.0` on `main`, with the same `h1` as the tested module. The key rotation fix is [GHSA-678r-m295-m7r5](https://github.com/dcp-ai-protocol/dcp-ai/security/advisories/GHSA-678r-m295-m7r5). See [Published versions](docs/README.md#published-versions).
 
-| Package | Prepared | Published now |
+| Package | Published | Previous |
 |---|---|---|
 | `@dcp-ai/sdk` | 2.5.0 | 2.4.0 |
 | `dcp-ai` (PyPI) | 2.12.0 | 2.11.0 |
@@ -32,7 +32,7 @@ Prepared in the repository on 30/11/2026 and **not published**. [Published versi
 - **Go.** v2.15.0 requires Go 1.26 or later (v2.14.0 and earlier releases need Go 1.25) and OpenTelemetry Go v1.47.0 for `otel`, `otel/metric`, `otel/sdk`, `otel/sdk/metric` and `otel/trace` (the OTLP HTTP exporters stay at v1.46.0). v1.47.0 fixes [GHSA-q7gw-24fr-5p69](https://github.com/advisories/GHSA-q7gw-24fr-5p69) (CVE-2026-128085); the SDK compiles these modules only into the optional telemetry bridge (build tag `otlp`). `SDKVersion` is `2.15.0`.
 - **Not in these packages.** The changes made after the releases of 09/11/2026 outside the four SDKs, `@dcp-ai/google-a2a` and the two scaffold templates (among them the reference server and services, `lib/`, the CI and the specifications) are in the repository source, not in a registry package.
 - **Notice.** [DCP-04 §3](spec/DCP-04.md#3-handshake-protocol), the A2A handshake, is under revision: the A2A functions of the four SDKs are unchanged and do not authenticate the counterparty. See `[Unreleased]`.
-- **`@dcp-ai/google-a2a` 2.1.1.** Only its README and a comment in its source, which its type declarations carry, change: they no longer offer a DCP-04 A2A session as proof of possession (see the notice above). Its JavaScript does not change.
+- **`@dcp-ai/google-a2a` 2.1.1.** Its README and a comment in its source, which its type declarations carry, change: they no longer offer a DCP-04 A2A session as proof of possession (see the notice above). Its JavaScript does not change; the package no longer includes the four translated READMEs, which are in the repository under `i18n/`.
 - **`@dcp-ai/create-langchain` and `@dcp-ai/create-openai` 2.0.2.** The `canonicalize` of the projects they generate writes a hole or an `undefined` in an array as `null`, and leaves out an object member that is `undefined`, a function or a symbol, as `JSON.stringify` does; 2.0.1 wrote nothing between the commas, `[]` for `[,]`, and such a member as `"a":undefined`. See `[Unreleased]`.
 - **Unchanged.** The wire format, the signatures, the existing profiles, `dcp-jcs-v1` and the experimental opt-in `dcp-jcs-v2` APIs. `@dcp-ai/wasm` 2.2.0, `@dcp-ai/cli` 2.2.0 and the other npm adapters get no new version: a new installation of the CLI resolves `@dcp-ai/sdk` 2.5.0 through its `^2.4.0` range, and one of an adapter through its `^2.2.0` range.
 

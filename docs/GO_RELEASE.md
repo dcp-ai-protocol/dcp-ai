@@ -1,13 +1,13 @@
 # Published Go module
 
-Verified on 09/11/2026: Go SDK `v2.14.0` is published through the [`sdks/go/v2.14.0` tag](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.14.0/sdks/go), and the public module proxy and checksum database serve it ([what changed](#what-changed-in-v2140)). The previous releases, `v2.13.0` ([`sdks/go/v2.13.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.13.0/sdks/go)), verified on 05/11/2026, `v2.11.1` ([`sdks/go/v2.11.1`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.11.1/sdks/go)), verified on 28/10/2026, and `v2.11.0` ([`sdks/go/v2.11.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.11.0/sdks/go)), verified on 26/10/2026, keep their notes below. The module and its import paths retain `/v2`. The SDK version is independent of the DCP wire/specification version. Go requires no separate registry token: consumers resolve the repository tag through the Go module system.
+Verified on 30/11/2026: Go SDK `v2.15.0` is published through the [`sdks/go/v2.15.0` tag](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.15.0/sdks/go), and the public module proxy and checksum database serve it ([what changed](#what-changed-in-v2150)). The previous releases, `v2.14.0` ([`sdks/go/v2.14.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.14.0/sdks/go)), verified on 09/11/2026, `v2.13.0` ([`sdks/go/v2.13.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.13.0/sdks/go)), verified on 05/11/2026, `v2.11.1` ([`sdks/go/v2.11.1`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.11.1/sdks/go)), verified on 28/10/2026, and `v2.11.0` ([`sdks/go/v2.11.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.11.0/sdks/go)), verified on 26/10/2026, keep their notes below. The module and its import paths retain `/v2`. The SDK version is independent of the DCP wire/specification version. Go requires no separate registry token: consumers resolve the repository tag through the Go module system.
 
 ## Install
 
-Requires Go 1.25+. Run from your application module. Refresh and commit your application’s `go.mod` and `go.sum`:
+Requires Go 1.26+ (v2.14.0 and earlier releases: Go 1.25+). Run from your application module. Refresh and commit your application’s `go.mod` and `go.sum`:
 
 ```bash
-go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.14.0
+go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.15.0
 go mod verify
 ```
 
@@ -59,9 +59,9 @@ v2.14.0 was published on 09/11/2026 through the `sdks/go/v2.14.0` tag on `main` 
 - **Acceptance change.** P-ED-1 in V1 object verification and the default V2 Ed25519 provider.
 - **Fix.** The SLH-DSA-192f provider reads keys without a panic. `SDKVersion` is `2.14.0`.
 
-## Prepared, not published: v2.15.0
+## What changed in v2.15.0
 
-Prepared on 30/11/2026 and not published; there is no `sdks/go/v2.15.0` tag yet, and the installation commands above stay on v2.14.0 until the tag is published and the module proxy checked. The wire format, the signatures, the existing profiles, `dcp-jcs-v1` and the experimental opt-in `dcp-jcs-v2` APIs are unchanged.
+v2.15.0 was published on 30/11/2026 through the `sdks/go/v2.15.0` tag on `main` (`c2cce54d`). The module has the same 109 files and the same hash, `h1:YFiBPh95Tzf3J4rFSTA9ptr/h6Kq7Jdj+BGS5p8xn6k=`, as the module tested before publication. The wire format, the signatures, the existing profiles, `dcp-jcs-v1` and the experimental opt-in `dcp-jcs-v2` APIs are unchanged.
 
 - **Requires Go 1.26 or later.** `go.mod` declares `go 1.26.0` and OpenTelemetry Go v1.47.0 for `otel`, `otel/metric`, `otel/sdk`, `otel/sdk/metric` and `otel/trace` (the OTLP HTTP exporters stay at v1.46.0); v2.14.0 and earlier releases need Go 1.25 or later. v1.47.0 fixes [GHSA-q7gw-24fr-5p69](https://github.com/advisories/GHSA-q7gw-24fr-5p69) (CVE-2026-128085); the SDK compiles these modules only into the optional telemetry bridge (build tag `otlp`).
 - **Added (opt-in).** Multi-party authorization under the `mpa-v1` profile: `v2.EvaluateMultiPartyAuthorization`, `v2.NewMultiPartyPolicyStore`, `v2.NewMultiPartyRequest`, `v2.CreatePartyAuthorization`, `v2.BuildMultiPartyAuthorization` and `v2.CheckMultiPartyAuthorizationStructure` ([changelog](../CHANGELOG.md#unreleased)).
@@ -70,4 +70,4 @@ Prepared on 30/11/2026 and not published; there is no `sdks/go/v2.15.0` tag yet,
 
 ## Related releases
 
-The current versions in every registry are listed in [Published versions](README.md#published-versions). Other release notes: [npm packages](NPM_RELEASES.md), [Python 2.11.0](PYTHON_RELEASE.md) and [Rust 2.14.0](RUST_RELEASE.md).
+The current versions in every registry are listed in [Published versions](README.md#published-versions). Other release notes: [npm packages](NPM_RELEASES.md), [Python 2.12.0](PYTHON_RELEASE.md) and [Rust 2.15.0](RUST_RELEASE.md).

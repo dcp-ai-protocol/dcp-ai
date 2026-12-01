@@ -1,13 +1,13 @@
 {
   "schema": "dcp-ai-release-validation-manifest/1",
-  "source": "docs/conformance/AUDIT_DOSSIER.md, Publication of 09/11/2026",
+  "source": "docs/conformance/AUDIT_DOSSIER.md, Publications of 09/11/2026 and 30/11/2026",
   "packages": {
     "npm-sdk": {
       "ecosystem": "npm",
       "registry": "https://registry.npmjs.org/",
       "name": "@dcp-ai/sdk",
-      "version": "2.4.0",
-      "integrity": "sha512-4IsY/ctFqLf5vvOS6bWUdN63NCbMoi6N0qnAceYG8AINnqm7+cRyG5stO+P4ZM8ROM2uyhI09AlcQDhdJVhIeQ=="
+      "version": "2.5.0",
+      "integrity": "sha512-eqd4WyOeNZ51+O0d5I19y+G2M5omyzLZ/OSe4GgKRo2nrtCAUad+O5SOOIq+blYEAQim3/HfvOYTAg5xGgomsw=="
     },
     "npm-wasm": {
       "ecosystem": "npm",
@@ -33,33 +33,33 @@
       "ecosystem": "pypi",
       "registry": "https://pypi.org/simple/",
       "name": "dcp-ai",
-      "version": "2.11.0",
+      "version": "2.12.0",
       "files": "https://files.pythonhosted.org/",
-      "file": "dcp_ai-2.11.0-py3-none-any.whl",
-      "sha256": "2e7776e1c3675f9f4a3c088d6115b728d6e33c72c69a2e624b1771ab9fa45f53"
+      "file": "dcp_ai-2.12.0-py3-none-any.whl",
+      "sha256": "3a20034541d08cf5a8fc6971b49ec59c92c8ce40db96a6f737103b9c9ba47e2b"
     },
     "pypi-sdist": {
       "ecosystem": "pypi",
       "registry": "https://pypi.org/simple/",
       "name": "dcp-ai",
-      "version": "2.11.0",
+      "version": "2.12.0",
       "files": "https://files.pythonhosted.org/",
-      "file": "dcp_ai-2.11.0.tar.gz",
-      "sha256": "9d4a545376e2a9a0afa61b0845ef5bf992b9c92ac5390da95a35333327397da7"
+      "file": "dcp_ai-2.12.0.tar.gz",
+      "sha256": "57f07b501f8e177acf846c665ff8f82005d617d5fe7407a1973fed1824755eb9"
     },
     "crates": {
       "ecosystem": "crates.io",
       "registry": "https://crates.io/",
       "name": "dcp-ai",
-      "version": "2.14.0",
-      "sha256": "704028282d977973fc84e6fbaa495159e43ecec5951cf2f1b5ea9d3e70515424"
+      "version": "2.15.0",
+      "sha256": "9523a6b88899f9dfd51e52171f437b822a0a2ae1dd4ff8af05d2524e5b5572d0"
     },
     "go": {
       "ecosystem": "go",
       "registry": "https://proxy.golang.org/",
       "name": "github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2",
-      "version": "v2.14.0",
-      "h1": "h1:9O4n7vn3YqOhKlyUg/cm0OnouQi4QbU7mHbIh1BM5Z8="
+      "version": "v2.15.0",
+      "h1": "h1:YFiBPh95Tzf3J4rFSTA9ptr/h6Kq7Jdj+BGS5p8xn6k="
     }
   },
   "catalogs": {

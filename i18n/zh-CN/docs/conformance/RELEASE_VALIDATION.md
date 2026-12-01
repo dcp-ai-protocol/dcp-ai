@@ -4,7 +4,7 @@
 
 # 发布验证
 
-> 本文是[英文版](../../../../docs/conformance/RELEASE_VALIDATION.md)的参考译文，更新于 10/11/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
+> 本文是[英文版](../../../../docs/conformance/RELEASE_VALIDATION.md)的参考译文，更新于 01/12/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
 
 一次发布完成之后，[`tools/release-validation`](../../../../tools/release-validation/README.md) 会像一个新的消费者那样，从官方注册表安装已发布的包，并针对安装结果运行外部一致性目录。本页说明这能证明什么、到目前为止运行了什么，以及它不涵盖什么。如何运行该工具，请参阅它的 README。
 
@@ -12,16 +12,16 @@
 
 ## 涵盖范围
 
-09/11/2026 发布的六个版本（[审计档案](../../../../docs/conformance/AUDIT_DOSSIER.md#publication-of-09112026)），通过九条通道进行验证：
+六个版本，通过九条通道进行验证：30/11/2026 发布的四个 SDK 版本（[审计档案](../../../../docs/conformance/AUDIT_DOSSIER.md#publication-of-30112026)），以及自 09/11/2026 起未变的 WebAssembly 包和 CLI（[审计档案](../../../../docs/conformance/AUDIT_DOSSIER.md#publication-of-09112026)）：
 
 | 已发布的版本 | 通道 |
 |---|---|
-| npm `@dcp-ai/sdk` 2.4.0 | `npm-sdk` |
+| npm `@dcp-ai/sdk` 2.5.0 | `npm-sdk` |
 | npm `@dcp-ai/wasm` 2.2.0 | `npm-wasm-node`（Node）和 `npm-wasm-browser`（真实的 Chrome） |
 | npm `@dcp-ai/cli` 2.2.0 | `npm-cli` |
-| PyPI `dcp-ai` 2.11.0 | `pypi-wheel`（wheel）和 `pypi-sdist`（从源码构建的 sdist） |
-| Go 模块 `sdks/go/v2` v2.14.0 | `go` |
-| crates.io `dcp-ai` 2.14.0 | `crates-default` 和 `crates-otlp`（启用 `otlp` feature） |
+| PyPI `dcp-ai` 2.12.0 | `pypi-wheel`（wheel）和 `pypi-sdist`（从源码构建的 sdist） |
+| Go 模块 `sdks/go/v2` v2.15.0 | `go` |
+| crates.io `dcp-ai` 2.15.0 | `crates-default` 和 `crates-otlp`（启用 `otlp` feature） |
 
 每条通道都把它的包安装到一个临时目录中，并使用专门为它构建的环境；先检查下载的字节就是已发布的字节，以及安装或编译所用的正是这些字节，然后才运行以下证据：
 
@@ -49,7 +49,24 @@
 
 ## 已运行的内容
 
-10/11/2026，在一份只包含公开文件的仓库副本上运行了一次完整的验证：
+对于 30/11/2026 发布的四个 SDK 版本以及自 09/11/2026 起未变的两个版本，完整验证于 01/12/2026 在 GitHub 上通过：工作流在 GitHub 的 Ubuntu 24.04 x86_64 运行器上以 `locked` 模式运行了全部九条通道。
+
+| 项目 | 观测结果 |
+|---|---|
+| 结果 | PASS：60 个单元（6142 个用例全部通过）、103 个直接用例、218 个 CLI 测试、阴性对照、58 个对照 |
+| GitHub | [Release validation #46654084810](https://github.com/dcp-ai-protocol/dcp-ai/actions/runs/46654084810) |
+| Run | `4be39866-9eb2-4244-85e9-10acb6f23177` |
+| UTC | `2026-12-01T13:15:54.317Z` – `2026-12-01T13:21:32.852Z` |
+| Node / npm | 22.23.5 / 10.9.9 |
+| Python / pip | CPython 3.12.16 x86_64 / 25.0.1 |
+| Go | 1.26.10 linux/amd64 |
+| Rust | cargo / rustc 1.100.1, x86_64-unknown-linux-gnu |
+| Chrome | Google Chrome 158.0.8127.36 |
+| `report.json` SHA-256 | `44073487a1d0affa35b8d2e8a6206e61dfb37d2a4224ae63625d8100ca8cacce` |
+
+它的 Linux x86_64 Python 锁文件是在此之前不久，在同一类运行器上以 `fresh` 模式解析的（[wheel](https://github.com/dcp-ai-protocol/dcp-ai/actions/runs/46653295089)，[sdist](https://github.com/dcp-ai-protocol/dcp-ai/actions/runs/46653301103)）；这些运行各自只选择一条通道，结果为 PARTIAL。其他锁文件来自 30/11/2026 在 macOS arm64 上从注册表以 `fresh` 模式进行的运行，这些是选择性运行而不是完整验证：两条 Python 通道和两条 Rust 通道（`590bd5a5-01f4-4836-af65-96823114f906`，`report.json` 的 SHA-256 为 `e2fd7e5b4edf8c9f59737dd62fedf460f339b5d7fca762262950f1f6f59c7807`）以及 Go 通道（`7f0169c8-8050-426a-b2af-f34af8e15845`，`report.json` 的 SHA-256 为 `e17a3649ef5f312e4748f32a3f0404c029f74848b99e9b2b44d200f54b30edca`）得到 40/40 个单元、4135 个用例且无失败（PARTIAL）。npm 锁文件来自 npm 通道的另一次运行，只有其中 `@dcp-ai/sdk` 的条目发生了变化。
+
+对于 09/11/2026 发布的版本，10/11/2026 在一份只包含公开文件的仓库副本上运行了一次完整的验证：
 
 | 项目 | 观测结果 |
 |---|---|
@@ -64,9 +81,9 @@
 
 报告及其文件由维护者保存，不在仓库中。
 
-另外还运行过以下内容，但它不是一次完整的验证：在 Linux x86_64 容器（Ubuntu 24.04，CPython 3.12.3，在同一台主机上模拟运行）中，以 `fresh` 和 `locked` 两种模式对两条 Python 通道运行了第一个目录。Linux 的锁文件即来源于此。
+另外还运行过以下内容，但它不是一次完整的验证：在 Linux x86_64 容器（Ubuntu 24.04，CPython 3.12.3，在同一台主机上模拟运行）中，以 `fresh` 和 `locked` 两种模式对两条 Python 通道运行了第一个目录。最初的 Linux 锁文件即来源于此。
 
-**GitHub 上的完整验证已通过。** 10/11/2026（America/Santiago），工作流在 GitHub 的 Ubuntu 24.04 x86_64 运行器上以 `locked` 模式运行了全部九条通道。独立核对保存的证据后，确认全部 60 个单元（6142 个用例）、103 个浏览器直接用例、218 个 CLI 测试、要求恰好四个失败的阴性对照以及 58 个对照均通过；工具测试也全部通过，37/37，无跳过。
+**这些版本在 GitHub 上的完整验证已通过。** 10/11/2026（UTC 为 11/11/2026），工作流在 GitHub 的 Ubuntu 24.04 x86_64 运行器上以 `locked` 模式运行了全部九条通道。独立核对保存的证据后，确认全部 60 个单元（6142 个用例）、103 个浏览器直接用例、218 个 CLI 测试、要求恰好四个失败的阴性对照以及 58 个对照均通过；工具测试也全部通过，37/37，无跳过。
 
 | 项目 | 观测结果 |
 |---|---|

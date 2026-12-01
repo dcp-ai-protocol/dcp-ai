@@ -32,7 +32,7 @@ Não mudam o formato de transmissão, as assinaturas, os perfis, `dcp-jcs-v1` ne
 
 Não mudam o formato de transmissão, as assinaturas, os perfis, `dcp-jcs-v1` nem as APIs experimentais de adesão explícita `dcp-jcs-v2`.
 
-**`@dcp-ai/sdk` 2.5.0.** Os comandos de instalação abaixo indicam esta versão; para a disponibilidade dela no registro, veja [Versões publicadas](../../../../docs/README.md#published-versions). Em comparação com a 2.4.0:
+**`@dcp-ai/sdk` 2.5.0.** Publicada no npm em 30/11/2026. Em comparação com a 2.4.0:
 
 - **Adicionado (adesão explícita): autorização multipartes sob o perfil `mpa-v1`.** `evaluateMultiPartyAuthorization`, `createMultiPartyPolicyStore`, `createMultiPartyRequest`, `createPartyAuthorization`, `buildMultiPartyAuthorization` e `checkMultiPartyAuthorizationStructure`; nenhum padrão as chama (veja [Autorização multipartes](#multi-party-authorization-the-mpa-v1-profile)). As versões anteriores exportam apenas os tipos do registro.
 - **Corrigido: `canonicalizeV2` escreve um buraco de um array como `null`.** Em 2.4.0 e anteriores, com um buraco (`[1, , 3]`, `new Array(3)`, um elemento removido com `delete`) não escrevia nada entre as vírgulas, o que não é JSON, e `[,]` como `[]`. Nenhum resultado de verificação muda para um valor lido de JSON. Um hash que uma versão anterior calculou sobre um valor com um buraco não coincide mais com esse valor em memória; nunca coincidiu com o seu JSON.

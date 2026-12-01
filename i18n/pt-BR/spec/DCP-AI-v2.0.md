@@ -729,7 +729,7 @@ Os verificadores V2 devem (MUST) oferecer suporte à V1 indefinidamente. A migra
   bundle por meio do manifesto. O contexto `DCP-AI.v2.AuditEvent` é usado nos checkpoints PQ e na compactação da
   auditoria, que quem chama produz com funções auxiliares do SDK; nada os assina automaticamente. Os verificadores checam os checkpoints listados e a cadeia SHA-256; desde `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1, `dcp-ai` 2.10.1 (PyPI), Go v2.11.1 e Rust `dcp-ai` 2.11.1, também checam os campos secundários SHA3-256 presentes (errata do V2-11), o que as versões anteriores não fazem.
 - **§11.1, rotação de chaves.** As duas assinaturas de um registro de rotação cobrem `{old_kid, new_kid, timestamp}`:
-  os kids, não as chaves. Os verificadores dos SDKs na `main` só aceitam cada chave se o kid assinado for derivado
+  os kids, não as chaves. A partir de `@dcp-ai/sdk` 2.5.0, `dcp-ai` 2.12.0 (PyPI), Go v2.15.0 e Rust `dcp-ai` 2.15.0, os verificadores dos SDKs só aceitam cada chave se o kid assinado for derivado
   dela (§3.2), e o `new_key` do registro só se for a chave verificada: mesmo kid, mesmo algoritmo e mesmo
   `public_key_b64` (`tests/interop/v2/key_rotation_vectors.json`). `@dcp-ai/sdk` 2.4.0, `dcp-ai` 2.11.0 (PyPI), Go
   v2.14.0, Rust `dcp-ai` 2.14.0 e as versões anteriores só checam as duas assinaturas. `new_key.created_at`,

@@ -4,22 +4,22 @@
 
 > [英文原文](../../../docs/RUST_RELEASE.md)的参考译文。更新于 30/11/2026；标识符与代码示例保持原样。
 
-于 09/11/2026 核实：[`dcp-ai` 2.14.0](https://crates.io/crates/dcp-ai/2.14.0) 已在 crates.io 上提供（[更新内容](#what-changed-in-2140)）。之前的版本 [2.13.0](https://crates.io/crates/dcp-ai/2.13.0)（05/11/2026 核实）、[2.11.1](https://crates.io/crates/dcp-ai/2.11.1)（28/10/2026 核实）和 [2.11.0](https://crates.io/crates/dcp-ai/2.11.0)（26/10/2026 核实）的说明保留在下方。crate 版本独立于 DCP 传输格式/规范版本。Rust crate 独立于 npm、Python、Go 和容器发布。
+于 30/11/2026 核实：[`dcp-ai` 2.15.0](https://crates.io/crates/dcp-ai/2.15.0) 已在 crates.io 上提供（[更新内容](#what-changed-in-2150)）。之前的版本 [2.14.0](https://crates.io/crates/dcp-ai/2.14.0)（09/11/2026 核实）、[2.13.0](https://crates.io/crates/dcp-ai/2.13.0)（05/11/2026 核实）、[2.11.1](https://crates.io/crates/dcp-ai/2.11.1)（28/10/2026 核实）和 [2.11.0](https://crates.io/crates/dcp-ai/2.11.0)（26/10/2026 核实）的说明保留在下方。crate 版本独立于 DCP 传输格式/规范版本。Rust crate 独立于 npm、Python、Go 和容器发布。
 
 <a id="install"></a>
 
 ## 安装
 
-请使用当前稳定版 Rust 工具链，在应用 crate 中运行，并提交更新后的 `Cargo.toml` 和 `Cargo.lock`。这些示例允许兼容的 2.x 更新；如需精确固定版本，请在 manifest 中使用 `=2.14.0`。
+请使用当前稳定版 Rust 工具链，在应用 crate 中运行，并提交更新后的 `Cargo.toml` 和 `Cargo.lock`。这些示例允许兼容的 2.x 更新；如需精确固定版本，请在 manifest 中使用 `=2.15.0`。
 
 ```bash
-cargo add dcp-ai@2.14.0
+cargo add dcp-ai@2.15.0
 cargo check --locked
 ```
 
 ```toml
 [dependencies]
-dcp-ai = "2.14.0"
+dcp-ai = "2.15.0"
 ```
 
 可选 OTLP 导出和 WebAssembly 绑定分别通过 `otlp` 和 `wasm` 启用。仅启用目标所需的功能。本次 Rust 发布不会重新发布独立的 npm WASM 包。
@@ -84,11 +84,11 @@ dcp-ai = "2.14.0"
 - **接受范围变化。** V1 对象验证和默认的 V2 Ed25519 提供方中的 P-ED-1；启用 `wasm` 特性时，提供原始导出 `wasm_canonicalize_v2_result`。
 - **`otlp` 特性。** 它要求导出器带入依赖图的 `anyhow` 1.0.103 或更高版本以及 `tokio` 1.53.3 或更高版本（RUSTSEC-2026-0190、RUSTSEC-2026-0386）；默认构建和 `wasm` 构建都不会选择这两个 crate。crate 自身的 `Cargo.lock` 不约束其使用方：锁文件启用了 `otlp` 的项目需运行 `cargo update -p anyhow -p tokio`。启用 `otlp` 时，该最低版本也会排除已修复的 tokio 1.51.x 分支（1.51.6 或更高版本）；这并不意味着 1.51.6 存在漏洞，只是 Cargo 无法同时允许两个分支。
 
-<a id="prepared-not-published-2150"></a>
+<a id="what-changed-in-2150"></a>
 
-## 已准备、未发布：2.15.0
+## 2.15.0 的更新内容
 
-于 30/11/2026 准备，未发布；在 2.15.0 发布并核对之前，上面的安装命令仍指向 2.14.0。
+2.15.0 于 30/11/2026 由发布工作流从 `main`（`c2cce54d`）发布到 crates.io。发布前测试过的候选版本的 94 个文件在注册表 crate 中完全相同，crate 只增加了指向该 commit 的 `.cargo_vcs_info.json`。
 
 - **新增（显式启用）。** `mpa-v1` 配置文件下的多方授权，位于 `dcp_ai::v2::multi_party_auth`：`evaluate_multi_party_authorization`、`MultiPartyPolicyStore::from_json`、`create_multi_party_request`、`create_party_authorization`、`build_multi_party_authorization` 和 `check_multi_party_authorization_structure`（[变更日志](../../../CHANGELOG.md#unreleased)）。
 - **修复与接受范围变化：密钥轮换记录。** 只有当某个密钥是规范 base64、且已签名的 kid 由它派生而来时，`verify_key_rotation` 才接受该密钥；只有当记录中的 `new_key` 就是被验证的那个密钥时，才接受该 `new_key`。传入的每个提供方都必须是其签名所用算法的提供方；`create_key_rotation` 拒绝与新提供方不一致的新密钥算法。在 2.14.0 及更早版本中，`new_key` 被换成另一个密钥、并附上由该密钥签名的持有证明的记录也能通过验证。kid 不是由其密钥派生的记录，以及 `new_key` 缺失或不是被验证的那个密钥的记录，不再有效；用 `create_key_rotation`、以密钥派生的 kid 创建的记录不受影响。
@@ -99,4 +99,4 @@ dcp-ai = "2.14.0"
 
 ## 相关发布
 
-各注册表中的当前版本见[已发布版本](../../../docs/README.md#published-versions)。其他发布说明：[npm 软件包](../../../docs/NPM_RELEASES.md)、[Python 2.11.0](../../../docs/PYTHON_RELEASE.md)、[Go v2.14.0](../../../docs/GO_RELEASE.md)。
+各注册表中的当前版本见[已发布版本](../../../docs/README.md#published-versions)。其他发布说明：[npm 软件包](../../../docs/NPM_RELEASES.md)、[Python 2.12.0](../../../docs/PYTHON_RELEASE.md)、[Go v2.15.0](../../../docs/GO_RELEASE.md)。

@@ -48,7 +48,7 @@ Solo necesitas el lenguaje con el que vayas a trabajar. Todos los SDK implementa
 
 ## Paquetes publicados y esta guía
 
-Los ejemplos TypeScript usan `@dcp-ai/sdk` 2.4.0 publicado, el CLI npm es `@dcp-ai/cli` 2.2.0 y Python es `dcp-ai` 2.11.0 en PyPI. Véanse [npm](../../../docs/NPM_RELEASES.md), [Python](../../../docs/PYTHON_RELEASE.md) y [SECURITY.md](../../../SECURITY.md#supported-versions). Go y Rust se publican por separado. Para desarrollar desde el código fuente, utiliza:
+Los ejemplos TypeScript usan `@dcp-ai/sdk` 2.5.0 publicado, el CLI npm es `@dcp-ai/cli` 2.2.0 y Python es `dcp-ai` 2.12.0 en PyPI. Véanse [npm](../../../docs/NPM_RELEASES.md), [Python](../../../docs/PYTHON_RELEASE.md) y [SECURITY.md](../../../SECURITY.md#supported-versions). Go y Rust se publican por separado. Para desarrollar desde el código fuente, utiliza:
 
 ```bash
 git clone https://github.com/dcp-ai-protocol/dcp-ai.git
@@ -119,7 +119,7 @@ Los archivos de claves secretas se escriben con los permisos por defecto (`0644`
 
 ## 3. SDK de TypeScript
 
-Los ejemplos TypeScript siguientes funcionan con npm SDK 2.4.0 o con un checkout de desarrollo (véase [Paquetes publicados y esta guía](#published-packages-and-this-guide)).
+Los ejemplos TypeScript siguientes funcionan con npm SDK 2.5.0 o con un checkout de desarrollo (véase [Paquetes publicados y esta guía](#published-packages-and-this-guide)).
 
 Instala una de las dos:
 
@@ -129,10 +129,10 @@ Instala una de las dos:
   npm install /path/to/dcp-ai/sdks/typescript
   ```
 
-- o el SDK 2.4.0 publicado, que incluye estas correcciones y funciones:
+- o el SDK 2.5.0 publicado, que incluye estas correcciones y funciones:
 
   ```bash
-  npm install @dcp-ai/sdk@^2.4.0
+  npm install @dcp-ai/sdk@^2.5.0
   ```
 
 <a id="create-and-sign-a-bundle-v1--ed25519"></a>
@@ -304,10 +304,10 @@ Instala una de las dos:
   pip install -e /path/to/dcp-ai/sdks/python
   ```
 
-- o la versión publicada 2.11.0, incluidas las correcciones y API descritas aquí:
+- o la versión publicada 2.12.0, incluidas las correcciones y API descritas aquí:
 
   ```bash
-  pip install "dcp-ai>=2.11.0,<3"
+  pip install "dcp-ai>=2.12.0,<3"
   ```
 
 <a id="create-and-verify-a-bundle"></a>
@@ -472,7 +472,7 @@ const encrypted = encryptMessage(session, { action: 'transfer', amount: 100 });
 ### Go
 
 ```bash
-go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.14.0
+go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.15.0
 ```
 
 ```go
@@ -485,7 +485,7 @@ canonical, _ := dcp.Canonicalize(map[string]string{"b": "2", "a": "1"})
 ### Rust
 
 ```bash
-cargo add dcp-ai@2.14.0
+cargo add dcp-ai@2.15.0
 ```
 
 Los proveedores de ML-DSA-65, ML-KEM-768, SLH-DSA-192f y Ed25519 están en `dcp_ai::providers::*`. Consulta la [documentación del crate `dcp-ai` en docs.rs](https://docs.rs/dcp-ai) para ver toda la superficie.

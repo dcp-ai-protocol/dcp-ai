@@ -2,7 +2,7 @@
 
 Reference for the `@dcp-ai/sdk` TypeScript SDK as it is on `main` (package version 2.5.0, protocol DCP v2.0).
 
-> **npm versions (09/11/2026).** This TypeScript reference applies to published `@dcp-ai/sdk` 2.4.0, including principal trust, `strict-v1` and the experimental opt-in candidate APIs. See [published npm packages](NPM_RELEASES.md) and the SDK [installation instructions](../sdks/typescript/README.md#installation). `dcp-jcs-v1` remains the normative default.
+> **npm versions (30/11/2026).** This TypeScript reference applies to published `@dcp-ai/sdk` 2.5.0, including principal trust, `strict-v1` and the experimental opt-in candidate APIs. See [published npm packages](NPM_RELEASES.md) and the SDK [installation instructions](../sdks/typescript/README.md#installation). `dcp-jcs-v1` remains the normative default.
 
 Code blocks here are declarations or fragments, not complete programs: names such as `registry`, `keys`,
 `payloadBytes` or `signedBundle` stand for values built as in the TypeScript SDK's
@@ -868,7 +868,7 @@ Python: `admit_delegated_bundle_v2`, `admit_signed_bundle_v2_from_bytes`, `evalu
 
 ### Multi-party authorization: the `mpa-v1` profile
 
-Defined in [`spec/profiles/multi-party`](../spec/profiles/multi-party/README.md). Opt-in; in the SDKs on `main` and in no published version.
+Defined in [`spec/profiles/multi-party`](../spec/profiles/multi-party/README.md). Opt-in; published in `@dcp-ai/sdk` 2.5.0, `dcp-ai` 2.12.0 (PyPI), Go v2.15.0 and Rust `dcp-ai` 2.15.0.
 
 | Function | Description |
 |----------|-------------|

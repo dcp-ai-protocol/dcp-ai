@@ -6,7 +6,7 @@
 
 > 本文是[英文版](../../CHANGELOG.md)的参考译文，更新于 30/11/2026。每个条目（包括 `[Unreleased]` 下的条目）描述的是当时所作的变更，并不保证当前行为；已发布的各版本是**带日期的历史记录**。如有出入，以英文版为准。
 
-**已发布版本（2026 年 10 月 26 日）。** npm（13 个软件包，包括 `@dcp-ai/sdk` 2.2.0）、Python `dcp-ai` 2.10.0、Go `v2.11.0` 和 Rust `dcp-ai` 2.11.0 均已发布，包含验证器修复、准入功能和实验性的选择启用 API；`dcp-jcs-v1` 仍是规范性默认值。见[已发布版本](../../docs/README.md#published-versions)。以下条目保留开发历史；`[Unreleased]` 不表示这些功能尚未发布。2026 年 10 月 28 日的六个修复版本见[单独的章节](#2026-10-28-sha3-patch-releases)。05/11/2026 的五个版本见[其单独的章节](#2026-11-05-auditable-releases)。09/11/2026 的六个版本见[其单独的章节](#2026-11-09-six-releases)。
+**已发布版本（2026 年 10 月 26 日）。** npm（13 个软件包，包括 `@dcp-ai/sdk` 2.2.0）、Python `dcp-ai` 2.10.0、Go `v2.11.0` 和 Rust `dcp-ai` 2.11.0 均已发布，包含验证器修复、准入功能和实验性的选择启用 API；`dcp-jcs-v1` 仍是规范性默认值。见[已发布版本](../../docs/README.md#published-versions)。以下条目保留开发历史；`[Unreleased]` 不表示这些功能尚未发布。2026 年 10 月 28 日的六个修复版本见[单独的章节](#2026-10-28-sha3-patch-releases)。05/11/2026 的五个版本见[其单独的章节](#2026-11-05-auditable-releases)。09/11/2026 的六个版本见[其单独的章节](#2026-11-09-six-releases)。30/11/2026 的安全版本见[其单独的章节](#2026-11-30-security-releases)。
 
 本项目的所有重要变更都会记录在此文件中。
 
@@ -17,13 +17,13 @@
 > 当前行为，请参阅 [README](../../README.md)、[文档](../../docs/README.md)、[规范](../../spec/README.md)和
 > [API 参考](../../docs/API_REFERENCE.md)。
 
-<a id="prepared-not-published-dcp-aisdk-250-dcp-ai-2120-go-v2150-and-rust-dcp-ai-2150"></a>
+<a id="2026-11-30-security-releases"></a>
 
-## 已准备、未发布：`@dcp-ai/sdk` 2.5.0、`dcp-ai` 2.12.0、Go v2.15.0 和 Rust `dcp-ai` 2.15.0
+## [2026-11-30] 安全版本发布
 
-于 30/11/2026 在仓库中准备，**未发布**。在每个包发布并核对其注册表之前，[已发布版本](../../docs/README.md#published-versions)仍列出注册表中的版本。
+于 30/11/2026 从 `main`（`c2cce54d`，#158 和 #159）发布。npm tarball 就是发布前测试过的文件。PyPI 的 sdist 是测试过的文件，由发布工作流重新构建的 wheel 与测试过的版本只有 `WHEEL` 和 `RECORD` 不同；由发布工作流重新构建的 crate 包含测试过的文件，并增加指向该 commit 的 `.cargo_vcs_info.json`；Go 模块是 `main` 上的 `sdks/go/v2.15.0` 标签，与测试过的模块具有相同的 `h1`。密钥轮换的修复见 [GHSA-678r-m295-m7r5](https://github.com/dcp-ai-protocol/dcp-ai/security/advisories/GHSA-678r-m295-m7r5)。参见[已发布版本](../../docs/README.md#published-versions)。
 
-| 包 | 已准备 | 当前已发布 |
+| 包 | 已发布 | 之前 |
 |---|---|---|
 | `@dcp-ai/sdk` | 2.5.0 | 2.4.0 |
 | `dcp-ai` (PyPI) | 2.12.0 | 2.11.0 |
@@ -39,7 +39,7 @@
 - **Go。** v2.15.0 要求 Go 1.26 或更高版本（v2.14.0 及更早版本需要 Go 1.25）以及 v1.47.0 的 OpenTelemetry Go（`otel`、`otel/metric`、`otel/sdk`、`otel/sdk/metric` 和 `otel/trace`；OTLP HTTP 导出器仍为 v1.46.0）。v1.47.0 修复了 [GHSA-q7gw-24fr-5p69](https://github.com/advisories/GHSA-q7gw-24fr-5p69)（CVE-2026-128085）；SDK 只在可选的遥测桥接层（构建标签 `otlp`）中编译这些模块。`SDKVersion` 为 `2.15.0`。
 - **不在这些包中。** 09/11/2026 发布之后在四个 SDK、`@dcp-ai/google-a2a` 和两个脚手架模板之外所做的变更（包括参考服务器和服务、`lib/`、CI 和规范）位于仓库源代码中，不在任何注册表的包中。
 - **注意。** A2A 握手所依据的 [DCP-04 §3](../../spec/DCP-04.md#3-handshake-protocol) 正在修订：四个 SDK 的 A2A 函数没有变化，也不认证对方。参见 `[Unreleased]`。
-- **`@dcp-ai/google-a2a` 2.1.1。** 只有 README 和源代码中的一条注释（类型声明中也带有这条注释）有变化：它们不再把 DCP-04 A2A 会话列为持有证明的方式（见上面的注意事项）。JavaScript 不变。
+- **`@dcp-ai/google-a2a` 2.1.1。** README 和源代码中的一条注释（类型声明中也带有这条注释）有变化：它们不再把 DCP-04 A2A 会话列为持有证明的方式（见上面的注意事项）。JavaScript 不变；该包不再包含四个翻译版 README，它们位于仓库的 `i18n/` 下。
 - **`@dcp-ai/create-langchain` 和 `@dcp-ai/create-openai` 2.0.2。** 它们生成的项目中的 `canonicalize` 与 `JSON.stringify` 一样，将数组中的空位或 `undefined` 写为 `null`，并省略值为 `undefined`、函数或符号的对象成员；2.0.1 在逗号之间什么都不写，对 `[,]` 输出 `[]`，并将这样的成员写为 `"a":undefined`。参见 `[Unreleased]`。
 - **不变。** 传输格式、签名、现有的配置文件、`dcp-jcs-v1` 和实验性显式启用的 `dcp-jcs-v2` API。`@dcp-ai/wasm` 2.2.0、`@dcp-ai/cli` 2.2.0 和其他 npm 适配器没有新版本：CLI 的新安装会通过其 `^2.4.0` 范围解析到 `@dcp-ai/sdk` 2.5.0，适配器的新安装则通过其 `^2.2.0` 范围。
 

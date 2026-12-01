@@ -8,7 +8,7 @@
 
 本文是 `main` 上的 TypeScript SDK `@dcp-ai/sdk`（软件包版本 2.5.0，协议 DCP v2.0）的参考文档。
 
-> **npm 版本（2026 年 11 月 9 日）。** 本 TypeScript 参考文档适用于已发布的 `@dcp-ai/sdk` 2.4.0，包括委托人信任、`strict-v1` 和需显式启用的候选实验性 API。见[已发布的 npm 软件包](../../../docs/NPM_RELEASES.md)与 SDK [安装说明](../../../sdks/typescript/README.md#installation)。`dcp-jcs-v1` 仍是规范性默认配置。
+> **npm 版本（2026 年 11 月 30 日）。** 本 TypeScript 参考文档适用于已发布的 `@dcp-ai/sdk` 2.5.0，包括委托人信任、`strict-v1` 和需显式启用的候选实验性 API。见[已发布的 npm 软件包](../../../docs/NPM_RELEASES.md)与 SDK [安装说明](../../../sdks/typescript/README.md#installation)。`dcp-jcs-v1` 仍是规范性默认配置。
 
 本页的代码块是声明或片段，而不是完整的程序：`registry`、`keys`、
 `payloadBytes` 或 `signedBundle` 等名称代表按照 TypeScript SDK 的
@@ -890,7 +890,7 @@ Python：`admit_delegated_bundle_v2`, `admit_signed_bundle_v2_from_bytes`, `eval
 
 ### 多方授权：`mpa-v1` 配置文件
 
-定义见 [`spec/profiles/multi-party`](../../../spec/profiles/multi-party/README.md)。选择性启用；在 `main` 的 SDK 中，未包含在任何已发布版本中。
+定义见 [`spec/profiles/multi-party`](../../../spec/profiles/multi-party/README.md)。选择性启用；已在 `@dcp-ai/sdk` 2.5.0、`dcp-ai` 2.12.0（PyPI）、Go v2.15.0 和 Rust `dcp-ai` 2.15.0 中发布。
 
 | 函数 | 说明 |
 |----------|-------------|

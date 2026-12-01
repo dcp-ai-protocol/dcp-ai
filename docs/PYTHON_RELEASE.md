@@ -1,18 +1,18 @@
 # Published Python package
 
-Verified on 09/11/2026: [`dcp-ai` 2.11.0](https://pypi.org/project/dcp-ai/2.11.0/) is available on PyPI ([what changed](#what-changed-in-2110)). This Python package version is independent of the DCP wire/specification version. The Python package is published independently of Go, Rust, npm packages and containers. The previous releases, [2.10.2](https://pypi.org/project/dcp-ai/2.10.2/), verified on 05/11/2026, [2.10.1](https://pypi.org/project/dcp-ai/2.10.1/), verified on 28/10/2026, and [2.10.0](https://pypi.org/project/dcp-ai/2.10.0/), verified on 26/10/2026, keep their notes below.
+Verified on 30/11/2026: [`dcp-ai` 2.12.0](https://pypi.org/project/dcp-ai/2.12.0/) is available on PyPI ([what changed](#what-changed-in-2120)). This Python package version is independent of the DCP wire/specification version. The Python package is published independently of Go, Rust, npm packages and containers. The previous releases, [2.11.0](https://pypi.org/project/dcp-ai/2.11.0/), verified on 09/11/2026, [2.10.2](https://pypi.org/project/dcp-ai/2.10.2/), verified on 05/11/2026, [2.10.1](https://pypi.org/project/dcp-ai/2.10.1/), verified on 28/10/2026, and [2.10.0](https://pypi.org/project/dcp-ai/2.10.0/), verified on 26/10/2026, keep their notes below.
 
 ## Install
 
 Python 3.10 or later is required. Update your environment or lockfile. Optional integration extras remain separate from the protocol core:
 
 ```bash
-pip install --upgrade "dcp-ai>=2.11.0,<3"
-pip install "dcp-ai[fastapi]>=2.11.0,<3"
-pip install "dcp-ai[langchain]>=2.11.0,<3"
-pip install "dcp-ai[openai]>=2.11.0,<3"
-pip install "dcp-ai[crewai]>=2.11.0,<3"
-pip install "dcp-ai[otlp]>=2.11.0,<3"
+pip install --upgrade "dcp-ai>=2.12.0,<3"
+pip install "dcp-ai[fastapi]>=2.12.0,<3"
+pip install "dcp-ai[langchain]>=2.12.0,<3"
+pip install "dcp-ai[openai]>=2.12.0,<3"
+pip install "dcp-ai[crewai]>=2.12.0,<3"
+pip install "dcp-ai[otlp]>=2.12.0,<3"
 ```
 
 ## What changed in 2.10.1
@@ -58,9 +58,9 @@ The wire format, the signatures, the profiles, `dcp-jcs-v1` as the normative def
 - **Acceptance change.** P-ED-1 in V1 object verification and the default V2 Ed25519 provider; the official PyNaCl build already rejected these signatures.
 - The wire format, the signatures, the profiles and `dcp-jcs-v1` are unchanged.
 
-## Prepared, not published: 2.12.0
+## What changed in 2.12.0
 
-Prepared on 30/11/2026 and not published; the installation commands above stay on 2.11.0 until 2.12.0 is published and checked.
+2.12.0 was published on PyPI on 30/11/2026 by the release workflow, with Trusted Publishing and attestations, from `main` (`c2cce54d`). The source distribution is the file tested before publication; the wheel has the same files as the tested wheel and differs only in `WHEEL` and `RECORD`, which name the hatchling version that built it.
 
 - **Added (opt-in).** Multi-party authorization under the `mpa-v1` profile: `evaluate_multi_party_authorization`, `create_multi_party_policy_store`, `create_multi_party_request`, `create_party_authorization`, `build_multi_party_authorization` and `check_multi_party_authorization_structure` ([changelog](../CHANGELOG.md#unreleased)).
 - **Fix and acceptance change: key rotation records.** `verify_key_rotation` takes each key only when it is canonical base64 and its signed kid is derived from it, and the record's `new_key` only when it is the key verified. In 2.11.0 and earlier, a record whose `new_key` had been replaced by another key, with a proof of possession signed by that key, verified. A record whose kids are not derived from its keys, or whose `new_key` is missing or is not the key verified, is no longer valid; records built by `create_key_rotation` with the keys' derived kids are not affected.
@@ -69,4 +69,4 @@ Prepared on 30/11/2026 and not published; the installation commands above stay o
 
 ## Related releases
 
-The current versions in every registry are listed in [Published versions](README.md#published-versions). Other release notes: [npm packages](NPM_RELEASES.md), [Go v2.14.0](GO_RELEASE.md) and [Rust 2.14.0](RUST_RELEASE.md).
+The current versions in every registry are listed in [Published versions](README.md#published-versions). Other release notes: [npm packages](NPM_RELEASES.md), [Go v2.15.0](GO_RELEASE.md) and [Rust 2.15.0](RUST_RELEASE.md).

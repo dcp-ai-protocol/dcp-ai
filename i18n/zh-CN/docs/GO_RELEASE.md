@@ -4,16 +4,16 @@
 
 > [英文版](../../../docs/GO_RELEASE.md)的参考译文，更新于 30/11/2026。如有差异，以英文版为准。
 
-于 09/11/2026 核实：Go SDK `v2.14.0` 已通过 [`sdks/go/v2.14.0` 标签](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.14.0/sdks/go)发布，公共模块代理和校验和数据库提供该版本（[更新内容](#what-changed-in-v2140)）。之前的版本 `v2.13.0`（[`sdks/go/v2.13.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.13.0/sdks/go)，05/11/2026 核实）、`v2.11.1`（[`sdks/go/v2.11.1`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.11.1/sdks/go)，28/10/2026 核实）和 `v2.11.0`（[`sdks/go/v2.11.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.11.0/sdks/go)，26/10/2026 核实）的说明保留在下方。模块及其导入路径保留 `/v2`。SDK 版本独立于 DCP 传输格式/规范版本。Go 不需要单独的注册表令牌：使用方通过 Go 模块系统解析仓库标签。
+于 30/11/2026 核实：Go SDK `v2.15.0` 已通过 [`sdks/go/v2.15.0` 标签](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.15.0/sdks/go)发布，公共模块代理和校验和数据库提供该版本（[更新内容](#what-changed-in-v2150)）。之前的版本 `v2.14.0`（[`sdks/go/v2.14.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.14.0/sdks/go)，09/11/2026 核实）、`v2.13.0`（[`sdks/go/v2.13.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.13.0/sdks/go)，05/11/2026 核实）、`v2.11.1`（[`sdks/go/v2.11.1`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.11.1/sdks/go)，28/10/2026 核实）和 `v2.11.0`（[`sdks/go/v2.11.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.11.0/sdks/go)，26/10/2026 核实）的说明保留在下方。模块及其导入路径保留 `/v2`。SDK 版本独立于 DCP 传输格式/规范版本。Go 不需要单独的注册表令牌：使用方通过 Go 模块系统解析仓库标签。
 
 <a id="install"></a>
 
 ## 安装
 
-需要 Go 1.25 或更高版本。在应用模块中执行，并更新及提交应用的 `go.mod` 和 `go.sum`：
+需要 Go 1.26 或更高版本（v2.14.0 及更早版本：Go 1.25 或更高版本）。在应用模块中执行，并更新及提交应用的 `go.mod` 和 `go.sum`：
 
 ```bash
-go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.14.0
+go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.15.0
 go mod verify
 ```
 
@@ -77,11 +77,11 @@ v2.14.0 于 09/11/2026 通过 `main`（`cdb7099b`）上的 `sdks/go/v2.14.0` 标
 - **接受范围变化。** V1 对象验证和默认的 V2 Ed25519 提供方中的 P-ED-1。
 - **修复。** SLH-DSA-192f 提供方读取密钥时不再 panic。`SDKVersion` 为 `2.14.0`。
 
-<a id="prepared-not-published-v2150"></a>
+<a id="what-changed-in-v2150"></a>
 
-## 已准备、未发布：v2.15.0
+## v2.15.0 的更新内容
 
-于 30/11/2026 准备，未发布；`sdks/go/v2.15.0` 标签尚不存在，在标签发布并核对模块代理之前，上面的安装命令仍指向 v2.14.0。传输格式、签名、现有的配置文件、`dcp-jcs-v1` 和实验性显式启用的 `dcp-jcs-v2` API 均不变。
+v2.15.0 于 30/11/2026 通过 `main`（`c2cce54d`）上的 `sdks/go/v2.15.0` 标签发布。该模块与发布前测试过的模块具有相同的 109 个文件和相同的哈希 `h1:YFiBPh95Tzf3J4rFSTA9ptr/h6Kq7Jdj+BGS5p8xn6k=`。传输格式、签名、现有的配置文件、`dcp-jcs-v1` 和实验性显式启用的 `dcp-jcs-v2` API 均不变。
 
 - **要求 Go 1.26 或更高版本。** `go.mod` 声明 `go 1.26.0` 以及 v1.47.0 的 OpenTelemetry Go（`otel`、`otel/metric`、`otel/sdk`、`otel/sdk/metric` 和 `otel/trace`；OTLP HTTP 导出器仍为 v1.46.0）；v2.14.0 及更早版本需要 Go 1.25 或更高版本。v1.47.0 修复了 [GHSA-q7gw-24fr-5p69](https://github.com/advisories/GHSA-q7gw-24fr-5p69)（CVE-2026-128085）；SDK 只在可选的遥测桥接层（构建标签 `otlp`）中编译这些模块。
 - **新增（显式启用）。** `mpa-v1` 配置文件下的多方授权：`v2.EvaluateMultiPartyAuthorization`、`v2.NewMultiPartyPolicyStore`、`v2.NewMultiPartyRequest`、`v2.CreatePartyAuthorization`、`v2.BuildMultiPartyAuthorization` 和 `v2.CheckMultiPartyAuthorizationStructure`（[变更日志](../../../CHANGELOG.md#unreleased)）。
@@ -92,4 +92,4 @@ v2.14.0 于 09/11/2026 通过 `main`（`cdb7099b`）上的 `sdks/go/v2.14.0` 标
 
 ## 相关发布
 
-各注册表中的当前版本见[已发布版本](../../../docs/README.md#published-versions)。其他发布说明：[npm 软件包](../../../docs/NPM_RELEASES.md)、[Python 2.11.0](../../../docs/PYTHON_RELEASE.md)、[Rust 2.14.0](../../../docs/RUST_RELEASE.md)。
+各注册表中的当前版本见[已发布版本](../../../docs/README.md#published-versions)。其他发布说明：[npm 软件包](../../../docs/NPM_RELEASES.md)、[Python 2.12.0](../../../docs/PYTHON_RELEASE.md)、[Rust 2.15.0](../../../docs/RUST_RELEASE.md)。

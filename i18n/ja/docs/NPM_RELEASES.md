@@ -4,25 +4,25 @@
 
 > [英語版](../../../docs/NPM_RELEASES.md)の参考訳です（30/11/2026 更新）。内容が異なる場合は英語版が優先されます。
 
-09/11/2026 に確認：`@dcp-ai/sdk` 2.4.0、`@dcp-ai/wasm` 2.2.0、`@dcp-ai/cli` 2.2.0 が `latest` タグで公開されています。下のほかの 10 パッケージは変わりません（[変更点](#what-changed-on-09112026)）。05/11/2026 には `@dcp-ai/sdk` 2.3.0 と `@dcp-ai/wasm` 2.1.3 が `latest` タグで公開され（[変更点](#what-changed-on-05112026)）、28/10/2026 には `@dcp-ai/sdk` 2.2.1、`@dcp-ai/wasm` 2.1.1、`@dcp-ai/cli` 2.1.1 が公開されました。パッケージのバージョンは、DCP のワイヤー／仕様のバージョンやリポジトリのタグとは別のものです。
+30/11/2026 に確認：`@dcp-ai/sdk` 2.5.0、`@dcp-ai/google-a2a` 2.1.1、`@dcp-ai/create-langchain` 2.0.2、`@dcp-ai/create-openai` 2.0.2 が `latest` タグで公開されています。下のほかの 9 パッケージは変わりません（[変更点](#what-changed-on-30112026)）。09/11/2026 には `@dcp-ai/sdk` 2.4.0、`@dcp-ai/wasm` 2.2.0、`@dcp-ai/cli` 2.2.0 が `latest` タグで公開されました（[変更点](#what-changed-on-09112026)）。05/11/2026 には `@dcp-ai/sdk` 2.3.0 と `@dcp-ai/wasm` 2.1.3 が `latest` タグで公開され（[変更点](#what-changed-on-05112026)）、28/10/2026 には `@dcp-ai/sdk` 2.2.1、`@dcp-ai/wasm` 2.1.1、`@dcp-ai/cli` 2.1.1 が公開されました。パッケージのバージョンは、DCP のワイヤー／仕様のバージョンやリポジトリのタグとは別のものです。
 
-2026 年 10 月 26 日には、`@dcp-ai/sdk` 2.2.0、`@dcp-ai/wasm` 2.1.0、`@dcp-ai/cli` 2.1.0 と、表に残っている 10 パッケージの計 13 バージョンが `latest` タグで公開されました。レジストリの整合性値はテスト済み tarball と一致し、npm からの新規インストールで 383 項目の確認に合格しました。
+2026 年 10 月 26 日には、`@dcp-ai/sdk` 2.2.0、`@dcp-ai/wasm` 2.1.0、`@dcp-ai/cli` 2.1.0 と、表にあるほかの 10 パッケージ（うち 3 つは 30/11/2026 以降に新しいバージョンがあります）の計 13 バージョンが `latest` タグで公開されました。レジストリの整合性値はテスト済み tarball と一致し、npm からの新規インストールで 383 項目の確認に合格しました。
 
 | パッケージ | バージョン |
 |---|---|
-| [`@dcp-ai/sdk`](https://www.npmjs.com/package/@dcp-ai/sdk) | 2.4.0 |
+| [`@dcp-ai/sdk`](https://www.npmjs.com/package/@dcp-ai/sdk) | 2.5.0 |
 | [`@dcp-ai/wasm`](https://www.npmjs.com/package/@dcp-ai/wasm) | 2.2.0 |
 | [`@dcp-ai/cli`](https://www.npmjs.com/package/@dcp-ai/cli) | 2.2.0 |
 | [`@dcp-ai/anthropic-mcp`](https://www.npmjs.com/package/@dcp-ai/anthropic-mcp) | 2.1.0 |
 | [`@dcp-ai/autogen`](https://www.npmjs.com/package/@dcp-ai/autogen) | 2.0.1 |
 | [`@dcp-ai/express`](https://www.npmjs.com/package/@dcp-ai/express) | 2.1.0 |
-| [`@dcp-ai/google-a2a`](https://www.npmjs.com/package/@dcp-ai/google-a2a) | 2.1.0 |
+| [`@dcp-ai/google-a2a`](https://www.npmjs.com/package/@dcp-ai/google-a2a) | 2.1.1 |
 | [`@dcp-ai/openclaw`](https://www.npmjs.com/package/@dcp-ai/openclaw) | 2.1.0 |
 | [`@dcp-ai/w3c-did`](https://www.npmjs.com/package/@dcp-ai/w3c-did) | 2.0.1 |
 | [`@dcp-ai/create-crewai`](https://www.npmjs.com/package/@dcp-ai/create-crewai) | 2.0.1 |
 | [`@dcp-ai/create-express`](https://www.npmjs.com/package/@dcp-ai/create-express) | 2.0.1 |
-| [`@dcp-ai/create-langchain`](https://www.npmjs.com/package/@dcp-ai/create-langchain) | 2.0.1 |
-| [`@dcp-ai/create-openai`](https://www.npmjs.com/package/@dcp-ai/create-openai) | 2.0.1 |
+| [`@dcp-ai/create-langchain`](https://www.npmjs.com/package/@dcp-ai/create-langchain) | 2.0.2 |
+| [`@dcp-ai/create-openai`](https://www.npmjs.com/package/@dcp-ai/create-openai) | 2.0.2 |
 
 <a id="what-changed-on-28102026"></a>
 
@@ -37,7 +37,7 @@
 ## 公開済みバージョンのインストール
 
 ```bash
-npm install @dcp-ai/sdk@^2.4.0
+npm install @dcp-ai/sdk@^2.5.0
 npm install @dcp-ai/wasm@^2.2.0
 npm install @dcp-ai/express@^2.1.0 express
 npx --package=@dcp-ai/cli@2.2.0 dcp-ai --help
@@ -113,21 +113,21 @@ npm の各公開の対象は npm のみです。PyPI の Python パッケージ�
 - **`@dcp-ai/cli` 2.2.0：** `dcp-ai verify` における P-ED-1、`@dcp-ai/sdk` `^2.4.0`、パッケージ内の `LICENSE`、`package.json` から読むバージョン。[CLI のガイド](../cli/README.md)を参照してください。
 - アダプターには新しいバージョンはありません。その `^2.2.0` の範囲は新しいインストールで `@dcp-ai/sdk` 2.4.0 を解決し、それとともに P-ED-1 も適用されます。`@dcp-ai/express` 2.1.0 は公開済みのファイルのままで、そこに `LICENSE` は含まれません。`integrations/express` に追加したファイルはリポジトリ内にだけあります。
 
-<a id="prepared-not-published-dcp-aisdk-250"></a>
+<a id="what-changed-on-30112026"></a>
 
-## 準備済み・未公開：`@dcp-ai/sdk` 2.5.0
+## 2026 年 11 月 30 日の変更点
 
-30/11/2026 に準備し、公開していません。上記のバージョンは、各パッケージが公開されて確認されるまでレジストリのものです。ワイヤーフォーマット、署名、既存のプロファイル、`dcp-jcs-v1`、実験的なオプトイン `dcp-jcs-v2` API は変わりません。
+`@dcp-ai/sdk` 2.5.0、`@dcp-ai/google-a2a` 2.1.1、`@dcp-ai/create-langchain` と `@dcp-ai/create-openai` 2.0.2 は、`main`（`c2cce54d`）からビルドし公開前にテストした tarball から 30/11/2026 に公開されました。レジストリ上の `sha512` の完全性はテストしたものと同じです。UTC では、レジストリ上の二つのテンプレートの日付は 01/12/2026 です。ワイヤーフォーマット、署名、既存のプロファイル、`dcp-jcs-v1`、実験的なオプトイン `dcp-jcs-v2` API は変わりません。
 
 - **`@dcp-ai/sdk` 2.5.0：** オプトインの、`mpa-v1` のプロファイルによる複数当事者の認可（`evaluateMultiPartyAuthorization` と、オペレーターのポリシーセットを読み込む関数、レコードを組み立てる関数）。それより前のバージョンがエクスポートするのはレコードの型だけです（[変更履歴](../../../CHANGELOG.md#unreleased)）。
 - **`@dcp-ai/sdk` 2.5.0、`canonicalizeV2`（修正）：** 配列の穴を `null` として書きます。2.4.0 以前は、穴（`[1, , 3]`、`new Array(3)`、`delete` で取り除いた要素）についてカンマの間に何も書かず、その出力は JSON ではありませんでした（`[,]` は `[]` になりました）。JSON から読んだ値については検証の結果は変わりません。以前のバージョンが穴のある値に対して計算したハッシュは、メモリ上のその値とはもう一致しません。その値の JSON とは一度も一致していませんでした。
 - **`@dcp-ai/sdk` 2.5.0、鍵のローテーションのレコード（修正と受理の変更）：** `verifyKeyRotation` は、鍵が正規の base64 で、署名された kid がその鍵から導出されている場合にだけそれぞれの鍵を有効とし、レコードの `new_key` は検証した鍵と一致する場合にだけ有効とします。2.4.0 以前では、`new_key` を別の鍵に差し替え、その鍵で署名した所持証明を付けたレコードが検証を通っていました。kid が鍵から導出されていないレコード、および `new_key` がない、または検証した鍵と一致しないレコードは、有効ではなくなりました。`createKeyRotation` で、鍵から導出した kid を使って作成したレコードには影響しません。
 - `@dcp-ai/wasm` 2.2.0、`@dcp-ai/cli` 2.2.0、`@dcp-ai/google-a2a` 以外のアダプターには新しいバージョンはありません。新しいインストールでは、CLI の `^2.4.0` の範囲とアダプターの `^2.2.0` の範囲が `@dcp-ai/sdk` 2.5.0 を解決します。
-- **`@dcp-ai/google-a2a` 2.1.1：** 変わるのは README とソースのコメントだけです。[DCP-04 §3](../../../spec/DCP-04.md#3-handshake-protocol) は当事者を認証しないため、DCP-04 の A2A セッションを所持証明の手段として挙げなくなりました。
+- **`@dcp-ai/google-a2a` 2.1.1：** README とソースのコメントが変わります。[DCP-04 §3](../../../spec/DCP-04.md#3-handshake-protocol) は当事者を認証しないため、DCP-04 の A2A セッションを所持証明の手段として挙げなくなりました。JavaScript は変わりません。パッケージには 4 つの翻訳版 README が含まれなくなりました。これらはリポジトリの `i18n/` にあります。
 - **`@dcp-ai/create-langchain` と `@dcp-ai/create-openai` 2.0.2：** 生成するプロジェクトの `canonicalize` は、`JSON.stringify` と同じく、配列の穴と `undefined` を `null` として書き、値が `undefined`、関数、シンボルであるオブジェクトのメンバーを省きます。2.0.1 はカンマの間に何も書かず（JSON ではない `[1,,3]`。`[,]` は `[]`）、そのようなメンバーを、これも JSON ではない `"a":undefined` として書いていたため、そのような値を受け取って解析した側は、送った側とは異なるハッシュを計算していました（[変更履歴](../../../CHANGELOG.md#unreleased)）。
 
 <a id="related-releases"></a>
 
 ## 関連するリリース
 
-各レジストリの現在のバージョンは[公開済みバージョン](../../../docs/README.md#published-versions)にあります。その他のリリースノート：[Python 2.11.0](../../../docs/PYTHON_RELEASE.md)、[Go v2.14.0](../../../docs/GO_RELEASE.md)、[Rust 2.14.0](../../../docs/RUST_RELEASE.md)。
+各レジストリの現在のバージョンは[公開済みバージョン](../../../docs/README.md#published-versions)にあります。その他のリリースノート：[Python 2.12.0](../../../docs/PYTHON_RELEASE.md)、[Go v2.15.0](../../../docs/GO_RELEASE.md)、[Rust 2.15.0](../../../docs/RUST_RELEASE.md)。

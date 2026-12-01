@@ -25,7 +25,7 @@ The wire format, the signatures, the profiles, `dcp-jcs-v1` and the experimental
 
 The wire format, the signatures, the profiles, `dcp-jcs-v1` and the experimental opt-in `dcp-jcs-v2` APIs are unchanged.
 
-**`@dcp-ai/sdk` 2.5.0.** The installation commands below name this version; for its registry availability, see [Published versions](../../docs/README.md#published-versions). Compared with 2.4.0:
+**`@dcp-ai/sdk` 2.5.0.** Published on npm on 30/11/2026. Compared with 2.4.0:
 
 - **Added (opt-in): multi-party authorization under the `mpa-v1` profile.** `evaluateMultiPartyAuthorization`, `createMultiPartyPolicyStore`, `createMultiPartyRequest`, `createPartyAuthorization`, `buildMultiPartyAuthorization` and `checkMultiPartyAuthorizationStructure`; no default calls them (see [Multi-party authorization](#multi-party-authorization-the-mpa-v1-profile)). Earlier versions export only the types of the record.
 - **Fixed: `canonicalizeV2` writes a hole in an array as `null`.** In 2.4.0 and earlier, a hole (`[1, , 3]`, `new Array(3)`, an element removed with `delete`) was written as nothing between the commas, which is not JSON, and `[,]` as `[]`. No verification result changes for a value read from JSON. A hash that an earlier version computed over a value with a hole no longer matches that value in memory; it never matched its JSON.

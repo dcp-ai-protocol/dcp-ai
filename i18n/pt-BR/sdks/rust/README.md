@@ -38,7 +38,7 @@ Na 2.13.0, a telemetria informa `2.13.0`. Não mudam o formato de transmissão, 
 
 Na 2.14.0, a telemetria informa `2.14.0`. Não mudam o formato de transmissão, as assinaturas, os perfis, `dcp-jcs-v1` nem as APIs experimentais de adesão explícita `dcp-jcs-v2`.
 
-**SDK Rust 2.15.0.** Os comandos de instalação abaixo indicam esta versão; para a disponibilidade dela no registro, veja [Versões publicadas](../../../../docs/README.md#published-versions). Em comparação com a 2.14.0:
+**SDK Rust 2.15.0.** Publicada no crates.io em 30/11/2026. Em comparação com a 2.14.0:
 
 - **Adicionado (adesão explícita): autorização multipartes sob o perfil `mpa-v1`.** `evaluate_multi_party_authorization`, `MultiPartyPolicyStore::from_json`, `create_multi_party_request`, `create_party_authorization`, `build_multi_party_authorization` e `check_multi_party_authorization_structure`, em `dcp_ai::v2::multi_party_auth`; nenhum padrão as chama (veja [spec/profiles/multi-party](../../spec/profiles/multi-party/README.md)).
 - **Correção e mudança de aceitação: registros de rotação de chaves.** `verify_key_rotation` só aceita cada chave se estiver em base64 canônico e o kid assinado for derivado dela, e o `new_key` do registro só se for a chave verificada; cada provedor recebido deve ser o do algoritmo da sua assinatura, e `create_key_rotation` recusa um algoritmo da chave nova que não seja o do novo provedor. Na 2.14.0 e anteriores, um registro cujo `new_key` tivesse sido substituído por outra chave, com uma prova de posse assinada por essa chave, era verificado. Um registro cujos kids não são derivados das suas chaves, ou cujo `new_key` falta ou não é a chave verificada, deixa de ser válido; os registros criados com `create_key_rotation` com os kids derivados das chaves não mudam.

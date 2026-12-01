@@ -729,7 +729,7 @@ V2 の検証者は V1 に無期限に対応しなければなりません（MUST
   SDK のヘルパーで作成します。自動的に署名するものはありません。検証者は列挙されたチェックポイントと SHA-256 の
   チェーンを確認します。`@dcp-ai/sdk` 2.2.1、`@dcp-ai/wasm` 2.1.1、`dcp-ai` 2.10.1（PyPI）、Go v2.11.1、Rust `dcp-ai` 2.11.1 以降は、存在する副の SHA3-256 のフィールドも確認しますが（V2-11 の正誤）、それより前のバージョンは確認しません。
 - **§11.1、鍵のローテーション。** ローテーションのレコードの 2 つの署名が対象とするのは
-  `{old_kid, new_kid, timestamp}`、つまり kid であって鍵ではありません。`main` の SDK の検証者は、署名された kid が
+  `{old_kid, new_kid, timestamp}`、つまり kid であって鍵ではありません。`@dcp-ai/sdk` 2.5.0、`dcp-ai` 2.12.0（PyPI）、Go v2.15.0、Rust `dcp-ai` 2.15.0 以降の SDK の検証者は、署名された kid が
   その鍵から導出されている場合（§3.2）にだけ各鍵を受け入れ、レコードの `new_key` は、検証した鍵と kid、アルゴリズム、
   `public_key_b64` が同じ場合にだけ受け入れます（`tests/interop/v2/key_rotation_vectors.json`）。`@dcp-ai/sdk` 2.4.0、
   `dcp-ai` 2.11.0（PyPI）、Go v2.14.0、Rust `dcp-ai` 2.14.0 とそれより前のバージョンは、2 つの署名だけを確認します。

@@ -4,7 +4,7 @@
 
 # セキュリティポリシー
 
-> [英語版](../../SECURITY.md)の参考訳です（09/11/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
+> [英語版](../../SECURITY.md)の参考訳です（30/11/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
 
 <a id="reporting-a-vulnerability"></a>
 
@@ -77,8 +77,9 @@ DCP-AI のプロトコル、SDK、サービス、スマートコントラクト�
 
 | バージョン | 状態 |
 |---------|--------|
-| 最新の公開版（09/11/2026）：`@dcp-ai/sdk` 2.4.0、`@dcp-ai/wasm` 2.2.0、`@dcp-ai/cli` 2.2.0、`dcp-ai` 2.11.0（PyPI）、Go `v2.14.0`、Rust `dcp-ai` 2.14.0 | 現行。26/10/2026 の検証器の修正、28/10/2026 の副 SHA3-256 の検査、[監査資料](../../docs/conformance/AUDIT_DOSSIER.md#artifacts)に挙げた修正、Ed25519 の受け入れの変更 P-ED-1（下の注記を参照）を含みます |
-| SDK に依存するアダプター（`@dcp-ai/express`、`@dcp-ai/openclaw`、`@dcp-ai/anthropic-mcp`、`@dcp-ai/google-a2a` 2.1.0） | 現行、再公開なし。インストールが `@dcp-ai/sdk` 2.4.0 を解決したときにだけ 09/11/2026 の検査を得ます。以前の SDK を保つ lockfile は、更新するまで得ません |
+| 最新の公開版：`@dcp-ai/sdk` 2.5.0、`dcp-ai` 2.12.0（PyPI）、Go `v2.15.0`、Rust `dcp-ai` 2.15.0（30/11/2026）と、`@dcp-ai/wasm` 2.2.0、`@dcp-ai/cli` 2.2.0（09/11/2026） | 現行。4 つの SDK は鍵のローテーションの修正（[GHSA-678r-m295-m7r5](https://github.com/dcp-ai-protocol/dcp-ai/security/advisories/GHSA-678r-m295-m7r5)、下の注記を参照）を含みます。`@dcp-ai/wasm` と `@dcp-ai/cli` はこれらの関数を公開していません。6 つすべてが、26/10/2026 の検証器の修正、28/10/2026 の副 SHA3-256 の検査、[監査資料](../../docs/conformance/AUDIT_DOSSIER.md#artifacts)に挙げた修正、Ed25519 の受け入れの変更 P-ED-1（下の注記を参照）を含みます |
+| 09/11/2026 に公開：`@dcp-ai/sdk` 2.4.0、`dcp-ai` 2.11.0（PyPI）、Go `v2.14.0`、Rust `dcp-ai` 2.14.0 | 置き換え済み：鍵のローテーションの検証器が、古い鍵が承認していない新しい鍵を受け入れます（[GHSA-678r-m295-m7r5](https://github.com/dcp-ai-protocol/dcp-ai/security/advisories/GHSA-678r-m295-m7r5)）。更新してください |
+| SDK に依存するアダプター：再公開なしの `@dcp-ai/express`、`@dcp-ai/openclaw`、`@dcp-ai/anthropic-mcp` 2.1.0 と、JavaScript を変えずに 30/11/2026 に公開した `@dcp-ai/google-a2a` 2.1.1 | 現行。インストールが `@dcp-ai/sdk` 2.5.0 を解決したときにだけ 30/11/2026 の検査を得ます。以前の SDK を保つ lockfile は、更新するまで得ません |
 | 以前のリリース（05/11/2026 時点の現行）：`@dcp-ai/sdk` 2.3.0、`@dcp-ai/wasm` 2.1.3、`dcp-ai` 2.10.2（PyPI）、Go `v2.13.0`、Rust `dcp-ai` 2.13.0（05/11/2026 公開）と `@dcp-ai/cli` 2.1.1（28/10/2026 公開） | 置き換え済み：P-ED-1 を適用しないため、TypeScript、Go、Rust、WASM、CLI での検証は、最新のバージョンが拒否する Ed25519 署名を受け入れます（Python SDK が使う公式の PyNaCl ビルドはすでに拒否していました）。更新してください |
 | 28/10/2026 の公開版：`@dcp-ai/sdk` 2.2.1、`@dcp-ai/wasm` 2.1.1、`dcp-ai` 2.10.1（PyPI）、Go `v2.11.1`、Rust `dcp-ai` 2.11.1 | 置き換え済み。V2-2 のスキーマ検証を実行しないため、最新バージョンが拒否するスキーマ上無効なバンドルを受け入れます。更新してください |
 | 26/10/2026 の検証器の修正を含む最小の公開版：`@dcp-ai/sdk` 2.2.0、`@dcp-ai/wasm` と `@dcp-ai/cli` 2.1.0、`dcp-ai` 2.10.0（PyPI）、Go `v2.11.0`、Rust `dcp-ai` 2.11.0 | 置き換え済み。最新版が確認する二次 SHA3-256 のフィールドを確認しません。更新してください |
@@ -86,11 +87,13 @@ DCP-AI のプロトコル、SDK、サービス、スマートコントラクト�
 | `@dcp-ai/express` と `@dcp-ai/openclaw` 2.0.0 | 影響あり：構造が正しい V2 bundle を署名を検証せずに受け入れます。V2 bundle の検証には使わないでください。2.1.0 で修正済み |
 | `dcp-ai` 2.9.0（PyPI）の FastAPI 連携 | V2 について影響あり。2.10.0 で修正済み |
 | それ以前のその他の公開版 | これらの修正に照らした評価はしておらず、カバレッジは主張しません。報告は受け付けます |
-| その他の npm アダプターとプロジェクト生成ツール：`@dcp-ai/anthropic-mcp` と `@dcp-ai/google-a2a` 2.1.0、`@dcp-ai/autogen`、`@dcp-ai/w3c-did`、`create-*` 生成ツール 2.0.1 | 任意で、プロトコルのコアの外にあります。限界は各 README と [npm の一覧](../../docs/NPM_RELEASES.md)にあります |
+| その他の npm アダプターとプロジェクト生成ツール：`@dcp-ai/anthropic-mcp` 2.1.0 と `@dcp-ai/google-a2a` 2.1.1、`@dcp-ai/autogen`、`@dcp-ai/w3c-did`、`create-*` 生成ツール 2.0.1（`@dcp-ai/create-langchain` と `@dcp-ai/create-openai` は 2.0.2） | 任意で、プロトコルのコアの外にあります。限界は各 README と [npm の一覧](../../docs/NPM_RELEASES.md)にあります |
 | 1.0.x | 以前の系列：報告は受け付けますが、保守リリースの予定も約束もありません |
 | < 1.0 | サポート対象外 |
 
 `@dcp-ai/sdk` 2.2.0 は、検証器の修正を含めて 2026 年 10 月 26 日に `latest` として npm に公開されました。問題のある旧バージョンに修正が自動適用されるわけではありません。
+
+**鍵のローテーションのレコード（30/11/2026）。** `@dcp-ai/sdk` 2.5.0、`dcp-ai` 2.12.0（PyPI）、Go v2.15.0、Rust `dcp-ai` 2.15.0 は [GHSA-678r-m295-m7r5](https://github.com/dcp-ai-protocol/dcp-ai/security/advisories/GHSA-678r-m295-m7r5) を修正します。以前のバージョンの `verifyKeyRotation` とその移植（`verify_key_rotation`、`VerifyKeyRotation`）は、渡された鍵が署名された kid の指す鍵であることを確認していなかったため、新しい鍵が別の鍵に置き換えられたローテーションのレコードを受け入れていました。現在は、署名された kid がその鍵から導出される場合にだけ各鍵を受け入れ、レコードの `new_key` は検証した鍵である場合にだけ受け入れます。これを満たさないレコードは有効ではなくなります。`new_key.created_at`、`new_key.expires_at`、`new_key.status` は署名されていないため、受け取ったまま信頼しないでください。`npm install @dcp-ai/sdk@^2.5.0` または各エコシステムの同等の方法で更新し（Go v2.15.0 には Go 1.26 が必要です）、lockfile を更新してください。`@dcp-ai/wasm` と `@dcp-ai/cli` はこれらの関数を公開していません。
 
 **Ed25519 P-ED-1（09/11/2026）。** `@dcp-ai/sdk` 2.4.0、`@dcp-ai/wasm` 2.2.0、`@dcp-ai/cli` 2.2.0、`dcp-ai` 2.11.0（PyPI）、Go v2.14.0、Rust `dcp-ai` 2.14.0 は、公開鍵や R が正準なエンコーディングでない、または位数が 8 を割り切る点である Ed25519 署名を、S ≥ L の署名とともに拒否します。これは受け入れる署名を変える変更です。失敗する証拠はそのまま保管し、鍵が P-ED-1 を満たす場合は同じ鍵で署名し直し、正準でない公開鍵はローテーションし、小さい位数の鍵は置き換えてください。`npm install @dcp-ai/sdk@^2.4.0` またはお使いのエコシステムの同等の手順で更新し、lockfile を更新してください。アダプター 2.1.0 は、lockfile が `@dcp-ai/sdk` 2.4.0 を解決すると P-ED-1 を得ます。Rust 2.14.0 の `otlp` feature は `anyhow` 1.0.103 以上と `tokio` 1.53.3 以上を必要とします（RUSTSEC-2026-0190、RUSTSEC-2026-0386）。デフォルトと `wasm` のビルドはどちらも選ばず、`otlp` を有効にした lock は `cargo update -p anyhow -p tokio` を実行するまでそのバージョンを保ちます。
 

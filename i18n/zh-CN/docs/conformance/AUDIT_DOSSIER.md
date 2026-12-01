@@ -4,7 +4,7 @@
 
 # 审计资料
 
-> 本文是[英文版](../../../../docs/conformance/AUDIT_DOSSIER.md)的参考译文，更新于 30/11/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
+> 本文是[英文版](../../../../docs/conformance/AUDIT_DOSSIER.md)的参考译文，更新于 01/12/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
 
 这是对 DCP-AI 进行独立安全审查的入口。它说明要审查什么、如何复现仓库中的证据，以及这些证据能说明什么、不涵盖什么。它不是规范，不是认证，也不是审计报告：仓库中没有独立外部审计的报告，也不为仓库之外完成的工作提供认证。
 
@@ -81,6 +81,24 @@ Go 通过不含 `replace` 的本地文件代理消费；Rust 通过指向已解�
 - **发布验证。** [RELEASE_VALIDATION.md](../../../../docs/conformance/RELEASE_VALIDATION.md) 介绍了重复执行这一从注册表安装的过程、并针对已安装的包运行外部目录的工具，并记录了10/11/2026 在本地 macOS 和 GitHub Ubuntu 24.04 上完成的完整验证。这是项目自身的检查，不是外部审计。
 - **MP-06 冻结中的打包事项。** 对于这些版本，WASM 二进制文件在构建时不含本地构建路径，并由发布门禁检查打包的文件；`@dcp-ai/cli` 包含 `LICENSE`；Rust 的 `otlp` feature 要求 `anyhow` 1.0.103 和 `tokio` 1.53.3 或更高版本，默认和 `wasm` 构建都不选择它们。添加到 `integrations/express` 的 `LICENSE` 仅存在于仓库中：已发布的 `@dcp-ai/express` 2.1.0 tarball 中仍然没有。
 - **未覆盖。** 上述 MP-06 冻结以及[已知限制和排除项](#known-limits-and-exclusions)中的排除项仍然适用，但此处已为这些版本关闭的打包和依赖事项除外：WASM 构建路径、CLI 的 `LICENSE` 和 OTLP 最低版本。上述 MP-06 快照按记录时的样子保留。有限的检查不能证明不存在漏洞。
+
+<a id="publication-of-30112026"></a>
+
+## 30/11/2026 的发布
+
+**来源：** `main` 上的 `c2cce54dda3688b64d5ea807839cf6b5acd4b1c2`（[PR #158](https://github.com/dcp-ai-protocol/dcp-ai/pull/158) 和 [PR #159](https://github.com/dcp-ai-protocol/dcp-ai/pull/159)），树 `276f46ac685b39a04a42ae07a35c28413ce3f093`，即构建候选版本所用导出的树。[该提交的 CI](https://github.com/dcp-ai-protocol/dcp-ai/actions/runs/46507441391) 已通过，重新构建并发布 [PyPI](https://github.com/dcp-ai-protocol/dcp-ai/actions/runs/46511098037) 和 [crates.io](https://github.com/dcp-ai-protocol/dcp-ai/actions/runs/46511104746) 文件的发布工作流也已通过；这些运行是项目自身的检查，不是外部审计。由该提交发布了 npm 上的 `@dcp-ai/sdk` 2.5.0、PyPI 上的 `dcp-ai` 2.12.0、crates.io 上的 Rust `dcp-ai` 2.15.0 和 Go 模块 v2.15.0。它们修复了 [GHSA-678r-m295-m7r5](https://github.com/dcp-ai-protocol/dcp-ai/security/advisories/GHSA-678r-m295-m7r5)。这是经过内部验证后的注册表发布，不是外部审计或认证。`@dcp-ai/wasm` 和 `@dcp-ai/cli` 保持 2.2.0。
+
+| 注册表 | 版本 | 标识符 |
+|---|---|---|
+| npm `@dcp-ai/sdk` | 2.5.0 | `sha512-eqd4WyOeNZ51+O0d5I19y+G2M5omyzLZ/OSe4GgKRo2nrtCAUad+O5SOOIq+blYEAQim3/HfvOYTAg5xGgomsw==` |
+| PyPI `dcp-ai` | 2.12.0 | wheel `3a20034541d08cf5a8fc6971b49ec59c92c8ce40db96a6f737103b9c9ba47e2b`，sdist `57f07b501f8e177acf846c665ff8f82005d617d5fe7407a1973fed1824755eb9`（SHA-256） |
+| crates.io `dcp-ai` | 2.15.0 | `9523a6b88899f9dfd51e52171f437b822a0a2ae1dd4ff8af05d2524e5b5572d0`（校验和） |
+| Go 模块 `sdks/go/v2` | v2.15.0 | 标签 `sdks/go/v2.15.0`，提交 `c2cce54dda3688b64d5ea807839cf6b5acd4b1c2`，`h1:YFiBPh95Tzf3J4rFSTA9ptr/h6Kq7Jdj+BGS5p8xn6k=` |
+
+- **与测试过的制品的一致性。** `@dcp-ai/sdk` 2.5.0、`@dcp-ai/google-a2a` 2.1.1 以及 `@dcp-ai/create-langchain` 和 `@dcp-ai/create-openai` 2.0.2 的 npm tarball 和 PyPI 的 sdist 就是发布前测试过的文件。wheel 和 crate 由发布工作流从 `main` 重新构建，包含与测试过的制品相同的文件：wheel 只有 `WHEEL` 和 `RECORD` 不同（hatchling 1.33.0，测试时为 1.32.4），crate 增加了指向该提交的 `.cargo_vcs_info.json`。代理提供的 Go 模块与测试过的模块具有相同的 109 个文件和相同的 `h1`；只有 zip 压缩不同。
+- **发布前。** 从该提交的导出构建的候选版本在六个已安装的使用方（TypeScript ESM 和 CJS、wheel、sdist、通过本地代理的 Go、以及来自解压 crate 的 Rust）中通过了八个外部目录，共 48 个单元、4,962 个用例，并在 TypeScript 和 Python 中通过了 23 个共享的密钥轮换用例。已安装的 `@dcp-ai/cli` 2.2.0 和依赖 SDK 的四个适配器使用候选 `@dcp-ai/sdk` 2.5.0 通过了各自的测试套件。
+- **从注册表安装。** 全新的使用方按名称和版本安装了 PyPI 的 wheel 和 sdist、启用默认和 `otlp` feature 的 crate，以及在启用校验和数据库、使用 Go 1.26.0 的情况下通过 `proxy.golang.org` 获取的 Go 模块，没有路径依赖、`replace`、`[patch]` 或覆盖。[发布验证](../../../../docs/conformance/RELEASE_VALIDATION.md)工具在这五个通道中得到 40/40 个单元、4,135 个用例且无失败（这不是完整的验证活动），23 个共享的密钥轮换用例在 Python 以及 Rust 和 Go 测试中通过。此后，发布验证的完整验证活动于 01/12/2026 在 GitHub 上通过，覆盖包括 npm 在内的全部九条通道，共 6,142 个用例（[已运行的内容](../../../../docs/conformance/RELEASE_VALIDATION.md#what-has-been-run)）。
+- **未覆盖。** [已知限制和排除项](#known-limits-and-exclusions)中的排除仍然适用。本次发布没有镜像。发布验证不覆盖 `@dcp-ai/google-a2a` 2.1.1、`@dcp-ai/create-langchain` 2.0.2 和 `@dcp-ai/create-openai` 2.0.2，其完整验证活动只在一个环境（Linux x86_64）中运行。有限的检查不能证明不存在漏洞。
 
 <a id="reproduce"></a>
 
@@ -159,12 +177,13 @@ node tools/difffuzz/run-mandates.mjs --iterations 120 --report /tmp/mandates.jso
 | 制品 | 版本 | 包含 |
 |---|---|---|
 | 所审查的源码 | 基准处的 `main` | 下列所有修复 |
+| 已发布（30/11/2026） | `@dcp-ai/sdk` 2.5.0、`dcp-ai` 2.12.0（PyPI）、Go v2.15.0、Rust `dcp-ai` 2.15.0 | 下文所有 SDK 变更，以及密钥轮换修复和需显式启用的 `mpa-v1` 多方授权（[30/11/2026 的发布](#publication-of-30112026)） |
 | 已发布（09/11/2026） | `@dcp-ai/sdk` 2.4.0、`@dcp-ai/wasm` 2.2.0、`@dcp-ai/cli` 2.2.0、`dcp-ai` 2.11.0（PyPI）、Go v2.14.0、Rust `dcp-ai` 2.14.0 | 下列所有 SDK 变更，以及 P-ED-1 和显式启用的委托准入 API（[09/11/2026 的发布](#publication-of-09112026)） |
 | 已发布（05/11/2026） | `@dcp-ai/sdk` 2.3.0、`@dcp-ai/wasm` 2.1.3、`dcp-ai` 2.10.2（PyPI）、Go v2.13.0、Rust `dcp-ai` 2.13.0 | 下列所有 SDK 更改 |
 | 30/10/2026 准备（#114），从未发布，已被取代 | Go v2.12.0、Rust `dcp-ai` 2.12.0、`@dcp-ai/wasm` 2.1.2 | #106（WASM）、#107、#112；不含 #103 和 #116 至 #119 |
 | 此前发布（28/10/2026） | `@dcp-ai/sdk` 2.2.1、`@dcp-ai/wasm` 2.1.1、`@dcp-ai/cli` 2.1.1、`dcp-ai` 2.10.1（PyPI）、Go v2.11.1、Rust `dcp-ai` 2.11.1 | 26/10/2026 的验证器修复和 28/10/2026 的二级 SHA3-256 检查；不含下列任何修复 |
 
-仅凭版本号无法确定制品。`main` 上的清单文件带有 30/11/2026 准备、尚未发布的版本号（`@dcp-ai/sdk` 2.5.0、`dcp-ai` 2.12.0（PyPI）、Go v2.15.0、Rust `dcp-ai` 2.15.0、`@dcp-ai/google-a2a` 2.1.1 以及 `@dcp-ai/create-langchain` 和 `@dcp-ai/create-openai` 的 2.0.2），`@dcp-ai/wasm` 和 `@dcp-ai/cli` 仍为已发布的 2.2.0；30/10/2026 的候选版本针对较少的更改使用了 Go 和 Rust 2.12.0 以及 `@dcp-ai/wasm` 2.1.2，这些版本号不再使用。请使用下面的注册表标识符，或你所构建之物的哈希。对于 05/11/2026 的版本，npm tarball 就是发布前测试过的文件；PyPI 文件和 crate 是从 `main` 重新构建的，包含与测试过的制品相同的文件，唯一例外是 crate 的 `.cargo_vcs_info.json`，它指向 `main`。发布之后，于 05/11/2026 通过普通 TLS 再次读取了公开注册表：最新版本即上文所列，标识符如下：
+仅凭版本号无法确定制品。`main` 上的清单文件带有 30/11/2026 发布的版本号（`@dcp-ai/sdk` 2.5.0、`dcp-ai` 2.12.0（PyPI）、Go v2.15.0、Rust `dcp-ai` 2.15.0、`@dcp-ai/google-a2a` 2.1.1 以及 `@dcp-ai/create-langchain` 和 `@dcp-ai/create-openai` 的 2.0.2），`@dcp-ai/wasm` 和 `@dcp-ai/cli` 仍为已发布的 2.2.0；30/10/2026 的候选版本针对较少的更改使用了 Go 和 Rust 2.12.0 以及 `@dcp-ai/wasm` 2.1.2，这些版本号不再使用。请使用下面的注册表标识符，或你所构建之物的哈希。对于 05/11/2026 的版本，npm tarball 就是发布前测试过的文件；PyPI 文件和 crate 是从 `main` 重新构建的，包含与测试过的制品相同的文件，唯一例外是 crate 的 `.cargo_vcs_info.json`，它指向 `main`。发布之后，于 05/11/2026 通过普通 TLS 再次读取了公开注册表：最新版本即上文所列，标识符如下：
 
 | 注册表 | 版本 | 标识符 |
 |---|---|---|
