@@ -4,7 +4,7 @@
 
 # 审计资料
 
-> 本文是[英文版](../../../../docs/conformance/AUDIT_DOSSIER.md)的参考译文，更新于 30/11/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
+> 本文是[英文版](../../../../docs/conformance/AUDIT_DOSSIER.md)的参考译文，更新于 01/12/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
 
 这是对 DCP-AI 进行独立安全审查的入口。它说明要审查什么、如何复现仓库中的证据，以及这些证据能说明什么、不涵盖什么。它不是规范，不是认证，也不是审计报告：仓库中没有独立外部审计的报告，也不为仓库之外完成的工作提供认证。
 
@@ -97,8 +97,8 @@ Go 通过不含 `replace` 的本地文件代理消费；Rust 通过指向已解�
 
 - **与测试过的制品的一致性。** `@dcp-ai/sdk` 2.5.0、`@dcp-ai/google-a2a` 2.1.1 以及 `@dcp-ai/create-langchain` 和 `@dcp-ai/create-openai` 2.0.2 的 npm tarball 和 PyPI 的 sdist 就是发布前测试过的文件。wheel 和 crate 由发布工作流从 `main` 重新构建，包含与测试过的制品相同的文件：wheel 只有 `WHEEL` 和 `RECORD` 不同（hatchling 1.33.0，测试时为 1.32.4），crate 增加了指向该提交的 `.cargo_vcs_info.json`。代理提供的 Go 模块与测试过的模块具有相同的 109 个文件和相同的 `h1`；只有 zip 压缩不同。
 - **发布前。** 从该提交的导出构建的候选版本在六个已安装的使用方（TypeScript ESM 和 CJS、wheel、sdist、通过本地代理的 Go、以及来自解压 crate 的 Rust）中通过了八个外部目录，共 48 个单元、4,962 个用例，并在 TypeScript 和 Python 中通过了 23 个共享的密钥轮换用例。已安装的 `@dcp-ai/cli` 2.2.0 和依赖 SDK 的四个适配器使用候选 `@dcp-ai/sdk` 2.5.0 通过了各自的测试套件。
-- **从注册表安装。** 全新的使用方按名称和版本安装了 PyPI 的 wheel 和 sdist、启用默认和 `otlp` feature 的 crate，以及在启用校验和数据库、使用 Go 1.26.0 的情况下通过 `proxy.golang.org` 获取的 Go 模块，没有路径依赖、`replace`、`[patch]` 或覆盖。[发布验证](../../../../docs/conformance/RELEASE_VALIDATION.md)工具在这五个通道中得到 40/40 个单元、4,135 个用例且无失败（这不是完整的验证活动），23 个共享的密钥轮换用例在 Python 以及 Rust 和 Go 测试中通过。
-- **未覆盖。** [已知限制和排除项](#known-limits-and-exclusions)中的排除仍然适用。本次发布没有完整的发布验证活动、WASM 通道和镜像。有限的检查不能证明不存在漏洞。
+- **从注册表安装。** 全新的使用方按名称和版本安装了 PyPI 的 wheel 和 sdist、启用默认和 `otlp` feature 的 crate，以及在启用校验和数据库、使用 Go 1.26.0 的情况下通过 `proxy.golang.org` 获取的 Go 模块，没有路径依赖、`replace`、`[patch]` 或覆盖。[发布验证](../../../../docs/conformance/RELEASE_VALIDATION.md)工具在这五个通道中得到 40/40 个单元、4,135 个用例且无失败（这不是完整的验证活动），23 个共享的密钥轮换用例在 Python 以及 Rust 和 Go 测试中通过。此后，发布验证的完整验证活动于 01/12/2026 在 GitHub 上通过，覆盖包括 npm 在内的全部九条通道，共 6,142 个用例（[已运行的内容](../../../../docs/conformance/RELEASE_VALIDATION.md#what-has-been-run)）。
+- **未覆盖。** [已知限制和排除项](#known-limits-and-exclusions)中的排除仍然适用。本次发布没有镜像。发布验证不覆盖 `@dcp-ai/google-a2a` 2.1.1、`@dcp-ai/create-langchain` 2.0.2 和 `@dcp-ai/create-openai` 2.0.2，其完整验证活动只在一个环境（Linux x86_64）中运行。有限的检查不能证明不存在漏洞。
 
 <a id="reproduce"></a>
 

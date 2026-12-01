@@ -4,7 +4,7 @@
 
 # Validación de publicaciones
 
-> Traducción informativa de [la versión en inglés](../../../../docs/conformance/RELEASE_VALIDATION.md), actualizada el 10/11/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
+> Traducción informativa de [la versión en inglés](../../../../docs/conformance/RELEASE_VALIDATION.md), actualizada el 01/12/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
 
 Después de publicar una versión, [`tools/release-validation`](../../../../tools/release-validation/README.md) instala los paquetes publicados desde sus registros oficiales, como lo haría un consumidor nuevo, y ejecuta los catálogos externos de conformidad contra lo instalado. Esta página explica qué demuestra eso, qué se ha ejecutado hasta ahora y qué no cubre. El README de la herramienta es la referencia para ejecutarla.
 
@@ -12,16 +12,16 @@ Después de publicar una versión, [`tools/release-validation`](../../../../tool
 
 ## Qué cubre
 
-Las seis versiones publicadas el 09/11/2026 ([dossier de auditoría](../../../../docs/conformance/AUDIT_DOSSIER.md#publication-of-09112026)), a través de nueve lanes:
+Seis versiones, a través de nueve lanes: las cuatro versiones de los SDK publicadas el 30/11/2026 ([dossier de auditoría](../../../../docs/conformance/AUDIT_DOSSIER.md#publication-of-30112026)) y el paquete de WebAssembly y la CLI, sin cambios desde el 09/11/2026 ([dossier de auditoría](../../../../docs/conformance/AUDIT_DOSSIER.md#publication-of-09112026)):
 
 | Versión publicada | Lanes |
 |---|---|
-| npm `@dcp-ai/sdk` 2.4.0 | `npm-sdk` |
+| npm `@dcp-ai/sdk` 2.5.0 | `npm-sdk` |
 | npm `@dcp-ai/wasm` 2.2.0 | `npm-wasm-node` (Node) y `npm-wasm-browser` (un Chrome real) |
 | npm `@dcp-ai/cli` 2.2.0 | `npm-cli` |
-| PyPI `dcp-ai` 2.11.0 | `pypi-wheel` (el wheel) y `pypi-sdist` (el sdist, construido desde el código fuente) |
-| Módulo Go `sdks/go/v2` v2.14.0 | `go` |
-| crates.io `dcp-ai` 2.14.0 | `crates-default` y `crates-otlp` (con la feature `otlp`) |
+| PyPI `dcp-ai` 2.12.0 | `pypi-wheel` (el wheel) y `pypi-sdist` (el sdist, construido desde el código fuente) |
+| Módulo Go `sdks/go/v2` v2.15.0 | `go` |
+| crates.io `dcp-ai` 2.15.0 | `crates-default` y `crates-otlp` (con la feature `otlp`) |
 
 Cada lane instala su paquete en un directorio temporal con un entorno construido para él, comprueba que los bytes descargados son los publicados y que lo que se instala o se compila son esos bytes, y solo entonces ejecuta la evidencia:
 
@@ -49,7 +49,24 @@ La herramienta no cambia nada en el protocolo: el perfil de canonicalización `d
 
 ## Qué se ha ejecutado
 
-Una campaña completa, el 10/11/2026, desde una copia del repositorio con solo sus archivos públicos:
+Para las cuatro versiones de los SDK publicadas el 30/11/2026 y las dos sin cambios desde el 09/11/2026, la campaña completa pasó en GitHub el 01/12/2026: el workflow ejecutó los nueve lanes en modo `locked` en un runner de GitHub con Ubuntu 24.04 x86_64.
+
+| Elemento | Observado |
+|---|---|
+| Resultado | PASS: 60 celdas (6142 de 6142 casos), 103 casos directos, 218 pruebas de la CLI, el control negativo, 58 controles |
+| GitHub | [Release validation #46654084810](https://github.com/dcp-ai-protocol/dcp-ai/actions/runs/46654084810) |
+| Run | `4be39866-9eb2-4244-85e9-10acb6f23177` |
+| UTC | `2026-12-01T13:15:54.317Z` – `2026-12-01T13:21:32.852Z` |
+| Node / npm | 22.23.5 / 10.9.9 |
+| Python / pip | CPython 3.12.16 x86_64 / 25.0.1 |
+| Go | 1.26.10 linux/amd64 |
+| Rust | cargo / rustc 1.100.1, x86_64-unknown-linux-gnu |
+| Chrome | Google Chrome 158.0.8127.36 |
+| `report.json` SHA-256 | `44073487a1d0affa35b8d2e8a6206e61dfb37d2a4224ae63625d8100ca8cacce` |
+
+Sus locks de Python para Linux x86_64 se resolvieron justo antes, en modo `fresh` en el mismo tipo de runner ([wheel](https://github.com/dcp-ai-protocol/dcp-ai/actions/runs/46653295089), [sdist](https://github.com/dcp-ai-protocol/dcp-ai/actions/runs/46653301103)); cada una de esas ejecuciones selecciona un lane y termina como PARTIAL. Los demás locks salen de ejecuciones en modo `fresh` desde los registros en macOS arm64 el 30/11/2026, que son selecciones y no campañas. Los dos lanes de Python y los dos de Rust (`590bd5a5-01f4-4836-af65-96823114f906`, SHA-256 de `report.json` `e2fd7e5b4edf8c9f59737dd62fedf460f339b5d7fca762262950f1f6f59c7807`) y el lane de Go (`7f0169c8-8050-426a-b2af-f34af8e15845`, SHA-256 de `report.json` `e17a3649ef5f312e4748f32a3f0404c029f74848b99e9b2b44d200f54b30edca`) dieron 40 de 40 celdas y 4135 casos sin fallos (PARTIAL). El lock de npm sale de otra ejecución de los lanes de npm; solo cambió su entrada de `@dcp-ai/sdk`.
+
+Para las versiones publicadas el 09/11/2026, una campaña completa, el 10/11/2026, desde una copia del repositorio con solo sus archivos públicos:
 
 | Elemento | Observado |
 |---|---|
@@ -64,9 +81,9 @@ Una campaña completa, el 10/11/2026, desde una copia del repositorio con solo s
 
 El informe y sus archivos los conservan los mantenedores; no están en el repositorio.
 
-También se ejecutó, y no es una campaña: los dos lanes de Python con el primer catálogo en un contenedor Linux x86_64 (Ubuntu 24.04, CPython 3.12.3, emulado en el mismo host), en modo `fresh` y en modo `locked`. De ahí sale el lock de Linux.
+También se ejecutó, y no es una campaña: los dos lanes de Python con el primer catálogo en un contenedor Linux x86_64 (Ubuntu 24.04, CPython 3.12.3, emulado en el mismo host), en modo `fresh` y en modo `locked`. De ahí salió el primer lock de Linux.
 
-**La campaña completa en GitHub pasó.** El 10/11/2026 (America/Santiago), el workflow ejecutó los nueve lanes en modo `locked` en un runner de GitHub con Ubuntu 24.04 x86_64. La evidencia conservada se contrastó independientemente: pasaron las 60 celdas (6142 casos), 103 casos directos de navegador, 218 pruebas CLI, el control negativo con exactamente cuatro fallos y los 58 controles; las pruebas de la herramienta pasaron 37/37 sin omisiones.
+**La campaña completa en GitHub para esas versiones pasó.** El 10/11/2026 (11/11/2026 en UTC), el workflow ejecutó los nueve lanes en modo `locked` en un runner de GitHub con Ubuntu 24.04 x86_64. La evidencia conservada se contrastó independientemente: pasaron las 60 celdas (6142 casos), 103 casos directos de navegador, 218 pruebas CLI, el control negativo con exactamente cuatro fallos y los 58 controles; las pruebas de la herramienta pasaron 37/37 sin omisiones.
 
 | Elemento | Observado |
 |---|---|

@@ -7,17 +7,18 @@ been run so far, and what it does not cover. The tool's README is the reference 
 
 ## What it covers
 
-The six versions published on 09/11/2026 ([audit dossier](AUDIT_DOSSIER.md#publication-of-09112026)),
-through nine lanes:
+Six versions, through nine lanes: the four SDK versions published on 30/11/2026
+([audit dossier](AUDIT_DOSSIER.md#publication-of-30112026)) and the WebAssembly package and the CLI,
+unchanged since 09/11/2026 ([audit dossier](AUDIT_DOSSIER.md#publication-of-09112026)):
 
 | Published version | Lanes |
 |---|---|
-| npm `@dcp-ai/sdk` 2.4.0 | `npm-sdk` |
+| npm `@dcp-ai/sdk` 2.5.0 | `npm-sdk` |
 | npm `@dcp-ai/wasm` 2.2.0 | `npm-wasm-node` (Node) and `npm-wasm-browser` (a real Chrome) |
 | npm `@dcp-ai/cli` 2.2.0 | `npm-cli` |
-| PyPI `dcp-ai` 2.11.0 | `pypi-wheel` (the wheel) and `pypi-sdist` (the sdist, built from source) |
-| Go module `sdks/go/v2` v2.14.0 | `go` |
-| crates.io `dcp-ai` 2.14.0 | `crates-default` and `crates-otlp` (with the `otlp` feature) |
+| PyPI `dcp-ai` 2.12.0 | `pypi-wheel` (the wheel) and `pypi-sdist` (the sdist, built from source) |
+| Go module `sdks/go/v2` v2.15.0 | `go` |
+| crates.io `dcp-ai` 2.15.0 | `crates-default` and `crates-otlp` (with the `otlp` feature) |
 
 Each lane installs its package into a temporary directory with an environment built for it, checks
 that the bytes downloaded are the published ones and that what is installed or compiled is those
@@ -56,7 +57,36 @@ SDKs and the catalogs are used as they are.
 
 ## What has been run
 
-One complete campaign, on 10/11/2026, from a copy of the repository with only its public files:
+For the four SDK versions published on 30/11/2026 and the two unchanged since 09/11/2026, the
+complete campaign passed on GitHub on 01/12/2026: the workflow ran all nine lanes in `locked` mode
+on an Ubuntu 24.04 x86_64 GitHub-hosted runner.
+
+| Item | Observed |
+|---|---|
+| Result | PASS: 60 cells (6142 of 6142 cases), 103 direct cases, 218 CLI tests, the negative control, 58 controls |
+| GitHub | [Release validation #46654084810](https://github.com/dcp-ai-protocol/dcp-ai/actions/runs/46654084810) |
+| Run | `4be39866-9eb2-4244-85e9-10acb6f23177` |
+| UTC | `2026-12-01T13:15:54.317Z` – `2026-12-01T13:21:32.852Z` |
+| Node / npm | 22.23.5 / 10.9.9 |
+| Python / pip | CPython 3.12.16 x86_64 / 25.0.1 |
+| Go | 1.26.10 linux/amd64 |
+| Rust | cargo / rustc 1.100.1, x86_64-unknown-linux-gnu |
+| Chrome | Google Chrome 158.0.8127.36 |
+| `report.json` SHA-256 | `44073487a1d0affa35b8d2e8a6206e61dfb37d2a4224ae63625d8100ca8cacce` |
+
+Its Linux x86_64 Python locks were resolved just before, in `fresh` mode on the same kind of
+runner ([wheel](https://github.com/dcp-ai-protocol/dcp-ai/actions/runs/46653295089),
+[sdist](https://github.com/dcp-ai-protocol/dcp-ai/actions/runs/46653301103)); each of those runs selects
+one lane and ends as PARTIAL. The other locks come from `fresh` runs from the registries on macOS
+arm64 on 30/11/2026, which are selections, not campaigns. The two Python and the two Rust lanes
+(`590bd5a5-01f4-4836-af65-96823114f906`, `report.json` SHA-256 `e2fd7e5b4edf8c9f59737dd62fedf460f339b5d7fca762262950f1f6f59c7807`)
+and the Go lane
+(`7f0169c8-8050-426a-b2af-f34af8e15845`, `report.json` SHA-256 `e17a3649ef5f312e4748f32a3f0404c029f74848b99e9b2b44d200f54b30edca`)
+gave 40 of 40 cells and 4135 cases without failures (PARTIAL). The npm lock comes from a separate
+run of the npm lanes; only its `@dcp-ai/sdk` entry changed.
+
+For the versions published on 09/11/2026, one complete campaign, on 10/11/2026, from a copy of
+the repository with only its public files:
 
 | Item | Observed |
 |---|---|
@@ -73,9 +103,9 @@ The report and its files are kept by the maintainers; they are not in the reposi
 
 Also run, and not a campaign: the two Python lanes with the first catalog in a Linux x86_64 container
 (Ubuntu 24.04, CPython 3.12.3, emulated on the same host), in `fresh` and in `locked` mode. That is
-where the Linux lock comes from.
+where the first Linux lock came from.
 
-**The complete GitHub campaign passed.** On 10/11/2026 (America/Santiago), the workflow ran all nine lanes in `locked` mode on an Ubuntu 24.04 x86_64 GitHub-hosted runner. The retained evidence was independently checked: all 60 cells (6142 cases), 103 direct browser cases, 218 CLI tests, the exact four-failure negative control and 58 controls passed; the tool tests passed 37/37 with no skips.
+**The complete GitHub campaign for those versions passed.** On 10/11/2026 (11/11/2026 in UTC), the workflow ran all nine lanes in `locked` mode on an Ubuntu 24.04 x86_64 GitHub-hosted runner. The retained evidence was independently checked: all 60 cells (6142 cases), 103 direct browser cases, 218 CLI tests, the exact four-failure negative control and 58 controls passed; the tool tests passed 37/37 with no skips.
 
 | Item | Observed |
 |---|---|
