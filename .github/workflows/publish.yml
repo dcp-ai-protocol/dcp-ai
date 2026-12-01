@@ -43,6 +43,13 @@ on:
 permissions:
   contents: read
 
+# One run at a time per workflow and ref. A release runs on its own tag, so two releases do not wait
+# for each other. A second run for the same ref waits, and the run in progress is never cancelled;
+# GitHub keeps one waiting run per group, so a newer one replaces the run that was waiting.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build-typescript-sdk:
     name: Build @dcp-ai/sdk
@@ -166,7 +173,7 @@ jobs:
         # job go on. First-party script without dependencies; it reads the name from ./package.json.
         run: node "$GITHUB_WORKSPACE/tools/publish/npm-version-check.mjs"
       - if: steps.check.outputs.skip != 'true'
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
       - if: steps.check.outputs.skip != 'true'
         name: Install wasm-pack
         run: curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
@@ -327,10 +334,15 @@ jobs:
           # env block, and the NPM_TOKEN secret, once the trusted publishers are verified.
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
-  publish-rust-sdk:
-    name: Publish dcp-ai to crates.io
+  verify-rust-sdk:
+    name: Verify dcp-ai for crates.io
     runs-on: ubuntu-latest
     if: github.event_name == 'release' || github.event.inputs.package == 'all' || github.event.inputs.package == 'sdk-rust'
+    # No registry token in this job: it checks the version and builds the package, so the build scripts
+    # of the crate and its dependencies run here. Whatever they change on this runner ($GITHUB_ENV,
+    # $GITHUB_PATH, ~/.cargo) never reaches publish-rust-sdk, which runs on another one.
+    outputs:
+      skip: ${{ steps.check.outputs.skip }}
     defaults:
       run:
         working-directory: sdks/rust
@@ -345,8 +357,25 @@ jobs:
         # Errors, including 403/404/429/5xx, never enable publication.
         run: python3 "$GITHUB_WORKSPACE/tools/publish/crates-version-check.py"
       - if: steps.check.outputs.skip == 'false'
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
       - if: steps.check.outputs.skip == 'false'
-        run: cargo publish
+        run: cargo package --locked
+
+  publish-rust-sdk:
+    name: Publish dcp-ai to crates.io
+    needs: verify-rust-sdk
+    runs-on: ubuntu-latest
+    # Only after verify-rust-sdk confirmed that the version is absent and built the package: a failed or
+    # inconclusive check, a version already on crates.io or a failed build publishes nothing.
+    if: needs.verify-rust-sdk.result == 'success' && needs.verify-rust-sdk.outputs.skip == 'false' && (github.event_name == 'release' || github.event.inputs.package == 'all' || github.event.inputs.package == 'sdk-rust')
+    # A clean checkout, the toolchain and the upload, nothing else: `--no-verify` builds nothing, so no
+    # build script runs while the registry token is in the environment of the step.
+    defaults:
+      run:
+        working-directory: sdks/rust
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - run: cargo publish --locked --no-verify
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CRATES_IO_TOKEN }}
