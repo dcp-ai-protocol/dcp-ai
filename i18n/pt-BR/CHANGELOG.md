@@ -139,6 +139,23 @@ Publicado em 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 e `@dcp-ai/cl
 
 ### Segurança
 
+- **Serviços de revogação e de log de transparência: revogar um kid revoga só essa chave, e uma chave fixada que assina
+  mais logs do que os acompanhados gera um alerta** (código-fonte na `main`, não está em nenhuma versão publicada; sem
+  mudança de versão). `POST /v2/revoke` do serviço de revogação também registrava uma revogação do agente na primeira
+  vez que um dos seus kids era revogado, embora o seu comentário dissesse que só o faria quando não restasse nenhuma
+  chave: depois de uma rotação de chaves de rotina, o agente aparecia revogado em `/check/:agent_id` e na lista de
+  negação para sempre, porque as revogações são definitivas. Agora ele só registra a revogação do kid. **Mudança de
+  comportamento:** depois de revogar um kid, `/check/:agent_id` e as `revocations` das listas não mostram mais o
+  agente; um cliente lê o status do kid em `/v2/check/kid/:kid` ou em `kid_revocations`, como já fazem a lista de
+  negação da admissão e o middleware do Express, e `POST /revoke` ainda pode revogar o agente (recebia 409). Os
+  registros de agente que uma versão anterior derivou assim (`signature` `composite:<kid>`) continuam no arquivo de
+  estado: com o serviço parado, o operador apaga as suas linhas. O gossip do log de transparência acompanha no máximo 8
+  `log_id` por chave fixada e ignorava sem aviso a cabeça de qualquer outro log dessa chave, então as visões divididas
+  desse log passavam despercebidas. Essa cabeça agora gera um alerta `untracked_log_detected`, um por chave, com uma
+  cabeça de cada log acompanhado e a cabeça recebida como evidência (`UntrackedLogAlert` em `api/openapi.yaml`).
+  **Mudança de comportamento:** `GET /gossip/alerts`, `GET /gossip/peers` e `POST /gossip/exchange` podem retornar
+  esse segundo tipo de alerta; um cliente que só lê visões divididas filtra por `type`.
+
 - **Registros de rotação de chaves: uma chave só conta se o kid assinado for derivado dela** (código-fonte na `main`,
   não está em nenhuma versão publicada; sem mudança de versão). As duas assinaturas de um registro de rotação cobrem
   `{old_kid, new_kid, timestamp}`: os kids, não as chaves. `verifyKeyRotation` (TypeScript), `verify_key_rotation`

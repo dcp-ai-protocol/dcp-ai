@@ -458,7 +458,7 @@ paths:
       tags: [Transparency]
       summary: List gossip peers
       operationId: getGossipPeers
-      description: List all known gossip peers and recent split-view alerts.
+      description: List all known gossip peers and the most recent alerts.
       responses:
         "200":
           description: Gossip peers and alerts
@@ -479,13 +479,14 @@ paths:
                         endpoint:
                           type: string
                         last_seen:
-                          type: string
+                          type: [string, "null"]
                           format: date-time
-                          nullable: true
                   alerts:
                     type: array
                     items:
-                      $ref: "#/components/schemas/SplitViewAlert"
+                      oneOf:
+                        - $ref: "#/components/schemas/SplitViewAlert"
+                        - $ref: "#/components/schemas/UntrackedLogAlert"
     post:
       tags: [Transparency]
       summary: Add a gossip peer
@@ -525,7 +526,8 @@ paths:
         Exchange signed tree heads between log instances for cross-verification. The submitted head
         must be well formed and signed by a pinned peer. It reports a split view when the same log
         (pinned key and exact log_id) has signed another root for that tree size; heads of different
-        logs are never compared.
+        logs are never compared. A head of a log beyond the 8 followed for its pinned key is an alert of
+        its own (UntrackedLogAlert).
       requestBody:
         required: true
         content:
@@ -546,17 +548,19 @@ paths:
                   sth:
                     $ref: "#/components/schemas/SignedTreeHead"
                   alert:
-                    $ref: "#/components/schemas/SplitViewAlert"
-                    nullable: true
+                    oneOf:
+                      - $ref: "#/components/schemas/SplitViewAlert"
+                      - $ref: "#/components/schemas/UntrackedLogAlert"
+                      - type: "null"
 
   /transparency-log/gossip/alerts:
     get:
       tags: [Transparency]
-      summary: Get split-view security alerts
+      summary: Get gossip security alerts
       operationId: getGossipAlerts
       responses:
         "200":
-          description: List of detected split-view alerts
+          description: The last 100 alerts (split views and untracked logs)
           content:
             application/json:
               schema:
@@ -565,7 +569,9 @@ paths:
                   alerts:
                     type: array
                     items:
-                      $ref: "#/components/schemas/SplitViewAlert"
+                      oneOf:
+                        - $ref: "#/components/schemas/SplitViewAlert"
+                        - $ref: "#/components/schemas/UntrackedLogAlert"
                   count:
                     type: integer
 
@@ -2081,6 +2087,47 @@ components:
             observed:
               $ref: "#/components/schemas/SignedTreeHeadEvidence"
             conflicting:
+              $ref: "#/components/schemas/SignedTreeHeadEvidence"
+        detected_at:
+          type: string
+          format: date-time
+
+    UntrackedLogAlert:
+      type: object
+      description: >-
+        A pinned key signed a head of a log beyond the 8 this log follows for that key. That head is not
+        recorded, so a split view of its log would go unseen: the alert stands in for it. Only the holder of
+        the key can sign such a head.
+      required: [type, peer_log_id, peer_public_key, evidence, detected_at]
+      properties:
+        type:
+          type: string
+          const: untracked_log_detected
+        peer_id:
+          type: string
+          description: The peer alias the head came through (a route, not the log's identity).
+        peer_log_id:
+          type: string
+          description: The log_id of the head that is not followed.
+        peer_public_key:
+          type: string
+          description: >-
+            The pinned Ed25519 public key (canonical base64) every head of the evidence verifies against. An
+            auditor confirms it against a key it trusts out of band, not on this field alone.
+        source:
+          type: string
+          enum: [poll, exchange]
+          description: The route the head arrived by.
+        evidence:
+          type: object
+          required: [tracked, untracked]
+          properties:
+            tracked:
+              type: array
+              description: One head of each log followed for this key.
+              items:
+                $ref: "#/components/schemas/SignedTreeHeadEvidence"
+            untracked:
               $ref: "#/components/schemas/SignedTreeHeadEvidence"
         detected_at:
           type: string

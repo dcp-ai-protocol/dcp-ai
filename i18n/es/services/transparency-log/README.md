@@ -164,8 +164,8 @@ curl http://localhost:3002/entries
 |--------|------|-------------|
 | GET | `/gossip/peers` | Pares conocidos y las 20 últimas alertas |
 | POST | `/gossip/peers` | Añade un par `{ peer_id, endpoint, public_key }` (endpoint http/https, clave Ed25519 en base64). Requiere `Authorization: Bearer <OPERATOR_TOKEN>`: el registro consulta a los pares por sí mismo, así que una lista abierta permitiría SSRF |
-| POST | `/gossip/exchange` | Intercambia STH con un par fijado `{ sth }`; devuelve la nuestra y cualquier alerta de vista dividida |
-| GET | `/gossip/alerts` | Alertas de vista dividida (las 100 últimas) |
+| POST | `/gossip/exchange` | Intercambia STH con un par fijado `{ sth }`; devuelve la nuestra y cualquier alerta |
+| GET | `/gossip/alerts` | Alertas, de vistas divididas y de registros no seguidos (las 100 últimas) |
 
 Las cabezas de árbol de un par solo cuentan cuando se verifican con su clave pública **fijada**: indícala como
 `<endpoint>#<base64 Ed25519 public key>` en `GOSSIP_PEERS`, o como `public_key` en `POST /gossip/peers`. Se
@@ -184,7 +184,7 @@ registros independientes que se fijan mutuamente no generan alertas. Las cabezas
 aquí: los registros no se replican entre sí y no hay pruebas de consistencia. El árbol local solo se compara con
 cabezas de la clave y el `LOG_ID` del propio registro (si su operador fija su propia clave), en su tamaño actual.
 
-**Alertas.** Una alerta nombra el registro (`peer_log_id`, `peer_public_key`), `tree_size`, la raíz observada primero
+**Alertas.** Una alerta de vista dividida nombra el registro (`peer_log_id`, `peer_public_key`), `tree_size`, la raíz observada primero
 (`observed_root`) y la que entra en conflicto (`peer_root`), el alias por el que llegó (`peer_id`) y la ruta (`source`:
 `poll` o `exchange`). `evidence` contiene las dos cabezas tal como se observaron (los cuatro campos firmados y
 `signature`, sin ningún `public_key` ni otro miembro). Un auditor que haya confirmado `peer_public_key` frente a una
@@ -195,12 +195,19 @@ de `observed_root`, con ese mismo significado. Las alertas se deduplican por reg
 frente a las 100 alertas conservadas, así que reenviar una cabeza de árbol firmada, por cualquier alias o ruta, no añade
 nada mientras su alerta siga entre ellas; cuando ya ha salido, la misma vista dividida puede volver a notificarse.
 
+**Registros no seguidos.** Una cabeza de un `log_id` más allá de los 8 que se siguen para su clave fijada (véase
+Límites) genera una alerta de tipo `untracked_log_detected`: `peer_log_id` es ese registro, `evidence.tracked` una
+cabeza de cada registro seguido para la clave y `evidence.untracked` la cabeza recibida, todas firmadas por
+`peer_public_key`. Solo quien tiene esa clave puede firmar una cabeza así. Las vistas divididas de ese registro pasan
+inadvertidas, así que la alerta las sustituye. Se conserva una alerta así por clave: las cabezas de otros registros no
+seguidos de esa clave no añaden nada mientras siga entre las 100 alertas conservadas.
+
 **Límites.** Por cada registro del que es testigo, un registro guarda la primera cabeza de cada tamaño para los 256
 tamaños más grandes que ha visto. Las cabezas más antiguas y pequeñas que se reenvíen después no desplazan a las
 recientes. Sigue como máximo 8 `log_id` por clave fijada; las cabezas de cualquier otro `log_id` de esa clave se
-verifican, pero no se registran ni se comparan con lo conservado, sin aviso (las cabezas del propio registro se siguen
-comparando con su árbol actual). Estos límites son fijos: como máximo 256 × 8 cabezas por clave fijada, así que el
-total crece con el número de claves que fija el operador.
+verifican, pero no se registran ni se comparan con lo conservado: generan en su lugar una alerta de registro no
+seguido (las cabezas del propio registro se siguen comparando con su árbol actual). Estos límites son fijos: como
+máximo 256 × 8 cabezas por clave fijada, así que el total crece con el número de claves que fija el operador.
 
 - **Rotación y retirada.** Volver a fijar un alias con una clave nueva, o retirarlo, descarta lo observado con una clave
   que ya no fija ningún alias. Una clave que sigue fijada por otro alias, o por el mismo alias con un endpoint nuevo u

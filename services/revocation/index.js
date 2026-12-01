@@ -350,23 +350,8 @@ async function handle(req, res) {
       composite_sig: { classical: sigEntry(composite_sig.classical), pq: sigEntry(composite_sig.pq) ?? null, binding: composite_sig.binding },
     };
 
+    // Only this key: the agent and its other keys stay as they are (a rotation revokes the old key, not the agent).
     put("kidRevocations", revoked_kid, record);
-
-    // Also revoke at agent level if no remaining active kids
-    if (!revocations.has(agent_id)) {
-      put("revocations", agent_id, {
-        dcp_version: "2.0",
-        agent_id,
-        human_id: human_id || "",
-        timestamp: record.timestamp,
-        reason,
-        signature: `composite:${revoked_kid}`,
-        revoked_kids: [revoked_kid],
-      });
-    } else {
-      const existing = revocations.get(agent_id);
-      put("revocations", agent_id, { ...existing, revoked_kids: [...(existing.revoked_kids ?? []), revoked_kid] });
-    }
 
     console.log(`[v2/revoke] Kid revoked: ${revoked_kid} (agent ${agent_id}) — ${reason}`);
     send(res, 201, {

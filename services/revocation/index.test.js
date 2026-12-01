@@ -153,6 +153,29 @@ test("revocations must be signed by the agent's registered keys", async () => {
   assert.equal((await post("/revoke", { ...v1, signature: signObject(v1, echo.keys.classical.secretKeyB64) })).status, 201);
 });
 
+test("revoking a kid revokes that key only, not the agent", async () => {
+  const kilo = await newAgent("agent:kilo-0001");
+  assert.equal((await register(kilo)).status, 201);
+  const record = {
+    dcp_version: "2.0", agent_id: "agent:kilo-0001", human_id: "human:test-owner",
+    revoked_kid: kilo.keys.pq.kid, timestamp: new Date().toISOString(), reason: "key_rotation",
+  };
+  const composite_sig = await sign(DCP_CONTEXTS.Revocation, record, kilo.keys);
+  assert.equal((await post("/v2/revoke", { ...record, composite_sig })).status, 201);
+
+  assert.equal((await checkKid(kilo.keys.pq.kid)).revoked, true);
+  assert.equal((await checkKid(kilo.keys.classical.kid)).revoked, false);
+  assert.equal((await (await get("/check/agent:kilo-0001")).json()).revoked, false);
+  const denyList = await (await get("/.well-known/dcp-revocations.json")).json();
+  assert.ok(!denyList.revocations.some((r) => r.agent_id === "agent:kilo-0001"));
+  assert.ok(denyList.kid_revocations.some((r) => r.revoked_kid === kilo.keys.pq.kid));
+
+  // The agent itself can still be revoked.
+  const v1 = { dcp_version: "1.0", agent_id: "agent:kilo-0001", human_id: "human:test-owner", timestamp: new Date().toISOString(), reason: "retired" };
+  assert.equal((await post("/revoke", { ...v1, signature: signObject(v1, kilo.keys.classical.secretKeyB64) })).status, 201);
+  assert.equal((await (await get("/check/agent:kilo-0001")).json()).revoked, true);
+});
+
 test("key expiry comes from the signed passport, not an unauthenticated call", async () => {
   const foxtrot = await newAgent("agent:foxtrot-1");
   foxtrot.passport.keys[1].expires_at = "2020-01-01T00:00:00Z";

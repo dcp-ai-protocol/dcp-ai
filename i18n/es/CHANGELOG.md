@@ -139,6 +139,23 @@ Publicado el 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 y `@dcp-ai/cl
 
 ### Seguridad
 
+- **Servicios de revocación y de registro de transparencia: revocar un kid revoca solo esa clave, y una clave fijada que
+  firma más registros de los que se siguen genera una alerta** (código fuente en `main`, no está en ninguna versión
+  publicada; sin cambio de versión). `POST /v2/revoke` del servicio de revocación también registraba una revocación del
+  agente la primera vez que se revocaba uno de sus kids, aunque su comentario decía que solo lo haría cuando no quedara
+  ninguna clave: tras una rotación de claves rutinaria, el agente aparecía revocado en `/check/:agent_id` y en la lista
+  de denegación para siempre, porque las revocaciones son definitivas. Ahora solo registra la revocación del kid.
+  **Cambio de comportamiento:** tras revocar un kid, `/check/:agent_id` y las `revocations` de las listas ya no muestran
+  al agente; un cliente lee el estado del kid en `/v2/check/kid/:kid` o en `kid_revocations`, como ya hacen la lista de
+  denegación de la admisión y el middleware de Express, y `POST /revoke` todavía puede revocar al agente (recibía 409).
+  Los registros de agente que una versión anterior derivó así (`signature` `composite:<kid>`) siguen en el archivo de
+  estado: con el servicio parado, el operador borra sus líneas. El gossip del registro de transparencia sigue como
+  máximo 8 `log_id` por clave fijada e ignoraba sin aviso la cabeza de cualquier otro registro de esa clave, así que las
+  vistas divididas de ese registro pasaban inadvertidas. Esa cabeza genera ahora una alerta `untracked_log_detected`,
+  una por clave, con una cabeza de cada registro seguido y la cabeza recibida como evidencia (`UntrackedLogAlert` en
+  `api/openapi.yaml`). **Cambio de comportamiento:** `GET /gossip/alerts`, `GET /gossip/peers` y `POST /gossip/exchange`
+  pueden devolver este segundo tipo de alerta; un cliente que solo lee vistas divididas filtra por `type`.
+
 - **Registros de rotación de claves: una clave solo cuenta si el kid firmado se deriva de ella** (código fuente en
   `main`, no está en ninguna versión publicada; sin cambio de versión). Las dos firmas de un registro de rotación
   cubren `{old_kid, new_kid, timestamp}`: los kid, no las claves. `verifyKeyRotation` (TypeScript),

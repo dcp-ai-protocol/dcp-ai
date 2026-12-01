@@ -210,7 +210,8 @@ llamadas de este cliente), 507 (se alcanzó `MAX_AGENTS`).
 
 Revocación a nivel de kid con firma compuesta. `composite_sig` firma el registro sin ella (`dcp_version`, `agent_id`,
 `human_id`, `revoked_kid`, `timestamp`, `reason`, tal como se envían) con `DCP-AI.v2.Revocation`, con las claves activas
-del agente; `revoked_kid` debe ser uno de sus kids registrados.
+del agente; `revoked_kid` debe ser uno de sus kids registrados. Revoca solo esa clave: las otras claves del agente y
+su estado a nivel de agente (`/check/:agent_id`, las `revocations` de las listas) no cambian.
 
 ```bash
 curl -X POST http://localhost:3003/v2/revoke \
@@ -369,8 +370,9 @@ curl http://localhost:3003/.well-known/dcp-revocations.json
       "agent_id": "agent-001",
       "human_id": "human-001",
       "timestamp": "2026-03-01T00:00:00.000Z",
-      "reason": "Compromised credentials",
-      "signature": "composite:a1b2c3d4"
+      "reason": "key_compromise_emergency",
+      "signature": "emergency_revocation",
+      "emergency": true
     }
   ],
   "kid_revocations": [

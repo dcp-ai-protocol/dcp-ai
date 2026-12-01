@@ -101,9 +101,12 @@ const gossipManager = new GossipManager({
   getLocalSTH,
   onInconsistency: (alert) => {
     // Signed tree heads are public: replayed ones, through any alias or route, must not push older alerts out.
+    // One untracked-log alert per key: a key signing ever more log_ids must not push split views out either.
     const roots = (a) => [a.observed_root, a.peer_root].sort().join();
-    if (alerts.some((a) => a.peer_public_key === alert.peer_public_key && a.peer_log_id === alert.peer_log_id &&
-        a.tree_size === alert.tree_size && roots(a) === roots(alert))) return;
+    const same = (a) => a.type === alert.type && a.peer_public_key === alert.peer_public_key &&
+      (alert.type === "untracked_log_detected" ||
+        (a.peer_log_id === alert.peer_log_id && a.tree_size === alert.tree_size && roots(a) === roots(alert)));
+    if (alerts.some(same)) return;
     alerts.push(alert);
     if (alerts.length > MAX_ALERTS) alerts.shift();
   },
@@ -294,7 +297,7 @@ server.listen(PORT, () => {
   console.log("  GET  /gossip/peers     — list gossip peers");
   console.log("  POST /gossip/exchange  — gossip STH exchange");
   console.log("  POST /gossip/peers     — add gossip peer (operator token)");
-  console.log("  GET  /gossip/alerts    — split-view security alerts");
+  console.log("  GET  /gossip/alerts    — gossip security alerts");
 
   if (gossipManager.getPeers().length > 0) {
     gossipManager.startPolling(GOSSIP_INTERVAL_MS);

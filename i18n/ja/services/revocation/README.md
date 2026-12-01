@@ -205,7 +205,8 @@ PQ 鍵がない、または kid が失効済み・期限切れ・ほかのエー
 
 複合署名による kid 単位の失効です。`composite_sig` は、それを除いた記録（送られたとおりの `dcp_version`、`agent_id`、
 `human_id`、`revoked_kid`、`timestamp`、`reason`）に、`DCP-AI.v2.Revocation` のもとで、エージェントの有効な鍵で署名します。
-`revoked_kid` はその登録済みの kid のいずれかでなければなりません。
+`revoked_kid` はその登録済みの kid のいずれかでなければなりません。失効するのはその鍵だけです。エージェントのほかの鍵と、
+エージェント単位の状態（`/check/:agent_id`、一覧の `revocations`）は変わりません。
 
 ```bash
 curl -X POST http://localhost:3003/v2/revoke \
@@ -363,8 +364,9 @@ curl http://localhost:3003/.well-known/dcp-revocations.json
       "agent_id": "agent-001",
       "human_id": "human-001",
       "timestamp": "2026-03-01T00:00:00.000Z",
-      "reason": "Compromised credentials",
-      "signature": "composite:a1b2c3d4"
+      "reason": "key_compromise_emergency",
+      "signature": "emergency_revocation",
+      "emergency": true
     }
   ],
   "kid_revocations": [

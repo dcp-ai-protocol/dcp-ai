@@ -164,8 +164,8 @@ curl http://localhost:3002/entries
 |--------|------|-------------|
 | GET | `/gossip/peers` | Pares conhecidos e os 20 últimos alertas |
 | POST | `/gossip/peers` | Adiciona um par `{ peer_id, endpoint, public_key }` (endpoint http/https, chave Ed25519 em base64). Exige `Authorization: Bearer <OPERATOR_TOKEN>`: o log consulta os pares por conta própria, então uma lista aberta permitiria SSRF |
-| POST | `/gossip/exchange` | Troca STHs com um par fixado `{ sth }`; retorna a nossa e qualquer alerta de visão dividida |
-| GET | `/gossip/alerts` | Alertas de visão dividida (os 100 últimos) |
+| POST | `/gossip/exchange` | Troca STHs com um par fixado `{ sth }`; retorna a nossa e qualquer alerta |
+| GET | `/gossip/alerts` | Alertas, de visões divididas e de logs não acompanhados (os 100 últimos) |
 
 As cabeças de árvore de um par só contam quando são verificadas com a sua chave pública **fixada**: informe-a como
 `<endpoint>#<base64 Ed25519 public key>` em `GOSSIP_PEERS`, ou como `public_key` em `POST /gossip/peers`. São
@@ -184,7 +184,7 @@ mutuamente não geram alertas. As cabeças de tamanhos diferentes não provam na
 não há provas de consistência. A árvore local só é comparada com cabeças da chave e do `LOG_ID` do próprio log (se o seu
 operador fixar a própria chave), no seu tamanho atual.
 
-**Alertas.** Um alerta nomeia o log (`peer_log_id`, `peer_public_key`), `tree_size`, a raiz observada primeiro
+**Alertas.** Um alerta de visão dividida nomeia o log (`peer_log_id`, `peer_public_key`), `tree_size`, a raiz observada primeiro
 (`observed_root`) e a que entra em conflito (`peer_root`), o alias pelo qual chegou (`peer_id`) e a rota (`source`:
 `poll` ou `exchange`). `evidence` contém as duas cabeças como foram observadas (os quatro campos assinados e
 `signature`, sem nenhum `public_key` nem outro membro). Um auditor que tenha confirmado `peer_public_key` com uma chave
@@ -196,12 +196,19 @@ relação aos 100 alertas mantidos, então reenviar uma cabeça de árvore assin
 acrescenta nada enquanto o seu alerta estiver entre eles; depois que ele sai, a mesma visão dividida pode voltar a ser
 informada.
 
+**Logs não acompanhados.** Uma cabeça de um `log_id` além dos 8 acompanhados para a sua chave fixada (veja Limites)
+gera um alerta do tipo `untracked_log_detected`: `peer_log_id` é esse log, `evidence.tracked` uma cabeça de cada log
+acompanhado para a chave e `evidence.untracked` a cabeça recebida, todas assinadas por `peer_public_key`. Só quem tem
+essa chave pode assinar uma cabeça assim. As visões divididas desse log passam despercebidas, então o alerta as
+substitui. Um alerta assim é mantido por chave: as cabeças de outros logs não acompanhados dessa chave não acrescentam
+nada enquanto ele estiver entre os 100 alertas mantidos.
+
 **Limites.** Para cada log de que é testemunha, um log guarda a primeira cabeça de cada tamanho para os 256 maiores
 tamanhos que viu. Cabeças mais antigas e menores reenviadas depois não empurram as recentes para fora. Ele acompanha no
 máximo 8 `log_id` por chave fixada; as cabeças de qualquer outro `log_id` dessa chave são verificadas, mas não são
-registradas nem comparadas com o que foi guardado, sem aviso (as cabeças do próprio log continuam sendo comparadas com a
-sua árvore atual). Esses limites são fixos: no máximo 256 × 8 cabeças por chave fixada, então o total cresce com o
-número de chaves que o operador fixa.
+registradas nem comparadas com o que foi guardado: geram, em vez disso, um alerta de log não acompanhado (as cabeças do
+próprio log continuam sendo comparadas com a sua árvore atual). Esses limites são fixos: no máximo 256 × 8 cabeças
+por chave fixada, então o total cresce com o número de chaves que o operador fixa.
 
 - **Rotação e remoção.** Fixar de novo um alias com uma chave nova, ou removê-lo, descarta o que foi observado com uma
   chave que nenhum alias fixa mais. Uma chave ainda fixada por outro alias, ou pelo mesmo alias com um endpoint novo ou
