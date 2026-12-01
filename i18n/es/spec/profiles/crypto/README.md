@@ -42,12 +42,19 @@ Véase la sección 2 de [DCP-AI v2.0](../../../../../spec/DCP-AI-v2.0.md) para e
 
 ### Vinculación de firmas compuestas
 
-El protocolo de vinculación `pq_over_classical`, que garantiza que no puede eliminarse ni el componente de firma clásico ni el poscuántico:
+El protocolo de vinculación `pq_over_classical`, en el que la firma poscuántica cubre la clásica:
 
 1. La firma clásica firma `context || 0x00 || payload`
 2. La firma PQ firma `context || 0x00 || payload || classical_sig`
 
 Véase la sección 5 de [DCP-AI v2.0](../../../../../spec/DCP-AI-v2.0.md) para el protocolo de vinculación y el formato de intercambio.
+
+La vinculación funciona en un solo sentido. La firma clásica no puede sustituirse bajo una firma PQ válida, porque la
+firma PQ la cubre. La firma clásica no cubre ni la firma PQ ni el modo de vinculación: quitar la firma PQ y reetiquetar
+la vinculación como `classical_only` deja una firma clásica válida, que solo rechaza un verificador cuyo modo efectivo sea
+`hybrid_required` o `pq_only`. Un firmante no puede declarar que siempre firma con los dos componentes,
+así que frente a un adversario capaz de falsificar la firma clásica la firma PQ solo protege a los verificadores que
+la exigen (véanse las notas de implementación más abajo).
 
 <a id="domain-separation"></a>
 

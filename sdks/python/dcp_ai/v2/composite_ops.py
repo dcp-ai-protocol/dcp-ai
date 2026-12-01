@@ -2,7 +2,11 @@
 DCP v2.0 Composite Signature Operations.
 
 Implements cryptographically-bound hybrid signatures where the PQ signature
-covers the classical signature, preventing stripping attacks.
+covers the classical signature, so the classical signature cannot be swapped
+under a valid PQ signature. The binding is one-way: removing the PQ signature
+and relabelling the binding `classical_only` leaves a valid classical
+signature, refused only by a verifier whose effective mode is
+`hybrid_required` or `pq_only` (spec/profiles/crypto/README.md).
 """
 
 from __future__ import annotations

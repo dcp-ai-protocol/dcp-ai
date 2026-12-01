@@ -1470,6 +1470,14 @@ Published on 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/
 
 ### Documentation
 
+- **The crypto profile says that the composite binding works in one direction** (documentation only; no change to
+  code, schemas or versions). The profile said that the `pq_over_classical` binding keeps either component from being
+  removed. The PQ signature covers the classical one, but not the other way round: a bundle whose PQ signature was
+  removed, with the binding relabelled `classical_only`, still carries a valid classical signature, refused only by a
+  verifier whose effective mode is `hybrid_required` or `pq_only`, and a signer cannot declare that it always signs
+  with both. The profile's composite binding section and the comments of `composite-ops.ts` and `composite-sig.ts` (TypeScript) and
+  `composite_ops.py` (Python) now say so.
+
 - **Two design proposals** (new [docs/proposals/a2a-handshake-r2](docs/proposals/a2a-handshake-r2/README.md) and
   [docs/proposals/pq-required-principals](docs/proposals/pq-required-principals/README.md); documentation only, no
   change to code, schemas, defaults or versions). The first proposes a revision of the DCP-04 handshake, `dcp-a2a/r2`:
