@@ -4,7 +4,7 @@
 
 # DCP-04：代理间通信
 
-> 本文是[英文规范](../../../spec/DCP-04.md)的参考译文，更新于 23/11/2026。**具有规范效力的是英文版**：本译文不具规范效力，如有出入，以英文版为准。标识符和代码块保持原文，不作翻译。
+> 本文是[英文规范](../../../spec/DCP-04.md)的参考译文，更新于 01/12/2026。**具有规范效力的是英文版**：本译文不具规范效力，如有出入，以英文版为准。标识符和代码块保持原文，不作翻译。
 
 <a id="status"></a>
 
@@ -554,3 +554,6 @@ Content-Type：CBOR 使用 `application/cbor`，JSON 使用 `application/json`�
   `schemas/v2/audit_entry.schema.json`（`audit_id`、`outcome`）。§2 至 §4 的 A2A 消息在 `schemas/v2/` 中同样没有
   schema。SDK 类型请参阅 [docs/API_REFERENCE.md](../../../docs/API_REFERENCE.md)。
 - 示例是带有占位符（`...`、`<hex>`、`<uuid>`）的说明，而不是 fixtures。
+- **拟议的修订（2026 年 12 月 1 日）。** [docs/proposals/a2a-handshake-r2](../../../docs/proposals/a2a-handshake-r2/README.md)
+  描述了替换 §3 以及 §4 中密码学部分的方案，其中每个代理都用其护照中的密钥对握手转录签名。它是提案，不具规范效力，
+  也没有任何 SDK 实现它：在 §3 的修订版发布之前，该节开头的提示继续适用。

@@ -4,7 +4,7 @@
 
 # DCP-04: Comunicação entre agentes
 
-> Tradução informativa da [especificação em inglês](../../../spec/DCP-04.md), atualizada em 23/11/2026. **A versão normativa é a inglesa**: esta tradução não tem valor normativo e, em caso de divergência, prevalece o inglês. Identificadores e blocos de código são mantidos sem tradução.
+> Tradução informativa da [especificação em inglês](../../../spec/DCP-04.md), atualizada em 01/12/2026. **A versão normativa é a inglesa**: esta tradução não tem valor normativo e, em caso de divergência, prevalece o inglês. Identificadores e blocos de código são mantidos sem tradução.
 
 ## Status
 Publicada — v2.0 (extensão; as revisões são acompanhadas conforme o retorno de quem a adota)
@@ -558,3 +558,7 @@ Uma implementação está em conformidade com o DCP-04 se:
   `event_type`) difere de `schemas/v2/audit_entry.schema.json` (`audit_id`, `outcome`). As mensagens A2A de §2 a §4
   também não têm schema em `schemas/v2/`. Para os tipos do SDK, consulte [docs/API_REFERENCE.md](../../../docs/API_REFERENCE.md).
 - Os exemplos são ilustrações com marcadores (`...`, `<hex>`, `<uuid>`), não fixtures.
+- **Revisão proposta (01/12/2026).** Um substituto para o §3 e para as partes criptográficas do §4, em que cada agente
+  assina a transcrição do handshake com as chaves do seu passaporte, está descrito em
+  [docs/proposals/a2a-handshake-r2](../../../docs/proposals/a2a-handshake-r2/README.md). É uma proposta, não
+  normativa, e nenhum SDK a implementa: o aviso no início do §3 vale até que uma revisão desta seção seja publicada.

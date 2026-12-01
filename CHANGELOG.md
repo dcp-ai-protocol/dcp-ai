@@ -1390,6 +1390,17 @@ Published on 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/
 
 ### Documentation
 
+- **Two design proposals** (new [docs/proposals/a2a-handshake-r2](docs/proposals/a2a-handshake-r2/README.md) and
+  [docs/proposals/pq-required-principals](docs/proposals/pq-required-principals/README.md); documentation only, no
+  change to code, schemas, defaults or versions). The first proposes a revision of the DCP-04 handshake, `dcp-a2a/r2`:
+  each agent signs the handshake transcript with the keys of its passport and confirms it with a MAC, the X-Wing KEM
+  would replace the hybrid KEM of DCP-04 §3.4, each direction has its own keys, the authenticated identity is the pair
+  of the principal's `human_id` and the `agent_id`, and resumption becomes a separate extension. DCP-04 §3 stays under
+  revision, with its notice, and its implementation notes point to the proposal. The second proposes `require_pq`, an
+  opt-in member of trust-set principals: signatures by such a principal are then accepted only with a verifying
+  post-quantum component by one of its trusted post-quantum keys, whatever the verification mode. Both are
+  non-normative and unimplemented.
+
 - **Documents that described the DCP-04 handshake as authenticated now say what the specification's notice says**
   (documentation only; no change to code, schemas or versions). The README and the documentation index no longer call
   DCP-04 "authenticated" messaging or communication. The security model (the hybrid KEM, layer 8, §11 and its known

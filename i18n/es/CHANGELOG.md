@@ -4,7 +4,7 @@
 
 # Registro de cambios
 
-> Traducción informativa de [la versión en inglés](../../CHANGELOG.md), actualizada el 30/11/2026. Cada entrada, también las de `[Unreleased]`, describe un cambio en su momento y no garantiza el comportamiento actual; las versiones publicadas son **registro histórico con fecha**. Si difieren, prevalece la versión en inglés.
+> Traducción informativa de [la versión en inglés](../../CHANGELOG.md), actualizada el 01/12/2026. Cada entrada, también las de `[Unreleased]`, describe un cambio en su momento y no garantiza el comportamiento actual; las versiones publicadas son **registro histórico con fecha**. Si difieren, prevalece la versión en inglés.
 
 **Versiones publicadas (26/10/2026).** Están publicados npm (13 paquetes, incluido `@dcp-ai/sdk` 2.2.0), Python `dcp-ai` 2.10.0, Go `v2.11.0` y Rust `dcp-ai` 2.11.0, con las correcciones del verificador, la admisión y las API experimentales opt-in; `dcp-jcs-v1` sigue siendo el valor normativo predeterminado. Véase [Versiones publicadas](../../docs/README.md#published-versions). Las entradas siguientes conservan su historial de desarrollo; `[Unreleased]` no significa que estas funciones no estén publicadas. Las seis publicaciones de corrección del 28/10/2026 están en [su propia sección](#2026-10-28-sha3-patch-releases). Las cinco publicaciones del 05/11/2026 están en [la suya](#2026-11-05-auditable-releases), las seis del 09/11/2026, en [la suya](#2026-11-09-six-releases), y las de seguridad del 30/11/2026, en [la suya](#2026-11-30-security-releases).
 
@@ -1450,6 +1450,18 @@ Publicado el 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 y `@dcp-ai/cl
 <a id="documentation"></a>
 
 ### Documentación
+
+- **Dos propuestas de diseño** (nuevas [docs/proposals/a2a-handshake-r2](../../docs/proposals/a2a-handshake-r2/README.md) y
+  [docs/proposals/pq-required-principals](../../docs/proposals/pq-required-principals/README.md); solo documentación, sin
+  cambios de código, esquemas, valores predeterminados ni versiones). La primera propone una revisión del handshake de
+  DCP-04, `dcp-a2a/r2`: cada agente firma la transcripción del handshake con las claves de su pasaporte y la confirma
+  con un MAC, el KEM X-Wing sustituiría al KEM híbrido de DCP-04 §3.4, cada dirección tiene sus propias claves, la
+  identidad autenticada es el par formado por el `human_id` del principal y el `agent_id`, y la reanudación pasa a ser
+  una extensión aparte. DCP-04 §3 sigue en revisión, con su aviso, y sus notas de implementación remiten a la
+  propuesta. La segunda propone `require_pq`, un miembro opt-in de los principales del conjunto de confianza: las
+  firmas de un principal así solo se aceptan entonces con un componente poscuántico que verifique, hecho con una de sus
+  claves poscuánticas de confianza, sea cual sea el modo de verificación. Ninguna de las dos es normativa ni está
+  implementada.
 
 - **Los documentos que describían el handshake de DCP-04 como autenticado dicen ahora lo que dice el aviso de la
   especificación** (solo documentación; sin cambios de código, esquemas ni versiones). El README y el índice de la
