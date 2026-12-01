@@ -228,9 +228,28 @@ def _is_json_number(v: Any) -> bool:
     return isinstance(v, (int, float)) and not isinstance(v, bool)
 
 
+# The members of a mandate, of an authority_scope entry and of sub_delegation, as
+# schemas/v2/delegation_mandate.schema.json closes them (checked by the parity test). The chain rules read only
+# these, so a constraint under any other name would bind no sub-mandate. Internal.
+MANDATE_FIELDS = (
+    "dcp_version", "mandate_id", "session_nonce", "human_id", "agent_id", "authority_scope", "valid_from",
+    "valid_until", "revocable", "timestamp", "parent_mandate_id", "delegation_depth", "sub_delegation",
+    "minimum_security_tier", "human_composite_sig", "delegator_composite_sig",
+)
+# authority_scope items: closed, with domain and actions_permitted required; limits is an open object.
+SCOPE_FIELDS = ("domain", "actions_permitted", "data_classes", "limits")
+# sub_delegation: closed, both members required.
+SUB_DELEGATION_FIELDS = ("permitted", "max_depth")
+
+
+def _unknown_members(o: dict[Any, Any], allowed: tuple[str, ...]) -> list[Any]:
+    return [k for k in o if k not in allowed]
+
+
 def _scope_entry_ok(e: Any) -> bool:
     return (
         isinstance(e, dict)
+        and not _unknown_members(e, SCOPE_FIELDS)
         and _is_str(e.get("domain"))
         and _is_str_list(e.get("actions_permitted"))
         and ("data_classes" not in e or _is_str_list(e["data_classes"]))
@@ -251,7 +270,8 @@ def _canonical_equal(a: Any, b: Any) -> bool:
 
 def _shape_errors(m: dict[str, Any]) -> list[str]:
     """Errors in one mandate's own fields, whatever its position in the chain."""
-    errors = [f"missing or invalid {f}" for f in ("mandate_id", "human_id", "agent_id") if not _is_str(m.get(f))]
+    errors = [f'unknown member "{k}"' for k in _unknown_members(m, MANDATE_FIELDS)]
+    errors += [f"missing or invalid {f}" for f in ("mandate_id", "human_id", "agent_id") if not _is_str(m.get(f))]
     errors += [f"missing or invalid {f}" for f in ("valid_from", "valid_until") if rfc3339_epoch_ms(m.get(f)) is None]
     scope = m.get("authority_scope")
     if not isinstance(scope, list) or not scope or not all(_scope_entry_ok(e) for e in scope):
@@ -267,8 +287,12 @@ def _shape_errors(m: dict[str, Any]) -> list[str]:
             for key, v in e.get("limits", {}).items():
                 if _is_json_number(v) and not _is_comparable_number(v):
                     errors.append(f'limits.{key} for domain "{e["domain"]}" is not comparable')
-    if "sub_delegation" in m and not _sub_delegation_ok(m["sub_delegation"]):
-        errors.append("invalid sub_delegation")
+    if "sub_delegation" in m:
+        sd = m["sub_delegation"]
+        if not _sub_delegation_ok(sd):
+            errors.append("invalid sub_delegation")
+        if isinstance(sd, dict):
+            errors += [f'sub_delegation has unknown member "{k}"' for k in _unknown_members(sd, SUB_DELEGATION_FIELDS)]
     if "minimum_security_tier" in m and not (isinstance(m["minimum_security_tier"], str) and m["minimum_security_tier"] in _TIER_RANK):
         errors.append("invalid minimum_security_tier")
     return errors

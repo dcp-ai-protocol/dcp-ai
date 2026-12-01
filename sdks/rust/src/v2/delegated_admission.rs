@@ -26,7 +26,9 @@ use crate::v2::admission::{
 };
 use crate::v2::canonicalize::canonicalize_v2;
 use crate::v2::crypto_provider::derive_kid;
-use crate::v2::delegation::{verify_mandate_chain, MandateChainKeys};
+use crate::v2::delegation::{
+    verify_mandate_chain, MandateChainKeys, MANDATE_FIELDS, SCOPE_FIELDS, SUB_DELEGATION_FIELDS,
+};
 use crate::v2::lifecycle::unix_now_millis;
 use crate::v2::schema_v2::is_schema_date_time;
 use crate::v2::session_nonce::parse_rfc3339_millis;
@@ -45,19 +47,14 @@ const MODES: [&str; 4] = ["classical_only", "pq_only", "hybrid_required", "hybri
 const KEY_BYTES: [(&str, usize); 3] = [("ed25519", 32), ("ml-dsa-65", 1952), ("slh-dsa-192f", 48)];
 const SIG_BYTES: [(&str, usize); 3] = [("ed25519", 64), ("ml-dsa-65", 3309), ("slh-dsa-192f", 35664)];
 
-// The shape of schemas/v2/delegation_mandate.schema.json, checked by the parity test.
-const MANDATE_FIELDS: [&str; 16] = [
-    "dcp_version", "mandate_id", "session_nonce", "human_id", "agent_id", "authority_scope", "valid_from",
-    "valid_until", "revocable", "timestamp", "parent_mandate_id", "delegation_depth", "sub_delegation",
-    "minimum_security_tier", "human_composite_sig", "delegator_composite_sig",
-];
+// The shape of schemas/v2/delegation_mandate.schema.json, checked by the parity test: the members
+// (MANDATE_FIELDS, SCOPE_FIELDS, SUB_DELEGATION_FIELDS) are the chain verifier's, the required members this
+// function's.
 const MANDATE_REQUIRED: [&str; 10] = [
     "dcp_version", "mandate_id", "session_nonce", "human_id", "agent_id", "authority_scope", "valid_from",
     "valid_until", "revocable", "timestamp",
 ];
-const SCOPE_FIELDS: [&str; 4] = ["domain", "actions_permitted", "data_classes", "limits"];
 const SCOPE_REQUIRED: [&str; 2] = ["domain", "actions_permitted"];
-const SUB_DELEGATION_FIELDS: [&str; 2] = ["permitted", "max_depth"];
 
 /// One member of schemas/v2/verifier_policy.schema.json: its type ("string", "boolean", "integer",
 /// "string_array", "mode" or "risk_overrides"), its minimum and its minimum number of items.

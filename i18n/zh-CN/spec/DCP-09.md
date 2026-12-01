@@ -376,6 +376,19 @@ dcp-jcs-v1(record without composite_sig)`，PQ 组件签署该消息后接经典
 > 接受由非活动、已过期或 `expires_at` 不是 RFC 3339 时刻的密钥签名的链的实现，在这一点上不符合规范。外部委托目录
 > 1.0.0 版作为参考性保留的十个用例，自其 2.0.0 版起为规范性用例。
 
+> **澄清（01/12/2026，规范性）。** 本澄清把上述规则的另外两点规定为要求。它不改变任何字节、签名格式或上下文。
+>
+> - **条目和授权书的成员。** 如 schema 所述，`authority_scope` 条目只有 `domain`、`actions_permitted`、`data_classes` 和
+>   `limits` 这几个成员。授权书同样只有 schema 定义的成员，其 `sub_delegation` 只有 `permitted` 和 `max_depth`。
+>   验证方必须（MUST）拒绝含有带任何其他成员的条目、授权书或 `sub_delegation` 的链，无论其处于哪个深度：规则 5 只比较
+>   条目的成员，其他规则只读取授权书及其 `sub_delegation` 的成员，因此以其他名称写下的约束对任何子授权书都没有约束力。
+> - **`limits` 中的数字。** `limits` 中的数字是上限：子授权书可以（MAY）降低它，不得（MUST NOT）提高它。数字越大
+>   越收窄的约束，例如最少批准数，不得（MUST NOT）作为 `limits` 中的数字书写：请把它写成一个不是数字的值，每个
+>   子授权书都原样重复该值。
+>
+> 兼容性：本仓库的四个链验证器从本澄清之后的版本起拒绝带有其他成员的条目、授权书或 `sub_delegation`。第二点约束的是
+> 授权书的签发者；验证方无法区分上限和下限，并继续按规则 5 的规定比较数字。
+
 参考实现：`verifyMandateChain`（TypeScript）、`verify_mandate_chain`（Python 和 Rust）以及 `VerifyMandateChain`（Go）。`tests/interop/v2/mandate_chain_vectors.json` 包含每个实现都必须（MUST）接受的链和必须（MUST）拒绝的链，四个 SDK 的测试套件都会运行它。
 
 将 bundle 与其所依据的链一起准入、并对链应用运营方的信任集和策略，就是[准入配置文件 §10](../../../spec/profiles/admission/README.md#10-delegated-admission-opt-in)中选择性启用的委托准入。

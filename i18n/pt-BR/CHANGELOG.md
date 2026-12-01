@@ -139,6 +139,20 @@ Publicado em 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 e `@dcp-ai/cl
 
 ### Segurança
 
+- **Cadeias de mandatos do DCP-09: uma entrada de `authority_scope`, um mandato e o seu `sub_delegation` têm apenas os
+  membros do schema, e `limits` contém limites superiores** (código-fonte na `main`, não está em nenhuma versão
+  publicada; vai com a próxima versão menor de cada SDK, sem mudança de versão por enquanto). Os verificadores de
+  cadeias comparavam `domain`, `actions_permitted`, `data_classes` e `limits` e ignoravam qualquer outro membro de uma
+  entrada, que o schema proíbe, então uma restrição escrita sob outro nome não obrigava nenhum submandato. O mesmo valia
+  no nível superior de um mandato e no seu `sub_delegation`, que o schema também fecha: uma raiz assinada podia levar
+  ali um membro que um submandato omitia. `verifyMandateChain` (TypeScript), `verify_mandate_chain` (Python, Rust) e
+  `VerifyMandateChain` (Go) agora rejeitam uma cadeia com uma entrada, um mandato ou um `sub_delegation` assim em
+  qualquer profundidade; para um mandato ou um `sub_delegation`, o erro nomeia o membro. Um esclarecimento datado do
+  DCP-09 §3.5.2 torna isso um requisito e estabelece que um número em `limits` é um limite superior: uma restrição que
+  um número maior tornaria mais estrita é escrita como um valor que não é um número, que todo submandato repete de forma
+  idêntica. **Mudança de aceitação:** uma cadeia com um membro fora do schema em uma entrada, um mandato ou um
+  `sub_delegation` não verifica mais; as cadeias que seguem o schema não são afetadas.
+
 - **Workflows: ações de terceiros fixadas por commit, uma execução de publicação por vez por workflow e ref, e o token
   do crates.io fora da compilação** (somente CI; nenhuma mudança de pacote nem de versão). Cada ação fora da organização
   `actions/` é referenciada pelo SHA completo do commit da versão que nomeava, com essa versão em um comentário, então

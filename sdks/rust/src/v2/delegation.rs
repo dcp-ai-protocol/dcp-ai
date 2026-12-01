@@ -315,9 +315,45 @@ fn is_str_list(v: &Value) -> bool {
     v.as_array().is_some_and(|a| a.iter().all(Value::is_string))
 }
 
+// The members of a mandate, of an authority_scope entry and of sub_delegation, as
+// schemas/v2/delegation_mandate.schema.json closes them (checked by the parity test). The chain rules
+// read only these, so a constraint under any other name would bind no sub-mandate.
+pub(crate) const MANDATE_FIELDS: [&str; 16] = [
+    "dcp_version",
+    "mandate_id",
+    "session_nonce",
+    "human_id",
+    "agent_id",
+    "authority_scope",
+    "valid_from",
+    "valid_until",
+    "revocable",
+    "timestamp",
+    "parent_mandate_id",
+    "delegation_depth",
+    "sub_delegation",
+    "minimum_security_tier",
+    "human_composite_sig",
+    "delegator_composite_sig",
+];
+// authority_scope items: closed, with domain and actions_permitted required; limits is an open object.
+pub(crate) const SCOPE_FIELDS: [&str; 4] =
+    ["domain", "actions_permitted", "data_classes", "limits"];
+// sub_delegation: closed, both members required.
+pub(crate) const SUB_DELEGATION_FIELDS: [&str; 2] = ["permitted", "max_depth"];
+
+/// The members of `o` that `allowed` does not name.
+fn unknown_members<'a>(o: &'a Map<String, Value>, allowed: &[&str]) -> Vec<&'a str> {
+    o.keys()
+        .map(String::as_str)
+        .filter(|k| !allowed.contains(k))
+        .collect()
+}
+
 fn scope_entry_ok(e: &Value) -> bool {
     e.as_object().is_some_and(|o| {
-        is_nonempty_str(o.get("domain"))
+        unknown_members(o, &SCOPE_FIELDS).is_empty()
+            && is_nonempty_str(o.get("domain"))
             && o.get("actions_permitted").is_some_and(is_str_list)
             && o.get("data_classes").is_none_or(is_str_list)
             && o.get("limits").is_none_or(Value::is_object)
@@ -348,7 +384,10 @@ fn instant(m: &Map<String, Value>, field: &str) -> i64 {
 
 /// Errors in one mandate's own fields, whatever its position in the chain.
 fn shape_errors(m: &Map<String, Value>) -> Vec<String> {
-    let mut errors = Vec::new();
+    let mut errors: Vec<String> = unknown_members(m, &MANDATE_FIELDS)
+        .into_iter()
+        .map(|k| format!("unknown member \"{k}\""))
+        .collect();
     for field in ["mandate_id", "human_id", "agent_id"] {
         if !is_nonempty_str(m.get(field)) {
             errors.push(format!("missing or invalid {field}"));
@@ -392,10 +431,17 @@ fn shape_errors(m: &Map<String, Value>) -> Vec<String> {
             }
         }
     }
-    if m.get("sub_delegation")
-        .is_some_and(|v| !sub_delegation_ok(v))
-    {
-        errors.push("invalid sub_delegation".into());
+    if let Some(sd) = m.get("sub_delegation") {
+        if !sub_delegation_ok(sd) {
+            errors.push("invalid sub_delegation".into());
+        }
+        for k in sd
+            .as_object()
+            .map(|o| unknown_members(o, &SUB_DELEGATION_FIELDS))
+            .unwrap_or_default()
+        {
+            errors.push(format!("sub_delegation has unknown member \"{k}\""));
+        }
     }
     if m.get("minimum_security_tier")
         .is_some_and(|v| v.as_str().and_then(tier_rank).is_none())
