@@ -246,11 +246,19 @@ curl -s -X POST http://localhost:3000/v2/keys/rotate \
   -d '{
     "old_kid": "<32 hex>",
     "new_key": { "kid": "<32 hex>", "alg": "ed25519", "public_key_b64": "...", "created_at": "...", "expires_at": null, "status": "active" },
-    "timestamp": "2026-03-01T00:00:00Z",
+    "timestamp": "<now, RFC 3339>",
     "proof_of_possession": { "alg": "ed25519", "kid": "<new kid>", "sig_b64": "..." },
     "authorization_sig": { "alg": "ed25519", "kid": "<old kid>", "sig_b64": "..." }
   }'
 ```
+
+轮换记录用两个密钥对 `{old_kid, new_kid, timestamp}` 签名，此外不签任何内容。网关只为从未登记过后量子密钥的智能体接受轮
+换记录，且仅限从一个 Ed25519 密钥轮换到另一个、`timestamp` 最多早于当前 5 分钟（且最多晚于当前 30 秒）：登记过后量子密钥
+的智能体会得到 409，目前在这里无法轮换。网关以自行设定的 `created_at`、`status: "active"` 和旧密钥的 `expires_at` 登记新
+密钥，无论 `new_key` 对它们怎么写，并立即让旧密钥退役：不存在两个密钥都被接受的宽限窗口。响应：200
+`{ ok, old_kid, new_kid, agent_id, rotated_at }`、400（schema、kid 不匹配、密钥不是规范 base64，或 `timestamp` 超出范
+围）、403（签名验证不通过，或旧密钥已撤销或已过期）、404（未知的 `old_kid`）、409（带有后量子密钥的智能体、不是 Ed25519
+的密钥、新密钥已登记或已退役，或已达到 `MAX_KEYS_PER_AGENT`）、507（注册表已满）。
 
 <a id="switching-the-verifier-mode-operator"></a>
 

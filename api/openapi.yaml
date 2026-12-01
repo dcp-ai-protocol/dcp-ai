@@ -974,18 +974,26 @@ paths:
       tags: [Keys]
       summary: Key rotation with proof of possession
       operationId: rotateKey
+      description: >-
+        On the reference gateway, only for an agent that has never registered a post-quantum key, from one Ed25519 key
+        to another, with a timestamp at most 5 minutes old; otherwise 409 or 400. The gateway sets the new key's
+        created_at, status and expiry itself (the old key's expires_at), and retires the old key at once, with no grace
+        window.
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [old_kid, new_key, proof_of_possession]
+              required: [old_kid, new_key, proof_of_possession, authorization_sig, timestamp]
               properties:
                 old_kid:
                   type: string
                 new_key:
                   $ref: "#/components/schemas/KeyEntryV2"
+                timestamp:
+                  type: string
+                  format: date-time
                 proof_of_possession:
                   type: object
                 authorization_sig:
@@ -1015,8 +1023,28 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: A signature does not verify, or the old key is revoked or expired
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
         "404":
           description: Old key not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: >-
+            An agent that has registered a post-quantum key, a key that is not Ed25519, a new key already registered
+            or retired, or MAX_KEYS_PER_AGENT reached
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "507":
+          description: Key registry full
           content:
             application/json:
               schema:

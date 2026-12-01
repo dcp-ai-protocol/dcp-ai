@@ -240,11 +240,22 @@ curl -s -X POST http://localhost:3000/v2/keys/rotate \
   -d '{
     "old_kid": "<32 hex>",
     "new_key": { "kid": "<32 hex>", "alg": "ed25519", "public_key_b64": "...", "created_at": "...", "expires_at": null, "status": "active" },
-    "timestamp": "2026-03-01T00:00:00Z",
+    "timestamp": "<now, RFC 3339>",
     "proof_of_possession": { "alg": "ed25519", "kid": "<new kid>", "sig_b64": "..." },
     "authorization_sig": { "alg": "ed25519", "kid": "<old kid>", "sig_b64": "..." }
   }'
 ```
+
+A rotation record signs `{old_kid, new_kid, timestamp}` with the two keys, and nothing else. The gateway takes one
+only for an agent that has never registered a post-quantum key, from one Ed25519 key to another, with a `timestamp`
+at most 5 minutes old (and at most 30 seconds ahead): an agent that has registered a post-quantum key gets 409, and
+has no rotation here for now. It registers the new key with a `created_at` it sets itself, `status: "active"` and the
+old key's `expires_at`,
+whatever `new_key` says about them, and retires the old key at once: there is no grace window in which both keys are
+accepted. Responses: 200 `{ ok, old_kid, new_kid, agent_id, rotated_at }`, 400 (schema, kid mismatch, keys that are
+not canonical base64, or a `timestamp` out of range), 403 (a signature that does not verify, or an old key that is
+revoked or expired), 404 (unknown `old_kid`), 409 (an agent with a post-quantum key, a key that is not Ed25519, a new
+key already registered or retired, or `MAX_KEYS_PER_AGENT` reached), 507 (registry full).
 
 ### Switching the Verifier Mode (operator)
 

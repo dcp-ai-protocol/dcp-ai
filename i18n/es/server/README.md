@@ -264,11 +264,22 @@ curl -s -X POST http://localhost:3000/v2/keys/rotate \
   -d '{
     "old_kid": "<32 hex>",
     "new_key": { "kid": "<32 hex>", "alg": "ed25519", "public_key_b64": "...", "created_at": "...", "expires_at": null, "status": "active" },
-    "timestamp": "2026-03-01T00:00:00Z",
+    "timestamp": "<now, RFC 3339>",
     "proof_of_possession": { "alg": "ed25519", "kid": "<new kid>", "sig_b64": "..." },
     "authorization_sig": { "alg": "ed25519", "kid": "<old kid>", "sig_b64": "..." }
   }'
 ```
+
+Un registro de rotación firma `{old_kid, new_kid, timestamp}` con las dos claves, y nada más. La pasarela solo lo acepta
+para un agente que nunca ha registrado una clave poscuántica, de una clave Ed25519 a otra, con un `timestamp` de como
+mucho 5 minutos de antigüedad (y como mucho 30 segundos de adelanto): un agente que ha registrado una clave poscuántica
+recibe 409, y por ahora no tiene rotación aquí. Registra la clave nueva con un `created_at` que fija ella misma,
+`status: "active"` y el `expires_at` de la clave antigua, diga lo que diga `new_key` sobre ellos, y retira la clave
+antigua de inmediato: no hay ninguna ventana de gracia en la que se acepten ambas claves. Respuestas: 200
+`{ ok, old_kid, new_kid, agent_id, rotated_at }`, 400 (esquema, discrepancia de kid, claves que no son base64 canónico,
+o un `timestamp` fuera de rango), 403 (una firma que no verifica, o una clave antigua revocada o caducada), 404
+(`old_kid` desconocido), 409 (un agente con una clave poscuántica, una clave que no es Ed25519, una clave nueva ya
+registrada o retirada, o `MAX_KEYS_PER_AGENT` alcanzado), 507 (registro lleno).
 
 <a id="switching-the-verifier-mode-operator"></a>
 

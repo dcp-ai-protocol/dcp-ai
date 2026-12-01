@@ -729,7 +729,9 @@ V2 验证方必须（MUST）无限期支持 V1。迁移是渐进的。
   SDK 验证方只有在已签名的 kid 由某个密钥派生而来时（§3.2）才接受该密钥，并且只有在记录的 `new_key` 就是被验证的
   密钥（kid、算法和 `public_key_b64` 都相同）时才接受它（`tests/interop/v2/key_rotation_vectors.json`）。
   `@dcp-ai/sdk` 2.4.0、`dcp-ai` 2.11.0（PyPI）、Go v2.14.0、Rust `dcp-ai` 2.14.0 及更早的版本只检查这两个签名。
-  `new_key.created_at`、`new_key.expires_at` 和 `new_key.status` 没有被签名。
+  `new_key.created_at`、`new_key.expires_at` 和 `new_key.status` 没有被签名。参考网关（`POST /v2/keys/rotate`）只为从未
+  登记过后量子密钥的代理接受轮换记录，且仅限从一个 Ed25519 密钥轮换到另一个、时间戳最多早于当前 5 分钟；它自行设定这三个
+  字段，并立即让旧密钥退役，没有第 4 步的宽限窗口（[server/README.md](../../../server/README.md)）。
 - **§11.3，紧急撤销。** RPR schema 中没有 `revocation_token`；V2 护照有一个可选的 `emergency_revocation_token`。
 - **§12.1，删除。** 本文描述的是删除盐的密码学效果。它不是对 GDPR 或任何其他法律合规性的评估；请参阅
   [docs/EU_AI_ACT_MAPPING.md](../../../docs/EU_AI_ACT_MAPPING.md)。
