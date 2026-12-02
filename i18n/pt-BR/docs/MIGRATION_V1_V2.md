@@ -638,7 +638,7 @@ Os envelopes V1 e V2 completos estão na [etapa 7](#step-7-construct-bundle-mani
 | Comando v1.0 | Comando v2.0 | Observações |
 |-------------|-------------|-------|
 | `dcp keygen [out_dir]` | `dcp keygen --hybrid [out_dir]` | Gera os dois tipos de chave |
-| `dcp sign-bundle` | `dcp sign-bundle --composite <bundle_v2.json> <ed25519_sk> <ml_dsa_65_sk> [out]` | Assinatura composta via `@dcp-ai/sdk` |
+| `dcp sign-bundle` | `dcp sign-bundle --composite <bundle_v2.json> <ed25519_sk> <ml_dsa_65_sk> [out] [--no-session-expiry]` | Assinatura composta via `@dcp-ai/sdk`; um manifesto sem `session_expires_at` recebe a expiração padrão do nível de segurança do bundle, a menos que se use `--no-session-expiry` |
 | `dcp verify-bundle` | `dcp verify-bundle [--policy <mode>] <signed.json> [public_key.txt]` | Verificação V2 completa; `<mode>` é `classical_only`, `hybrid_preferred`, `hybrid_required` ou `pq_only`; a chave fixa o assinante clássico |
 | N/A | `dcp kid <public_key_file> --alg <algorithm>` | Calcula o kid |
 | N/A | `dcp recovery-setup --threshold <M> --shares <N> [out]` | Recuperação social M de N |

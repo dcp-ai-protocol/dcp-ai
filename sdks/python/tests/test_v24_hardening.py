@@ -88,6 +88,14 @@ class TestSessionNonce:
             assert t.endswith("Z")
         assert is_session_expired(generate_session_expiry(-1)) is True
 
+    def test_expiry_unknown_tier_fails_closed(self):
+        from datetime import datetime, timezone
+
+        for tier in ("bogus", "constructor", "__proto__"):
+            expires = datetime.fromisoformat(generate_session_expiry(tier=tier).replace("Z", "+00:00"))
+            seconds = (expires - datetime.now(timezone.utc)).total_seconds()
+            assert 3590 < seconds <= 3600, tier
+
 
 # ── Security tier ──
 

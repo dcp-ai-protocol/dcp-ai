@@ -126,7 +126,8 @@ stdout に順番に書きます。それ以外はすべて stderr に出しま�
 `signer {type: "human", id: human_id, kids: [human classical kid, human pq kid]}`、
 `manifest_hash`、`Bundle` のコンテキストのもとで**人**の鍵による `composite_sig`。SDK の
 バンドルのビルダーと署名者を使ってください。Go と Rust のビルダーは `audit_merkle_root_secondary` も書きます。
-省略可能な引数は、署名の前に、与えられたとおりにマニフェストに入ります。
+省略可能な引数は、署名の前に、与えられたとおりにマニフェストに入ります。`session_expires_at` がなければ
+マニフェストに有効期限はないため、エージェントは SDK のセキュリティティアごとの既定の有効期限なしで署名します。
 
 ### `verify` `{signed_bundle, mode}` → `{valid, errors}`
 

@@ -255,7 +255,7 @@ WASM モジュールを初期化します。各 API を使う前に一度呼び�
 | メソッド | 戻り値 | 説明 |
 |--------|---------|-------------|
 | `buildBundle(opts)` | `CitizenshipBundleV2` | `signPayload` で署名されたアーティファクトから、マニフェスト付き V2 バンドルを構築。`sessionNonce` の既定値は RPR の `session_nonce` |
-| `signBundle(bundle, classicalSk, classicalKid, pqSk, pqKid)` | `SignedBundleV2` | 複合署名でバンドルに署名。`signer.id` は RPR の `human_id`。マニフェストに `session_expires_at` があり `session_issued_at` がない場合、`session_issued_at` を署名時刻に設定 |
+| `signBundle(bundle, classicalSk, classicalKid, pqSk, pqKid, options?)` | `SignedBundleV2` | 複合署名でバンドルに署名。`signer.id` は RPR の `human_id`。マニフェストに `session_expires_at` があり `session_issued_at` がない場合、`session_issued_at` を署名時刻に設定。次のマイナーバージョン：`session_expires_at` のないマニフェストには、署名時刻にバンドルのセキュリティ階層の既定の期間を加えた値を設定（階層は検証器が計算するとおりで、routine は 86400 s、standard は 14400 s、elevated は 3600 s、maximum は 900 s）。マニフェストにすでにある有効期限は保持。`options.sessionExpiresAt` で別の有効期限を設定し、`null` なら有効期限なしで署名（`wasm_sign_bundle_without_session_expiry`）。生のエクスポート `wasm_sign_bundle` も同じ既定に従う。`strict-v1`（最大 300 s）のもとでは有効期限を渡すこと。渡したバンドルは変更されない |
 
 <a id="proof-of-possession"></a>
 

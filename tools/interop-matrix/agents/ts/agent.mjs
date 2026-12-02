@@ -125,9 +125,11 @@ const commands = {
       .addAuditEntries(it.trail)
       .build();
     if (session_issued_at) bundle.manifest.session_issued_at = session_issued_at;
+    // The arguments go into the manifest exactly as given: without session_expires_at, no expiry (null), not the
+    // SDK's default by security tier.
     const signed_bundle = await signBundleV2(bundle, {
       registry, signerType: 'human', signerId: state.humanId, keys: state.human,
-      sessionExpiresAt: session_expires_at, intendedVerifier: intended_verifier,
+      sessionExpiresAt: session_expires_at || null, intendedVerifier: intended_verifier,
     });
     return { signed_bundle };
   },

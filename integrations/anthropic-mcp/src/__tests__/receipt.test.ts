@@ -46,6 +46,9 @@ describe('withDcpReceipt', () => {
     expect(receipt.bundle.policy_decision.payload.resolved_tier).toBe('standard');
     expect(receipt.bundle.policy_decision.payload.decision).toBe('approve');
     expect(entry.evidence.request_id).toBeUndefined();
+    // Verified later, offline: the receipt has no session expiry, whatever the SDK's default.
+    expect(receipt.bundle.manifest).not.toHaveProperty('session_expires_at');
+    expect(receipt.bundle.manifest).not.toHaveProperty('session_issued_at');
   }, 60_000);
 
   it('hashes the arguments as received and the result as the caller sees it, _meta aside', async () => {

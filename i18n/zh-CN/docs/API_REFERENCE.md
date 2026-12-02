@@ -724,7 +724,7 @@ const bundle = new BundleBuilderV2(sessionNonce)
 
 ### `signBundleV2(bundle, options)`
 
-用针对清单的复合（混合）签名签署 V2 bundle。
+用针对清单的复合（混合）签名签署 V2 bundle。清单会在签名前被原地修改。
 
 ```typescript
 async function signBundleV2(
@@ -738,14 +738,31 @@ interface SignBundleV2Options {
   signerId: string;
   keys: CompositeKeyPair;
   dualHash?: boolean;
-  sessionExpiresAt?: string;
+  sessionExpiresAt?: string | null;
   intendedVerifier?: string;
 }
 ```
 
+默认情况下会话会过期（从各 SDK 的下一个次版本开始；更早的版本除非传入过期时间，否则不会添加）。没有 `session_expires_at` 的清单会得到签名时刻加上该 bundle 安全等级的默认时长，这一等级就是验证器根据意图和策略决定计算出的等级（`computeSecurityTier`，而不是护照的 `risk_tier`）：
+
+| 等级 | 默认会话时长 |
+|------|-----------------|
+| `routine` | 86400 s（24 h） |
+| `standard` | 14400 s（4 h） |
+| `elevated` | 3600 s（1 h） |
+| `maximum` | 900 s（15 min） |
+
+| `sessionExpiresAt` | 效果 |
+|--------------------|--------|
+| 省略 | 清单没有 `session_expires_at` 时使用该等级的默认过期时间；清单中已有的过期时间保持不变 |
+| 字符串 | 使用该过期时间（RFC 3339） |
+| `null` | 不加默认过期时间：清单保留原有内容 |
+
+带有 `session_expires_at` 的清单还会得到 `session_issued_at`，即签名时刻，除非清单中已有该字段。最短的默认时长为 900 s，长于 strict-v1 允许的 300 s：在 strict-v1 下请传入 300 s 或更短的过期时间（见[准入：受信任的委托人与 strict-v1](#admission-trusted-principals-and-strict-v1)）。其他 SDK 的做法相同：Python 用 `sign_bundle_v2(..., session_expires_at=None)` 进行不带过期时间的签名；Go 用 `v2.SignBundleV2(reg, bundle, classical, pq, v2.WithoutSessionExpiry())`；Rust 用 `sign_bundle_v2_without_session_expiry(bundle, &classical, &pq)`；WASM 用 `signBundle(..., { sessionExpiresAt: null })`。
+
 ### `signBundleV2ClassicalOnly(bundle, options)`
 
-用仅经典签名签署 V2 bundle（过渡模式）。
+用仅经典签名签署 V2 bundle（过渡模式）。会话窗口的设置方式与 `signBundleV2` 相同：默认使用该等级的过期时间；传入 `sessionExpiresAt` 则使用另一个过期时间；`sessionExpiresAt: null` 则不设过期时间。
 
 ```typescript
 async function signBundleV2ClassicalOnly(
@@ -758,6 +775,7 @@ interface SignBundleV2ClassicalOnlyOptions {
   signerType: SignerType;
   signerId: string;
   key: CompositeKeyInfo;
+  sessionExpiresAt?: string | null;
 }
 ```
 

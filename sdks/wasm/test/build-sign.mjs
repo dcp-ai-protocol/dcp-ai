@@ -45,8 +45,8 @@ const audit = {
   timestamp: '2026-10-21T12:01:00Z', intent_id: 'intent-1', intent_hash: artifacts.intent.payload_hash, agent_id: agentId,
   human_id: humanId, policy_decision: 'approved', outcome: 'done', evidence: {}, pq_checkpoint_ref: null,
 };
-const signBundle = (bundle) =>
-  dcp.signBundle(bundle, human.classical.secret_key_b64, human.classical.kid, human.pq.secret_key_b64, human.pq.kid);
+const signBundle = (bundle, options) =>
+  dcp.signBundle(bundle, human.classical.secret_key_b64, human.classical.kid, human.pq.secret_key_b64, human.pq.kid, options);
 
 const failures = [];
 const check = (name, ok, detail) => { if (!ok) failures.push(`${name}: ${JSON.stringify(detail)}`); };
@@ -60,7 +60,13 @@ for (const [name, auditEntries] of [['one entry', [audit]], ['empty trail', []]]
   check(`${name}: manifest nonce`, signed.bundle.manifest.session_nonce === nonce, signed.bundle.manifest);
   const result = dcp.verifyBundle(signed);
   check(`${name}: verifyBundle`, result.verified, result.errors);
-  check(`${name}: no session_issued_at without an expiry`, !('session_issued_at' in signed.bundle.manifest), signed.bundle.manifest);
+  // The default expiry of the bundle's tier: a risk_score of 200 is standard, 14400 s.
+  const { session_issued_at: issued, session_expires_at: expires } = signed.bundle.manifest;
+  check(`${name}: the standard tier's default expiry`, Date.parse(expires) - Date.parse(issued) === 14_400_000, signed.bundle.manifest);
+  check(`${name}: the tier the verifier resolved`, result.resolved_tier === 'standard', result.resolved_tier);
+  const unexpiring = signBundle(dcp.buildBundle({ ...artifacts, auditEntries }), { sessionExpiresAt: null });
+  check(`${name}: no expiry and no session_issued_at with sessionExpiresAt null`,
+    !('session_expires_at' in unexpiring.bundle.manifest) && !('session_issued_at' in unexpiring.bundle.manifest), unexpiring.bundle.manifest);
 }
 
 // A session that expires gets its signed start from the JavaScript clock, which a
@@ -84,7 +90,14 @@ for (const [name, auditEntries] of [['one entry', [audit]], ['empty trail', []]]
   const audience = (verifier_id) => ({ ...defaults, require_audience_binding: true, verifier_id });
   const errorsOf = (s, policy) => dcp.verifyBundle(s, policy).errors;
   check('require_session_expiry with an expiry', dcp.verifyBundle(signed, { ...defaults, require_session_expiry: true }).verified, errorsOf(signed, { ...defaults, require_session_expiry: true }));
-  const noExpiry = signBundle(dcp.buildBundle({ ...artifacts, auditEntries: [audit] }));
+  const byDefault = signBundle(dcp.buildBundle({ ...artifacts, auditEntries: [audit] }));
+  check('require_session_expiry with the default expiry', dcp.verifyBundle(byDefault, { ...defaults, require_session_expiry: true }).verified, errorsOf(byDefault, { ...defaults, require_session_expiry: true }));
+  const given = '2099-01-01T00:00:00.000Z';
+  const unsigned = dcp.buildBundle({ ...artifacts, auditEntries: [audit] });
+  const withGiven = signBundle(unsigned, { sessionExpiresAt: given });
+  check('sessionExpiresAt is signed as given', withGiven.bundle.manifest.session_expires_at === given, withGiven.bundle.manifest);
+  check('the bundle passed in is not changed', !('session_expires_at' in unsigned.manifest), unsigned.manifest);
+  const noExpiry = signBundle(dcp.buildBundle({ ...artifacts, auditEntries: [audit] }), { sessionExpiresAt: null });
   const expiryErrors = errorsOf(noExpiry, { ...defaults, require_session_expiry: true });
   check('require_session_expiry without one', expiryErrors.includes('Policy requires session_expires_at but manifest does not include it'), expiryErrors);
   const noAudience = errorsOf(signed, audience('verifier:a'));

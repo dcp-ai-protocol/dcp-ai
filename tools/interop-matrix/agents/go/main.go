@@ -265,7 +265,9 @@ func bundle(args json.RawMessage) (interface{}, error) {
 	b.Manifest.SessionIssuedAt = a.SessionIssuedAt
 	b.Manifest.SessionExpiresAt = a.SessionExpiresAt
 	b.Manifest.IntendedVerifier = a.IntendedVerifier
-	signed, err := v2.SignBundleV2(registry, b, state.human.classical, &state.human.pq)
+	// The arguments go into the manifest exactly as given: without session_expires_at, no expiry, not the SDK's
+	// default by security tier.
+	signed, err := v2.SignBundleV2(registry, b, state.human.classical, &state.human.pq, v2.WithoutSessionExpiry())
 	if err != nil {
 		return nil, err
 	}

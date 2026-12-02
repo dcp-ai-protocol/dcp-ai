@@ -257,7 +257,7 @@ La verificación no otorga confianza en el principal, admisión ni autorización
 | Método | Devuelve | Descripción |
 |--------|---------|-------------|
 | `buildBundle(opts)` | `CitizenshipBundleV2` | Construye un bundle V2 con manifiesto a partir de artefactos firmados con `signPayload`; `sessionNonce` usa por defecto el `session_nonce` del RPR |
-| `signBundle(bundle, classicalSk, classicalKid, pqSk, pqKid)` | `SignedBundleV2` | Firma un bundle con firma compuesta; `signer.id` es el `human_id` del RPR. Si el manifiesto tiene `session_expires_at` pero no `session_issued_at`, establece `session_issued_at` en el instante de firma |
+| `signBundle(bundle, classicalSk, classicalKid, pqSk, pqKid, options?)` | `SignedBundleV2` | Firma un bundle con firma compuesta; `signer.id` es el `human_id` del RPR. Si el manifiesto tiene `session_expires_at` pero no `session_issued_at`, establece `session_issued_at` en el instante de firma. Siguiente versión menor: un manifiesto sin `session_expires_at` recibe el instante de firma más la duración predeterminada del nivel de seguridad del bundle, tal como lo calcula el verificador (86400 s routine, 14400 s standard, 3600 s elevated, 900 s maximum); una caducidad que ya esté en el manifiesto se conserva; `options.sessionExpiresAt` fija otra, y `null` firma sin ella (`wasm_sign_bundle_without_session_expiry`); la exportación cruda `wasm_sign_bundle` sigue la misma caducidad predeterminada. Con `strict-v1` (300 s como máximo), pasa la caducidad. El bundle recibido no se modifica |
 
 <a id="proof-of-possession"></a>
 

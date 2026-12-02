@@ -574,7 +574,7 @@ The complete V1 and V2 envelopes are in [Step 7](#step-7-construct-bundle-manife
 | v1.0 Command | v2.0 Command | Notes |
 |-------------|-------------|-------|
 | `dcp keygen [out_dir]` | `dcp keygen --hybrid [out_dir]` | Generates both key types |
-| `dcp sign-bundle` | `dcp sign-bundle --composite <bundle_v2.json> <ed25519_sk> <ml_dsa_65_sk> [out]` | Composite signing via `@dcp-ai/sdk` |
+| `dcp sign-bundle` | `dcp sign-bundle --composite <bundle_v2.json> <ed25519_sk> <ml_dsa_65_sk> [out] [--no-session-expiry]` | Composite signing via `@dcp-ai/sdk`; a manifest without `session_expires_at` gets the default expiry of the bundle's security tier unless `--no-session-expiry` |
 | `dcp verify-bundle` | `dcp verify-bundle [--policy <mode>] <signed.json> [public_key.txt]` | Full V2 verification; `<mode>` is `classical_only`, `hybrid_preferred`, `hybrid_required` or `pq_only`; the key pins the classical signer |
 | N/A | `dcp kid <public_key_file> --alg <algorithm>` | Compute kid |
 | N/A | `dcp recovery-setup --threshold <M> --shares <N> [out]` | M-of-N social recovery |

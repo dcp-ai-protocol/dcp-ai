@@ -68,14 +68,14 @@ pub fn verify_session_binding(artifacts: &[Value]) -> SessionBindingResult {
     }
 }
 
-/// Default per-tier session durations in seconds.
-fn default_duration_for_tier(tier: Option<&str>) -> u64 {
+/// Default per-tier session durations in seconds: 4 hours without a tier, and
+/// the elevated duration for an unknown tier name, never a longer one.
+pub(crate) fn default_duration_for_tier(tier: Option<&str>) -> u64 {
     match tier {
         Some("routine") => 86_400,
-        Some("standard") => 14_400,
-        Some("elevated") => 3_600,
+        Some("standard") | None | Some("") => 14_400,
         Some("maximum") => 900,
-        _ => 14_400,
+        Some(_) => 3_600,
     }
 }
 

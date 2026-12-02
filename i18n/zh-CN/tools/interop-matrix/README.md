@@ -127,7 +127,8 @@ Go 和稳定版 Rust 工具链必须在 `PATH` 上；`run.mjs` 会构建 `agents
 `signer {type: "human", id: human_id, kids: [human classical kid, human pq kid]}`、
 `manifest_hash`、在 `Bundle` 上下文下由**人类**密钥生成的 `composite_sig`。请使用 SDK 的
 bundle 构建器和签名器。Go 和 Rust 的构建器还会写入 `audit_merkle_root_secondary`。
-可选参数在签名之前按原样放入清单。
+可选参数在签名之前按原样放入清单：没有 `session_expires_at` 时清单就没有过期时间，因此代理签名时
+不带 SDK 按安全等级设定的默认过期时间。
 
 ### `verify` `{signed_bundle, mode}` → `{valid, errors}`
 

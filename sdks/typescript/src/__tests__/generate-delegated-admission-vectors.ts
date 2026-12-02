@@ -207,7 +207,8 @@ async function build(v: Variant): Promise<SignedBundleV2> {
     { session_issued_at: iso(ISSUED), session_expires_at: iso(ISSUED + 300_000), intended_verifier: VERIFIER_ID },
     v.manifest,
   );
-  const signer = { registry, signerType: 'organization' as const, signerId: humanId };
+  // No default expiry (sessionExpiresAt: null): an expiry is in the manifest only where a vector puts one, so regenerating gives the same vectors.
+  const signer = { registry, signerType: 'organization' as const, signerId: humanId, sessionExpiresAt: null };
   return co
     ? await signBundleV2ClassicalOnly(bundle, { ...signer, key: v.principalKeys.classical })
     : await signBundleV2(bundle, { ...signer, keys: v.principalKeys });

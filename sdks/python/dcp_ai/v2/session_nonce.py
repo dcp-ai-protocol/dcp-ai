@@ -59,9 +59,11 @@ def generate_session_expiry(
     duration_seconds: int | None = None,
     tier: str | None = None,
 ) -> str:
-    """Generate an ISO-8601 session expiry timestamp."""
+    """Generate an ISO-8601 session expiry timestamp: ``duration_seconds`` from
+    now, or the tier's default duration (4 hours without a tier; an unknown
+    tier name gets the elevated duration, never a longer one)."""
     if duration_seconds is None:
-        duration_seconds = _DEFAULT_SESSION_DURATIONS.get(tier or "", 14400)
+        duration_seconds = _DEFAULT_SESSION_DURATIONS.get(tier, 3600) if tier else 14400
     expires = datetime.now(timezone.utc) + timedelta(seconds=duration_seconds)
     # ISO-8601 UTC with Z suffix, matching TS new Date().toISOString()
     return expires.strftime("%Y-%m-%dT%H:%M:%S.") + f"{expires.microsecond // 1000:03d}Z"

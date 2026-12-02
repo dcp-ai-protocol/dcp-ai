@@ -515,7 +515,7 @@ class TestSessionAndAudience:
             "Policy max_session_duration_seconds requires session_issued_at",
         )
         # Nor without session_expires_at: a maximum needs both ends of the session.
-        endless = await resign(registry, signed, principal_keys)
+        endless = await resign(registry, signed, principal_keys, session_expires_at=None)
         assert "session_expires_at" not in endless["bundle"]["manifest"]
         assert (await verify_signed_bundle_v2(endless, registry))["verified"] is True
         assert_error(
@@ -540,7 +540,8 @@ class TestSessionAndAudience:
             assert result["verified"] is True, (classical_only, result["errors"])
         # Without an expiry there is no session to start.
         unbounded = await sign_bundle_v2_classical_only(
-            rebuild(signed_medium["bundle"]), registry, "human", "human-cross-sdk", principal_keys[0]
+            rebuild(signed_medium["bundle"]), registry, "human", "human-cross-sdk", principal_keys[0],
+            session_expires_at=None,
         )
         assert "session_issued_at" not in unbounded["bundle"]["manifest"]
 
@@ -581,6 +582,118 @@ class TestSessionAndAudience:
             bound, registry, {"require_audience_binding": True, "verifier_id": "verifier-b"}
         )
         assert_error(other, "Bundle intended for verifier 'verifier-a'")
+
+
+def parse_iso(value: str) -> datetime:
+    return datetime.fromisoformat(value.replace("Z", "+00:00"))
+
+
+async def sign_either(registry, bundle: dict, principal_keys, classical_only: bool, **kwargs) -> dict:
+    if classical_only:
+        return await sign_bundle_v2_classical_only(
+            bundle, registry, "human", "human-cross-sdk", principal_keys[0], **kwargs
+        )
+    return await sign_bundle_v2(bundle, registry, "human", "human-cross-sdk", *principal_keys, dual_hash=True, **kwargs)
+
+
+# Security tier, intent fields, policy risk_score, default session duration in seconds.
+TIER_CASES = [
+    ("routine", {}, 120, 86400),
+    ("standard", {"estimated_impact": "medium"}, 0, 14400),
+    ("elevated", {"data_classes": ["pii"]}, 0, 3600),
+    ("maximum", {}, 850, 900),
+]
+
+
+class TestDefaultSessionExpiry:
+    """Without an expiry, both signers give the session the default duration of the
+    security tier the verifier computes from the intent and the policy decision, never
+    from the passport's risk_tier (the fixtures' passport says "high")."""
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("tier,intent,risk_score,seconds", TIER_CASES, ids=[c[0] for c in TIER_CASES])
+    async def test_default_expiry_follows_the_tier(
+        self, registry, agent_keys, principal_keys, tier, intent, risk_score, seconds
+    ):
+        base = await build_signed_bundle(
+            registry, agent_keys, principal_keys, intent_overrides=intent, risk_score=risk_score
+        )
+        for classical_only in (False, True):
+            before = datetime.now(timezone.utc) - timedelta(milliseconds=1)
+            out = await sign_either(registry, rebuild(base["bundle"]), principal_keys, classical_only)
+            after = datetime.now(timezone.utc)
+            manifest = out["bundle"]["manifest"]
+            issued, expires = parse_iso(manifest["session_issued_at"]), parse_iso(manifest["session_expires_at"])
+            assert expires - issued == timedelta(seconds=seconds), (classical_only, manifest)
+            assert before <= issued <= after
+            mode = "classical_only" if classical_only else "hybrid_required"
+            policy = {"default_mode": mode, "risk_overrides": {}, "require_session_expiry": True}
+            result = await verify_signed_bundle_v2(out, registry, policy)
+            assert result["details"]["resolved_tier"] == tier
+            # Above routine the tier asks for a PQ signature, which a classical-only bundle lacks.
+            if not classical_only or tier == "routine":
+                assert result["verified"] is True, (classical_only, result["errors"])
+
+    @pytest.mark.asyncio
+    async def test_an_expiry_already_given_is_kept(self, registry, signed, principal_keys):
+        own = "2099-01-01T00:00:00.000Z"
+        for classical_only in (False, True):
+            bundle = rebuild(signed["bundle"])
+            bundle["manifest"]["session_expires_at"] = own
+            out = await sign_either(registry, bundle, principal_keys, classical_only)
+            assert out["bundle"]["manifest"]["session_expires_at"] == own
+            bundle = rebuild(signed["bundle"])
+            bundle["manifest"]["session_expires_at"] = own
+            given = "2098-01-01T00:00:00.000Z"
+            out = await sign_either(registry, bundle, principal_keys, classical_only, session_expires_at=given)
+            assert out["bundle"]["manifest"]["session_expires_at"] == given
+            # A session start already set is kept, and the default expiry is still added.
+            bundle = rebuild(signed["bundle"])
+            bundle["manifest"]["session_issued_at"] = "2026-10-21T00:00:00.000Z"
+            out = await sign_either(registry, bundle, principal_keys, classical_only)
+            assert out["bundle"]["manifest"]["session_issued_at"] == "2026-10-21T00:00:00.000Z"
+            assert "session_expires_at" in out["bundle"]["manifest"], classical_only
+
+    @pytest.mark.asyncio
+    async def test_none_signs_without_a_default_expiry(self, registry, signed, principal_keys):
+        for classical_only in (False, True):
+            default = await sign_either(registry, rebuild(signed["bundle"]), principal_keys, classical_only)
+            assert "session_expires_at" in default["bundle"]["manifest"], classical_only
+            none = await sign_either(
+                registry, rebuild(signed["bundle"]), principal_keys, classical_only, session_expires_at=None
+            )
+            assert "session_expires_at" not in none["bundle"]["manifest"]
+            assert "session_issued_at" not in none["bundle"]["manifest"]
+            policy = {"default_mode": "classical_only", "risk_overrides": {}, "require_session_expiry": True}
+            assert_error(await verify_signed_bundle_v2(none, registry, policy), "Policy requires session_expires_at")
+            # None adds nothing, and takes nothing away either.
+            bundle = rebuild(signed["bundle"])
+            bundle["manifest"]["session_expires_at"] = "2099-01-01T00:00:00.000Z"
+            kept = await sign_either(registry, bundle, principal_keys, classical_only, session_expires_at=None)
+            assert kept["bundle"]["manifest"]["session_expires_at"] == "2099-01-01T00:00:00.000Z"
+
+    @pytest.mark.asyncio
+    async def test_an_empty_session_field_counts_as_absent(self, registry, signed, principal_keys):
+        fields = ("session_expires_at", "session_issued_at")
+        for classical_only in (False, True):
+            for kwargs in ({}, {"session_expires_at": None}, {"session_expires_at": ""}):
+                bundle = rebuild(signed["bundle"])
+                bundle["manifest"].update(dict.fromkeys(fields, ""))
+                manifest = (await sign_either(registry, bundle, principal_keys, classical_only, **kwargs))["bundle"]["manifest"]
+                for field in fields:
+                    if kwargs.get("session_expires_at", "") is None:
+                        assert field not in manifest, (classical_only, field)
+                    else:
+                        assert manifest[field], (classical_only, field)
+
+    @pytest.mark.asyncio
+    async def test_an_expiry_that_is_not_a_string_is_refused(self, registry, signed, principal_keys):
+        for classical_only in (False, True):
+            with pytest.raises(TypeError, match="session_expires_at must be an RFC 3339 string or None"):
+                await sign_either(
+                    registry, rebuild(signed["bundle"]), principal_keys, classical_only,
+                    session_expires_at=datetime.now(timezone.utc) + timedelta(seconds=300),
+                )
 
 
 class TestPolicyResolution:

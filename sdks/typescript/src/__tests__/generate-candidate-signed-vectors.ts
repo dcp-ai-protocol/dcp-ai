@@ -246,7 +246,8 @@ function makeBuilder(principal: CompositeKeyPair, agent: CompositeKeyPair, nonce
     const manifest = bundle.manifest as unknown as Record<string, unknown>;
     if (v.profile === null) delete manifest.canonicalization_profile;
     else manifest.canonicalization_profile = v.profile ?? 'dcp-jcs-v2';
-    const signer = { registry, signerType: 'human' as const, signerId: rpr.human_id };
+    // No default expiry (sessionExpiresAt: null): an expiry is in the manifest only where a vector puts one, so regenerating gives the same vectors.
+    const signer = { registry, signerType: 'human' as const, signerId: rpr.human_id, sessionExpiresAt: null };
     const signed = co
       ? await signBundleV2ClassicalOnly(bundle, { ...signer, key: principal.classical })
       : await signBundleV2(bundle, { ...signer, keys: principal });

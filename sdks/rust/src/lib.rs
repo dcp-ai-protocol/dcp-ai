@@ -928,9 +928,48 @@ pub mod wasm {
     }
 
     /// Sign a V2 bundle with composite signature (Ed25519 + ML-DSA-65), with
-    /// `crate::v2::bundle::sign_bundle_v2`.
+    /// `crate::v2::bundle::sign_bundle_v2`: a manifest without
+    /// `session_expires_at` gets the default expiry of the bundle's security tier.
     #[wasm_bindgen]
     pub fn wasm_sign_bundle(
+        bundle_json: &str,
+        classical_sk_b64: &str,
+        classical_kid: &str,
+        pq_sk_b64: &str,
+        pq_kid: &str,
+    ) -> String {
+        sign_bundle_with(
+            crate::v2::bundle::sign_bundle_v2,
+            bundle_json,
+            classical_sk_b64,
+            classical_kid,
+            pq_sk_b64,
+            pq_kid,
+        )
+    }
+
+    /// `wasm_sign_bundle` without the default session expiry, with
+    /// `crate::v2::bundle::sign_bundle_v2_without_session_expiry`.
+    #[wasm_bindgen]
+    pub fn wasm_sign_bundle_without_session_expiry(
+        bundle_json: &str,
+        classical_sk_b64: &str,
+        classical_kid: &str,
+        pq_sk_b64: &str,
+        pq_kid: &str,
+    ) -> String {
+        sign_bundle_with(
+            crate::v2::bundle::sign_bundle_v2_without_session_expiry,
+            bundle_json,
+            classical_sk_b64,
+            classical_kid,
+            pq_sk_b64,
+            pq_kid,
+        )
+    }
+
+    fn sign_bundle_with(
+        sign: fn(Value, &CompositeKeyInfo, &CompositeKeyInfo) -> Result<Value, String>,
         bundle_json: &str,
         classical_sk_b64: &str,
         classical_kid: &str,
@@ -947,7 +986,7 @@ pub mod wasm {
             secret_key_b64: sk.to_string(),
             public_key_b64: String::new(),
         };
-        match crate::v2::bundle::sign_bundle_v2(
+        match sign(
             bundle,
             &key(classical_kid, "ed25519", classical_sk_b64),
             &key(pq_kid, "ml-dsa-65", pq_sk_b64),

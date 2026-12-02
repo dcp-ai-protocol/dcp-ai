@@ -127,7 +127,9 @@ a intenção e a decisão de política assinados, a trilha completa da intençã
 `signer {type: "human", id: human_id, kids: [human classical kid, human pq kid]}`,
 `manifest_hash`, `composite_sig` das chaves **humanas** sob o contexto `Bundle`. Use o
 construtor e o assinador de bundles do SDK. Os construtores de Go e Rust também escrevem `audit_merkle_root_secondary`.
-Os argumentos opcionais entram no manifesto antes de ele ser assinado, exatamente como dados.
+Os argumentos opcionais entram no manifesto antes de ele ser assinado, exatamente como dados: sem
+`session_expires_at` o manifesto não tem expiração, então os agentes assinam sem a expiração padrão
+por nível de segurança dos SDKs.
 
 ### `verify` `{signed_bundle, mode}` → `{valid, errors}`
 

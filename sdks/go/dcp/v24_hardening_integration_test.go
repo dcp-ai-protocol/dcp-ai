@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"strings"
 	"testing"
+	"time"
 
 	v2 "github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2/dcp/v2"
 )
@@ -56,6 +57,16 @@ func TestSessionExpiry(t *testing.T) {
 	tierExp := v2.GenerateSessionExpiry(0, "routine")
 	if v2.IsSessionExpired(tierExp) {
 		t.Fatalf("tier-default expiry should not already be expired")
+	}
+	// An unknown tier name gets the elevated duration, never a longer one.
+	for _, tier := range []string{"bogus", "constructor", "__proto__"} {
+		at, err := time.Parse(time.RFC3339, v2.GenerateSessionExpiry(0, tier))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if s := time.Until(at).Seconds(); s <= 3590 || s > 3600 {
+			t.Fatalf("tier %q: expiry %v s away, want the elevated 3600 s", tier, s)
+		}
 	}
 }
 

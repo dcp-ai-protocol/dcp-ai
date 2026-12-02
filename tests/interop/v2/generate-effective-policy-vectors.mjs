@@ -141,9 +141,10 @@ async function build(name, spec) {
     };
     bundle.pq_checkpoints = [{ ...checkpoint, composite_sig: await compositeSign(registry, DCP_CONTEXTS.AuditEvent, preparePayload(checkpoint).canonicalBytes, KEYS) }];
     bundle.manifest.pq_checkpoints = [checkpoint.checkpoint_id];
-    signed = await signBundleV2(bundle, { registry, signerType: 'human', signerId: rpr.human_id, keys: KEYS });
+    // No default expiry (sessionExpiresAt: null): regenerating gives the same vectors.
+    signed = await signBundleV2(bundle, { registry, signerType: 'human', signerId: rpr.human_id, keys: KEYS, sessionExpiresAt: null });
   } else {
-    signed = await signBundleV2ClassicalOnly(bundle, { registry, signerType: 'human', signerId: rpr.human_id, key: KEYS.classical });
+    signed = await signBundleV2ClassicalOnly(bundle, { registry, signerType: 'human', signerId: rpr.human_id, key: KEYS.classical, sessionExpiresAt: null });
   }
   signed.signature.created_at = '2026-10-21T12:03:00Z'; // outside the signed manifest; fixed
   return signed;
