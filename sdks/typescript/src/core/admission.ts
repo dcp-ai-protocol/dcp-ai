@@ -663,11 +663,14 @@ export function trustedKeyError(
   return undefined;
 }
 
-/** § 4.3. */
-function revocationChecks(
+/**
+ * § 4.3, with the profile's snapshot age limit. @internal Shared with the A2A r2 handshake (src/a2a/r2), which
+ * applies it with its own limit; not exported by the package.
+ */
+export function revocationChecks(
   subjects: RevocationSubjects,
   snapshot: unknown,
-  profile: StrictV1Profile,
+  maxRevocationAgeSeconds: number,
   now: number,
   add: (c: AdmissionCode, m: string) => void,
 ) {
@@ -684,8 +687,8 @@ function revocationChecks(
     add('REVOCATION_INVALID', 'the revocation snapshot is dated in the future');
     return;
   }
-  if (now - checkedAt > profile.maxRevocationAgeSeconds * 1000) {
-    add('REVOCATION_STALE', `the revocation snapshot is older than ${profile.maxRevocationAgeSeconds} s`);
+  if (now - checkedAt > maxRevocationAgeSeconds * 1000) {
+    add('REVOCATION_STALE', `the revocation snapshot is older than ${maxRevocationAgeSeconds} s`);
   }
   const statusOf = (map: Record<string, RevocationStatus>, id: string) => (Object.hasOwn(map, id) ? map[id] : undefined);
   const subjectsByKind: Array<[string, string[], Record<string, RevocationStatus>]> = [
@@ -757,7 +760,7 @@ export function evaluateAdmissionV2(input: AdmissionInput): AdmissionResult {
   if (trust && verified) trustResult = principalTrust(b, verification, trust, now, add) ? 'trusted' : 'untrusted';
   if (profile && verified) {
     hybridVerified(verification, add);
-    revocationChecks(revocationSubjects(sb, verification), revocation, profile, now, add);
+    revocationChecks(revocationSubjects(sb, verification), revocation, profile.maxRevocationAgeSeconds, now, add);
   }
 
   const profileFailed = errors.some((e) => e.code.startsWith('PROFILE_') || e.code.startsWith('REVOCATION_'));

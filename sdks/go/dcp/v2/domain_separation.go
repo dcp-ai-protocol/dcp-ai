@@ -46,7 +46,13 @@ var validContexts = map[string]bool{
 	CtxAwareness:               true,
 	CtxSubMandate:              true,
 	CtxMandateAcknowledgment:   true,
+	CtxA2AHandshake:            true,
 }
+
+// CtxA2AHandshake is the context of the composite handshake signature of dcp-a2a/r2 (DCP-04 handshake revision 2,
+// docs/proposals/a2a-handshake-r2 § 7.5). Like CtxMandateAcknowledgment it is a valid context kept apart from the
+// constants above, which the interoperability fixtures enumerate, and from the experimental producer's list.
+const CtxA2AHandshake = "DCP-AI.v2.A2AHandshake"
 
 // CtxMandateAcknowledgment is the context of the delegate agent's acknowledgment of a mandate (DCP-09 § 3.3;
 // MP-02 F4, opt-in). It is a valid context, kept apart from the constants above, which the interoperability

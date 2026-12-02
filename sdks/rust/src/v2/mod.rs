@@ -29,6 +29,8 @@ pub mod security_tier;
 pub mod emergency_revocation;
 pub mod pq_checkpoint;
 pub mod a2a;
+/// DCP-04 handshake revision 2 (`dcp-a2a/r2`): authenticated key exchange, record layer and session.
+pub mod a2a_r2;
 pub mod advisory;
 pub mod blinded_rpr;
 pub mod multi_party_auth;
@@ -60,7 +62,13 @@ pub use mandate_acknowledgment::{
     create_mandate_acknowledgment, evaluate_delegation_activation_v2, AcknowledgmentEntry, ActivationEvidence, ActivationInputs,
     DelegationActivationResult, MandateAcknowledgmentError, MandateAcknowledgmentParams, MANDATE_ACKNOWLEDGMENT_FORMAT,
 };
-pub use domain_separation::CTX_MANDATE_ACKNOWLEDGMENT;
+pub use domain_separation::{CTX_A2A_HANDSHAKE, CTX_MANDATE_ACKNOWLEDGMENT};
+// DCP-04 handshake revision 2 (`dcp-a2a/r2`).
+pub use a2a_r2::{
+    R2ConfirmOutcome, R2Error, R2HelloOutcome, R2Initiator, R2InitiatorOptions, R2KeyMaterial, R2LocalIdentity,
+    R2Pair, R2PeerInfo, R2PeerPolicy, R2Received, R2RejectReason, R2Responder, R2ResponderOptions, R2SecurityTier,
+    R2Session, R2SessionErrorCode,
+};
 pub use verify_bundle::{
     verify_signed_bundle_v2, verify_signed_bundle_v2_at, verify_signed_bundle_v2_with_policy, SignerKeyUse,
     V2VerificationDetails, V2VerificationResult,
