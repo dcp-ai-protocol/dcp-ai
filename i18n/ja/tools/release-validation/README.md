@@ -53,7 +53,7 @@ Python、Go、Rust、Chrome はホストのツールです。`--python`、`--go`
 | `crates-default` | crates.io `dcp-ai` 2.15.0、デフォルトの feature | 8 カタログ |
 | `crates-otlp` | 同じクレート、`otlp` feature 付き | 8 カタログ |
 
-公開済みバージョンは 6 つ、レーンは 9 つです。6 つのレーンが 8 カタログを、WebAssembly の 2 つのレーンが 6 カタログを実行するため、カタログセルは 60、これにブロックが 3 つ加わります。`manifest.json` には、期待される同一性（監査ドシエのもの）、カタログ、レーンが記載されています。`expected-blocks.json` には、各ブロックが報告すべき識別子が記載されています。
+公開済みバージョンは 6 つ、レーンは 9 つです。6 つのレーンが 8 カタログを、WebAssembly の 2 つのレーンが 6 カタログを実行するため、カタログセルは 60、これにブロックが 3 つ加わります。`manifest.json` には、期待される同一性（監査ドシエのもの）、カタログ、レーンが記載されています。`expected-blocks.json` には、各ブロックが報告すべき識別子が記載されています。`default` カタログは、`tools/conformance/external-catalog-1.0.0.json` として保管されたキットのバージョン 1.0.0 です。これらのバージョンは、1.1.0 が確認する `dcp-jcs-v1` の正誤表 1 より前のものだからです。正誤表を含むバージョンの manifest では、`default` は `tools/conformance/external-catalog.json` を指します。
 
 <a id="what-a-run-does"></a>
 

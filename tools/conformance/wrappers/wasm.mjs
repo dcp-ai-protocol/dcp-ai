@@ -34,7 +34,7 @@ const utf8 = (buf) => new TextDecoder("utf-8", { fatal: true, ignoreBOM: true })
 // than MAX_REJECTION_MESSAGE UTF-8 bytes (1 MiB, the same measure as the Rust wrapper) is never classified
 // as a profile rejection: it is reported as an error. The limit applies to this classifier only.
 const MAX_REJECTION_MESSAGE = 1 << 20;
-const REJECTION_TEXTS = ["Non-integer number in V2 canonical form: ", "Non-finite number in V2 canonical form: "];
+const REJECTION_TEXTS = ["Non-integer number in V2 canonical form: ", "Non-finite number in V2 canonical form: ", "Integer out of range in V2 canonical form: "];
 const KEY_OPEN = "key '";
 const ARRAY_OPEN = "array[";
 // States, as bits: B at a prefix boundary; K1..K4 inside "key '"; KB inside the key; E1/E2 after "'" and "':"

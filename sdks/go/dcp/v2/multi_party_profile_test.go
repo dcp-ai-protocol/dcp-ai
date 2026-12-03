@@ -540,7 +540,9 @@ func (s mpaSetting) signedOver(t *testing.T, payload map[string]interface{}) []b
 		party mpaTestParty
 		role  string
 	}{{s.owner, "owner"}, {s.admin, "org_admin"}} {
-		signed, err := v2.CanonicalizeV2(map[string]interface{}{"operation": "revoke_agent", "operation_payload": payload, "party_id": p.party.id, "role": p.role})
+		// MarshalCanonical is CanonicalizeV2 without the number checks: the bytes an SDK before dcp-jcs-v1
+		// Erratum 1 signed for an integer past ±(2^53 - 1), which an evaluator can still meet.
+		signed, err := v2.MarshalCanonical(map[string]interface{}{"operation": "revoke_agent", "operation_payload": payload, "party_id": p.party.id, "role": p.role})
 		if err != nil {
 			t.Fatal(err)
 		}

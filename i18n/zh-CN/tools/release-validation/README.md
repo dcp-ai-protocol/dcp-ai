@@ -53,7 +53,7 @@ Python、Go、Rust 和 Chrome 是主机上的工具：使用 `--python`、`--go`
 | `crates-default` | crates.io `dcp-ai` 2.15.0，默认 feature | 8 个目录 |
 | `crates-otlp` | 同一个 crate，启用 `otlp` feature | 8 个目录 |
 
-六个已发布版本、九条通道。六条通道各运行 8 个目录，两条 WebAssembly 通道各运行 6 个目录：共 60 个目录单元，另加 3 个区块。`manifest.json` 保存预期的身份（即审计档案中的身份）、目录和通道；`expected-blocks.json` 保存每个区块必须报告的标识符。
+六个已发布版本、九条通道。六条通道各运行 8 个目录，两条 WebAssembly 通道各运行 6 个目录：共 60 个目录单元，另加 3 个区块。`manifest.json` 保存预期的身份（即审计档案中的身份）、目录和通道；`expected-blocks.json` 保存每个区块必须报告的标识符。`default` 目录是工具包存档的 1.0.0 版（`tools/conformance/external-catalog-1.0.0.json`）：这些版本早于 1.1.0 所检验的 `dcp-jcs-v1` 勘误 1。包含该勘误的版本的 manifest 把 `default` 指向 `tools/conformance/external-catalog.json`。
 
 <a id="what-a-run-does"></a>
 

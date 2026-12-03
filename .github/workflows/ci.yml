@@ -282,10 +282,10 @@ jobs:
           DCP_EXTERNAL_REQUIRE_PYTHON: "1"
         run: DCP_EXTERNAL_PYTHON="$(command -v python)" node --test tools/conformance/external.test.mjs
 
-      - name: TypeScript SDK wrapper (38 cases)
+      - name: TypeScript SDK wrapper (52 cases)
         run: node tools/conformance-external.js --report external-ts.json -- node tools/conformance/wrappers/ts-sdk.mjs
 
-      - name: Python SDK wrapper (38 cases)
+      - name: Python SDK wrapper (52 cases)
         run: node tools/conformance-external.js --report external-python.json -- "$(command -v python)" -I tools/conformance/wrappers/python_sdk.py
 
       # The evidence catalog is judged on the verdict: V2-2 now decides 16 of its rejections first, with a schema
@@ -318,7 +318,7 @@ jobs:
         run: node tools/conformance-external.js --catalog delegation --report delegation-python.json -- "$(command -v python)" -I tools/conformance/wrappers/python_sdk.py
 
   # Go, Rust and WASM wrappers (tools/conformance/README.md#go-rust-and-wasm-wrappers), built once from this
-  # checkout and reused for the self-tests and the 38 cases each. DCP_EXTERNAL_REQUIRE_NATIVE turns a missing
+  # checkout and reused for the self-tests and the 52 cases each. DCP_EXTERNAL_REQUIRE_NATIVE turns a missing
   # toolchain or artifact into a failure, not a skip. The runner uses Node built-ins only; the opt-in corpus
   # diagnostics also need the existing root schema/crypto dependencies and the built workspace SDK.
   # The evidence self-tests need all five wrappers, so this job also builds the TypeScript SDK and installs
@@ -441,13 +441,13 @@ jobs:
           node tools/conformance-external.js --catalog tools/conformance/external-schema-validation-catalog.json --assessment verdict --report schema-validation-rust.json -- tools/conformance/wrappers/.build/rust-target/debug/dcp-ai-conformance-wrapper
           node tools/conformance-external.js --catalog tools/conformance/external-schema-validation-catalog.json --assessment verdict --report schema-validation-wasm.json -- node tools/conformance/wrappers/wasm.mjs
 
-      - name: Go SDK wrapper (38 cases)
+      - name: Go SDK wrapper (52 cases)
         run: node tools/conformance-external.js --report external-go.json -- tools/conformance/wrappers/.build/go-wrapper
 
-      - name: Rust SDK wrapper (38 cases)
+      - name: Rust SDK wrapper (52 cases)
         run: node tools/conformance-external.js --report external-rust.json -- tools/conformance/wrappers/.build/rust-target/debug/dcp-ai-conformance-wrapper
 
-      - name: WASM build wrapper (38 cases, Node-hosted)
+      - name: WASM build wrapper (52 cases, Node-hosted)
         run: node tools/conformance-external.js --report external-wasm.json -- node tools/conformance/wrappers/wasm.mjs
 
       - name: Go SDK wrapper (evidence catalog, 241 cases)

@@ -251,10 +251,11 @@ func TestMandateChainBuilders(t *testing.T) {
 	}
 }
 
-// Numeric limits compare only within ±(2^53-1): a map built in Go (int) or
-// decoded with UseNumber (json.Number) keeps 2^53 exact, so the signature over
-// the canonical bytes verifies, and the limit is still not comparable, as it
-// is for a verifier that reads JSON numbers as float64.
+// Numeric limits compare only within ±(2^53-1): a limit at the bound verifies,
+// built in Go (int) or decoded with UseNumber (json.Number). Since dcp-jcs-v1
+// Erratum 1 the SDK signs no mandate with 2^53 in it; a chain an earlier SDK
+// signed with one is still refused as not comparable (must_reject in
+// tests/interop/v2/mandate_chain_vectors.json).
 func TestMandateChainLimitsPastTheSafeIntegersAreNotComparable(t *testing.T) {
 	reg := newRegistry()
 	humanC, humanPQ := chainKeys(t, reg)
@@ -273,16 +274,12 @@ func TestMandateChainLimitsPastTheSafeIntegersAreNotComparable(t *testing.T) {
 		HumanKeys: chainKeyEntries(humanC, humanPQ),
 		AgentKeys: map[string][]interface{}{"agent:orchestrator": chainKeyEntries(orchC, orchPQ)},
 	}
-	subWith := func(n int) map[string]interface{} {
-		sub, err := v2.CreateSubMandate(reg, orchC, orchPQ, root, v2.SubMandateParams{
+	subWith := func(n int) (map[string]interface{}, error) {
+		return v2.CreateSubMandate(reg, orchC, orchPQ, root, v2.SubMandateParams{
 			MandateID: "mandate:sub", SessionNonce: strings.Repeat("b", 64), AgentID: "agent:subagent",
 			AuthorityScope: []map[string]interface{}{{"domain": "api", "actions_permitted": []string{"call"}, "limits": map[string]interface{}{"n": n}}},
 			ValidFrom:      validFrom, ValidUntil: validUntil, Revocable: true,
 		})
-		if err != nil {
-			t.Fatalf("CreateSubMandate: %v", err)
-		}
-		return sub
 	}
 	// decoded re-reads the chain as JSON with UseNumber, as a verifier that keeps every digit would.
 	decoded := func(chain []map[string]interface{}) []map[string]interface{} {
@@ -298,18 +295,24 @@ func TestMandateChainLimitsPastTheSafeIntegersAreNotComparable(t *testing.T) {
 		}
 		return out
 	}
-	equal := []map[string]interface{}{root, subWith(1<<53 - 1)}
-	past := []map[string]interface{}{root, subWith(1 << 53)}
+	sub, err := subWith(1<<53 - 1)
+	if err != nil {
+		t.Fatalf("CreateSubMandate: %v", err)
+	}
+	equal := []map[string]interface{}{root, sub}
 	for name, chain := range map[string][]map[string]interface{}{"built": equal, "decoded": decoded(equal)} {
 		if r := v2.VerifyMandateChain(reg, chain, map[string]bool{}, keys, time.Time{}); !r.Valid {
 			t.Fatalf("%s: an equal limit at the bound must verify: %v", name, r.Errors)
 		}
 	}
-	for name, chain := range map[string][]map[string]interface{}{"built": past, "decoded": decoded(past)} {
-		r := v2.VerifyMandateChain(reg, chain, map[string]bool{}, keys, time.Time{})
-		errors := strings.Join(r.Errors, "\n")
-		if r.Valid || !strings.Contains(errors, "limits.n") || !strings.Contains(errors, "not comparable") {
-			t.Fatalf("%s: a limit of 2^53 must be rejected as not comparable: valid=%v %v", name, r.Valid, r.Errors)
-		}
+	if past, err := subWith(1 << 53); err == nil || !strings.Contains(err.Error(), "integer out of range") {
+		t.Fatalf("a limit of 2^53 must not be signed: %v, %v", past, err)
+	}
+	// A chain that holds 2^53, as an earlier SDK could sign it, is still not comparable.
+	past := decoded(equal)
+	past[1]["authority_scope"].([]interface{})[0].(map[string]interface{})["limits"].(map[string]interface{})["n"] = json.Number("9007199254740992")
+	r := v2.VerifyMandateChain(reg, past, map[string]bool{}, keys, time.Time{})
+	if errors := strings.Join(r.Errors, "\n"); r.Valid || !strings.Contains(errors, "limits.n") || !strings.Contains(errors, "not comparable") {
+		t.Fatalf("a limit of 2^53 must be rejected as not comparable: valid=%v %v", r.Valid, r.Errors)
 	}
 }

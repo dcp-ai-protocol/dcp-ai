@@ -105,6 +105,8 @@ node --test tools/conformance/conformance.test.mjs     # runner self-tests (temp
 かまいません。stdin から JSON のリクエストを 1 つ読み、stdout に JSON のレスポンスを 1 つ書きます。ランナーには
 Node 20 以降が必要で、組み込みモジュールだけを使います。上記のコマンド、カタログ、レポートは変わりません。
 
+`dcp-jcs-v1` の正誤表 1 より前のバージョン 1.0.0（38 ケース）は [`external-catalog-1.0.0.json`](../../../../tools/conformance/external-catalog-1.0.0.json) としてバイト単位で保管され、そのパス（`--catalog tools/conformance/external-catalog-1.0.0.json`）で引き続き実行できます。リリース検証（`tools/release-validation`）は、正誤表より前に公開されたバージョンに対してこれを実行します。
+
 ```bash
 node tools/conformance-external.js --list
 node tools/conformance-external.js --report /tmp/external.json -- node tools/conformance/wrappers/ts-sdk.mjs
@@ -120,7 +122,7 @@ DCP_EXTERNAL_PYTHON=/path/to/python DCP_EXTERNAL_REQUIRE_PYTHON=1 node --test to
 
 | スイート | ケース | ベクター |
 |----------|--------|----------|
-| `external.dcp-jcs-v1.canonicalize` | 30 | `golden_vectors.json#canonicalization`、`#v2_canonicalization`、`interop_vectors.json#canonicalization` とその 19 の `edge_cases`（うち 3 つは拒否されなければならない） |
+| `external.dcp-jcs-v1.canonicalize` | 44 | `golden_vectors.json#canonicalization`、`#v2_canonicalization`、`interop_vectors.json#canonicalization` とその 19 の `edge_cases`（うち 3 つは拒否されなければならない）、および `dcp-jcs-v1` の正誤表 1（カタログ 1.1.0）以降の `edge_cases.integer_range` の 14 ケース（うち範囲外の整数 11 個は拒否されなければならない） |
 | `external.digest` | 8 | `golden_vectors.json#hash_vectors`、`#dual_hash_vectors` の raw と intent（SHA-256 と SHA3-256） |
 
 最小のやり取りとして、0 バイトの SHA-256 を TypeScript のラッパーに対して実行できます。
@@ -165,10 +167,10 @@ printf '%s' '{"contract":"dcp-ai-conformance-external/1","run_id":"00000000-0000
   レポートの `run.id` と `status` を確認してください。
 - **ラッパー：** `wrappers/ts-sdk.mjs`（`@dcp-ai/sdk`。`--sdk <path>` は任意）と `wrappers/python_sdk.py`
   （インストール済みの `dcp_ai`。`-I` で実行）。どちらも実際の正規化関数を 1 回だけ呼び、SDK が文書化している
-  非整数の拒否に対してだけ `rejected`/`profile` を返します。SDK には安定したエラーコードがないため、型とメッセージ
+  数値の拒否（小数と、`dcp-jcs-v1` の正誤表 1 以降は範囲外の整数）に対してだけ `rejected`/`profile` を返します。SDK には安定したエラーコードがないため、型とメッセージ
   で判別します。これらが変わると、正しい拒否はエラーとして表示され、合格にはなりません。CI は両方のラッパーを
   実行します。
-- **制限：** 合格が示すのは、実行した argv が、それが使うパーサーを通してこれら 38 ケースに合格したことです。完全な
+- **制限：** 合格が示すのは、実行した argv が、それが使うパーサーを通してこれら 52 ケースに合格したことです。完全な
   `dcp-jcs-v1` の実装や DCP への適合を示すものではなく、識別情報は自己申告です。サンドボックスではありません。実装は
   あなたの権限と環境で実行され、プロセスグループから離れた子孫（`setsid`）は見えず、Windows では直接の子だけを終了
   させます。
@@ -177,7 +179,7 @@ printf '%s' '{"contract":"dcp-ai-conformance-external/1","run_id":"00000000-0000
 
 ### Go、Rust、WASM のラッパー
 
-さらに 3 つのラッパーが、同じ 38 ケースと同じ契約を、このチェックアウトの Go SDK、Rust SDK、Rust SDK の
+さらに 3 つのラッパーが、同じ 52 ケースと同じ契約を、このチェックアウトの Go SDK、Rust SDK、Rust SDK の
 WASM ビルドに対して実行します。`build.mjs` はそれらを `tools/conformance/wrappers/.build/`（Git の対象外）に
 コンパイルします。Go 1.26 以降、Cargo、`wasm32-unknown-unknown` ターゲット付きの `wasm-pack` が必要です。
 DCP のパッケージをインストールや公開することはなく、SDK のマニフェストやロックファイルも変更しません。`--offline`
@@ -201,11 +203,11 @@ DCP_EXTERNAL_REQUIRE_NATIVE=1 node --test tools/conformance/external-native.test
   変わりません。
 - **Go**（`wrappers/go`）：入力は UTF-8 でなければなりません（`encoding/json` は不正なバイトを置き換えるため、
   先に確認します）。その後、SDK 自身の interop テストと同じく `interface{}` に `json.Unmarshal` し、
-  `v2.CanonicalizeV2` を 1 回だけ呼びます。`rejected`/`profile` になるのは文書化された拒否（`non-integer float at`、`non-finite float at`）だけです。ダイジェストは `v2.SHA256Hex`、`v2.SHA3256Hex`。バージョンはローカルの
+  `v2.CanonicalizeV2` を 1 回だけ呼びます。`rejected`/`profile` になるのは文書化された拒否（`non-integer float at`、`non-finite float at`、`integer out of range at`）だけです。ダイジェストは `v2.SHA256Hex`、`v2.SHA3256Hex`。バージョンはローカルの
   チェックアウトとして報告します。
 - **Rust**（`wrappers/rust`）：致命的な UTF-8 デコード、`serde_json::from_str`、そして
   `dcp_ai::v2::canonicalize::canonicalize_v2` を 1 回だけ呼びます。`rejected`/`profile` になるのは文書化された
-  拒否（パスの接頭辞の後に続く `Non-integer number in V2 canonical form:`、`Non-finite number in V2 canonical form:`）だけです。ダイジェストは `sha256_hex`、`sha3_256_hex`。バージョンは `DCP_SDK_VERSION` です。
+  拒否（パスの接頭辞の後に続く `Non-integer number in V2 canonical form:`、`Non-finite number in V2 canonical form:`、`Integer out of range in V2 canonical form:`）だけです。ダイジェストは `sha256_hex`、`sha3_256_hex`。バージョンは `DCP_SDK_VERSION` です。
 - **WASM**（`wrappers/wasm.mjs`）：`wasm-pack` が `sdks/rust` から `wasm` フィーチャー（`--target web`）で
   コンパイルした実際の `.wasm` を読み込み、その SHA-256 を報告します。生の JSON テキストを
   `wasm_canonicalize_v2` に 1 回だけ渡し、呼び出し前に JavaScript で `JSON.parse` や
@@ -220,14 +222,14 @@ DCP_EXTERNAL_REQUIRE_NATIVE=1 node --test tools/conformance/external-native.test
   バックトラックする正規表現を使わず 1 回の線形な走査で判別します。UTF-8 で 1 MiB を超えるメッセージは拒否ではなく
   `error` になります（この上限はその判別にだけ適用され、構文解析のエラーには適用されません）。`DCP_EXTERNAL_REQUIRE_NATIVE=1`
   がないと、`node --test` はビルドされていないものをスキップし、その旨を表示します。指定すると、ツールや成果物が
-  ないことは失敗になります。CI はチェックアウトから 3 つのラッパーをビルドし、それぞれで 38 ケースを実行するため、
+  ないことは失敗になります。CI はチェックアウトから 3 つのラッパーをビルドし、それぞれで 52 ケースを実行するため、
   そこでは 5 つのラッパーすべてが必須です。
 - **制限：** WASM のラッパーは、Node 上で wasm-bindgen の生のエクスポートを呼びます。`@dcp-ai/wasm`
   パッケージの JavaScript API（`DcpWasm`）やブラウザーは対象外で、それらは[ブラウザーラッパー](#browser-wrapper-dcpwasm-in-chrome)が扱います。SDK に安定したエラーコードがないため、拒否の判別は
   メッセージの文字列に依存します。また、WASM では、ルートが単一キーの `{"error": …}` の入力は、
   エクスポートが `{"error": string}` の封筒を返した場合にだけ曖昧なエラーになります（`{"error":5}` は `ok` の
   ままです）。
-  合格が示すのは、これら 38 ケースが各ラッパーで合格することだけです。
+  合格が示すのは、これら 52 ケースが各ラッパーで合格することだけです。
 
 <a id="browser-wrapper-dcpwasm-in-chrome"></a>
 
@@ -312,7 +314,7 @@ DCP_BROWSER_ROOT=sdks/wasm DCP_EXTERNAL_REQUIRE_BROWSER=1 node --test tools/conf
 
 `--catalog evidence` は任意で選ぶカタログ [`external-evidence-catalog.json`](../../../../tools/conformance/external-evidence-catalog.json)
 （契約 `dcp-ai-conformance-external/2`、241 ケース）を選択し、同じ種類の argv に対して実行します。
-既定のカタログ、契約 `/1` とその 38 ケースは変わりません。カタログの `contract` が読み込みと判定の方法を決めます。
+既定のカタログ、契約 `/1` とその 52 ケースは変わりません。カタログの `contract` が読み込みと判定の方法を決めます。
 5 つのラッパーはどちらの契約も受け付け、リクエストの契約で応答します。
 使うのはコミット済みの公開フィクスチャだけで、鍵を生成することも何かに署名することもありません。
 

@@ -8,7 +8,8 @@ the checkout is not imported by accident::
 
 canonicalize: strict UTF-8 decoding and ``json.loads`` with NaN/Infinity refused (a failure is
 rejected/parse), then ONE call to ``canonicalize_v2``. Only the documented rejection (a ``TypeError``
-whose message starts "Non-integer number at" or "Non-finite number at"; the SDK has no stable error
+whose message starts "Non-integer number at", "Non-finite number at" or, since dcp-jcs-v1 Erratum 1,
+"Integer out of range at"; the SDK has no stable error
 code) is reported as rejected/profile; any other exception is an error. digest: ``sha256_hex`` /
 ``sha3_256_hex`` of the decoded bytes. Contracts /2, /3, /4 and /5 (opt-in) are described where they are handled below.
 """
@@ -31,7 +32,7 @@ from dcp_ai.v2.canonicalize import canonicalize_v2
 from dcp_ai.v2.dual_hash import sha256_hex, sha3_256_hex
 
 CONTRACT = "dcp-ai-conformance-external/1"
-DOCUMENTED_REJECTION = re.compile(r"^Non-(integer|finite) number at ")
+DOCUMENTED_REJECTION = re.compile(r"^(Non-(integer|finite) number|Integer out of range) at ")
 
 
 def fail(message: str) -> None:

@@ -5,10 +5,12 @@
  * explicitly pinned; unlike JCS, keys are ordered by code point (Rule 1). See
  * `spec/CANONICALIZATION_PROFILE.md` for the normative reference.
  *
- * Numeric rule: a number is valid iff its value is a finite integer.
- * `1.0`, `1.00`, and `1e2` are accepted because, post-parse, JavaScript
- * cannot distinguish them from `1` and `100`. `0.1`, `NaN`, and
- * infinities are rejected.
+ * Numeric rule: a number is valid iff its value is a finite integer from
+ * -(2^53 - 1) to 2^53 - 1 (Erratum 1). `1.0`, `1.00`, and `1e2` are accepted
+ * because, post-parse, JavaScript cannot distinguish them from `1` and `100`.
+ * `0.1`, `NaN`, infinities and integers past the range are rejected. A literal
+ * past the range reads as a number of magnitude 2^53 or more, so the check on
+ * the parsed number is the check on the literal.
  *
  * Undefined handling (TypeScript-only): in objects, a key whose value
  * is `undefined` is omitted entirely; inside an array, `undefined`
@@ -17,8 +19,8 @@
  */
 
 /**
- * Validate that a value contains no floating-point numbers anywhere in the tree.
- * Throws if a float is detected.
+ * Validate that every number in the tree is an integer of profile `dcp-jcs-v1`: no fraction, and from
+ * -(2^53 - 1) to 2^53 - 1 (Erratum 1). Throws at the first one that is not.
  */
 export function assertNoFloats(value: unknown, path = '$'): void {
   if (value === null || value === undefined) return;
@@ -26,6 +28,11 @@ export function assertNoFloats(value: unknown, path = '$'): void {
     if (!Number.isInteger(value)) {
       throw new Error(
         `Float value prohibited in DCP v2.0 at ${path}: ${value}. Use integer (e.g. millirisk 0-1000).`,
+      );
+    }
+    if (!Number.isSafeInteger(value)) {
+      throw new Error(
+        `Integer out of range in DCP v2.0 at ${path}: ${value}. dcp-jcs-v1 admits integers from -(2^53 - 1) to 2^53 - 1; carry larger values as decimal strings.`,
       );
     }
     return;
@@ -47,7 +54,7 @@ export function assertNoFloats(value: unknown, path = '$'): void {
  * Canonical JSON serialization per profile `dcp-jcs-v1` (based on RFC 8785 JCS):
  * - Object keys sorted lexicographically by Unicode code point
  * - Compact form (no whitespace)
- * - Integers only (floats rejected)
+ * - Integers only, from -(2^53 - 1) to 2^53 - 1 (floats and larger integers rejected)
  * - null, true, false are literal
  * - Minimal string escaping per RFC 8785
  */

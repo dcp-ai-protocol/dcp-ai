@@ -9,12 +9,14 @@ from __future__ import annotations
 import asyncio
 import copy
 import json
+import math
 import re
 import time
 from pathlib import Path
 
 import pytest
 
+import dcp_ai.v2.canonicalize as canonicalize_module
 from dcp_ai.providers import Ed25519Provider, MlDsa65Provider
 from dcp_ai.v2 import (
     MPA_V1,
@@ -411,8 +413,15 @@ def _not_representable(result) -> bool:
 
 
 @pytest.mark.asyncio
-async def test_takes_the_integers_a_binary64_holds_exactly_and_no_other_number(registry):
+async def test_takes_the_integers_a_binary64_holds_exactly_and_no_other_number(registry, monkeypatch):
     request, configuration, expected, signed_over = await _setting(registry)
+
+    async def signed_before_erratum_1(payload):
+        """Signed as an SDK before dcp-jcs-v1 Erratum 1 signed: an integer past ±(2**53 - 1) written, not refused."""
+        with monkeypatch.context() as patched:
+            patched.setattr(canonicalize_module, "_MAX_SAFE_INTEGER", math.inf)
+            return await signed_over(payload)
+
     largest_integer = 2**53 - 1
     # The largest integers of the profile are built, signed, stated and authorized.
     largest = {"ceiling": largest_integer, "floor": -largest_integer}
@@ -434,7 +443,7 @@ async def test_takes_the_integers_a_binary64_holds_exactly_and_no_other_number(r
         assert stated.value.code == "CONFIG_INVALID_VALUE", parameters
         # ...and a record that holds one decides nothing, whoever signed it: 2^53 and 2^53 + 1 are one number to
         # whoever reads JSON numbers as binary64, so a signature over one would stand for the other.
-        over = await signed_over({"request": at_the_limit["request"], "parameters": parameters})
+        over = await signed_before_erratum_1({"request": at_the_limit["request"], "parameters": parameters})
         refused = await evaluate_multi_party_authorization(over, registry, expected=expected(largest), **configuration)
         assert [refused["authorized"], refused["structure"], refused["verification"], _codes(refused)] == [
             False, "invalid", "not_evaluated", ["MPA_NOT_REPRESENTABLE"]], parameters

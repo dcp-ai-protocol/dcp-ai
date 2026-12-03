@@ -608,10 +608,11 @@ func TestCanonicalizationEdgeCases(t *testing.T) {
 	canon, _ := top["canonicalization"].(map[string]interface{})
 	edge, _ := canon["edge_cases"].(map[string]interface{})
 	vectors, _ := edge["vectors"].([]interface{})
-	if len(vectors) == 0 {
+	integerRange, _ := edge["integer_range"].([]interface{})
+	if len(vectors) == 0 || len(integerRange) == 0 {
 		t.Fatal("no edge_case vectors found")
 	}
-	for _, v := range vectors {
+	for _, v := range append(vectors, integerRange...) {
 		vec, _ := v.(map[string]interface{})
 		name, _ := vec["name"].(string)
 		t.Run(name, func(t *testing.T) {

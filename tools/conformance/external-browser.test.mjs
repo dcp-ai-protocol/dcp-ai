@@ -87,14 +87,14 @@ function cleanRun(rec) {
 
 // ── Positive ──
 
-test("positive control: /1 through the runner, 38/38, artifacts and exports as served, clean exit", { timeout: 120000 }, (t) => {
+test("positive control: /1 through the runner, 52/52, artifacts and exports as served, clean exit", { timeout: 120000 }, (t) => {
   if (!available(t)) return;
   const file = record();
   const report = path.join(TMP, `report-${++n}.json`);
   const r = spawnSync(process.execPath, [CLI, "--report", report, "--", process.execPath, WRAPPER, "--root", ROOT, "--browser-report", file], { encoding: "utf8", timeout: 120000 });
   const rep = JSON.parse(fs.readFileSync(report, "utf8"));
   assert.equal(r.status, 0, r.stderr);
-  assert.deepEqual(rep.totals, { cases: 38, executed: 38, pass: 38, fail: 0, error: 0 });
+  assert.deepEqual(rep.totals, { cases: 52, executed: 52, pass: 52, fail: 0, error: 0 });
   assert.match(rep.implementation.self_declared.runtime, /^automatic browser: .*HeadlessChrome\//);
   const rec = readRecord(file);
   assert.equal(rec.outcome, "responded");
@@ -314,7 +314,7 @@ test("faults the runner judges: a dropped case, an error for a rejection, an inv
   if (!available(t)) return;
   const dropped = runner([], { fault: "drop-case" });
   assert.notEqual(dropped.code, 0);
-  assert.equal(dropped.report.totals.pass, 37);
+  assert.equal(dropped.report.totals.pass, 51);
   const errored = runner([], { fault: "error-for-rejection" });
   assert.notEqual(errored.code, 0);
   assert.equal(errored.report.totals.error, 1);

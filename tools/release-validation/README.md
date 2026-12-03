@@ -60,6 +60,9 @@ sdist lane reads `pyproject.toml` with `tomllib`); the committed locks are for C
 Six published versions and nine lanes. Six lanes run 8 catalogs and the two WebAssembly lanes run 6:
 60 catalog cells, plus 3 blocks. `manifest.json` holds the expected identities (those of the audit
 dossier), the catalogs and the lanes; `expected-blocks.json` holds the ids each block must report.
+The `default` catalog is the kit's version 1.0.0, archived as `tools/conformance/external-catalog-1.0.0.json`:
+these versions predate `dcp-jcs-v1` Erratum 1, which version 1.1.0 checks. A manifest for versions with the
+erratum points `default` at `tools/conformance/external-catalog.json`.
 
 ## What a run does
 

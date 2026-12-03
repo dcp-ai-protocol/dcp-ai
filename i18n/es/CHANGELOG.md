@@ -139,6 +139,28 @@ Publicado el 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 y `@dcp-ai/cl
 
 ### Seguridad
 
+- **Fe de erratas 1 de `dcp-jcs-v1`: se rechazan los enteros fuera de ±(2^53 − 1)** (código fuente en `main`, no está
+  en ninguna versión publicada; sin cambio de versión). Corrección y cambio de lo que se acepta. Los canonicalizadores
+  de los cuatro SDK (`canonicalizeV2`, `canonicalize_v2`, `CanonicalizeV2` y el build de WASM a través de Rust) rechazan
+  un entero de magnitud 2^53 o mayor, como rechazan una fracción, y también `assertNoFloats` y `assert_no_floats` (el
+  `AssertNoFloats` de Go, como antes, comprueba un valor decodificado de JSON); también el verificador de referencia
+  (`lib/verify.js`, que usan el servidor y la CLI), que canonicaliza con el SDK de TypeScript. Python lanza `TypeError`,
+  como con una fracción. Antes, un entero así se firmaba, pero los SDK no lo leían igual: TypeScript y Go leen los
+  números JSON como binary64, y Python y Rust leen exactos los literales enteros, así que el mismo literal podía
+  canonicalizarse en tres textos distintos, una firma hecha con un SDK podía fallar en otros, y en un bundle firmado
+  con `9007199254740992` el literal cambiado en tránsito a `9007199254740993` seguía verificando en TypeScript, Go y el
+  verificador de referencia. Dentro del rango no cambia ningún byte canónico. Un artefacto firmado por una versión
+  anterior con un entero así en contenido canonicalizado no verifica aquí, aunque antes verificara en todos los SDK:
+  los SDK de TypeScript y Go escribían esos enteros con las cifras más cortas de su valor binary64
+  (`1152921504606847000`), que los cuatro SDK vuelven a leer igual dentro del rango de 64 bits. Los enteros mayores van
+  como cadenas decimales. El perfil conserva su identificador
+  ([fe de erratas 1](../../spec/CANONICALIZATION_PROFILE.md#8-errata)). El catálogo predeterminado del kit externo de
+  conformidad es el 1.1.0, con 14 casos más de `dcp-jcs-v1` (44, 14 de ellos rechazos), y sus seis wrappers informan del
+  rechazo nuevo como `rejected`/`profile`; la versión 1.0.0 queda archivada byte a byte como
+  `tools/conformance/external-catalog-1.0.0.json`, y con ella la validación de versiones comprueba las publicadas.
+  `@dcp-ai/sdk` 2.5.0, `dcp-ai` 2.12.0, Go v2.15.0, Rust `dcp-ai` 2.15.0, `@dcp-ai/wasm` 2.2.0 y anteriores mantienen el
+  comportamiento anterior.
+
 - **Servicios de registro de transparencia y de anclaje: las escrituras exigen el token del operador y tienen un
   límite, las listas se sirven por páginas y un registro local ya no se llama anclado** (código fuente en `main`, no
   está en ninguna versión publicada; sin cambio de versión). `POST /add` (registro de transparencia) y `POST /anchor`

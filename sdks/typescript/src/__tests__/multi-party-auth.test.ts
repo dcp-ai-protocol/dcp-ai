@@ -16,7 +16,6 @@ import {
   MlDsa65Provider,
   MultiPartyConfigError,
   buildMultiPartyAuthorization,
-  canonicalizeV2,
   checkMultiPartyAuthorizationStructure,
   compositeSign,
   createMultiPartyPolicyStore,
@@ -26,6 +25,7 @@ import {
   evaluateMultiPartyAuthorization,
 } from '../index.js';
 import type { CompositeKeyPair, MultiPartyEvaluation } from '../index.js';
+import { canonicalizeBeforeErratum1 } from './canonicalize-before-erratum-1.js';
 
 const V = JSON.parse(readFileSync(new URL('../../../../tests/interop/v2/multi_party_vectors.json', import.meta.url), 'utf8'));
 const registry = new AlgorithmRegistry();
@@ -461,11 +461,12 @@ describe('multi-party authorization: signing', () => {
     });
     /**
      * A record whose two parties signed `payload`, whatever it holds. Signed below createPartyAuthorization, which
-     * refuses what is not data of the profile: an evaluator still meets records signed by other means.
+     * refuses what is not data of the profile: an evaluator still meets records signed by other means, among them
+     * an SDK before dcp-jcs-v1 Erratum 1, which signed integers past ±(2^53 - 1).
      */
     const signedOver = async (payload: Parameters<typeof createPartyAuthorization>[2]) => {
       const entry = async (p: typeof owner, role: 'owner' | 'org_admin') => {
-        const signed = new TextEncoder().encode(canonicalizeV2({ operation: 'revoke_agent', operation_payload: payload, party_id: p.id, role }));
+        const signed = new TextEncoder().encode(canonicalizeBeforeErratum1({ operation: 'revoke_agent', operation_payload: payload, party_id: p.id, role }));
         return { party_id: p.id, role, composite_sig: await compositeSign(registry, DCP_CONTEXTS.MultiPartyAuth, signed, p.keys) };
       };
       return buildMultiPartyAuthorization('revoke_agent', payload, [await entry(owner, 'owner'), await entry(admin, 'org_admin')]);

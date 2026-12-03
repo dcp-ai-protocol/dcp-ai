@@ -64,7 +64,7 @@
   },
   "catalogs": {
     "default": {
-      "file": "tools/conformance/external-catalog.json"
+      "file": "tools/conformance/external-catalog-1.0.0.json"
     },
     "evidence": {
       "file": "tools/conformance/external-evidence-catalog.json",

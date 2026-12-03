@@ -147,10 +147,10 @@ describe('Golden Canonical Vectors', () => {
   describe('V2 canonicalization (float prohibition)', () => {
     const cases = vectors.v2_canonicalization;
 
-    it('integer-only payload', () => {
-      expect(canonicalizeV2(cases.integer_only.input)).toBe(
-        cases.integer_only.expected_canonical,
-      );
+    it('every v2_canonicalization vector', () => {
+      for (const [name, c] of Object.entries(cases) as [string, { input: unknown; expected_canonical: string }][]) {
+        expect(canonicalizeV2(c.input), name).toBe(c.expected_canonical);
+      }
     });
 
     it('rejects floating-point values', () => {

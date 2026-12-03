@@ -108,6 +108,8 @@ implementação pode ser escrita em qualquer linguagem: ela lê uma requisição
 JSON pelo stdout. O runner precisa do Node 20 ou posterior e usa apenas módulos nativos. O comando, o catálogo e o
 relatório acima não mudam.
 
+A versão 1.0.0 (38 casos), anterior à errata 1 de `dcp-jcs-v1`, está arquivada byte a byte como [`external-catalog-1.0.0.json`](../../../../tools/conformance/external-catalog-1.0.0.json) e continua a ser executada pelo seu caminho (`--catalog tools/conformance/external-catalog-1.0.0.json`); a validação das versões publicadas (`tools/release-validation`) a executa contra as versões publicadas antes da errata.
+
 ```bash
 node tools/conformance-external.js --list
 node tools/conformance-external.js --report /tmp/external.json -- node tools/conformance/wrappers/ts-sdk.mjs
@@ -122,7 +124,7 @@ Sem `DCP_EXTERNAL_PYTHON`, `node --test` pula o wrapper de Python e informa isso
 
 | Suíte | Casos | Vetores |
 |-------|-------|---------|
-| `external.dcp-jcs-v1.canonicalize` | 30 | `golden_vectors.json#canonicalization`, `#v2_canonicalization`; `interop_vectors.json#canonicalization` e seus 19 `edge_cases`, 3 dos quais devem ser rejeitados |
+| `external.dcp-jcs-v1.canonicalize` | 44 | `golden_vectors.json#canonicalization`, `#v2_canonicalization`; `interop_vectors.json#canonicalization` e seus 19 `edge_cases`, 3 dos quais devem ser rejeitados; desde a errata 1 de `dcp-jcs-v1` (catálogo 1.1.0), os 14 casos de `edge_cases.integer_range`, 11 dos quais (inteiros fora do intervalo) devem ser rejeitados |
 | `external.digest` | 8 | `golden_vectors.json#hash_vectors`; `#dual_hash_vectors` raw e intent, SHA-256 e SHA3-256 |
 
 Uma troca mínima, o SHA-256 de zero bytes, que você pode executar contra o wrapper de TypeScript:
@@ -166,10 +168,10 @@ Uma resposta válida para essa requisição (o wrapper também adiciona `resolve
   saída e, depois, o `run.id` e o `status` do relatório.
 - **Wrappers:** `wrappers/ts-sdk.mjs` (`@dcp-ai/sdk`; `--sdk <path>` é opcional) e `wrappers/python_sdk.py` (o
   `dcp_ai` instalado; execute-o com `-I`). Cada um chama o canonicalizador real uma vez e só informa
-  `rejected`/`profile` para a rejeição de números não inteiros documentada do SDK. Os SDKs não têm códigos de erro
+  `rejected`/`profile` para as rejeições de números documentadas do SDK (uma fração e, desde a errata 1 de `dcp-jcs-v1`, um inteiro fora do intervalo). Os SDKs não têm códigos de erro
   estáveis, então ela é reconhecida pelo tipo e pela mensagem: se mudarem, uma rejeição correta aparece como erro,
   nunca como sucesso. A CI executa os dois wrappers.
-- **Limites:** um sucesso mostra que o argv executado passa nestes 38 casos, através do parser que ele usa; não é uma
+- **Limites:** um sucesso mostra que o argv executado passa nestes 52 casos, através do parser que ele usa; não é uma
   implementação completa de `dcp-jcs-v1` nem conformidade DCP, e a identidade é declarada pela implementação. Não é
   um sandbox: a implementação roda com seus privilégios e seu ambiente, descendentes que saem do grupo de processos
   (`setsid`) não são vistos, e no Windows só o filho direto é encerrado.
@@ -178,7 +180,7 @@ Uma resposta válida para essa requisição (o wrapper também adiciona `resolve
 
 ### Wrappers de Go, Rust e WASM
 
-Mais três wrappers executam os mesmos 38 casos e o mesmo contrato contra o SDK de Go, o SDK de Rust e a
+Mais três wrappers executam os mesmos 52 casos e o mesmo contrato contra o SDK de Go, o SDK de Rust e a
 compilação WASM do SDK de Rust, todos deste checkout. `build.mjs` os compila em `tools/conformance/wrappers/.build/`
 (ignorado pelo Git); precisa do Go 1.26 ou posterior, do Cargo e do `wasm-pack` com o target
 `wasm32-unknown-unknown`. Não instala nem publica nenhum pacote de DCP nem muda manifests ou lockfiles do SDK. Sem
@@ -201,10 +203,10 @@ DCP_EXTERNAL_REQUIRE_NATIVE=1 node --test tools/conformance/external-native.test
   `--offline` usa apenas os caches locais. Nenhum manifest ou lockfile do SDK muda.
 - **Go** (`wrappers/go`): a entrada deve ser UTF-8 (verificado primeiro, porque `encoding/json` substituiria os
   bytes inválidos), depois `json.Unmarshal` em `interface{}`, como faz o próprio teste de interop do SDK, e uma
-  única chamada a `v2.CanonicalizeV2`; só a rejeição documentada (`non-integer float at`, `non-finite float at`) é
+  única chamada a `v2.CanonicalizeV2`; só a rejeição documentada (`non-integer float at`, `non-finite float at`, `integer out of range at`) é
   `rejected`/`profile`. Digests: `v2.SHA256Hex`, `v2.SHA3256Hex`. A versão é informada como o checkout local.
 - **Rust** (`wrappers/rust`): decodificação UTF-8 fatal, `serde_json::from_str` e uma única chamada a
-  `dcp_ai::v2::canonicalize::canonicalize_v2`; só a rejeição documentada (`Non-integer number in V2 canonical form:`, `Non-finite number in V2 canonical form:`, após prefixos de caminho) é `rejected`/`profile`. Digests:
+  `dcp_ai::v2::canonicalize::canonicalize_v2`; só a rejeição documentada (`Non-integer number in V2 canonical form:`, `Non-finite number in V2 canonical form:`, `Integer out of range in V2 canonical form:`, após prefixos de caminho) é `rejected`/`profile`. Digests:
   `sha256_hex`, `sha3_256_hex`. A versão é `DCP_SDK_VERSION`.
 - **WASM** (`wrappers/wasm.mjs`): carrega o `.wasm` real que o `wasm-pack` compilou a partir de `sdks/rust` com a
   feature `wasm` (`--target web`) e informa seu SHA-256. O texto JSON cru vai para uma única chamada de
@@ -220,11 +222,11 @@ DCP_EXTERNAL_REQUIRE_NATIVE=1 node --test tools/conformance/external-native.test
   de 1 MiB em UTF-8 é um `error`, nunca uma rejeição (o limite se aplica a esse classificador, não aos erros de
   parse). Sem `DCP_EXTERNAL_REQUIRE_NATIVE=1`, `node --test` pula o que não está compilado e informa isso; com ela,
   a falta de uma ferramenta ou de um artefato é uma falha. A CI compila os três wrappers a partir do checkout e
-  executa os 38 casos com cada um, então lá os cinco wrappers são obrigatórios.
+  executa os 52 casos com cada um, então lá os cinco wrappers são obrigatórios.
 - **Limites:** o wrapper WASM chama as exportações cruas do wasm-bindgen hospedadas no Node: não cobre a API
   JavaScript do pacote `@dcp-ai/wasm` (`DcpWasm`) nem um navegador, que o [wrapper de navegador](#browser-wrapper-dcpwasm-in-chrome) cobre. A classificação das rejeições depende do
   texto das mensagens, porque os SDKs não têm códigos de erro estáveis, e, via WASM, uma entrada raiz `{"error": …}` de uma única chave só é
-  um erro ambíguo quando a exportação devolve o envelope `{"error": string}` (`{"error":5}` continua `ok`). Um sucesso mostra que estes 38 casos passam com cada wrapper, nada mais.
+  um erro ambíguo quando a exportação devolve o envelope `{"error": string}` (`{"error":5}` continua `ok`). Um sucesso mostra que estes 52 casos passam com cada wrapper, nada mais.
 
 <a id="browser-wrapper-dcpwasm-in-chrome"></a>
 
@@ -309,7 +311,7 @@ DCP_BROWSER_ROOT=sdks/wasm DCP_EXTERNAL_REQUIRE_BROWSER=1 node --test tools/conf
 
 `--catalog evidence` seleciona um catálogo opcional, [`external-evidence-catalog.json`](../../../../tools/conformance/external-evidence-catalog.json)
 (contrato `dcp-ai-conformance-external/2`, 241 casos), executado contra o mesmo tipo de argv. O catálogo padrão,
-o contrato `/1` e seus 38 casos não mudam; o `contract` do catálogo decide como ele é carregado e julgado. Os
+o contrato `/1` e seus 52 casos não mudam; o `contract` do catálogo decide como ele é carregado e julgado. Os
 cinco wrappers aceitam os dois contratos e respondem com o contrato da requisição. Só são usados fixtures
 públicos versionados: nenhuma chave é gerada e nada é assinado.
 

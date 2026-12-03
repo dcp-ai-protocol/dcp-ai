@@ -26,7 +26,7 @@ test("the default catalogs and their fixtures are unchanged", () => {
   assert.deepEqual(Object.keys(evidence.fixtures).sort(), [
     "tests/conformance/v2/merkle_vectors.json", "tests/interop/v2/bundle_vectors.json", "tests/interop/v2/interop_vectors.json", "tests/interop/v2/secondary_sha3_vectors.json",
   ]);
-  assert.equal(loadPlan().suites.reduce((n, s) => n + s.cases.length, 0), 38);
+  assert.equal(loadPlan().suites.reduce((n, s) => n + s.cases.length, 0), 52);
   assert.equal(loadAdmissionPlan().suites.reduce((n, s) => n + s.cases.length, 0), 140);
 });
 

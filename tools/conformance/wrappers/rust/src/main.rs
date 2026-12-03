@@ -3,7 +3,8 @@
 //!
 //! canonicalize: fatal UTF-8 decoding and serde_json::from_str (a failure is rejected/parse), then ONE
 //! call to dcp_ai::v2::canonicalize::canonicalize_v2. Only its documented rejection ("Non-integer number
-//! in V2 canonical form:" / "Non-finite number in V2 canonical form:", possibly behind `key "…": ` and
+//! in V2 canonical form:" / "Non-finite number in V2 canonical form:" / "Integer out of range in V2 canonical
+//! form:", the last since dcp-jcs-v1 Erratum 1, possibly behind `key "…": ` and
 //! `array[i]: ` path prefixes; an Err(String) with no stable code) is rejected/profile; any other Err is
 //! an error. digest: dcp_ai::v2::dual_hash::sha256_hex / sha3_256_hex of the decoded bytes. Contracts /2, /3, /4 and
 //! /5 (opt-in) are described where they are handled below.
@@ -51,7 +52,11 @@ fn decode_base64_strict(s: &str) -> Option<Vec<u8>> {
 /// A message longer than this many UTF-8 bytes (1 MiB, the same measure as the WASM wrapper) is never
 /// classified as a profile rejection: it is reported as an error. The limit applies to this classifier only.
 const MAX_REJECTION_MESSAGE: usize = 1 << 20;
-const REJECTION_TEXTS: [&[u8]; 2] = [b"Non-integer number in V2 canonical form: ", b"Non-finite number in V2 canonical form: "];
+const REJECTION_TEXTS: [&[u8]; 3] = [
+    b"Non-integer number in V2 canonical form: ",
+    b"Non-finite number in V2 canonical form: ",
+    b"Integer out of range in V2 canonical form: ",
+];
 
 /// The documented rejection text of canonicalize_v2, behind any number of `key "<k>": ` prefixes (<k> may
 /// itself contain `": `) and `array[<digits>]: ` prefixes. Trying every possible end of a key backtracks

@@ -97,6 +97,8 @@ fixture 副本（自测在临时副本上使用该选项）。
 它从 stdin 读取一个 JSON 请求，并向 stdout 写出一个 JSON 响应。运行器需要 Node 20 或更高版本，只使用内置模块。
 上文的命令、目录和报告保持不变。
 
+`dcp-jcs-v1` 勘误 1 之前的 1.0.0 版（38 个用例）按字节原样存档为 [`external-catalog-1.0.0.json`](../../../../tools/conformance/external-catalog-1.0.0.json)，仍可按其路径（`--catalog tools/conformance/external-catalog-1.0.0.json`）运行；发布验证（`tools/release-validation`）用它检验勘误之前发布的版本。
+
 ```bash
 node tools/conformance-external.js --list
 node tools/conformance-external.js --report /tmp/external.json -- node tools/conformance/wrappers/ts-sdk.mjs
@@ -111,7 +113,7 @@ DCP_EXTERNAL_PYTHON=/path/to/python DCP_EXTERNAL_REQUIRE_PYTHON=1 node --test to
 
 | 套件 | 用例 | 向量 |
 |------|------|------|
-| `external.dcp-jcs-v1.canonicalize` | 30 | `golden_vectors.json#canonicalization`、`#v2_canonicalization`；`interop_vectors.json#canonicalization` 及其 19 个 `edge_cases`，其中 3 个必须被拒绝 |
+| `external.dcp-jcs-v1.canonicalize` | 44 | `golden_vectors.json#canonicalization`、`#v2_canonicalization`；`interop_vectors.json#canonicalization` 及其 19 个 `edge_cases`，其中 3 个必须被拒绝；以及自 `dcp-jcs-v1` 勘误 1（目录 1.1.0）起 `edge_cases.integer_range` 的 14 个用例，其中 11 个超出范围的整数必须被拒绝 |
 | `external.digest` | 8 | `golden_vectors.json#hash_vectors`；`#dual_hash_vectors` 的 raw 与 intent，SHA-256 和 SHA3-256 |
 
 一个最小的交互示例是零字节的 SHA-256，你可以针对 TypeScript 包装器运行它：
@@ -150,10 +152,10 @@ printf '%s' '{"contract":"dcp-ai-conformance-external/1","run_id":"00000000-0000
   任何报告。与上文的命令一样，如果 Node 无法启动、无法写入报告或运行器被终止，旧报告也可能保留。请始终先检查
   退出码，再检查报告中的 `run.id` 和 `status`。
 - **包装器：** `wrappers/ts-sdk.mjs`（`@dcp-ai/sdk`；`--sdk <path>` 可选）和 `wrappers/python_sdk.py`（已安装的
-  `dcp_ai`；请用 `-I` 运行）。二者都只调用一次真正的规范化函数，并且只对 SDK 文档所述的非整数拒绝返回
+  `dcp_ai`；请用 `-I` 运行）。二者都只调用一次真正的规范化函数，并且只对 SDK 文档所述的数值拒绝（小数，以及自 `dcp-jcs-v1` 勘误 1 起超出范围的整数）返回
   `rejected`/`profile`。SDK 没有稳定的错误码，因此按类型和消息识别：如果它们变化，正确的拒绝会显示为错误，绝不会
   算作通过。CI 会运行这两个包装器。
-- **限制：** 通过表明所运行的 argv 经由其使用的解析器通过了这 38 个用例；它不代表完整的 `dcp-jcs-v1` 实现或
+- **限制：** 通过表明所运行的 argv 经由其使用的解析器通过了这 52 个用例；它不代表完整的 `dcp-jcs-v1` 实现或
   DCP 符合性，身份也只是自行声明。这不是沙箱：实现以你的权限和环境运行，离开进程组的后代进程（`setsid`）无法
   看到，在 Windows 上只会终止直接子进程。
 
@@ -161,7 +163,7 @@ printf '%s' '{"contract":"dcp-ai-conformance-external/1","run_id":"00000000-0000
 
 ### Go、Rust 和 WASM 包装器
 
-另外三个包装器针对本检出副本中的 Go SDK、Rust SDK 以及 Rust SDK 的 WASM 构建，运行同样的 38 个用例和
+另外三个包装器针对本检出副本中的 Go SDK、Rust SDK 以及 Rust SDK 的 WASM 构建，运行同样的 52 个用例和
 同样的契约。`build.mjs` 把它们编译到 `tools/conformance/wrappers/.build/`（被 Git 忽略）；需要 Go 1.26 或更高
 版本、Cargo，以及带 `wasm32-unknown-unknown` 目标的 `wasm-pack`，它不安装也不发布任何 DCP 软件包，也不改变 SDK 的清单或锁定
 文件。不带 `--offline` 时，Cargo 和 `wasm-pack` 可能会把构建工具和固定的依赖下载到各自的缓存中；`--offline` 使用
@@ -181,10 +183,10 @@ DCP_EXTERNAL_REQUIRE_NATIVE=1 node --test tools/conformance/external-native.test
   产物使用 SDK 的 `Cargo.lock`。`--offline` 只使用本地缓存。SDK 的清单和锁定文件不会改变。
 - **Go**（`wrappers/go`）：输入必须是 UTF-8（先检查，因为 `encoding/json` 会替换无效字节），然后像 SDK 自己的
   interop 测试那样 `json.Unmarshal` 到 `interface{}`，再调用一次 `v2.CanonicalizeV2`；只有文档所述的拒绝
-  （`non-integer float at`、`non-finite float at`）才是 `rejected`/`profile`。摘要：`v2.SHA256Hex`、
+  （`non-integer float at`、`non-finite float at`、`integer out of range at`）才是 `rejected`/`profile`。摘要：`v2.SHA256Hex`、
   `v2.SHA3256Hex`。版本报告为本地检出副本。
 - **Rust**（`wrappers/rust`）：严格的 UTF-8 解码、`serde_json::from_str`，然后调用一次
-  `dcp_ai::v2::canonicalize::canonicalize_v2`；只有文档所述的拒绝（路径前缀之后的 `Non-integer number in V2 canonical form:`、`Non-finite number in V2 canonical form:`）才是 `rejected`/`profile`。摘要：`sha256_hex`、
+  `dcp_ai::v2::canonicalize::canonicalize_v2`；只有文档所述的拒绝（路径前缀之后的 `Non-integer number in V2 canonical form:`、`Non-finite number in V2 canonical form:`、`Integer out of range in V2 canonical form:`）才是 `rejected`/`profile`。摘要：`sha256_hex`、
   `sha3_256_hex`。版本为 `DCP_SDK_VERSION`。
 - **WASM**（`wrappers/wasm.mjs`）：加载 `wasm-pack` 以 `wasm` 特性（`--target web`）从 `sdks/rust` 编译出的真实
   `.wasm`，并报告其 SHA-256。原始 JSON 文本直接传给一次 `wasm_canonicalize_v2` 调用，JavaScript 中不使用
@@ -198,10 +200,10 @@ DCP_EXTERNAL_REQUIRE_NATIVE=1 node --test tools/conformance/external-native.test
   识别，不使用会回溯的正则表达式；UTF-8 长度超过 1 MiB 的消息是 `error`，绝不算拒绝（该上限只适用于这一判定，
   不适用于解析错误）。未设置 `DCP_EXTERNAL_REQUIRE_NATIVE=1` 时，`node --test`
   会跳过未构建的部分并加以说明；设置后，缺少工具或产物即为失败。CI 从检出副本构建这三个包装器，并用每个包装器
-  运行 38 个用例，因此在 CI 中五个包装器都是必需的。
+  运行 52 个用例，因此在 CI 中五个包装器都是必需的。
 - **限制：** WASM 包装器在 Node 中调用 wasm-bindgen 的原始导出函数：它不覆盖 `@dcp-ai/wasm` 软件包的
   JavaScript API（`DcpWasm`），也不覆盖浏览器，二者由[浏览器包装器](#browser-wrapper-dcpwasm-in-chrome)覆盖。由于 SDK 没有稳定的错误码，拒绝的判定依赖消息文本；通过 WASM 时，根为单键的 `{"error": …}` 输入只有在导出
-  函数返回 `{"error": string}` 封装时才是有歧义的错误（`{"error":5}` 仍为 `ok`）。通过只表明这 38 个用例在每个包装器上通过，仅此而已。
+  函数返回 `{"error": string}` 封装时才是有歧义的错误（`{"error":5}` 仍为 `ok`）。通过只表明这 52 个用例在每个包装器上通过，仅此而已。
 
 <a id="browser-wrapper-dcpwasm-in-chrome"></a>
 
@@ -279,7 +281,7 @@ DCP_BROWSER_ROOT=sdks/wasm DCP_EXTERNAL_REQUIRE_BROWSER=1 node --test tools/conf
 ### 证据目录：Merkle 与签名验证
 
 `--catalog evidence` 选择一个可选目录 [`external-evidence-catalog.json`](../../../../tools/conformance/external-evidence-catalog.json)
-（契约 `dcp-ai-conformance-external/2`，241 个用例），针对同类 argv 运行。默认目录、契约 `/1` 及其 38 个用例不变；
+（契约 `dcp-ai-conformance-external/2`，241 个用例），针对同类 argv 运行。默认目录、契约 `/1` 及其 52 个用例不变；
 目录的 `contract` 决定其加载和判定方式。五个包装器都接受两种契约，并以请求的契约作答。
 只使用已提交的公开 fixture：不生成任何密钥，也不签署任何内容。
 

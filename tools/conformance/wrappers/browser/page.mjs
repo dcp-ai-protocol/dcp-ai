@@ -23,7 +23,7 @@ const MISSING_PQ = 'Signature error: pq_over_classical binding requires PQ signa
 // wrappers/wasm.mjs, copied (that file is a script and cannot be imported). One pass, no backtracking; a message over
 // 1 MiB of UTF-8 is never a rejection.
 const MAX_REJECTION_MESSAGE = 1 << 20;
-const REJECTION_TEXTS = ['Non-integer number in V2 canonical form: ', 'Non-finite number in V2 canonical form: '];
+const REJECTION_TEXTS = ['Non-integer number in V2 canonical form: ', 'Non-finite number in V2 canonical form: ', 'Integer out of range in V2 canonical form: '];
 const KEY_OPEN = "key '";
 const ARRAY_OPEN = 'array[';
 const B = 1, KB = 1 << 5, E1 = 1 << 6, E2 = 1 << 7, D0 = 1 << 13, D = 1 << 14, F1 = 1 << 15, F2 = 1 << 16;

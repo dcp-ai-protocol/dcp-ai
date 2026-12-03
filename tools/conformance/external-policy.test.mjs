@@ -37,7 +37,7 @@ test("the default catalogs, their fixtures and the schema-closure diagnostic are
   assert.deepEqual(Object.keys(evidence.fixtures).sort(), [
     "tests/conformance/v2/merkle_vectors.json", "tests/interop/v2/bundle_vectors.json", "tests/interop/v2/interop_vectors.json", "tests/interop/v2/secondary_sha3_vectors.json",
   ]);
-  assert.equal(loadPlan().suites.reduce((n, s) => n + s.cases.length, 0), 38);
+  assert.equal(loadPlan().suites.reduce((n, s) => n + s.cases.length, 0), 52);
   assert.equal(loadAdmissionPlan().suites.reduce((n, s) => n + s.cases.length, 0), 140);
   assert.equal(loadEvidencePlan({ catalogFile: path.join(HERE, "external-schema-catalog.json") }).suites[0].cases.length, 15);
   const g1 = crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "tests/interop/v2/schema_closure_vectors.json"))).digest("hex");

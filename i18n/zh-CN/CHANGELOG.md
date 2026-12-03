@@ -134,6 +134,22 @@
 
 ### 安全
 
+- **`dcp-jcs-v1` 勘误 1：拒绝超出 ±(2^53 − 1) 的整数**（仅 `main` 上的源代码，不在任何已发布版本中；版本号不变）。
+  修复并改变可接受的范围。四个 SDK 的规范化函数（`canonicalizeV2`、`canonicalize_v2`、`CanonicalizeV2`，以及通过 Rust
+  构建的 WASM）拒绝绝对值为 2^53 及以上的整数，与拒绝小数一样，`assertNoFloats` 和 `assert_no_floats` 也是如此（Go 的
+  `AssertNoFloats` 与以前一样，检查从 JSON 解码得到的值）；用 TypeScript SDK 规范化的参考验证器（`lib/verify.js`，服务器
+  和 CLI 使用）也是如此。Python 抛出 `TypeError`，与小数时相同。此前这类整数可以被签名，但各 SDK 读取方式不同：
+  TypeScript 和 Go 把 JSON 数字读作 binary64，Python 和 Rust 精确读取整数字面量，因此同一个字面量可能被规范化为三种
+  不同的文本，用一个 SDK 做的签名可能在其他 SDK 中失败，而在用 `9007199254740992` 签名的 bundle 中，传输时把字面量改成
+  `9007199254740993` 后，在 TypeScript、Go 和参考验证器中仍能通过验证。在范围内，规范形式的字节一个也不变。由更早版本
+  签名、规范化内容中含有这类整数的制品，在这里无法通过验证，即使它以前在所有 SDK 中都能通过：TypeScript 和 Go 的 SDK
+  用其 binary64 值的最短数字写出这类整数（`1152921504606847000`），在 64 位范围内四个 SDK 都把它读回同样的文本。更大的
+  整数以十进制字符串传递。配置文件保留其标识符（[勘误 1](../../spec/CANONICALIZATION_PROFILE.md#8-errata)）。外部一致性
+  工具包的默认目录为 1.1.0，增加了 14 个 `dcp-jcs-v1` 用例（共 44 个，其中 14 个为拒绝），其六个包装器把新的拒绝报告为
+  `rejected`/`profile`；1.0.0 版按字节原样存档为 `tools/conformance/external-catalog-1.0.0.json`，发布验证用它检验已发布的
+  版本。`@dcp-ai/sdk` 2.5.0、`dcp-ai` 2.12.0、Go v2.15.0、Rust `dcp-ai` 2.15.0、`@dcp-ai/wasm` 2.2.0
+  及更早版本保持原有行为。
+
 - **透明日志服务和锚定服务：写入需要运营方令牌并设有上限，列表分页返回，本地记录不再被称为已锚定**（仅 `main` 上的源代码，
   不在任何已发布版本中；版本号不变）。`POST /add`（透明日志）和 `POST /anchor`（锚定服务）此前接受任何人提交的任意哈希且没
   有上限，`GET /entries` 和 `GET /anchored` 返回全部内容；此外，日志对每个条目、根、证明和已签名树头都会重新计算整棵树的哈

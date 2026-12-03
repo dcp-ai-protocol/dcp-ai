@@ -4,7 +4,7 @@
 
 # Especificação normativa do DCP-AI v2.0
 
-> Tradução informativa da [especificação em inglês](../../../spec/DCP-AI-v2.0.md), atualizada em 30/11/2026. **A versão normativa é a inglesa**: esta tradução não tem valor normativo e, em caso de divergência, prevalece o inglês. Identificadores e blocos de código são mantidos sem tradução.
+> Tradução informativa da [especificação em inglês](../../../spec/DCP-AI-v2.0.md), atualizada em 01/12/2026. **A versão normativa é a inglesa**: esta tradução não tem valor normativo e, em caso de divergência, prevalece o inglês. Identificadores e blocos de código são mantidos sem tradução.
 
 **Status:** Final  
 **Versão:** 2.0.0  
@@ -86,7 +86,7 @@ O Digital Citizenship Protocol for AI (DCP-AI) v2.0 define um arcabouço resiste
 
 ### 2.4 Tipos numéricos
 
-Todos os campos numéricos do DCP-AI v2.0 devem (MUST) ser inteiros. Valores de ponto flutuante são proibidos para eliminar a ambiguidade na canonicalização.
+Todos os campos numéricos do DCP-AI v2.0 devem (MUST) ser inteiros de −(2^53 − 1) a 2^53 − 1. Valores de ponto flutuante são proibidos para eliminar a ambiguidade na canonicalização, e inteiros maiores porque os parsers JSON dos SDKs não os leem todos da mesma forma ([`dcp-jcs-v1`](CANONICALIZATION_PROFILE.md), errata 1).
 
 ---
 
@@ -569,7 +569,7 @@ Resumo:
 
 1. Chaves ordenadas lexicograficamente por ponto de código Unicode
 2. Forma compacta (sem espaços em branco)
-3. Somente números inteiros, decidido após a análise (`1.0`, `1e2`, `1.00` são aceitos; `0.1`, `NaN`, `Infinity` são rejeitados)
+3. Somente números inteiros dentro de ±(2^53 − 1), decidido após a análise (`1.0`, `1e2`, `1.00` são aceitos; `0.1`, `NaN`, `Infinity`, `9007199254740992` são rejeitados)
 4. `null` é preservado com sua chave; os arrays preservam `null` na posição
 5. `undefined` (somente TypeScript): omitido em objetos, serializado como `null` em arrays
 6. Nenhuma exclusão de campos (envelope SignedPayload)

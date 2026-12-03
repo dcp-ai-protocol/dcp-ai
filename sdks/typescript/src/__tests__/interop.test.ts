@@ -501,7 +501,8 @@ describe('canonicalization edge cases (dcp-jcs-v1 profile)', () => {
   };
 
   it('all vectors match the dcp-jcs-v1 profile', () => {
-    const edge = (V as any).canonicalization.edge_cases.vectors as EdgeVec[];
+    const { vectors, integer_range } = (V as any).canonicalization.edge_cases;
+    const edge = [...vectors, ...integer_range] as EdgeVec[];
     for (const vec of edge) {
       const payload =
         'input' in vec && vec.input !== undefined

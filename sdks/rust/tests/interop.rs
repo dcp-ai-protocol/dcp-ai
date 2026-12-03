@@ -462,10 +462,9 @@ fn interop_session_splicing() {
 fn canonicalization_edge_cases() {
     use dcp_ai::v2::canonicalize::canonicalize_v2;
     let v = load_vectors();
-    let edge = v["canonicalization"]["edge_cases"]["vectors"]
-        .as_array()
-        .expect("edge_cases.vectors array missing");
-    for vec in edge {
+    let cases = &v["canonicalization"]["edge_cases"];
+    let list = |k: &str| cases[k].as_array().unwrap_or_else(|| panic!("edge_cases.{k} array missing"));
+    for vec in list("vectors").iter().chain(list("integer_range")) {
         let name = vec["name"].as_str().unwrap_or("?");
         // Pull the input either from the literal `input` field or by
         // re-parsing `input_json` (used for source-literal cases the

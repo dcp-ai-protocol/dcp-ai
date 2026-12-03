@@ -410,6 +410,42 @@ describe('Unit: Canonicalization (RFC 8785 + float prohibition)', () => {
     expect(() => canonicalizeV2({ risk_score: 450 })).not.toThrow();
   });
 
+  // Profile Rule 4, Erratum 1: integers from -(2^53 - 1) to 2^53 - 1 only. A number past them is one that
+  // a binary64 reader cannot tell from its neighbour, so no SDK signs it.
+  it.each([
+    ['2^53 - 1', Number.MAX_SAFE_INTEGER, '{"n":9007199254740991}'],
+    ['-(2^53 - 1)', -Number.MAX_SAFE_INTEGER, '{"n":-9007199254740991}'],
+    ['-0', -0, '{"n":0}'],
+  ])('accepts %s', (_name, n, canonical) => {
+    expect(canonicalizeV2({ n })).toBe(canonical);
+  });
+
+  it.each([
+    ['2^53', 2 ** 53],
+    ['-2^53', -(2 ** 53)],
+    ['2^53 + 1, which a number holds as 2^53', 2 ** 53 + 1],
+    ['1e21', 1e21],
+    ['Number.MAX_VALUE', Number.MAX_VALUE],
+  ])('rejects %s as out of range, at its path', (_name, n) => {
+    expect(() => canonicalizeV2({ a: [{ n }] })).toThrow(`Integer out of range in DCP v2.0 at $.a[0].n: ${n}.`);
+    expect(() => assertNoFloats(n)).toThrow('out of range');
+  });
+
+  it('signs and verifies 2^53 - 1 in an open member, refuses to sign 2^53 and rejects it on the wire', async () => {
+    const target = (amount: number) => ({ channel: 'email' as const, amount });
+    const signed = await buildSignedBundleV2(undefined, {}, { target: target(Number.MAX_SAFE_INTEGER) });
+    const wire = JSON.stringify(signed);
+    const ok = await verifySignedBundleV2(JSON.parse(wire), registry, DEFAULT_VERIFIER_POLICY);
+    expect([ok.verified, ok.errors]).toEqual([true, []]);
+    await expect(buildSignedBundleV2(undefined, {}, { target: target(2 ** 53) })).rejects.toThrow('out of range');
+    // The literal changed in transit: a binary64 reader holds 9007199254740993 as 2^53, which is out of range.
+    const changed = wire.replace('"amount":9007199254740991', '"amount":9007199254740993');
+    expect(changed).not.toBe(wire);
+    const refused = await verifySignedBundleV2(JSON.parse(changed), registry, DEFAULT_VERIFIER_POLICY);
+    expect(refused.verified).toBe(false);
+    expect(refused.errors.join('\n')).toContain('out of range');
+  });
+
   it('assertNoFloats passes for deep nested integers', () => {
     expect(() => assertNoFloats({
       a: { b: { c: [1, 2, { d: 3 }] } },

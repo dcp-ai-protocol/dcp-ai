@@ -203,13 +203,12 @@ fn canonical_unicode() {
 }
 
 #[test]
-fn v2_canonical_integer_only() {
+fn v2_canonical_every_vector() {
     let vectors = load_golden_vectors();
-    let input = &vectors["v2_canonicalization"]["integer_only"]["input"];
-    let expected = vectors["v2_canonicalization"]["integer_only"]["expected_canonical"]
-        .as_str()
-        .unwrap();
-    assert_eq!(canonicalize_v2(input).unwrap(), expected);
+    for (name, case) in vectors["v2_canonicalization"].as_object().unwrap() {
+        let expected = case["expected_canonical"].as_str().unwrap();
+        assert_eq!(canonicalize_v2(&case["input"]).unwrap(), expected, "{name}");
+    }
 }
 
 #[test]
