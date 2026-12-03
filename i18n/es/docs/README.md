@@ -4,7 +4,7 @@
 
 # Documentación
 
-> Traducción informativa de [la versión en inglés](../../../docs/README.md), actualizada el 30/11/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
+> Traducción informativa de [la versión en inglés](../../../docs/README.md), actualizada el 01/12/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
 
 Este índice organiza la documentación de DCP-AI por tarea: primeros pasos, arquitectura y seguridad, pruebas, referencia,
 operaciones, especificaciones y propuestas. Las versiones actuales de los paquetes en cada registro están en
@@ -117,7 +117,9 @@ Verificadas el 30/11/2026. Las versiones de los paquetes son independientes de l
 
 ## Propuestas (experimentales, no normativas)
 
+- [proposals/a2a-handshake-r2](../../../docs/proposals/a2a-handshake-r2/README.md) — Una revisión propuesta del handshake de DCP-04 que autentica a ambos agentes; DCP-04 §3 sigue en revisión
 - [proposals/canonicalization-candidate](../../../docs/proposals/canonicalization-candidate/README.md) — El candidato inactivo `dcp-jcs-v2` y sus API opt-in de los SDK; `dcp-jcs-v1` sigue siendo el único perfil
+- [proposals/pq-required-principals](../../../docs/proposals/pq-required-principals/README.md) — Una regla opt-in propuesta para el conjunto de confianza que exige firmas poscuánticas a los principales que se elijan
 
 <a id="community--vision"></a>
 <a id="community-vision"></a>

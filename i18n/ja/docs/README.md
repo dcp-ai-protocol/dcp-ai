@@ -4,7 +4,7 @@
 
 # ドキュメント
 
-> [英語版](../../../docs/README.md)の参考訳です（30/11/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
+> [英語版](../../../docs/README.md)の参考訳です（01/12/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
 
 この索引は、DCP-AI のドキュメントを作業別（はじめに、アーキテクチャとセキュリティ、テスト、リファレンス、運用、仕様、
 提案）に整理したものです。各レジストリのパッケージの現在のバージョンは
@@ -115,7 +115,9 @@
 
 ## 提案（実験的、規範的ではない）
 
+- [proposals/a2a-handshake-r2](../../../docs/proposals/a2a-handshake-r2/README.md) — 両方のエージェントを認証する、DCP-04 のハンドシェイクの改訂案。DCP-04 §3 は引き続き改訂中です
 - [proposals/canonicalization-candidate](../../../docs/proposals/canonicalization-candidate/README.md) — 有効化されていない候補 `dcp-jcs-v2` と、SDK のオプトイン API。プロファイルは引き続き `dcp-jcs-v1` だけです
+- [proposals/pq-required-principals](../../../docs/proposals/pq-required-principals/README.md) — 選んだプリンシパルにポスト量子の署名を求める、信頼セットのオプトインの規則の案
 
 <a id="community--vision"></a>
 <a id="community-vision"></a>

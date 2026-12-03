@@ -229,9 +229,19 @@
       "site_path": "guides/conformance/SECURITY_COVERAGE.md"
     },
     {
+      "source": "docs/proposals/a2a-handshake-r2/README.md",
+      "class": "proposal",
+      "site_path": "reference/docs/proposals/a2a-handshake-r2/README.md"
+    },
+    {
       "source": "docs/proposals/canonicalization-candidate/README.md",
       "class": "proposal",
       "site_path": "reference/docs/proposals/canonicalization-candidate/README.md"
+    },
+    {
+      "source": "docs/proposals/pq-required-principals/README.md",
+      "class": "proposal",
+      "site_path": "reference/docs/proposals/pq-required-principals/README.md"
     },
     {
       "source": "integrations/anthropic-mcp/README.md",

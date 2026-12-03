@@ -4,7 +4,7 @@
 
 # 文档
 
-> 本文是[英文版](../../../docs/README.md)的参考译文，更新于 30/11/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
+> 本文是[英文版](../../../docs/README.md)的参考译文，更新于 01/12/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
 
 本索引按任务整理 DCP-AI 文档：入门、架构与安全、测试、参考、运维、规范和提案。各注册表中软件包的当前版本见
 [已发布版本](#published-versions)。
@@ -112,7 +112,9 @@
 
 ## 提案（实验性，非规范）
 
+- [proposals/a2a-handshake-r2](../../../docs/proposals/a2a-handshake-r2/README.md) — 对 DCP-04 握手的修订提案，使双方代理都得到认证；DCP-04 §3 仍处于修订中
 - [proposals/canonicalization-candidate](../../../docs/proposals/canonicalization-candidate/README.md) — 未启用的候选方案 `dcp-jcs-v2` 及其 SDK 显式启用 API；`dcp-jcs-v1` 仍是唯一的规范化配置
+- [proposals/pq-required-principals](../../../docs/proposals/pq-required-principals/README.md) — 一条需选择启用的信任集规则提案，要求选定的委托人使用后量子签名
 
 <a id="community--vision"></a>
 <a id="community-vision"></a>

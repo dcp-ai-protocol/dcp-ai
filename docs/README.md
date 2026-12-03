@@ -93,7 +93,9 @@ Verified on 30/11/2026. Package versions are independent of the DCP wire and spe
 
 ## Proposals (experimental, not normative)
 
+- [proposals/a2a-handshake-r2](proposals/a2a-handshake-r2/README.md) — A proposed revision of the DCP-04 handshake that authenticates both agents; DCP-04 §3 stays under revision
 - [proposals/canonicalization-candidate](proposals/canonicalization-candidate/README.md) — The inactive `dcp-jcs-v2` candidate and its opt-in SDK APIs; `dcp-jcs-v1` stays the only profile
+- [proposals/pq-required-principals](proposals/pq-required-principals/README.md) — A proposed opt-in trust-set rule that requires post-quantum signatures from chosen principals
 
 ## Community & Vision
 

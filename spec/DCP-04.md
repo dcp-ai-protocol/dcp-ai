@@ -474,3 +474,7 @@ An implementation is DCP-04 conformant if it:
   differs from `schemas/v2/audit_entry.schema.json` (`audit_id`, `outcome`). The A2A messages of §2 to §4 have no
   schema in `schemas/v2/` either. For the SDK types, see [docs/API_REFERENCE.md](../docs/API_REFERENCE.md).
 - The examples are illustrations with placeholders (`...`, `<hex>`, `<uuid>`), not fixtures.
+- **Proposed revision (01/12/2026).** A replacement for §3 and for the cryptographic parts of §4, in which each agent
+  signs the handshake transcript with the keys of its passport, is described in
+  [docs/proposals/a2a-handshake-r2](../docs/proposals/a2a-handshake-r2/README.md). It is a proposal, not normative,
+  and no SDK implements it: the notice at the start of §3 applies until a revision of this section is published.
