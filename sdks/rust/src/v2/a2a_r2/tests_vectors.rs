@@ -204,7 +204,7 @@ fn hkdf_labels_transcript_and_key_schedule() {
     }
     for c in v["hkdf_labels"]["extract"].as_array().unwrap() {
         assert_eq!(
-            hex::encode(hkdf_extract(&hx(&c["salt_hex"]), &hx(&c["ikm_hex"])).as_slice()),
+            hex::encode(hkdf_extract(Some(&hx(&c["salt_hex"])), &hx(&c["ikm_hex"])).as_slice()),
             s(&c["prk_hex"])
         );
     }

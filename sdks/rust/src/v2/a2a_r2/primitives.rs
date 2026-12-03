@@ -151,9 +151,9 @@ pub(crate) fn parse_rfc3339_utc(value: &str) -> Option<i64> {
 
 // ── HKDF-SHA256 with labels (§ 6.2) ──
 
-/// HKDF-Extract(salt, ikm) = HMAC-SHA256(salt, ikm).
-pub(crate) fn hkdf_extract(salt: &[u8], ikm: &[u8]) -> Secret {
-    let (mut prk, _) = Hkdf::<Sha256>::extract(Some(salt), ikm);
+/// HKDF-Extract(salt, ikm) = HMAC-SHA256(salt, ikm). No salt means 32 zero bytes (RFC 5869 § 2.2).
+pub(crate) fn hkdf_extract(salt: Option<&[u8]>, ikm: &[u8]) -> Secret {
+    let (mut prk, _) = Hkdf::<Sha256>::extract(salt, ikm);
     let mut out = Zeroizing::new([0u8; 32]);
     out.copy_from_slice(&prk);
     prk.as_mut_slice().zeroize();
@@ -500,9 +500,8 @@ pub(crate) struct HandshakeSecrets {
 }
 
 pub(crate) fn handshake_secrets(shared_secret: &[u8], th2: &[u8]) -> HandshakeSecrets {
-    // The all-zero salt is fixed by the proposal (§ 6.3), as in RFC 5869 § 2.2 when no salt is given:
-    // the secret input is the X-Wing shared secret, never this constant.
-    let handshake = hkdf_extract(&[0u8; 32], shared_secret);
+    // The salt 0^32 of the proposal (§ 6.3) is HKDF's "no salt" (RFC 5869 § 2.2).
+    let handshake = hkdf_extract(None, shared_secret);
     let i2r = derive_secret(handshake.as_slice(), "i hs traffic", th2);
     let r2i = derive_secret(handshake.as_slice(), "r hs traffic", th2);
     HandshakeSecrets {
@@ -520,7 +519,7 @@ fn empty_hash() -> [u8; 32] {
 /// The salt Derive-Secret(secret, "derived", H("")) and HKDF-Extract(salt, ikm).
 pub(crate) fn next_extract(secret: &[u8], ikm: &[u8]) -> (Secret, Secret) {
     let salt = derive_secret(secret, "derived", &empty_hash());
-    let next = hkdf_extract(salt.as_slice(), ikm);
+    let next = hkdf_extract(Some(salt.as_slice()), ikm);
     (salt, next)
 }
 
