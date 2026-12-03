@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, SerializerFunctionWrapHandler, model_serializer
+from pydantic import BaseModel, ConfigDict, Field, SerializerFunctionWrapHandler, model_serializer, model_validator
 
 
 # ── Key & Crypto ──
@@ -193,6 +193,13 @@ class VerifierPolicy(BaseModel):
     max_session_duration_seconds: int = 0
     require_audience_binding: bool = False
     verifier_id: str | None = None
+
+    @model_validator(mode="after")
+    def _audience_needs_verifier_id(self) -> "VerifierPolicy":
+        # A configuration error, not a verdict: without verifier_id, a bundle bound to any verifier would pass.
+        if self.require_audience_binding and not self.verifier_id:
+            raise ValueError("require_audience_binding needs verifier_id")
+        return self
 
 
 # ── DCP-05: Agent Lifecycle ──

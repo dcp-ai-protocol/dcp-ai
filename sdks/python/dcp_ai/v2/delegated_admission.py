@@ -241,10 +241,10 @@ def _check_policy_contract(p: dict[str, Any]) -> None:
     the values that add none. min_pq 1; min_classical 1, or 0 when every mode is pq_only; require_composite_binding
     True, or False when every mode is pq_only; require_session_binding True; accepted_hash_algs exactly the set
     {sha256, sha384}; max_key_age_days 365 (it changes warnings only, never a verdict); max_session_duration_seconds
-    from 0 to 2147483647. Integers are JSON integers, already checked (an integral float is one, a bool is not).
-    The other members are applied by every SDK verifier, or have no effect by norm (allow_v1_bundles: admission
-    § 5.1 step 2; the warnings of V2-10). Anything else is CONFIG_INVALID_VALUE: a control that would not be
-    applied."""
+    from 0 to 2147483647; require_audience_binding True only with a non-empty verifier_id. Integers are JSON
+    integers, already checked (an integral float is one, a bool is not). The other members are applied by every
+    SDK verifier, or have no effect by norm (allow_v1_bundles: admission § 5.1 step 2; the warnings of V2-10).
+    Anything else is CONFIG_INVALID_VALUE: a control that would not be applied."""
     o = p["risk_overrides"]
     all_pq = p["default_mode"] == "pq_only" and all(o[t] == "pq_only" for t in ("low", "medium", "high"))
 
@@ -266,6 +266,9 @@ def _check_policy_contract(p: dict[str, Any]) -> None:
         invalid("max_key_age_days must be 365")
     if "max_session_duration_seconds" in p and p["max_session_duration_seconds"] > _POLICY_CONTRACT_MAX_SESSION:
         invalid(f"max_session_duration_seconds must be at most {_POLICY_CONTRACT_MAX_SESSION}")
+    # Without verifier_id, a bundle bound to any verifier would pass: refused here, before the evidence.
+    if p.get("require_audience_binding") is True and not (type(p.get("verifier_id")) is str and p["verifier_id"] != ""):
+        invalid("require_audience_binding needs a non-empty verifier_id")
 
 
 # ── Mandate preflight (this function only) ──

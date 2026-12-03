@@ -121,11 +121,12 @@ export interface VerifierPolicy {
   /** A manifest without session_expires_at fails verification. Absent means false. */
   require_session_expiry?: boolean;
   /**
-   * A manifest without intended_verifier, or with one other than verifier_id when that is set,
-   * fails verification. Absent means false.
+   * A manifest without intended_verifier, or with one other than verifier_id, fails verification.
+   * It requires verifier_id: a policy with it and without a non-empty verifier_id is a
+   * configuration error, and verifies no bundle. Absent means false.
    */
   require_audience_binding?: boolean;
-  /** This verifier's identity, for require_audience_binding. */
+  /** This verifier's identity, required by require_audience_binding. */
   verifier_id?: string;
 }
 

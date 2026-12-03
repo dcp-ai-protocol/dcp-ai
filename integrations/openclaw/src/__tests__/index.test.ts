@@ -302,6 +302,7 @@ describe('executeVerifyBundle', () => {
     expect(result.agent_id).toBe('agent:interop-bot');
     expect(result.human_id).toBe('human:interop-principal');
     expect(result.session_nonce).toBe(signed.bundle.manifest.session_nonce);
+    expect(result.recorded_decision).toBe(signed.bundle.policy_decision.payload.decision);
   });
 
   it('verifies a bundle signed by dcp_sign_bundle', async () => {
@@ -443,6 +444,15 @@ describe('executeVerifyBundle', () => {
       const result = await executeVerifyBundle({ signed_bundle: v1Bundle() });
       expect(result.errors).toEqual([]);
       expect(result.verified).toBe(true);
+    });
+
+    it('exposes the decision a verified V1 bundle records, as for V2', async () => {
+      const signed = v1Bundle();
+      const result = await executeVerifyBundle({ signed_bundle: signed });
+      expect(result.verified).toBe(true);
+      // Evidence for the application, not an authorization to act.
+      expect(result.recorded_decision).toBe(signed.bundle.policy_decision.decision);
+      expect(result.recorded_decision).toBe('approve');
     });
 
     it('refuses a V1 payment intent under the default policy without trying the V1 verifier', async () => {
@@ -726,6 +736,16 @@ describe('verifier policy: operator configuration and tool parameter', () => {
     JSON.parse(JSON.stringify(VECTORS.must_reject_bundles.find((c: any) => c.name === 'intent_session_nonce_differs').signed_bundle));
 
   afterEach(() => configureVerifier());
+
+  it('refuses require_audience_binding without verifier_id and keeps the previous configuration', async () => {
+    // Without verifier_id, a bundle bound to any verifier would pass.
+    configureVerifier({ verifierPolicy: { default_mode: 'hybrid_required' } });
+    expect(() => configureVerifier({ verifierPolicy: { require_audience_binding: true } })).toThrow(/verifier_id/);
+    expect(() => configureVerifier({ verifierPolicy: { require_audience_binding: true, verifier_id: '' } })).toThrow(/verifier_id/);
+    const result = await executeVerifyBundle({ signed_bundle: classicalOnly() });
+    expect(result.verification_mode).toBe('hybrid_required');
+    expect(() => configureVerifier({ verifierPolicy: { require_audience_binding: true, verifier_id: 'verifier:a' } })).not.toThrow();
+  });
 
   it('the parameter cannot lower the operator mode', async () => {
     configureVerifier({ verifierPolicy: { default_mode: 'hybrid_required' } });

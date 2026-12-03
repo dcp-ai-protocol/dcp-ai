@@ -116,6 +116,21 @@ Published on 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/
 
 ### Security
 
+- **SDKs and integrations: audience binding needs `verifier_id`, and the recorded decision is exposed without
+  admission** (source on `main`, not in a published version; it goes with the next minor version of each SDK and
+  integration, no version bump yet). A verifier policy with `require_audience_binding` and no `verifier_id` accepted a
+  bundle bound to any verifier. That is now a configuration error: `verifySignedBundleV2` (TypeScript) throws a
+  `TypeError`, a Python `VerifierPolicy` fails validation, the Go and Rust verifiers (and WASM) answer
+  `verified: false` with that error whatever the bundle, delegated admission (`admitDelegatedBundleV2` and its Python,
+  Go and Rust counterparts) raises `AdmissionConfigError` with `CONFIG_INVALID_VALUE` before it reads the evidence, as
+  for any other invalid operator policy, and the Express and OpenClaw integrations throw when they are configured. The
+  audience check inside each verifier also fails closed without `verifier_id`. Verification is evidence, not
+  authorization, and a verified bundle can record `block`: the Express middleware (`req.dcpAgent.recordedDecision`),
+  the FastAPI middleware (`recorded_decision`) and the OpenClaw tool (`recorded_decision`) now expose the decision a
+  bundle records when they only verify it, not only on admission, for V1 bundles as for V2. The implementer guide
+  recommends starting from the `strict-v1` admission profile. **Behaviour change:** a configuration with
+  `require_audience_binding` and no `verifier_id` no longer verifies, admits or starts.
+
 - **Governance advisory modules removed, and the reference server no longer advertises governance keys or advisory
   auto-response** (source on `main`, not in a published version; no version bump). `algorithm-advisory.ts` and
   `governance.ts` (TypeScript) were not exported from `@dcp-ai/sdk` and nothing in the repository used them; their

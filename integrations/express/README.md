@@ -153,6 +153,7 @@ interface DCPAgent {
   warnings?: string[];      // V2: warnings of the SDK verifier (e.g. classical-only signature)
   verificationMode?: string; // V2: the mode the bundle was verified in
   securityTier?: string;     // V2: security tier of its intent and policy decision (spec §14.2)
+  recordedDecision?: string | null; // approve, escalate, block, also without admission: evidence, not a permission
   admission?: {              // with trustedPrincipals
     admitted: true;
     principalTrust: "trusted";

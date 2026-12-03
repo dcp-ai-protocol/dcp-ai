@@ -274,9 +274,10 @@ const policyContractMaxSession = 2147483647
 // verifier applies as a control are the ones that add none. min_pq 1; min_classical 1, or 0 when every mode
 // is pq_only; require_composite_binding true, or false when every mode is pq_only; require_session_binding
 // true; accepted_hash_algs exactly the set {sha256, sha384}; max_key_age_days 365 (it only changes
-// warnings, never a verdict); max_session_duration_seconds from 0 to 2147483647. The other members are
-// applied by every SDK verifier, or have no effect by norm (allow_v1_bundles, admission § 5.1 step 2; the
-// warnings of V2-10). Anything else is CONFIG_INVALID_VALUE: a control that would not be applied.
+// warnings, never a verdict); max_session_duration_seconds from 0 to 2147483647; require_audience_binding
+// true only with a non-empty verifier_id. The other members are applied by every SDK verifier, or have no
+// effect by norm (allow_v1_bundles, admission § 5.1 step 2; the warnings of V2-10). Anything else is
+// CONFIG_INVALID_VALUE: a control that would not be applied.
 func checkPolicyContract(m map[string]interface{}) error {
 	overrides, _ := m["risk_overrides"].(map[string]interface{})
 	allPQ := m["default_mode"] == "pq_only" && overrides["low"] == "pq_only" && overrides["medium"] == "pq_only" && overrides["high"] == "pq_only"
@@ -305,6 +306,12 @@ func checkPolicyContract(m map[string]interface{}) error {
 	if raw, present := m["max_session_duration_seconds"]; present {
 		if f, _ := jsonInteger(raw); f > policyContractMaxSession {
 			return invalid("max_session_duration_seconds must be at most %d", policyContractMaxSession)
+		}
+	}
+	// Without verifier_id, a bundle bound to any verifier would pass: refused here, before the evidence.
+	if b, _ := m["require_audience_binding"].(bool); b {
+		if id, _ := m["verifier_id"].(string); id == "" {
+			return invalid("require_audience_binding needs a non-empty verifier_id")
 		}
 	}
 	return nil

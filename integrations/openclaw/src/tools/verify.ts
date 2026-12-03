@@ -211,7 +211,7 @@ export interface VerifyBundleResult {
   profile_compliance?: ProfileCompliance;
   /** Always false: admitting the evidence does not authorize an action. */
   action_authorized?: false;
-  /** The decision the bundle records (approve, escalate, block). */
+  /** The decision the bundle records (approve, escalate, block), for a verified V1 or V2 bundle: evidence, not a permission. */
   recorded_decision?: string | null;
   trust_set_version?: string | null;
   codes?: string[];
@@ -261,12 +261,15 @@ export async function executeVerifyBundle(
 
   const agentId = signedBundle.bundle?.agent_passport?.agent_id ?? 'unknown';
   const humanId = signedBundle.bundle?.responsible_principal_record?.human_id ?? 'unknown';
+  const decision = signedBundle.bundle?.policy_decision?.decision;
   return {
     verified: true,
     dcp_version: '1.0',
     errors: [],
     warnings: [],
     message: `V1 bundle verified. Agent ${agentId} bound to ${humanId}.`,
+    // The decision the bundle records: evidence, not an authorization to act.
+    recorded_decision: typeof decision === 'string' ? decision : null,
     agent_id: agentId,
     human_id: humanId,
   };
@@ -296,6 +299,8 @@ async function verifyV2Bundle(signedBundle: Record<string, any>, policy: Verifie
     errors: [],
     warnings: verdict.warnings,
     message: `V2 bundle verified (tier: ${resolvedTier}, mode: ${verdict.verificationMode}). Agent ${agentId} bound to ${humanId}. Session: ${nonce.slice(0, 16)}...`,
+    // The decision the bundle records: evidence, not an authorization to act.
+    recorded_decision: typeof policyPayload.decision === 'string' ? policyPayload.decision : null,
     agent_id: agentId,
     human_id: humanId,
     session_nonce: nonce,

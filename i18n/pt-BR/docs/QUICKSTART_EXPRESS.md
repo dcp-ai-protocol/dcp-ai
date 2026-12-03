@@ -281,6 +281,8 @@ interface DCPAgent {
   verificationMode?: VerificationMode;
   /** V2: The security tier of the bundle's intent and policy decision (spec §14.2). */
   securityTier?: SecurityTier;
+  /** The decision the bundle records (approve, escalate, block), also without admission: evidence, not a permission. */
+  recordedDecision?: string | null;
   /** With trustedPrincipals: the admission of the bundle (spec/profiles/admission § 5.2). */
   admission?: {
     admitted: true;

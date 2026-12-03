@@ -162,6 +162,11 @@ export interface DCPAgent {
   verificationMode?: VerificationMode;
   /** V2: The security tier of the bundle's intent and policy decision (spec §14.2). */
   securityTier?: SecurityTier;
+  /**
+   * The decision the bundle records (approve, escalate, block), or null: evidence, not a permission. A verified
+   * bundle that records `block` passes verification; acting on it is the application's call.
+   */
+  recordedDecision?: string | null;
   /** With trustedPrincipals: the admission of the bundle (spec/profiles/admission § 5.2). */
   admission?: {
     admitted: true;
@@ -261,8 +266,11 @@ function extractV2Agent(signedBundle: any, warnings: string[]): DCPAgent {
     lifecycleState: passport?.status || 'active',
     mandateId: bundle.manifest?.mandate_id,
     warnings,
+    recordedDecision: recordedDecision(bundle.policy_decision?.payload),
   };
 }
+
+const recordedDecision = (policy: any): string | null => (typeof policy?.decision === 'string' ? policy.decision : null);
 
 function extractV1Agent(signedBundle: any): DCPAgent {
   const bundle = signedBundle.bundle;
@@ -274,6 +282,7 @@ function extractV1Agent(signedBundle: any): DCPAgent {
     riskTier: bundle.agent_passport?.risk_tier || 'medium',
     status: bundle.agent_passport?.status || 'active',
     dcpVersion: '1.0',
+    recordedDecision: recordedDecision(bundle.policy_decision),
   };
 }
 

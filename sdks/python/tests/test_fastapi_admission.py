@@ -121,6 +121,15 @@ def test_an_admitted_request_reaches_the_route_with_the_admission_result():
     assert calls == [(SUBJECTS, "")]
 
 
+def test_verification_alone_exposes_the_recorded_decision_too():
+    reached: list = []
+    response = _post(_client(reached), _bundle())
+    assert response.status_code == 200, response.json()
+    (agent,) = reached
+    assert agent.recorded_decision == "approve"
+    assert agent.admitted is not True
+
+
 def test_an_async_tenant_callable_is_awaited():
     reached: list = []
 

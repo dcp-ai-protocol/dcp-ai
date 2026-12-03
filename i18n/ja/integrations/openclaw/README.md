@@ -191,7 +191,7 @@ configureVerifier({
 });
 ```
 
-`trustedPrincipals` を使うと、結果には `admitted`、`principal_trust`、`profile`、`profile_compliance`、`codes`、`recorded_decision`、`trust_set_version`、`action_authorized`（常に `false`）が加わり、エージェントとプリンシパルはアドミッションを通ったバンドルについてだけ示されます（`docs/ADMISSION.md`、`spec/profiles/admission`）。`verified` は検証器の判定という意味を保ちます。プロファイルのもとでは、モデルの `verifier_policy` パラメーターは、より厳しいものであっても拒否され、ツールが定義しないパラメーター（信頼セット、オーディエンス、失効のスナップショット）は無視されます。`configureVerifier` は矛盾（`verifierPolicy` を伴うプロファイル、あるいは信頼するプリンシパルや失効のソースのないプロファイル）に対して `AdmissionConfigError` を投げ、以前の設定を保ちます。例外を投げる、または `undefined`、`null`、無効な信頼セットを返す `trustedPrincipals` の関数は、`errors` に理由を入れた `admitted: false` になり、ツールは例外を投げません。実行可能な例：`examples/strict-v1.mjs`。
+検証済みのバンドルの結果には、`recorded_decision`、つまりバンドルが記録している `approve`、`escalate` または `block` が含まれます。これは証拠であって、行動の認可ではありません。`trustedPrincipals` を使うと、結果には `admitted`、`principal_trust`、`profile`、`profile_compliance`、`codes`、`recorded_decision`、`trust_set_version`、`action_authorized`（常に `false`）が加わり、エージェントとプリンシパルはアドミッションを通ったバンドルについてだけ示されます（`docs/ADMISSION.md`、`spec/profiles/admission`）。`verified` は検証器の判定という意味を保ちます。プロファイルのもとでは、モデルの `verifier_policy` パラメーターは、より厳しいものであっても拒否され、ツールが定義しないパラメーター（信頼セット、オーディエンス、失効のスナップショット）は無視されます。`configureVerifier` は矛盾（`verifierPolicy` を伴うプロファイル、あるいは信頼するプリンシパルや失効のソースのないプロファイル）に対して `AdmissionConfigError` を投げ、以前の設定を保ちます。例外を投げる、または `undefined`、`null`、無効な信頼セットを返す `trustedPrincipals` の関数は、`errors` に理由を入れた `admitted: false` になり、ツールは例外を投げません。実行可能な例：`examples/strict-v1.mjs`。
 
 テストは `tests/interop/v2/bundle_vectors.json` のすべてのケースを、それぞれ運用者のポリシーとその `verifier_policy_overrides` のもとで実行します。
 
