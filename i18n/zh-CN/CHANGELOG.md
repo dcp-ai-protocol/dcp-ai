@@ -1166,6 +1166,12 @@
 
 ### 文档
 
+- **加密配置文件说明复合绑定只在一个方向上起作用**（仅文档；代码、模式和版本均无变化）。配置文件此前说
+  `pq_over_classical` 绑定使两个组件都不能被移除。PQ 签名覆盖经典签名，但反过来并不成立：一个移除了 PQ 签名、并把绑定改标为
+  `classical_only` 的 bundle 仍带有有效的经典签名，只有有效模式为 `hybrid_required` 或 `pq_only` 的验证器才会拒绝它，而且
+  签名者无法声明自己总是用两者签名。配置文件的复合绑定一节以及 `composite-ops.ts` 和 `composite-sig.ts`（TypeScript）和 `composite_ops.py`（Python）
+  的注释现在都这样说明。
+
 - **两份设计提案**（新增 [docs/proposals/a2a-handshake-r2](../../docs/proposals/a2a-handshake-r2/README.md) 和
   [docs/proposals/pq-required-principals](../../docs/proposals/pq-required-principals/README.md)；仅文档，代码、模式、默认值和版本均无变更）。
   第一份提出 DCP-04 握手的修订版 `dcp-a2a/r2`：每个代理用其护照中的密钥对握手转录签名，并用 MAC 加以确认；X-Wing KEM

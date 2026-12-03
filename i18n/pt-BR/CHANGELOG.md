@@ -1569,6 +1569,14 @@ Publicado em 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 e `@dcp-ai/cl
 
 ### Documentação
 
+- **O perfil criptográfico diz que a vinculação composta funciona em um só sentido** (somente documentação; sem
+  mudanças no código, nos esquemas nem nas versões). O perfil dizia que a vinculação `pq_over_classical` impede a
+  remoção de qualquer um dos dois componentes. A assinatura PQ cobre a clássica, mas não o contrário: um bundle do qual
+  a assinatura PQ foi removida, com a vinculação mudada para `classical_only`, continua levando uma assinatura clássica
+  válida, que só é recusada por um verificador cujo modo efetivo seja `hybrid_required` ou `pq_only`, e um signatário
+  não pode declarar que sempre assina com as duas. A seção de vinculação composta do perfil e os comentários de
+  `composite-ops.ts` e `composite-sig.ts` (TypeScript) e `composite_ops.py` (Python) agora dizem isso.
+
 - **Duas propostas de design** (novos [docs/proposals/a2a-handshake-r2](../../docs/proposals/a2a-handshake-r2/README.md) e
   [docs/proposals/pq-required-principals](../../docs/proposals/pq-required-principals/README.md); apenas documentação,
   sem mudanças de código, esquemas, valores padrão ou versões). A primeira propõe uma revisão do handshake do DCP-04,

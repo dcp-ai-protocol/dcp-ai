@@ -2,7 +2,12 @@
  * DCP v2.0 Composite Signature Operations.
  *
  * Implements cryptographically-bound hybrid signatures where the PQ signature
- * covers the classical signature, preventing stripping attacks.
+ * covers the classical signature, so the classical signature cannot be swapped
+ * under a valid PQ signature. The binding is one-way: the classical signature
+ * covers neither the PQ signature nor the binding mode, so removing the PQ
+ * signature and relabelling the binding `classical_only` leaves a valid
+ * classical signature, refused only by a verifier whose effective mode is
+ * `hybrid_required` or `pq_only` (spec/profiles/crypto/README.md).
  *
  * Binding protocol:
  *   Step 1: classical_sig = Classical.sign(context || 0x00 || payload)
@@ -51,8 +56,9 @@ function concat(...arrays: Uint8Array[]): Uint8Array {
 /**
  * Produce a composite-bound hybrid signature.
  *
- * The PQ signature covers the classical signature, binding them together.
- * Stripping either component causes both to fail verification.
+ * The PQ signature covers the classical signature, binding them together: a
+ * changed classical signature makes the PQ signature fail. Removing the PQ
+ * signature is refused only by a verifier that requires it (see above).
  */
 export async function compositeSign(
   registry: AlgorithmRegistry,
