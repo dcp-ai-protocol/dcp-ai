@@ -631,7 +631,7 @@ V1 と V2 の完全なエンベロープは[ステップ 7](#step-7-construct-bu
 | `dcp verify-bundle` | `dcp verify-bundle [--policy <mode>] <signed.json> [public_key.txt]` | V2 の完全な検証。`<mode>` は `classical_only`、`hybrid_preferred`、`hybrid_required`、`pq_only` のいずれか。鍵はクラシカルな署名者を固定する |
 | N/A | `dcp kid <public_key_file> --alg <algorithm>` | kid を計算する |
 | N/A | `dcp recovery-setup --threshold <M> --shares <N> [out]` | M-of-N のソーシャルリカバリー |
-| N/A | `dcp emergency-revoke --agent <id> --token <secret>` | 非常ボタンによる失効 |
+| N/A | `dcp emergency-revoke --agent <id> --secret-file <file\|->` | 非常ボタンによる失効 |
 | N/A | `dcp rotate-key --old-kid <kid> --new-alg <alg>` | 所有証明（PoP）を伴う鍵のローテーション |
 | N/A | `dcp capabilities <endpoint_url>` | エンドポイントの機能を照会する |
 | N/A | `dcp advisory check [url]` | アルゴリズムの勧告を確認する |

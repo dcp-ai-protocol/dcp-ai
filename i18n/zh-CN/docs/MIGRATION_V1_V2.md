@@ -631,7 +631,7 @@ if (version === '2.0') {
 | `dcp verify-bundle` | `dcp verify-bundle [--policy <mode>] <signed.json> [public_key.txt]` | 完整的 V2 验证；`<mode>` 为 `classical_only`、`hybrid_preferred`、`hybrid_required` 或 `pq_only`；密钥用于固定经典签名者 |
 | N/A | `dcp kid <public_key_file> --alg <algorithm>` | 计算 kid |
 | N/A | `dcp recovery-setup --threshold <M> --shares <N> [out]` | M-of-N 社交恢复 |
-| N/A | `dcp emergency-revoke --agent <id> --token <secret>` | 紧急按钮式吊销 |
+| N/A | `dcp emergency-revoke --agent <id> --secret-file <file\|->` | 紧急按钮式吊销 |
 | N/A | `dcp rotate-key --old-kid <kid> --new-alg <alg>` | 带持有证明（PoP）的密钥轮换 |
 | N/A | `dcp capabilities <endpoint_url>` | 查询端点能力 |
 | N/A | `dcp advisory check [url]` | 检查算法公告 |
