@@ -134,6 +134,18 @@
 
 ### 安全
 
+- **SDK 和集成：受众绑定需要 `verifier_id`，记录的决定在没有准入时也会公开**（仅 `main` 上的源代码，不在任何已发布版本中；
+  随各 SDK 和各集成的下一个次版本发布，版本号暂不变）。带有 `require_audience_binding` 但没有 `verifier_id` 的验证方策略
+  此前会接受绑定到任意验证方的 bundle。现在这是配置错误：`verifySignedBundleV2`（TypeScript）抛出 `TypeError`，Python 的
+  `VerifierPolicy` 无法通过校验，Go 和 Rust 验证方（以及 WASM）无论 bundle 如何都以该错误返回 `verified: false`，委托准
+  入（`admitDelegatedBundleV2` 及其 Python、Go 和 Rust 对应函数）与任何其他无效的运营方策略一样，在读取证据之前就抛出带
+  `CONFIG_INVALID_VALUE` 的 `AdmissionConfigError`，Express 和 OpenClaw 集成在配置时抛出异常。每个验证方内部的受众检查在
+  没有 `verifier_id` 时也会失败关闭。验证是证据而不是授权，已验证的 bundle 可能记录了 `block`：Express 中间件
+  （`req.dcpAgent.recordedDecision`）、FastAPI 中间件（`recorded_decision`）和 OpenClaw 工具（`recorded_decision`）现在
+  在只验证 bundle 时也会公开它记录的决定，而不只是在准入时，对 V1 bundle 和 V2 bundle 都是如此。实现者指南建议从
+  `strict-v1` 准入配置文件开始。**行为变更：** 带有 `require_audience_binding` 但没有 `verifier_id` 的配置不再能通过验证
+  或准入，也不再能启动。
+
 - **移除治理通告模块，参考服务器不再声明治理密钥和通告自动响应**（仅 `main` 上的源代码，不在任何已发布版本中；版本号不
   变）。`algorithm-advisory.ts` 和 `governance.ts`（TypeScript）没有从 `@dcp-ai/sdk` 导出，仓库中也没有任何代码使用它
   们；它们对由治理方签名的通告所作的验证经不起评审，它们的签名函数也无法生成验证能够接受的签名。在由治理方签名的通告有经

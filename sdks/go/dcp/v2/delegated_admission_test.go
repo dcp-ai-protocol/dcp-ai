@@ -411,6 +411,44 @@ func TestDelegatedPolicyContract(t *testing.T) {
 	}
 }
 
+func TestDelegatedPolicyContractAudienceNeedsVerifierID(t *testing.T) {
+	v, cases, now := loadDelegated(t)
+	reg := delegatedRegistry(nil)
+	c := caseNamed(t, cases, "no_floor_weak_policy")
+	run := func(evidence v2.DelegatedEvidence, change map[string]interface{}) (*v2.DelegatedAdmissionResult, error) {
+		op := operatorOf(v, c, now)
+		op.Policy = policyJSON(t, v.Policies["weak_classical"], change)
+		return v2.AdmitDelegatedBundleV2(reg, evidence, op)
+	}
+	// Refused as a configuration error before the evidence is read, also with an empty verifier_id.
+	for _, change := range []map[string]interface{}{
+		{"require_audience_binding": true},
+		{"require_audience_binding": true, "verifier_id": ""},
+	} {
+		for _, evidence := range []v2.DelegatedEvidence{evidenceOf(v, c), {}} {
+			_, err := run(evidence, change)
+			var cfg *v2.AdmissionConfigError
+			if !errors.As(err, &cfg) || cfg.Code != "CONFIG_INVALID_VALUE" || !strings.Contains(cfg.Message, "verifier_id") {
+				t.Fatalf("%v: got %v, want CONFIG_INVALID_VALUE", change, err)
+			}
+		}
+	}
+	// With a verifier_id the policy is valid, and the audience is checked against it.
+	r, err := run(evidenceOf(v, c), map[string]interface{}{"require_audience_binding": true, "verifier_id": "verifier:acme-api"})
+	if err != nil || !r.Admitted {
+		t.Fatalf("the bundle's own verifier: %v %+v", err, r)
+	}
+	r, err = run(evidenceOf(v, c), map[string]interface{}{"require_audience_binding": true, "verifier_id": "verifier:other"})
+	if err != nil || r.Admitted {
+		t.Fatalf("another verifier: %v %+v", err, r)
+	}
+	if !slices.ContainsFunc(r.Errors, func(e v2.AdmissionError) bool {
+		return strings.Contains(e.Message, `Bundle intended for verifier "verifier:acme-api", not "verifier:other"`)
+	}) {
+		t.Fatalf("another verifier: %+v", r.Errors)
+	}
+}
+
 func TestDelegatedPolicyTableMatchesSchema(t *testing.T) {
 	data, err := os.ReadFile(filepath.Join(repoRoot(t), "schemas", "v2", "verifier_policy.schema.json"))
 	if err != nil {

@@ -17,6 +17,20 @@ Read the [core overview](../../spec/core/dcp-core.md), then the applicable norma
 
 The core/profile layout organizes the specification; it does not exempt a V2 implementation from its required checks. Applications, network sources, caches and protected handlers belong to integrations. Keep their enforcement claims separate from core verification.
 
+## Start from the strict-v1 profile
+
+A bundle verified under the default verifier policy is a bearer credential: verification keeps no state, and the
+policy demands neither an expiry nor an audience. Anyone who has seen a bundle once can present it to another verifier.
+A deployment that accepts bundles from agents should start from the admission profile's
+[`strict-v1`](../../spec/profiles/admission/README.md), which requires a session window of at most 300 seconds, an
+`intended_verifier` equal to the verifier's `verifier_id`, a trusted principal and a fresh revocation answer, and depart
+from it (a policy of its own, outside the profile) only where the deployment documents why; the signer then passes
+`session_expires_at` and `intended_verifier` explicitly.
+Outside a profile, a verifier policy
+with `require_audience_binding` must name its `verifier_id`; the SDK verifiers treat one without it as a configuration
+error. Verification is evidence, not authorization: a verified bundle can record a `block` decision, and the Express,
+FastAPI and OpenClaw integrations expose that recorded decision for the application to act on.
+
 For a security review, start with the [audit dossier](AUDIT_DOSSIER.md): its baseline, reproduction commands, artifacts and known limits. The specification is authoritative. Rust/WASM and the other SDKs are implementation references, not alternative normative definitions. Reusing a reference library can be appropriate, but disclose that dependency rather than calling the result an independent implementation of its verification logic.
 
 ## Freeze a reproducible input set

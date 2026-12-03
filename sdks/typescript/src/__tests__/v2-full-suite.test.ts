@@ -262,6 +262,7 @@ async function buildSignedBundleV2(
   nonce?: string,
   passportOverrides: Partial<AgentPassportV2> = {},
   intentOverrides: Partial<IntentV2> = {},
+  signOptions: { intendedVerifier?: string } = {},
 ): Promise<SignedBundleV2> {
   const sn = nonce || sessionNonce;
   const passport = { ...makePassport(sn), ...passportOverrides };
@@ -289,6 +290,7 @@ async function buildSignedBundleV2(
     signerType: 'human',
     signerId: 'human-test',
     keys: rprKeys,
+    ...signOptions,
   });
 }
 
@@ -831,6 +833,26 @@ describe('Unit: Verifier Policy (V2 Bundle Verification)', () => {
     const result = await verifySignedBundleV2(signed, registry, DEFAULT_VERIFIER_POLICY);
     expect(result.verified).toBe(true);
     expect(result.errors).toHaveLength(0);
+  });
+
+  it('binds the audience to verifier_id, and refuses audience binding without one as a configuration error', async () => {
+    const signed = await buildSignedBundleV2(undefined, {}, {}, { intendedVerifier: 'verifier:a' });
+    const audience = (verifier_id?: string): VerifierPolicy => ({ ...DEFAULT_VERIFIER_POLICY, require_audience_binding: true, verifier_id });
+    expect((await verifySignedBundleV2(signed, registry, audience('verifier:a'))).verified).toBe(true);
+    expect((await verifySignedBundleV2(signed, registry, audience('verifier:b'))).errors).toContain(
+      "Bundle intended for verifier 'verifier:a', not 'verifier:b'",
+    );
+    for (const verifierId of [undefined, '']) {
+      await expect(verifySignedBundleV2(signed, registry, audience(verifierId))).rejects.toThrow(TypeError);
+    }
+  });
+
+  it('refuses any truthy require_audience_binding without verifier_id, not only true', async () => {
+    const signed = await buildSignedBundleV2(undefined, {}, {}, { intendedVerifier: 'verifier:a' });
+    for (const flag of [1, 'yes']) {
+      const policy = { ...DEFAULT_VERIFIER_POLICY, require_audience_binding: flag } as unknown as VerifierPolicy;
+      await expect(verifySignedBundleV2(signed, registry, policy)).rejects.toThrow(TypeError);
+    }
   });
 
   it('verifies with hybrid_preferred policy', async () => {

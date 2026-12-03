@@ -453,7 +453,7 @@ interface VerifierPolicy {
   require_session_expiry?: boolean;
   /** Max allowed session duration in seconds (0 = no limit) */
   max_session_duration_seconds?: number;
-  /** Require bundles to include intended_verifier matching this verifier's ID */
+  /** Require bundles to include intended_verifier equal to verifier_id; without verifier_id the verifier throws (a configuration error) */
   require_audience_binding?: boolean;
   /** This verifier's identity for audience binding checks */
   verifier_id?: string;

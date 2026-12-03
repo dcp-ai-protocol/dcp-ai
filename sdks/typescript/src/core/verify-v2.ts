@@ -554,6 +554,10 @@ export async function verifySignedBundleV2WithProfile(
 ): Promise<VerifyV2Result> {
   const now = options.now ?? Date.now();
   if (!Number.isFinite(now)) throw new TypeError('verifySignedBundleV2: options.now must be a finite number of milliseconds');
+  // A configuration error, not a verdict: without verifier_id, a bundle bound to any verifier would pass.
+  if (policy?.require_audience_binding && !(typeof policy.verifier_id === 'string' && policy.verifier_id !== '')) {
+    throw new TypeError('verifySignedBundleV2: policy.require_audience_binding needs policy.verifier_id');
+  }
   // A structurally malformed bundle (a missing or null bundle, signature,
   // manifest or audit trail, a number the canonicalization profile rejects,
   // ...) fails verification instead of throwing, as in the Python, Go and
@@ -718,9 +722,10 @@ async function verifyV2(
       errors.push('Policy requires audience binding but manifest does not include intended_verifier');
       return { verified: false, errors, warnings, details };
     }
-    if (policy.verifier_id && bundle.manifest.intended_verifier !== policy.verifier_id) {
+    // Fails closed: a policy without verifier_id is refused above, and here would match no bundle.
+    if (bundle.manifest.intended_verifier !== policy.verifier_id) {
       errors.push(
-        `Bundle intended for verifier '${bundle.manifest.intended_verifier}', not '${policy.verifier_id}'`,
+        `Bundle intended for verifier '${bundle.manifest.intended_verifier}', not '${policy.verifier_id ?? ''}'`,
       );
       return { verified: false, errors, warnings, details };
     }

@@ -349,6 +349,23 @@ describe('verifier policy without a profile (schemas/v2/verifier_policy.schema.j
     });
   }
 
+  it('refuses require_audience_binding without a non-empty verifier_id with CONFIG_INVALID_VALUE, before the evidence', async () => {
+    for (const change of [{ require_audience_binding: true }, { require_audience_binding: true, verifier_id: '' }]) {
+      const policy = { ...clone(V.policies.weak_classical), ...change } as unknown as VerifierPolicy;
+      for (const evidence of [evidenceOf(c), null]) {
+        const call = admitDelegatedBundleV2(evidence as never, registry, { ...operatorOf(c), policy });
+        await expect(call).rejects.toBeInstanceOf(AdmissionConfigError);
+        await expect(call).rejects.toMatchObject({ code: 'CONFIG_INVALID_VALUE', message: expect.stringContaining('verifier_id') });
+      }
+    }
+    // With a verifier_id the policy is valid, and the audience is checked against it.
+    const audience = (verifier_id: string) => ({ ...clone(V.policies.weak_classical), require_audience_binding: true, verifier_id });
+    expect((await withPolicy(audience('verifier:acme-api'))).admitted).toBe(true);
+    const other = await withPolicy(audience('verifier:other'));
+    expect(other.admitted).toBe(false);
+    expect(JSON.stringify(other.errors)).toContain("Bundle intended for verifier 'verifier:acme-api', not 'verifier:other'");
+  });
+
   it('refuses require_composite_binding false when one mode is not pq_only', async () => {
     const policy = { ...clone(PQ_ONLY_VERIFIER_POLICY), risk_overrides: { low: 'pq_only', medium: 'pq_only', high: 'hybrid_required' } };
     await expect(admitDelegatedBundleV2(evidenceOf(pq), registry, { ...operatorOf(pq), policy: policy as VerifierPolicy })).rejects.toMatchObject({

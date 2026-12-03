@@ -156,6 +156,11 @@ func verifySignedBundleV2AtFloor(registry *AlgorithmRegistry, signedBundleJSON [
 		result.Errors = append(result.Errors, "Verifier policy sets fields this verifier does not enforce: only DefaultMode, RiskOverrides, AcceptedClassicalAlgs, AcceptedPQAlgs, AllowV1Bundles, MaxSessionDurationSeconds, RequireSessionExpiry, RequireAudienceBinding, VerifierID and the Phase 3 fields may differ from DefaultVerifierPolicy")
 		return result
 	}
+	// A configuration error, not a verdict: without VerifierID, a bundle bound to any verifier would pass.
+	if policy.RequireAudienceBinding && policy.VerifierID == "" {
+		result.Errors = append(result.Errors, "Verifier policy sets RequireAudienceBinding without VerifierID")
+		return result
+	}
 
 	var raw map[string]interface{}
 	if err := json.Unmarshal(signedBundleJSON, &raw); err != nil {
@@ -392,7 +397,8 @@ func verifySessionTimes(manifest map[string]interface{}, policy VerifierPolicy, 
 
 // verifyAudience applies the policy's audience binding: with
 // RequireAudienceBinding the manifest must name its intended_verifier, and
-// with VerifierID set too, name this verifier.
+// that must be this verifier's VerifierID. A policy without VerifierID is
+// refused before, as a configuration error; here it matches no bundle.
 func verifyAudience(manifest map[string]interface{}, policy VerifierPolicy, result *V2VerificationResult) {
 	if !policy.RequireAudienceBinding {
 		return
@@ -401,7 +407,7 @@ func verifyAudience(manifest map[string]interface{}, policy VerifierPolicy, resu
 	switch {
 	case intended == "":
 		result.Errors = append(result.Errors, "Policy requires audience binding but manifest does not include intended_verifier")
-	case policy.VerifierID != "" && intended != policy.VerifierID:
+	case intended != policy.VerifierID:
 		result.Errors = append(result.Errors, fmt.Sprintf("Bundle intended for verifier %q, not %q", intended, policy.VerifierID))
 	}
 }

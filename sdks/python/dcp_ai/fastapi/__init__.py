@@ -96,13 +96,15 @@ class DCPAgentContext:
     mandate_id: str = ""
     mandate_valid: bool = False
     warnings: list[str] = field(default_factory=list)
+    # The decision the bundle records (approve, escalate or block), V1 or V2, with or without admission:
+    # evidence, not a permission. Admission sets it again from its result.
+    recorded_decision: str | None = None
     # Admission (spec/profiles/admission § 5.2). Set only by a middleware configured with
     # trusted_principals (and optionally profile); otherwise admitted stays False.
     admitted: bool = False
     principal_trust: str = "not_evaluated"
     profile: str | None = None
     profile_compliance: str = "not_evaluated"
-    recorded_decision: str | None = None
     trust_set_version: str | None = None
     action_authorized: bool = False  # always False: admission does not authorize an action
 
@@ -142,6 +144,11 @@ def _v2_shape_errors(signed_bundle: dict[str, Any]) -> list[str]:
     return errors
 
 
+def _recorded_decision(policy_decision: Any) -> str | None:
+    decision = policy_decision.get("decision") if isinstance(policy_decision, dict) else None
+    return decision if isinstance(decision, str) else None
+
+
 def _v2_agent_context(signed_bundle: dict[str, Any], details: dict[str, Any], warnings: list[str]) -> DCPAgentContext:
     """The context of a verified V2 bundle."""
     bundle = signed_bundle["bundle"]
@@ -159,6 +166,8 @@ def _v2_agent_context(signed_bundle: dict[str, Any], details: dict[str, Any], wa
         rpr=rpr_payload,
         intent=bundle["intent"]["payload"],
         policy_decision=bundle["policy_decision"]["payload"],
+        # The decision the bundle records: evidence, not a permission. Admission sets it again from its result.
+        recorded_decision=_recorded_decision(bundle["policy_decision"]["payload"]),
         composite_sig_valid=details.get("signature_valid") is True,
         session_binding_valid=bool(details.get("session_nonce")),
         blinded_rpr=rpr_payload.get("blinded", False) is True,
@@ -747,6 +756,8 @@ class DCPVerifyMiddleware(BaseHTTPMiddleware):
                 passport=passport,
                 rpr=rpr,
                 intent=bundle.get("intent", {}),
+                # The decision the bundle records: evidence, not a permission.
+                recorded_decision=_recorded_decision(bundle.get("policy_decision")),
             )
         else:
             return JSONResponse(

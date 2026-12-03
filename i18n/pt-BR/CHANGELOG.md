@@ -139,6 +139,22 @@ Publicado em 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 e `@dcp-ai/cl
 
 ### Segurança
 
+- **SDKs e integrações: a vinculação de audiência precisa de `verifier_id`, e a decisão registrada é exposta sem
+  admissão** (código-fonte na `main`, não está em nenhuma versão publicada; vai com a próxima versão menor de cada SDK e
+  de cada integração, sem mudança de versão por enquanto). Uma política do verificador com `require_audience_binding` e
+  sem `verifier_id` aceitava um bundle vinculado a qualquer verificador. Isso agora é um erro de configuração:
+  `verifySignedBundleV2` (TypeScript) lança um `TypeError`, um `VerifierPolicy` do Python não passa na validação, os
+  verificadores de Go e Rust (e o WASM) respondem `verified: false` com esse erro qualquer que seja o bundle, a admissão
+  delegada (`admitDelegatedBundleV2` e seus equivalentes em Python, Go e Rust) lança `AdmissionConfigError` com
+  `CONFIG_INVALID_VALUE` antes de ler a evidência, como para qualquer outra política do operador inválida, e as
+  integrações Express e OpenClaw lançam um erro ao serem configuradas. A verificação de audiência dentro de cada
+  verificador também falha de forma fechada sem `verifier_id`. A verificação é evidência, não autorização, e um bundle
+  verificado pode registrar `block`: o middleware do Express (`req.dcpAgent.recordedDecision`), o middleware do FastAPI
+  (`recorded_decision`) e a ferramenta do OpenClaw (`recorded_decision`) agora expõem a decisão que um bundle registra
+  quando só o verificam, não só na admissão, tanto para bundles V1 quanto para V2. O guia do implementador recomenda
+  partir do perfil de admissão `strict-v1`. **Mudança de comportamento:** uma configuração com
+  `require_audience_binding` e sem `verifier_id` não verifica, não admite nem inicia mais.
+
 - **Módulos de avisos de governança removidos, e o servidor de referência não anuncia mais chaves de governança nem
   resposta automática a avisos** (código-fonte na `main`, não está em nenhuma versão publicada; sem mudança de versão).
   `algorithm-advisory.ts` e `governance.ts` (TypeScript) não eram exportados por `@dcp-ai/sdk` e nada no repositório os

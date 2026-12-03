@@ -438,6 +438,24 @@ async def test_policy_contract_refuses_binding_false_when_one_mode_is_not_pq_onl
 
 
 @pytest.mark.asyncio
+async def test_policy_contract_refuses_audience_binding_without_a_verifier_id_before_the_evidence():
+    c = CASES["no_floor_weak_policy"]
+    for change in ({"require_audience_binding": True}, {"require_audience_binding": True, "verifier_id": ""}):
+        policy = {**copy.deepcopy(_WEAK), **change}
+        for evidence in (evidence_of(c), None):
+            with pytest.raises(AdmissionConfigError) as info:
+                await admit_delegated_bundle_v2(evidence, REGISTRY, {**operator_of(c), "policy": policy})
+            assert info.value.code == "CONFIG_INVALID_VALUE", change
+            assert "verifier_id" in str(info.value)
+    # With a verifier_id the policy is valid, and the audience is checked against it.
+    audience = {**copy.deepcopy(_WEAK), "require_audience_binding": True}
+    assert (await _with_policy({**audience, "verifier_id": "verifier:acme-api"}))["admitted"] is True
+    other = await _with_policy({**audience, "verifier_id": "verifier:other"})
+    assert other["admitted"] is False
+    assert "Bundle intended for verifier 'verifier:acme-api', not 'verifier:other'" in json.dumps(other["errors"])
+
+
+@pytest.mark.asyncio
 async def test_policy_missing_a_required_member_is_refused():
     policy = copy.deepcopy(V["policies"]["weak_classical"])
     del policy["allow_v1_bundles"]

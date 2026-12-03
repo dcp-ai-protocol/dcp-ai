@@ -298,9 +298,10 @@ fn check_verifier_policy(value: &Value) -> Result<VerifierPolicy, AdmissionConfi
 /// the values that add none. min_pq 1; min_classical 1, or 0 when every mode is pq_only;
 /// require_composite_binding true, or false when every mode is pq_only; require_session_binding true;
 /// accepted_hash_algs exactly the set {sha256, sha384}; max_key_age_days 365 (it changes warnings only, never a
-/// verdict); max_session_duration_seconds from 0 to 2147483647. The other members are applied by every SDK
-/// verifier, or have no effect by norm (allow_v1_bundles: admission § 5.1 step 2; the warnings of V2-10).
-/// Anything else is CONFIG_INVALID_VALUE: a control that would not be applied.
+/// verdict); max_session_duration_seconds from 0 to 2147483647; require_audience_binding true only with a
+/// non-empty verifier_id. The other members are applied by every SDK verifier, or have no effect by norm
+/// (allow_v1_bundles: admission § 5.1 step 2; the warnings of V2-10). Anything else is CONFIG_INVALID_VALUE:
+/// a control that would not be applied.
 fn check_policy_contract(m: &Map<String, Value>) -> Result<(), AdmissionConfigError> {
     let pq = all_pq(m);
     let int = |k: &str| m.get(k).and_then(integer);
@@ -326,6 +327,14 @@ fn check_policy_contract(m: &Map<String, Value>) -> Result<(), AdmissionConfigEr
     }
     if m.contains_key("max_session_duration_seconds") && int("max_session_duration_seconds").is_some_and(|i| i > POLICY_CONTRACT_MAX_SESSION) {
         invalid(&format!("max_session_duration_seconds must be at most {}", POLICY_CONTRACT_MAX_SESSION))?;
+    }
+    // Without verifier_id a bundle bound to any verifier would pass: refused before the evidence.
+    if m.get("require_audience_binding").and_then(Value::as_bool) == Some(true)
+        && m.get("verifier_id")
+            .and_then(Value::as_str)
+            .is_none_or(str::is_empty)
+    {
+        invalid("require_audience_binding needs a non-empty verifier_id")?;
     }
     Ok(())
 }

@@ -205,6 +205,57 @@ fn policy_contract() {
 }
 
 #[test]
+fn policy_contract_audience_needs_a_verifier_id_before_the_evidence() {
+    let v = vectors();
+    let c = case(&v, "no_floor_weak_policy");
+    let weak = &v["policies"]["weak_classical"];
+    let i = inputs(&v, c);
+    let leaf = &v["signed_bundles"][c["leaf"].as_str().unwrap()];
+    let valid = DelegatedEvidence {
+        signed_bundle: leaf,
+        mandate_chain: &i.chain,
+        delegator_bundles: &i.delegators,
+    };
+    let empty = DelegatedEvidence {
+        signed_bundle: &Value::Null,
+        mandate_chain: &[],
+        delegator_bundles: &[],
+    };
+    let admit = |evidence: &DelegatedEvidence<'_>, policy: &Value| {
+        let operator = DelegatedOperator {
+            policy: Some(policy),
+            ..operator(&v, c)
+        };
+        admit_delegated_bundle_v2(evidence, &operator)
+    };
+    let audience = |id: &str| {
+        policy_with(
+            weak,
+            json!({"require_audience_binding": true, "verifier_id": id}),
+        )
+    };
+    let unnamed = policy_with(weak, json!({"require_audience_binding": true}));
+    // Refused as a configuration error before the evidence is read, also with an empty verifier_id.
+    for policy in [unnamed, audience("")] {
+        for evidence in [&valid, &empty] {
+            let err = admit(evidence, &policy).expect_err("a configuration error");
+            assert_eq!(err.code, "CONFIG_INVALID_VALUE");
+            assert!(err.message.contains("verifier_id"), "{}", err.message);
+        }
+    }
+    // With a verifier_id the policy is valid, and the audience is checked against it.
+    let r = admit(&valid, &audience("verifier:acme-api")).unwrap();
+    assert!(r.admitted, "{:?}", r.errors);
+    let r = admit(&valid, &audience("verifier:other")).unwrap();
+    let want = "Bundle intended for verifier 'verifier:acme-api', not 'verifier:other'";
+    assert!(
+        !r.admitted && r.errors.iter().any(|e| e.message.contains(want)),
+        "{:?}",
+        r.errors
+    );
+}
+
+#[test]
 fn preflight_rejects() {
     let v = vectors();
     let c = case(&v, "principal_orchestrator_subagent");

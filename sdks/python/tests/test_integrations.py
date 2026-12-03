@@ -556,6 +556,7 @@ class TestFastAPIMiddlewareV2:
                 "composite_sig_valid": agent.composite_sig_valid,
                 "session_binding_valid": agent.session_binding_valid,
                 "warnings": getattr(agent, "warnings", None),
+                "recorded_decision": agent.recorded_decision,
             }
 
         return TestClient(app)
@@ -683,6 +684,12 @@ class TestFastAPIMiddlewareV1:
         # risk_tier medium (hybrid_preferred), a send_email intent with risk_score 0.21 (standard tier).
         response = self._post(self._v1_bundle())
         assert response.status_code == 200, response.json()
+
+    def test_a_v1_bundle_exposes_its_recorded_decision(self):
+        # The decision a V1 bundle records, as for V2: evidence for the application, not a permission.
+        response = self._post(self._v1_bundle())
+        assert response.status_code == 200, response.json()
+        assert response.json()["recorded_decision"] == self._v1_bundle()["bundle"]["policy_decision"]["decision"] == "approve"
 
     def test_refuses_a_v1_payment_intent_under_the_default_policy(self, monkeypatch):
         import dcp_ai.fastapi

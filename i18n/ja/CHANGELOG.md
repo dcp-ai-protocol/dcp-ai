@@ -138,6 +138,21 @@
 
 ### セキュリティ
 
+- **SDK と統合：オーディエンスのバインディングには `verifier_id` が必要になり、記録された判断はアドミッションなしでも公
+  開されます**（`main` のソースのみで、公開済みのどのバージョンにも含まれません。各 SDK と各統合の次のマイナーバージョン
+  に含まれ、バージョン番号はまだ変わりません）。`require_audience_binding` があり `verifier_id` がない検証者のポリシーは、
+  任意の検証者に結び付けられた bundle を受け入れていました。現在、これは設定エラーです。`verifySignedBundleV2`
+  （TypeScript）は `TypeError` を投げ、Python の `VerifierPolicy` は検証エラーになり、Go と Rust の検証者（および WASM）
+  は bundle にかかわらずそのエラーとともに `verified: false` を返し、委任アドミッション（`admitDelegatedBundleV2` と、そ
+  の Python、Go、Rust の対応関数）は、ほかの無効なオペレーターのポリシーと同じく、証拠を読む前に `CONFIG_INVALID_VALUE`
+  の `AdmissionConfigError` を送出し、Express と OpenClaw の統合は設定時に例外を投げます。各検証者の内部のオーディエンス
+  の確認も、`verifier_id` がなければフェイルクローズします。検証は証拠であって認可ではなく、検証済みの bundle が `block`
+  を記録していることもあります。Express のミドルウェア（`req.dcpAgent.recordedDecision`）、FastAPI のミドルウェア
+  （`recorded_decision`）、OpenClaw のツール（`recorded_decision`）は、V2 の bundle と同じく V1 の bundle についても、ア
+  ドミッションのときだけでなく、bundle を検証するだけのときにも、bundle が記録している判断を公開するようになりました。実
+  装者ガイドは、アドミッションのプロファイル `strict-v1` から始めることを推奨しています。**動作の変更：**
+  `require_audience_binding` があり `verifier_id` がない設定は、検証もアドミットも起動もしなくなります。
+
 - **ガバナンスのアドバイザリのモジュールを削除し、リファレンスサーバーはガバナンスの鍵とアドバイザリの自動応答を宣伝しな
   くなりました**（`main` のソースのみで、公開済みのどのバージョンにも含まれません。バージョン番号は変わりません）。
   `algorithm-advisory.ts` と `governance.ts`（TypeScript）は `@dcp-ai/sdk` からエクスポートされておらず、リポジトリ内で

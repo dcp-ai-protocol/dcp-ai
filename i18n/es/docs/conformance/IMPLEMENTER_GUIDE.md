@@ -23,6 +23,12 @@ Lee la [descripción del núcleo](../../spec/core/dcp-core.md) y después los do
 
 La división entre núcleo y perfiles organiza la especificación; no exime a una implementación V2 de sus comprobaciones obligatorias. Las aplicaciones, las fuentes de red, las cachés y los handlers protegidos pertenecen a las integraciones. Mantén sus garantías de aplicación de las reglas separadas de la verificación del núcleo.
 
+<a id="start-from-the-strict-v1-profile"></a>
+
+## Empezar por el perfil strict-v1
+
+Un bundle verificado con la política predeterminada del verificador es una credencial al portador: la verificación no guarda estado, y la política no exige ni una caducidad ni una audiencia. Cualquiera que haya visto un bundle una vez puede presentarlo ante otro verificador. Un despliegue que acepta bundles de agentes debería partir del [`strict-v1`](../../spec/profiles/admission/README.md) del perfil de admisión, que exige una ventana de sesión de 300 segundos como máximo, un `intended_verifier` igual al `verifier_id` del verificador, un principal de confianza y una respuesta de revocación reciente, y apartarse de él (con una política propia, fuera del perfil) solo donde el despliegue documente el motivo; el firmante pasa entonces `session_expires_at` e `intended_verifier` de forma explícita. Fuera de un perfil, una política del verificador con `require_audience_binding` debe indicar su `verifier_id`; los verificadores de los SDK tratan como un error de configuración una que no lo indique. La verificación es evidencia, no autorización: un bundle verificado puede registrar una decisión `block`, y las integraciones de Express, FastAPI y OpenClaw exponen esa decisión registrada para que la aplicación actúe en consecuencia.
+
 Para una revisión de seguridad, empieza por el [expediente de auditoría](AUDIT_DOSSIER.md): su base, sus comandos de reproducción, sus artefactos y sus límites conocidos. La especificación es la autoridad. Rust/WASM y los demás SDK son referencias de implementación, no definiciones normativas alternativas. Puede ser adecuado reutilizar una biblioteca de referencia, pero declara esa dependencia en vez de presentar el resultado como una implementación independiente de su lógica de verificación.
 
 <a id="freeze-a-reproducible-input-set"></a>

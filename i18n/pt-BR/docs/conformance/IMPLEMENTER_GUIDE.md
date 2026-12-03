@@ -23,6 +23,12 @@ Leia a [visão geral do núcleo](../../spec/core/dcp-core.md) e depois os docume
 
 A divisão entre núcleo e perfis organiza a especificação; não isenta uma implementação V2 das verificações obrigatórias. Aplicativos, fontes de rede, caches e handlers protegidos pertencem às integrações. Mantenha as alegações sobre a aplicação de suas regras separadas da verificação do núcleo.
 
+<a id="start-from-the-strict-v1-profile"></a>
+
+## Comece pelo perfil strict-v1
+
+Um bundle verificado sob a política padrão do verificador é uma credencial ao portador: a verificação não guarda estado, e a política não exige nem uma expiração nem uma audiência. Qualquer pessoa que tenha visto um bundle uma vez pode apresentá-lo a outro verificador. Uma implantação que aceita bundles de agentes deve partir do [`strict-v1`](../../spec/profiles/admission/README.md) do perfil de admissão, que exige uma janela de sessão de no máximo 300 segundos, um `intended_verifier` igual ao `verifier_id` do verificador, um principal confiável e uma resposta de revogação recente, e afastar-se dele (com uma política própria, fora do perfil) só onde a implantação documentar o motivo; o signatário passa então `session_expires_at` e `intended_verifier` explicitamente. Fora de um perfil, uma política do verificador com `require_audience_binding` deve indicar o seu `verifier_id`; os verificadores dos SDKs tratam como um erro de configuração uma que não o indique. A verificação é evidência, não autorização: um bundle verificado pode registrar uma decisão `block`, e as integrações Express, FastAPI e OpenClaw expõem essa decisão registrada para que o aplicativo aja de acordo com ela.
+
 Para uma revisão de segurança, comece pelo [dossiê de auditoria](AUDIT_DOSSIER.md): a sua base, os comandos de reprodução, os artefatos e os limites conhecidos. A especificação é a autoridade. Rust/WASM e os demais SDKs são referências de implementação, não definições normativas alternativas. Reutilizar uma biblioteca de referência pode ser apropriado, mas declare essa dependência em vez de apresentar o resultado como uma implementação independente de sua lógica de verificação.
 
 <a id="freeze-a-reproducible-input-set"></a>
