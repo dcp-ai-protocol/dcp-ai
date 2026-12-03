@@ -128,13 +128,37 @@ function safeEndpoint(url) {
     console.error(`Error: invalid endpoint URL '${url}'`);
     process.exit(2);
   }
-  const parsed = new URL(url);
+  let parsed;
+  try {
+    parsed = new URL(url);
+  } catch {
+    console.error(`Error: invalid endpoint URL '${url}'`);
+    process.exit(2);
+  }
   const forbidden = ["169.254.169.254", "metadata.google.internal", "100.100.100.200"];
   if (forbidden.includes(parsed.hostname)) {
     console.error(`Error: endpoint '${url}' targets a forbidden host`);
     process.exit(2);
   }
+  // Some commands send a secret: in clear text only to this machine.
+  if (parsed.protocol === "http:" && parsed.hostname !== "localhost" && !/^127(\.\d{1,3}){3}$/.test(parsed.hostname)) {
+    console.error(`Error: endpoint '${url}' must be https (plain http only to localhost or 127.0.0.0/8)`);
+    process.exit(2);
+  }
   return url;
+}
+
+/** A secret from a file, or from standard input with "-": never from the command line, which other users can read. */
+function readSecret(source) {
+  try {
+    if (source === "-" && process.stdin.isTTY) {
+      throw new Error("pipe or redirect it, e.g. --secret-file - < secret.txt: typed at a terminal it would be echoed");
+    }
+    return (source === "-" ? fs.readFileSync(0, "utf8") : readConfined(source, "utf8")).trim();
+  } catch (err) {
+    console.error(`Error: cannot read the secret from ${source === "-" ? "standard input" : source}: ${err.message}`);
+    process.exit(2);
+  }
 }
 
 function printHelp() {
@@ -167,7 +191,8 @@ Usage:
     dcp admit-bundle <signed.json> --trust <trust.json> [--profile <profile.json>]
         [--revocation <snapshot.json>] [--now <RFC 3339>]  Admission (spec/profiles/admission)
     dcp recovery-setup --threshold <M> --shares <N> [out] Generate Shamir shares
-    dcp emergency-revoke --agent <id> --token <secret>    Emergency revocation
+    dcp recovery-reconstruct <shares...> --config <recovery_config.json> --out <file>  Reconstruct the secret
+    dcp emergency-revoke --agent <id> --secret-file <file|->  Emergency revocation
     dcp rotate-key --old-kid <kid> --new-alg <alg>        Key rotation with PoP
     dcp capabilities <endpoint_url>                       Query server capabilities
     dcp advisory check [url]                              Check algorithm advisories
@@ -660,49 +685,89 @@ if (cmd === "recovery-setup") {
 if (cmd === "recovery-reconstruct") {
   const secrets = (await import("secrets.js-grempe")).default;
 
-  const shareFiles = args.slice(1).filter(a => !a.startsWith("--"));
-  if (shareFiles.length < 2) {
-    console.error("Usage: dcp recovery-reconstruct <share1.txt> <share2.txt> [share3.txt ...]");
+  const outIdx = args.indexOf("--out");
+  const configIdx = args.indexOf("--config");
+  const outPath = outIdx >= 0 ? args[outIdx + 1] : null;
+  const configPath = configIdx >= 0 ? args[configIdx + 1] : null;
+  // Option values sit at args index (option index + 1), which is the option's own index in args.slice(1).
+  const shareFiles = args.slice(1).filter((a, i) => !a.startsWith("--") && i !== outIdx && i !== configIdx);
+  if (shareFiles.length < 2 || !outPath || !configPath) {
+    console.error("Usage: dcp recovery-reconstruct <share1.txt> <share2.txt> [share3.txt ...] --config <recovery_config.json> --out <secret.txt>");
     process.exit(2);
   }
 
+  // Fewer shares than the threshold, or shares the config does not list, combine into another secret without error.
+  const config = safeParseJSON(configPath, "recovery config");
+  if (!config || typeof config !== "object") {
+    console.error("Error: the recovery config is not a JSON object");
+    process.exit(2);
+  }
+  const listed = new Set((Array.isArray(config.share_holders) ? config.share_holders : []).map((h) => h?.share_index));
+  if (!Number.isInteger(config.threshold) || config.threshold < 2) {
+    console.error("Error: the recovery config has no threshold of at least 2");
+    process.exit(2);
+  }
   const shareData = [];
+  const indices = new Set();
   for (const sf of shareFiles) {
     const content = safeParseJSON(safePath(sf), `share file ${sf}`);
-    if (!content.data) {
+    if (!content?.data || typeof content.data !== "string") {
       console.error(`Error: share file ${sf} missing 'data' field`);
       process.exit(2);
     }
+    // The index the file states must be the one the share carries: combine() drops repeated ones silently.
+    let carried;
+    try { carried = secrets.extractShareComponents(content.data).id; } catch { carried = null; }
+    if (carried !== content.index || !listed.has(content.index) || indices.has(content.index)) {
+      console.error(`Error: share file ${sf} has index ${content.index}, which the config does not list or another share file repeats`);
+      process.exit(2);
+    }
+    indices.add(content.index);
     shareData.push(content.data);
   }
+  if (shareData.length < config.threshold) {
+    console.error(`Error: the recovery config needs ${config.threshold} shares, and ${shareData.length} were given`);
+    process.exit(2);
+  }
+  if ([...shareFiles, configPath].some((input) => safePath(input) === safePath(outPath))) {
+    console.error("Error: --out names one of the input files");
+    process.exit(2);
+  }
 
+  let masterHex;
   try {
-    const reconstructedHex = secrets.combine(shareData);
-    const masterHex = secrets.hex2str(reconstructedHex);
-    console.log(`✅ Master secret reconstructed from ${shareData.length} shares`);
-    console.log(`   Secret (hex): ${masterHex}`);
+    masterHex = secrets.hex2str(secrets.combine(shareData));
   } catch (err) {
     console.error(`❌ Failed to reconstruct secret: ${err.message}`);
     console.error("   Ensure you have the minimum threshold number of valid shares.");
     process.exit(1);
   }
+  // Written like a key, never to the terminal or a log.
+  writeSecretFile(outPath, masterHex + "\n");
+  console.log(`✅ Master secret reconstructed from ${shareData.length} shares`);
+  console.log(`   Secret (hex) written to ${outPath} (mode 0600)`);
   process.exit(0);
 }
 
 // ── emergency-revoke — Panic button ──
 if (cmd === "emergency-revoke") {
   const agentIdx = args.indexOf("--agent");
-  const tokenIdx = args.indexOf("--token");
+  const secretIdx = args.indexOf("--secret-file");
   const endpointIdx = args.indexOf("--endpoint");
 
-  const agentId = agentIdx >= 0 ? args[agentIdx + 1] : null;
-  const token = tokenIdx >= 0 ? args[tokenIdx + 1] : null;
-  const endpoint = safeEndpoint(endpointIdx >= 0 ? args[endpointIdx + 1] : "http://localhost:3000");
-
-  if (!agentId || !token) {
-    console.error("Usage: dcp emergency-revoke --agent <agent_id> --token <revocation_secret> [--endpoint <url>]");
+  if (args.includes("--token")) {
+    console.error("Error: --token is no longer accepted: a secret on the command line is visible to other users. Use --secret-file <file>, or --secret-file - to read it from standard input");
     process.exit(2);
   }
+  const agentId = agentIdx >= 0 ? args[agentIdx + 1] : null;
+  const secretSource = secretIdx >= 0 ? args[secretIdx + 1] : null;
+  const endpoint = safeEndpoint(endpointIdx >= 0 ? args[endpointIdx + 1] : "http://localhost:3000");
+
+  if (!agentId || !secretSource) {
+    console.error("Usage: dcp emergency-revoke --agent <agent_id> --secret-file <file|-> [--endpoint <url>]");
+    process.exit(2);
+  }
+  const token = readSecret(secretSource);
 
   if (!/^[0-9a-f]{64}$/.test(token)) {
     console.error("Error: revocation_secret must be 64 hex characters");
@@ -712,6 +777,7 @@ if (cmd === "emergency-revoke") {
   try {
     const response = await fetch(`${endpoint}/v2/emergency-revoke`, {
       method: "POST",
+      redirect: "error", // the secret goes to the endpoint checked above, never to where it redirects
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         agent_id: agentId,

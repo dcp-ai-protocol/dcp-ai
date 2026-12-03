@@ -134,6 +134,15 @@
 
 ### 安全
 
+- **参考 CLI：秘密值不再出现在命令行和终端中，并通过 https 传输**（仅 `main` 上的源代码，不在任何已发布版本中；版本号不变）。
+  `dcp emergency-revoke` 此前以 `--token <secret>` 接收吊销秘密值，而本机的其他用户可以在进程列表中读到它，它还会留在 shell
+  历史中：现在它从 `--secret-file <file>` 读取，或通过 `--secret-file -` 从标准输入读取，并拒绝 `--token`。
+  `dcp recovery-reconstruct` 此前会打印重建出的主秘密值，份额少于阈值时还会把另一个秘密值当作成功打印出来：现在它以 0600
+  权限写入必填且不能是任何输入文件的 `--out <file>`，并拒绝少于同样必填的 `--config <recovery_config.json>` 中阈值的份额，以及
+  配置未列出或重复的份额。检查其端点的命令（`emergency-revoke`、`rotate-key`、`capabilities`、`keys certify`）只对
+  `localhost` 或 127.0.0.0/8 接受未加密的 `http://`，并且 `emergency-revoke` 不跟随重定向。**行为变更：** 传入 `--token`、
+  不带 `--out` 或 `--config` 运行 `recovery-reconstruct`，或指定其他主机上的 `http://` 端点的脚本会得到退出码 2。
+
 - **SDK：紧急吊销秘密值只有一种写法，`shamirReconstruct` 会检查其份额**（仅 `main` 上的源代码，不在任何已发布版本中；随各
   SDK 的下一个次版本发布，版本号暂不变）。`verifyEmergencyRevocationSecret`（TypeScript）、`verify_emergency_revocation_secret`
   （Python、Rust）和 `VerifyEmergencyRevocationSecret`（Go）此前也接受大写的秘密值，TypeScript 还接受后面带任意文本的，

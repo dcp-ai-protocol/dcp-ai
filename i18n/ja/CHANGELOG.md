@@ -138,6 +138,18 @@
 
 ### セキュリティ
 
+- **リファレンス CLI：シークレットはコマンドラインにも端末にも出さず、https で送ります**（`main` のソースのみで、公開済みの
+  どのバージョンにも含まれません。バージョン番号は変わりません）。`dcp emergency-revoke` は失効シークレットを
+  `--token <secret>` で受け取っていました。そこではマシンのほかのユーザーがプロセス一覧で読むことができ、シェルの履歴にも
+  残ります。現在は `--secret-file <file>`、または `--secret-file -` で標準入力から読み込み、`--token` は拒否します。
+  `dcp recovery-reconstruct` は復元したマスターシークレットを表示しており、シェアがしきい値より少ないときは別のシークレットを
+  成功として表示していました。現在は、必須で入力ファイルのどれも指定できない `--out <file>` にモード 0600 で書き込み、同じく
+  必須の `--config <recovery_config.json>` のしきい値より少ないシェアや、設定に載っていないシェア、重複したシェアを拒否します。
+  エンドポイントを検査するコマンド（`emergency-revoke`、`rotate-key`、`capabilities`、`keys certify`）は、暗号化されない
+  `http://` を `localhost` または 127.0.0.0/8 に対してだけ受け入れ、`emergency-revoke` はリダイレクトに従いません。
+  **動作の変更：** `--token` を渡すスクリプト、`--out` または `--config` なしで `recovery-reconstruct` を実行するスクリプト、
+  ほかのホストの `http://` エンドポイントを指定するスクリプトは、終了コード 2 を受け取ります。
+
 - **SDK：緊急失効のシークレットの表記は一つだけになり、`shamirReconstruct` はシェアを検査します**（`main` のソースのみで、
   公開済みのどのバージョンにも含まれません。各 SDK の次のマイナーバージョンに含まれ、バージョン番号はまだ変わりません）。
   `verifyEmergencyRevocationSecret`（TypeScript）、`verify_emergency_revocation_secret`（Python、Rust）、

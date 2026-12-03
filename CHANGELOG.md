@@ -116,6 +116,19 @@ Published on 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/
 
 ### Security
 
+- **Reference CLI: secrets stay off the command line and the terminal, and travel over https** (source on `main`, not
+  in a published version; no version bump). `dcp emergency-revoke` took the revocation secret as `--token <secret>`,
+  where other users of the machine can read it in the process list and where it stays in the shell history: it now
+  reads it from `--secret-file <file>`, or from standard input with `--secret-file -`, and refuses `--token`.
+  `dcp recovery-reconstruct` printed the reconstructed master secret, and with fewer shares than the threshold it
+  printed another secret as a success: it now writes it to `--out <file>`, which is required and cannot be one of the
+  input files, with mode 0600, and refuses fewer shares than the threshold of `--config <recovery_config.json>`, also
+  required, and shares the config does not list or that repeat. The commands that check their endpoint
+  (`emergency-revoke`, `rotate-key`, `capabilities`, `keys certify`) accept plain `http://` only to `localhost` or
+  127.0.0.0/8, and `emergency-revoke` does not follow redirects. **Behaviour change:** a script that passes `--token`,
+  runs `recovery-reconstruct` without `--out` or `--config` or names an `http://` endpoint on another host gets exit
+  code 2.
+
 - **SDKs: an emergency revocation secret has a single spelling, and `shamirReconstruct` checks its shares** (source on
   `main`, not in a published version; it goes with the next minor version of each SDK, no version bump yet).
   `verifyEmergencyRevocationSecret` (TypeScript), `verify_emergency_revocation_secret` (Python, Rust) and

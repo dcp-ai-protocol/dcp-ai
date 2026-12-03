@@ -642,7 +642,7 @@ Los sobres V1 y V2 completos están en el [paso 7](#step-7-construct-bundle-mani
 | `dcp verify-bundle` | `dcp verify-bundle [--policy <mode>] <signed.json> [public_key.txt]` | Verificación V2 completa; `<mode>` es `classical_only`, `hybrid_preferred`, `hybrid_required` o `pq_only`; la clave fija el firmante clásico |
 | N/A | `dcp kid <public_key_file> --alg <algorithm>` | Calcula el kid |
 | N/A | `dcp recovery-setup --threshold <M> --shares <N> [out]` | Recuperación social M de N |
-| N/A | `dcp emergency-revoke --agent <id> --token <secret>` | Revocación de botón de pánico |
+| N/A | `dcp emergency-revoke --agent <id> --secret-file <file\|->` | Revocación de botón de pánico |
 | N/A | `dcp rotate-key --old-kid <kid> --new-alg <alg>` | Rotación de claves con prueba de posesión |
 | N/A | `dcp capabilities <endpoint_url>` | Consulta las capacidades de un endpoint |
 | N/A | `dcp advisory check [url]` | Comprueba los avisos sobre algoritmos |
