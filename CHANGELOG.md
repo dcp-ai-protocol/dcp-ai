@@ -116,6 +116,16 @@ Published on 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/
 
 ### Security
 
+- **`DCPAnchor` contract: ownership changes in two steps, and the previous owner stops submitting** (source on `main`;
+  this repository deploys nothing; no version bump). `transferOwnership` handed the contract over at once, to any
+  non-zero address, and the previous owner, authorized as a submitter at deployment, kept that right. Now
+  `transferOwnership` only names `pendingOwner`, never the owner itself (the zero address cancels it), the named address takes over with
+  `acceptOwnership`, and accepting removes the previous owner from `authorizedSubmitters`. The contract's header no
+  longer presents commit-reveal as front-running protection: another authorized submitter can still anchor a hash
+  first with `anchorBundle`, as the README already said, and a batch's `count` is the submitter's word. **Interface
+  change:** a new owner must call `acceptOwnership`; a script or runbook that only calls `transferOwnership` leaves the
+  owner unchanged.
+
 - **Reference CLI: secrets stay off the command line and the terminal, and travel over https** (source on `main`, not
   in a published version; no version bump). `dcp emergency-revoke` took the revocation secret as `--token <secret>`,
   where other users of the machine can read it in the process list and where it stays in the shell history: it now

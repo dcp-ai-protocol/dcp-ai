@@ -83,12 +83,16 @@ Quita un remitente autorizado. Solo puede llamarla el propietario del contrato.
 
 Mecanismo de pausa de emergencia. En pausa, todas las funciones de anclaje revierten. Solo puede llamarlas el propietario del contrato.
 
-#### `transferOwnership(address newOwner)`
+<a id="transferownershipaddress-newowner-and-acceptownership"></a>
 
-Transfiere la propiedad del contrato. No cambia `authorizedSubmitters`: el propietario anterior, al que el constructor
-autorizó como desplegador, sigue siendo un remitente autorizado hasta que el nuevo propietario llame a `removeSubmitter`
-para él. El propietario actual siempre supera la comprobación de remitente, incluso después de `removeSubmitter(owner)`.
-Cuando rotes el propietario, quita también la entrada de remitente del propietario anterior.
+#### `transferOwnership(address newOwner)` y `acceptOwnership()`
+
+Transfiere la propiedad del contrato en dos pasos. `transferOwnership` solo designa `pendingOwner`; la dirección cero
+cancela una transferencia pendiente, y el propietario actual no puede designarse a sí mismo. La dirección designada toma
+el control al llamar a `acceptOwnership`, y en ese momento el propietario anterior pierde su entrada en
+`authorizedSubmitters`, la tuviera desde el despliegue o por `addSubmitter` (el nuevo propietario puede volver a
+añadirlo con `addSubmitter`). El propietario actual siempre
+supera la comprobación de remitente, incluso después de `removeSubmitter(owner)`.
 
 <a id="write-functions"></a>
 
@@ -178,6 +182,7 @@ Consulta si una raíz de Merkle de lote está anclada.
 | Variable | Tipo | Descripción |
 |----------|------|-------------|
 | `owner` | `address` | Propietario del contrato |
+| `pendingOwner` | `address` | Propietario designado por `transferOwnership` hasta que llama a `acceptOwnership` (cero si no hay ninguno) |
 | `paused` | `bool` | Estado de la pausa de emergencia |
 | `authorizedSubmitters` | `mapping(address => bool)` | Remitentes autorizados |
 | `bundles` | `mapping(bytes32 => AnchorRecord)` | Registros de bundles individuales |
@@ -228,6 +233,7 @@ event SubmitterRemoved(address indexed submitter);
 event Paused(address indexed by);
 event Unpaused(address indexed by);
 event OwnerTransferred(address indexed oldOwner, address indexed newOwner);
+event OwnershipTransferStarted(address indexed owner, address indexed pendingOwner);
 ```
 
 <a id="deploy-1"></a>

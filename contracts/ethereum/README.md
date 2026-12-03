@@ -64,12 +64,12 @@ Removes an authorized submitter. Only the contract owner can call this.
 
 Emergency pause mechanism. When paused, all anchoring functions revert. Only the contract owner can call these.
 
-#### `transferOwnership(address newOwner)`
+#### `transferOwnership(address newOwner)` and `acceptOwnership()`
 
-Transfers contract ownership. It does not change `authorizedSubmitters`: the previous owner, which the constructor
-authorized as the deployer, stays an authorized submitter until the new owner calls `removeSubmitter` for it. The
-current owner always passes the submitter check, even after `removeSubmitter(owner)`. When you rotate the owner, also
-remove the old owner's submitter entry.
+Transfers contract ownership in two steps. `transferOwnership` only names `pendingOwner`; the zero address cancels a
+pending transfer, and the current owner cannot name itself. The named address takes over by calling
+`acceptOwnership`, and at that moment the previous owner loses its `authorizedSubmitters` entry, whether it had it from
+deployment or from `addSubmitter` (the new owner can add it back with `addSubmitter`). The current owner always passes the submitter check, even after `removeSubmitter(owner)`.
 
 ### Write Functions
 
@@ -150,6 +150,7 @@ Queries whether a batch Merkle root is anchored.
 | Variable | Type | Description |
 |----------|------|-------------|
 | `owner` | `address` | Contract owner |
+| `pendingOwner` | `address` | Owner named by `transferOwnership` until it calls `acceptOwnership` (zero when none) |
 | `paused` | `bool` | Emergency pause state |
 | `authorizedSubmitters` | `mapping(address => bool)` | Authorized submitters |
 | `bundles` | `mapping(bytes32 => AnchorRecord)` | Individual bundle records |
@@ -194,6 +195,7 @@ event SubmitterRemoved(address indexed submitter);
 event Paused(address indexed by);
 event Unpaused(address indexed by);
 event OwnerTransferred(address indexed oldOwner, address indexed newOwner);
+event OwnershipTransferStarted(address indexed owner, address indexed pendingOwner);
 ```
 
 ## Deploy

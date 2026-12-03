@@ -83,12 +83,14 @@ forge script script/Deploy.s.sol --rpc-url base --account my-deployer --broadcas
 
 緊急停止の仕組みです。停止中は、すべてのアンカリングの関数がリバートします。呼び出せるのはコントラクトの所有者だけです。
 
-#### `transferOwnership(address newOwner)`
+<a id="transferownershipaddress-newowner-and-acceptownership"></a>
 
-コントラクトの所有権を移転します。`authorizedSubmitters` は変更しません。コンストラクターがデプロイヤーとして認可した以前の
-所有者は、新しい所有者がそれに対して `removeSubmitter` を呼ぶまで、認可された送信者のままです。現在の所有者は、
-`removeSubmitter(owner)` の後でも、常に送信者の確認を通ります。所有者を交代させるときは、以前の所有者の送信者のエントリも
-削除してください。
+#### `transferOwnership(address newOwner)` と `acceptOwnership()`
+
+コントラクトの所有権を 2 段階で移転します。`transferOwnership` は `pendingOwner` を指名するだけです。ゼロアドレスは
+保留中の移転を取り消します。現在の所有者は自分自身を指名できません。指名されたアドレスは `acceptOwnership` を呼ぶことで
+引き継ぎ、その時点で以前の所有者は、デプロイ時に得たものでも `addSubmitter` で得たものでも、`authorizedSubmitters` の
+エントリを失います（新しい所有者は `addSubmitter` でそれを再び追加できます）。現在の所有者は、`removeSubmitter(owner)` の後でも、常に送信者の確認を通ります。
 
 <a id="write-functions"></a>
 
@@ -177,6 +179,7 @@ dcpAnchor.anchorBatch(0xdef456..., 50);
 | 変数 | 型 | 説明 |
 |----------|------|-------------|
 | `owner` | `address` | コントラクトの所有者 |
+| `pendingOwner` | `address` | `transferOwnership` で指名され、`acceptOwnership` を呼ぶまでの所有者（いない場合はゼロ） |
 | `paused` | `bool` | 緊急停止の状態 |
 | `authorizedSubmitters` | `mapping(address => bool)` | 認可された送信者 |
 | `bundles` | `mapping(bytes32 => AnchorRecord)` | 個別のバンドルの記録 |
@@ -227,6 +230,7 @@ event SubmitterRemoved(address indexed submitter);
 event Paused(address indexed by);
 event Unpaused(address indexed by);
 event OwnerTransferred(address indexed oldOwner, address indexed newOwner);
+event OwnershipTransferStarted(address indexed owner, address indexed pendingOwner);
 ```
 
 <a id="deploy-1"></a>

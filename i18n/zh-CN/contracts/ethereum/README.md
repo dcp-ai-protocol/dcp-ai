@@ -83,11 +83,13 @@ forge script script/Deploy.s.sol --rpc-url base --account my-deployer --broadcas
 
 紧急暂停机制。暂停时，所有锚定函数都会回滚。只有合约所有者可以调用。
 
-#### `transferOwnership(address newOwner)`
+<a id="transferownershipaddress-newowner-and-acceptownership"></a>
 
-转移合约所有权。它不会更改 `authorizedSubmitters`：构造函数作为部署者授权的前任所有者，在新所有者为其调用
-`removeSubmitter` 之前，仍然是授权提交者。当前所有者总能通过提交者检查，即使在 `removeSubmitter(owner)` 之后也是如此。
-轮换所有者时，也请移除前任所有者的提交者条目。
+#### `transferOwnership(address newOwner)` 和 `acceptOwnership()`
+
+分两步转移合约所有权。`transferOwnership` 只指定 `pendingOwner`；零地址会取消待处理的转移，当前所有者不能指定自己。被指定
+的地址通过调用 `acceptOwnership` 接管，此时前任所有者会失去其在 `authorizedSubmitters` 中的条目，无论该条目来自部署还是
+`addSubmitter`（新所有者可以用 `addSubmitter` 将其重新添加）。当前所有者总能通过提交者检查，即使在 `removeSubmitter(owner)` 之后也是如此。
 
 <a id="write-functions"></a>
 
@@ -175,6 +177,7 @@ dcpAnchor.anchorBatch(0xdef456..., 50);
 | 变量 | 类型 | 说明 |
 |----------|------|-------------|
 | `owner` | `address` | 合约所有者 |
+| `pendingOwner` | `address` | 由 `transferOwnership` 指定、在其调用 `acceptOwnership` 之前的所有者（没有时为零） |
 | `paused` | `bool` | 紧急暂停状态 |
 | `authorizedSubmitters` | `mapping(address => bool)` | 授权提交者 |
 | `bundles` | `mapping(bytes32 => AnchorRecord)` | 单个 bundle 记录 |
@@ -225,6 +228,7 @@ event SubmitterRemoved(address indexed submitter);
 event Paused(address indexed by);
 event Unpaused(address indexed by);
 event OwnerTransferred(address indexed oldOwner, address indexed newOwner);
+event OwnershipTransferStarted(address indexed owner, address indexed pendingOwner);
 ```
 
 <a id="deploy-1"></a>

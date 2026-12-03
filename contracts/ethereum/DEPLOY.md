@@ -92,7 +92,7 @@ Save the address somewhere durable (README, ops wiki, and the `.well-known/dcp-c
 
 The anchor service is not wired to the contract: it does not read `ANCHOR_RPC_URL`, `ANCHOR_PRIVATE_KEY` or `ANCHOR_CONTRACT`, so do not give it a wallet key. Until it is, anchor from your own code or with `cast`, as in the testnet test above, using a submitter account from a Foundry keystore (`--account`) rather than a raw key on the command line.
 
-Best practice: the submitter is not the owner. The owner key sits in cold storage and is used only for the owner's functions: `addSubmitter`, `removeSubmitter`, `pause`, `unpause` and `transferOwnership`. The submitter is a hot key with a modest balance that gets topped up periodically. The deployer is the owner and is also authorised to submit. Set `INITIAL_SUBMITTER` before deploying to authorise a separate submitter in the same run.
+Best practice: the submitter is not the owner. The owner key sits in cold storage and is used only for the owner's functions: `addSubmitter`, `removeSubmitter`, `pause`, `unpause` and `transferOwnership` (which the new owner completes with `acceptOwnership`). The submitter is a hot key with a modest balance that gets topped up periodically. The deployer is the owner and is also authorised to submit. Set `INITIAL_SUBMITTER` before deploying to authorise a separate submitter in the same run.
 
 ## Other chains
 
@@ -116,5 +116,5 @@ Each alias reads its RPC URL from the environment (`BASE_RPC_URL`, `OPTIMISM_RPC
 
 - Anchoring is optional in the DCP protocol, but a consumer's policy may require it. If a contract becomes unusable (compromised submitter, chain outage), stop submitting to it. Verifiers fall back to the transparency log or the plain audit chain only where their own policy explicitly allows it; this repository implements no such failover. (The anchor service has no `disabled` mode; its modes are `individual` and `batch`, and it submits nothing on chain anyway.)
 - To rotate submitters: `cast send <ADDR> "removeSubmitter(address)" <OLD> --rpc-url <alias> --account <owner keystore>`, then add the new one the same way.
-- To rotate the owner: `transferOwnership` does not touch `authorizedSubmitters`, so the previous owner (authorized at deployment) can still submit. After the transfer, the new owner removes it with `removeSubmitter`.
+- To rotate the owner: the owner calls `transferOwnership(<NEW>)` and the new owner calls `acceptOwnership()`; nothing changes until then, and `transferOwnership(0x0000000000000000000000000000000000000000)` cancels it. Accepting removes the previous owner from `authorizedSubmitters`, whether it was authorized at deployment or with `addSubmitter`; the new owner adds it back with `addSubmitter` if it should keep submitting.
 - To pause all new anchors in an emergency: `cast send <ADDR> "pause()" --rpc-url <alias> --account <owner keystore>` (`unpause()` resumes them).
