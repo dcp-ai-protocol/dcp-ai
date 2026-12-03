@@ -16,7 +16,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any, Callable
 
-from dcp_ai.v2.admission import _revocation_checks
+from dcp_ai.v2.admission import _printable, _revocation_checks
 from dcp_ai.v2.session_nonce import rfc3339_epoch_ms
 
 from dcp_ai.v2.a2a_r2.primitives import (
@@ -401,7 +401,7 @@ class R2Session:
         if content_type == "rekey_response" and self.role == "initiator":
             self._finish_rekey(body, plaintext, epoch)
             return R2Received(content_type, sent_at, body)
-        raise self._fatal("protocol_violation", f"a {content_type} record is not allowed here")
+        raise self._fatal("protocol_violation", f"a {_printable(content_type)} record is not allowed here")
 
     # ── for handshake.py ──
 

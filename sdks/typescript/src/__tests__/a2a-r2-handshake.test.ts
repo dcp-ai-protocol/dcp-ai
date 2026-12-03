@@ -1011,4 +1011,17 @@ describe('contract § 13', () => {
     expect(sessionError(() => s.r.receive(old))).toBe('protocol_violation');
     expect(s.r.state).toBe('closed');
   });
+
+  it('a peer value in an error message is escaped', async () => {
+    const s = await establish(cast);
+    const record = sealI2r(s.traces, 5, { content_type: 'x\n\u001b[2Jy', sent_at: sentAt, body: {} });
+    let message = '';
+    try {
+      s.r.receive(record);
+    } catch (e) {
+      message = (e as Error).message;
+    }
+    expect(message).toContain('"x\\n\\u001b[2Jy"');
+    expect(message).not.toMatch(/[\n\u001b]/);
+  });
 });

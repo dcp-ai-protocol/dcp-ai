@@ -33,6 +33,7 @@ from typing import Any, Awaitable, Callable, Mapping, Sequence, Union
 
 from dcp_ai.v2.admission import (
     PrincipalTrustStore,
+    _printable,
     _revocation_checks,
     create_principal_trust_store,
     evaluate_admission_v2,
@@ -495,14 +496,14 @@ def _handshake_key(keys: Any, kid: str, alg: str, now: int, skew_ms: int) -> dic
     entry = next((k for k in keys if _is_object(k) and k.get("kid") == kid), None) if isinstance(keys, list) else None
 
     def reject(why: str) -> R2HandshakeError:
-        return _fail("authentication_failed", f"the {alg} handshake key {kid} {why}")
+        return _fail("authentication_failed", f"the {alg} handshake key {_printable(kid)} {why}")
 
     if not _is_object(entry):
         raise reject("is not a key of the passport")
     if entry.get("alg") != alg:
-        raise reject(f"is {entry.get('alg')}")
+        raise reject(f"is {_printable(entry.get('alg'))}")
     if entry.get("status") != "active":
-        raise reject(f"is {entry.get('status')}")
+        raise reject(f"is {_printable(entry.get('status'))}")
     created = rfc3339_epoch_ms(entry.get("created_at"))
     if created is None or created > now + skew_ms:
         raise reject("is not valid yet")
@@ -572,10 +573,10 @@ async def _authenticate_peer(
     if identity["agent_id"] != agent_id:
         raise _fail("authentication_failed", "identity.agent_id is not the passport agent_id")
     if expected is not None and (expected.human_id != human_id or expected.agent_id != agent_id):
-        raise _fail("authentication_failed", f"the peer is ({human_id}, {agent_id}), not the expected pair")
+        raise _fail("authentication_failed", f"the peer is ({_printable(human_id)}, {_printable(agent_id)}), not the expected pair")
     allowed = policy.allowed_agent_ids
     if allowed is not None and human_id in allowed and agent_id not in allowed[human_id]:
-        raise _fail("authentication_failed", f"principal {human_id} may not use agent_id {agent_id}")
+        raise _fail("authentication_failed", f"principal {_printable(human_id)} may not use agent_id {_printable(agent_id)}")
     capabilities = passport.get("capabilities")
     info = R2PeerInfo(
         human_id=human_id,
@@ -647,7 +648,7 @@ async def _authenticate_peer(
 
     # The caller's acceptance runs last (contract § 13.1): it only ever sees an authenticated pair.
     if accept is not None and (await _maybe_await(accept(info))) is not True:
-        raise _fail("authentication_failed", f"the pair ({human_id}, {agent_id}) is not accepted")
+        raise _fail("authentication_failed", f"the pair ({_printable(human_id)}, {_printable(agent_id)}) is not accepted")
 
     cap = (
         now + policy.max_session_lifetime_seconds * 1000 if policy.max_session_lifetime_seconds is not None else math.inf
@@ -774,7 +775,7 @@ class R2Initiator:
         if w.get("type") != "A2A_WELCOME" or not has_exactly(w, _WELCOME_MEMBERS, ("extensions",)):
             raise _fail("unsupported_protocol", "not an A2A_WELCOME of dcp-a2a/r2")
         if w["protocol"] != R2_PROTOCOL:
-            raise _fail("unsupported_protocol", f"the responder chose {w['protocol']!r}")
+            raise _fail("unsupported_protocol", f"the responder chose {_printable(w['protocol'])}")
         if w["suite"] != hello["kem_share"]["suite"]:
             raise _fail("unsupported_suite", "the suite is not the one of kem_share")
         if not is_lower_hex64(w["nonce"]) or ("extensions" in w and not _is_object(w["extensions"])):
@@ -809,7 +810,7 @@ class R2Initiator:
             raise _fail("authentication_failed", "the responder does not accept its own signature suite")
         tier = identity["resolved_security_tier"]
         if tier != _max_tier(self._min_tier, tier):
-            raise _fail("authentication_failed", f"the resolved tier {tier} is below {self._min_tier}")
+            raise _fail("authentication_failed", f"the resolved tier {_printable(tier)} is below {self._min_tier}")
         auth = _read_auth(sealed["auth"])
         finished = canonical_base64(sealed["finished_b64"], 32)
         if finished is None:

@@ -10,6 +10,7 @@
 import type { RevocationSnapshot, RevocationSubjects } from '../../core/admission.js';
 import { revocationChecks } from '../../core/admission.js';
 import { parseRfc3339 } from '../../core/session-nonce.js';
+import { printable } from '../../core/delegated-admission.js';
 import {
   R2_DEFAULTS,
   R2_SUITE,
@@ -434,7 +435,7 @@ export class R2Session {
         this.#finishRekey(body, plaintext.bytes, epoch);
         return { contentType, sentAt, body };
     }
-    throw this.#fatal('protocol_violation', `a ${String(contentType)} record is not allowed here`);
+    throw this.#fatal('protocol_violation', `a ${printable(contentType)} record is not allowed here`);
   }
 
   // ── internals ──

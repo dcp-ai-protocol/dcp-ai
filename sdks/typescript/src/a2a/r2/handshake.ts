@@ -21,6 +21,7 @@ import { classicalOnlySign, compositeSign, compositeVerify } from '../../core/co
 import { A2A_HANDSHAKE_CONTEXT } from '../../core/domain-separation.js';
 import { deriveKid } from '../../core/crypto-provider.js';
 import { parseRfc3339 } from '../../core/session-nonce.js';
+import { printable } from '../../core/delegated-admission.js';
 import {
   DEFAULT_VERIFIER_POLICY,
   canonicalB64Bytes,
@@ -570,10 +571,10 @@ function handshakeKey(
     ? (keys as unknown[]).find((k) => isObject(k) && k.kid === kid)
     : undefined;
   const reject = (why: string) =>
-    fail('authentication_failed', `the ${alg} handshake key ${kid} ${why}`);
+    fail('authentication_failed', `the ${alg} handshake key ${printable(kid)} ${why}`);
   if (!isObject(entry)) return reject('is not a key of the passport');
-  if (entry.alg !== alg) return reject(`is ${String(entry.alg)}`);
-  if (entry.status !== 'active') return reject(`is ${String(entry.status)}`);
+  if (entry.alg !== alg) return reject(`is ${printable(entry.alg)}`);
+  if (entry.status !== 'active') return reject(`is ${printable(entry.status)}`);
   const created = parseRfc3339(entry.created_at);
   if (created === undefined || created > now + skewMs) return reject('is not valid yet');
   if (entry.expires_at !== undefined && entry.expires_at !== null) {
@@ -650,11 +651,11 @@ async function authenticatePeer(a: AuthenticateInput): Promise<AuthenticatedPeer
   if (identity.agent_id !== agentId)
     fail('authentication_failed', 'identity.agent_id is not the passport agent_id');
   if (a.expected && (a.expected.humanId !== humanId || a.expected.agentId !== agentId)) {
-    fail('authentication_failed', `the peer is (${humanId}, ${agentId}), not the expected pair`);
+    fail('authentication_failed', `the peer is (${printable(humanId)}, ${printable(agentId)}), not the expected pair`);
   }
   const allowed = policy.allowedAgentIds;
   if (allowed && Object.hasOwn(allowed, humanId) && !allowed[humanId].includes(agentId)) {
-    fail('authentication_failed', `principal ${humanId} may not use agent_id ${agentId}`);
+    fail('authentication_failed', `principal ${printable(humanId)} may not use agent_id ${printable(agentId)}`);
   }
   const info: R2PeerInfo = {
     humanId,
@@ -742,7 +743,7 @@ async function authenticatePeer(a: AuthenticateInput): Promise<AuthenticatedPeer
 
   // Last (contract § 13.1): the application decides only about an authenticated peer.
   if (a.accept && (await a.accept(info)) !== true)
-    fail('authentication_failed', `the pair (${humanId}, ${agentId}) is not accepted`);
+    fail('authentication_failed', `the pair (${printable(humanId)}, ${printable(agentId)}) is not accepted`);
 
   const keyExpiry = (k: KeyEntry) =>
     k.expires_at ? (parseRfc3339(k.expires_at) as number) : Infinity;
@@ -872,7 +873,7 @@ export class R2Initiator {
       return fail('unsupported_protocol', 'not an A2A_WELCOME of dcp-a2a/r2');
     }
     if (w.protocol !== R2_PROTOCOL)
-      return fail('unsupported_protocol', `the responder chose ${String(w.protocol)}`);
+      return fail('unsupported_protocol', `the responder chose ${printable(w.protocol)}`);
     if (w.suite !== (hello.kem_share as Record<string, unknown>).suite)
       return fail('unsupported_suite', 'the suite is not the one of kem_share');
     if (!isLowerHex64(w.nonce) || (w.extensions !== undefined && !isObject(w.extensions))) {
@@ -923,7 +924,7 @@ export class R2Initiator {
       }
       const tier = identity.resolved_security_tier as R2SecurityTier;
       if (tier !== maxTier(this.#minTier, tier))
-        fail('authentication_failed', `the resolved tier ${tier} is below ${this.#minTier}`);
+        fail('authentication_failed', `the resolved tier ${printable(tier)} is below ${this.#minTier}`);
       const auth = readAuth(sealed.auth);
       const finished = canonicalBase64(sealed.finished_b64, 32);
       if (!finished)

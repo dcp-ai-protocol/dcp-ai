@@ -626,6 +626,16 @@ async def test_close(c):
 
 
 @pytest.mark.asyncio
+async def test_a_peer_value_in_an_error_message_is_escaped(c):
+    i, r, _ = await _sessions(c)
+    with pytest.raises(R2SessionError) as caught:
+        i.receive(r._seal("x\n\x1b[2Jy", {}, True)[0])
+    assert caught.value.code == "protocol_violation"
+    assert '"x\\n\\u001b[2Jy"' in str(caught.value)
+    assert "\n" not in str(caught.value) and "\x1b" not in str(caught.value)
+
+
+@pytest.mark.asyncio
 async def test_close_with_a_wrong_final_seq_is_a_protocol_violation(c):
     i, r, _ = await _sessions(c)
     forged = i._seal("close", {"reason": "complete", "final_seq": 5, "audit_summary_hash": "sha256:" + "0" * 64}, True)[0]
