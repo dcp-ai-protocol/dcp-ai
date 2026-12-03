@@ -116,6 +116,26 @@ Published on 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/
 
 ### Security
 
+- **`dcp-jcs-v1` Erratum 1: integers past ±(2^53 − 1) are rejected** (source on `main`, not in a published version;
+  no version bump). Fix and acceptance change. The canonicalizers of the four SDKs (`canonicalizeV2`, `canonicalize_v2`,
+  `CanonicalizeV2`, and the WASM build through Rust) reject an integer whose magnitude is 2^53 or more, as they reject a
+  fraction, and so do `assertNoFloats` and `assert_no_floats` (Go's `AssertNoFloats`, as before, checks a value decoded
+  from JSON); so does the reference verifier (`lib/verify.js`, used by the server and the CLI), which canonicalizes
+  with the TypeScript SDK. Python raises `TypeError`, as for a fraction. Before, such an integer was signed, but the
+  SDKs did not read it alike: TypeScript and Go read JSON numbers as binary64, Python and Rust read integer literals
+  exactly, so the same literal could canonicalize to three different texts, a signature made with one SDK could fail
+  in others, and in a bundle signed with `9007199254740992` the literal changed in transit to `9007199254740993` still
+  verified in TypeScript, Go and the reference verifier. Within the range no canonical byte changes. An artifact
+  signed by an earlier version with such an integer in canonicalized content does not verify here, including one that
+  verified in every SDK before: the TypeScript and Go SDKs wrote such integers with the shortest digits of their
+  binary64 value (`1152921504606847000`), which the four SDKs read back alike within the 64-bit range. Carry larger
+  integers as decimal strings. The profile keeps its identifier ([Erratum 1](spec/CANONICALIZATION_PROFILE.md#8-errata)).
+  The default catalog of the external conformance kit is 1.1.0, with 14 more `dcp-jcs-v1` cases (44, 14 of them
+  rejections), and its six wrappers report the new rejection as `rejected`/`profile`; version 1.0.0 is archived byte
+  for byte as `tools/conformance/external-catalog-1.0.0.json`, which release validation runs against the published
+  versions. `@dcp-ai/sdk` 2.5.0, `dcp-ai` 2.12.0, Go v2.15.0, Rust `dcp-ai` 2.15.0, `@dcp-ai/wasm` 2.2.0 and earlier keep
+  the earlier behaviour.
+
 - **Transparency-log and anchor services: writes take the operator token and are bounded, lists come in pages, and a
   local record is no longer called anchored** (source on `main`, not in a published version; no version bump).
   `POST /add` (transparency log) and `POST /anchor` (anchor service) took any hash from anyone with no bound, and

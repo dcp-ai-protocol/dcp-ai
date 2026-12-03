@@ -63,6 +63,7 @@ Python, Go, Rust e Chrome são ferramentas do host: o caminho indicado com `--py
 Seis versões publicadas e nove lanes. Seis lanes executam 8 catálogos e os dois lanes de WebAssembly
 executam 6: 60 células de catálogo, mais 3 blocos. `manifest.json` contém as identidades esperadas (as do dossiê de auditoria), os catálogos e os lanes; `expected-blocks.json`
 contém os identificadores que cada bloco deve informar.
+O catálogo `default` é a versão 1.0.0 do kit, arquivada como `tools/conformance/external-catalog-1.0.0.json`: estas versões são anteriores à errata 1 de `dcp-jcs-v1`, que a 1.1.0 verifica. Um manifesto para versões com a errata aponta `default` para `tools/conformance/external-catalog.json`.
 
 <a id="what-a-run-does"></a>
 

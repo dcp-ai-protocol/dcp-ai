@@ -1,4 +1,4 @@
-// Self-tests of the Go, Rust and WASM conformance wrappers (tools/conformance/wrappers): the 38 cases
+// Self-tests of the Go, Rust and WASM conformance wrappers (tools/conformance/wrappers): the 52 cases
 // through the runner, transport and type errors, rejection classification, the WASM export's in-band
 // errors, fake SDKs that accept fractions or fail internally, and missing artifacts. The wrappers are
 // built first with `node tools/conformance/wrappers/build.mjs all`; fakes are built in temporary
@@ -22,6 +22,9 @@ const CLI = path.join(REPO, "tools", "conformance-external.js");
 const WASM_WRAPPER = path.join(HERE, "wrappers", "wasm.mjs");
 const REQUIRE = process.env.DCP_EXTERNAL_REQUIRE_NATIVE === "1";
 const FRACTIONS = ["non_integer_float_rejected", "fractional_rejected", "scientific_fractional_rejected"].map((n) => `external.dcp-jcs-v1.canonicalize.edge.${n}`);
+// dcp-jcs-v1 Erratum 1 (catalog 1.1.0): the integers past ±(2^53 - 1) that must be rejected.
+const OUT_OF_RANGE = ["2p53", "minus_2p53", "2p53_plus_1", "2p53_decimal_point", "rounds_past_the_range", "i64_max", "i64_min", "u64_max", "2p64", "1e21", "nested"]
+  .map((n) => `external.dcp-jcs-v1.canonicalize.edge.integer_${n}_rejected`);
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), "dcp-native-"));
 process.on("exit", () => fs.rmSync(TMP, { recursive: true, force: true }));
 
@@ -58,14 +61,14 @@ const b64 = (s) => Buffer.from(s).toString("base64");
 const canon = (input, id = "c") => ({ id, op: "canonicalize", profile: "dcp-jcs-v1", input_b64: Buffer.isBuffer(input) ? input.toString("base64") : b64(input) });
 const cases = (report) => report.suites.flatMap((s) => s.cases);
 
-// ── The 38 cases ────────────────────────────────────────────────
+// ── The 52 cases ────────────────────────────────────────────────
 
 for (const [name, w] of Object.entries(WRAPPERS)) {
-  test(`${name}: 38/38 through the runner, with the provenance it loaded`, (t) => {
+  test(`${name}: 52/52 through the runner, with the provenance it loaded`, (t) => {
     if (!available(t, w.built(), `${name} wrapper is not built (node tools/conformance/wrappers/build.mjs ${name})`)) return;
     const r = runner(w.argv);
     assert.equal(r.code, 0, r.stderr);
-    assert.deepEqual(r.report.totals, { cases: 38, executed: 38, pass: 38, fail: 0, error: 0 });
+    assert.deepEqual(r.report.totals, { cases: 52, executed: 52, pass: 52, fail: 0, error: 0 });
     const who = r.report.implementation.self_declared;
     assert.ok(who.version && who.resolved_from && who.runtime, JSON.stringify(who));
     if (name === "wasm") assert.match(who.resolved_from, /dcp_ai_bg\.wasm \(sha256 [0-9a-f]{64}\)$/);
@@ -187,8 +190,8 @@ for (const name of ["go", "rust"]) {
 function expectFractionsAccepted(r) {
   assert.equal(r.code, 1, r.stderr);
   const failed = cases(r.report).filter((c) => c.status === "fail").map((c) => c.id);
-  for (const id of FRACTIONS) assert.ok(failed.includes(id), `${id} must be a discrepancy`);
-  assert.ok(cases(r.report).filter((c) => FRACTIONS.includes(c.id)).every((c) => c.status === "fail"));
+  for (const id of [...FRACTIONS, ...OUT_OF_RANGE]) assert.ok(failed.includes(id), `${id} must be a discrepancy`);
+  assert.ok(cases(r.report).filter((c) => FRACTIONS.includes(c.id) || OUT_OF_RANGE.includes(c.id)).every((c) => c.status === "fail"));
 }
 function expectInternalErrors(r) {
   assert.equal(r.code, 3, r.stderr);
@@ -206,10 +209,10 @@ function expectAdversarial(argv) {
   expectInternalErrors(none);
   const long = runner(argv, { FAKE_MODE: "adversarial-long-prefixes" }, opts);
   assert.equal(long.report.implementation.observed.timed_out, false);
-  assert.equal(long.code, 1, "every canonicalize case is a documented rejection: the 27 accepted inputs fail");
+  assert.equal(long.code, 1, "every canonicalize case is a documented rejection: the 30 accepted inputs fail");
   const canonCases = long.report.suites.find((s) => s.id === "external.dcp-jcs-v1.canonicalize").cases;
-  assert.equal(canonCases.filter((c) => c.status === "fail").length, 27);
-  assert.deepEqual(canonCases.filter((c) => c.status === "pass").map((c) => c.id).sort(), [...FRACTIONS].sort());
+  assert.equal(canonCases.filter((c) => c.status === "fail").length, 30);
+  assert.deepEqual(canonCases.filter((c) => c.status === "pass").map((c) => c.id).sort(), [...FRACTIONS, ...OUT_OF_RANGE].sort());
   const over = runner(argv, { FAKE_MODE: "adversarial-over-limit" }, opts);
   assert.equal(over.report.implementation.observed.timed_out, false);
   expectInternalErrors(over);

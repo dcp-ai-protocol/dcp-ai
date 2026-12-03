@@ -24,6 +24,7 @@ import { MlDsa65Provider } from '../providers/ml-dsa-65.js';
 import { SlhDsa192fProvider } from '../providers/slh-dsa-192f.js';
 import { AlgorithmRegistry } from '../core/crypto-registry.js';
 import { canonicalizeV2 } from '../core/canonicalize.js';
+import { canonicalizeBeforeErratum1 } from './canonicalize-before-erratum-1.js';
 import { DCP_CONTEXTS, MANDATE_ACKNOWLEDGMENT_CONTEXT, domainSeparatedMessage } from '../core/domain-separation.js';
 import type { DcpContext } from '../core/domain-separation.js';
 import { classicalOnlySign, compositeSign } from '../core/composite-ops.js';
@@ -65,7 +66,9 @@ const iso = (ms: number) => new Date(ms).toISOString();
 const t = (s: unknown) => Date.parse(s as string);
 const b64 = (bytes: Uint8Array) => Buffer.from(bytes).toString('base64');
 const utf8 = (v: unknown) => new TextEncoder().encode(canonicalizeV2(v));
-const sha256Of = (obj: unknown) => `sha256:${sha256Hex(Buffer.from(canonicalizeV2(obj), 'utf8'))}`;
+// The thresholds of ±2^53 carry the hash an SDK before dcp-jcs-v1 Erratum 1 computed over them.
+const sha256Of = (obj: unknown) =>
+  `sha256:${sha256Hex(Buffer.from(canonicalizeBeforeErratum1(obj), 'utf8'))}`;
 
 type Rec = Record<string, unknown>;
 const copy = <T>(v: T): T => JSON.parse(JSON.stringify(v));
@@ -299,7 +302,7 @@ async function main() {
     // Each threshold's own acknowledgment, signed over its exact hash (the creation helper checks the threshold's form first).
     const u = thresholds[name];
     let hashable = true;
-    try { canonicalizeV2(unsigned(u)); } catch { hashable = false; }
+    try { canonicalizeBeforeErratum1(unsigned(u)); } catch { hashable = false; }
     // A threshold outside the domain has no hash; its acknowledgment names the hash of the in-domain threshold it was signed as.
     const thresholdHashOf = hashable ? sha256Of(unsigned(u)) : sha256Of(unsigned({ ...u, threshold_rules: rules() }));
     const payload = {

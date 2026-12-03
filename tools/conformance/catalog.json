@@ -443,7 +443,7 @@
     {
       "id": "interop.canonicalization.edge_cases",
       "where": "tests/interop/v2/interop_vectors.json#canonicalization.edge_cases",
-      "count": 19,
+      "count": 33,
       "runs_in": "the four SDK test suites",
       "note": "Not executed by this kit."
     },

@@ -32,7 +32,7 @@ const tmp = (prefix) => { const dir = fs.mkdtempSync(path.join(os.tmpdir(), pref
 test("the default catalogs and the other opt-in catalogs are unchanged", () => {
   assert.equal(loadEvidencePlan().suites.reduce((n, s) => n + s.cases.length, 0), 241);
   assert.equal(Object.keys(loadEvidencePlan().fixtures).length, 4);
-  assert.equal(loadPlan().suites.reduce((n, s) => n + s.cases.length, 0), 38);
+  assert.equal(loadPlan().suites.reduce((n, s) => n + s.cases.length, 0), 52);
   assert.equal(loadAdmissionPlan().suites.reduce((n, s) => n + s.cases.length, 0), 140);
   for (const [file, n] of [["external-schema-catalog.json", 15], ["external-policy-catalog.json", 74], ["external-structural-catalog.json", 16]]) {
     assert.equal(loadEvidencePlan({ catalogFile: path.join(HERE, file) }).suites[0].cases.length, n, file);

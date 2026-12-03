@@ -31,7 +31,7 @@ test("the default catalogs and the G1 and G2 corpora and catalogs are unchanged"
   const evidence = loadEvidencePlan();
   assert.equal(evidence.suites.reduce((n, s) => n + s.cases.length, 0), 241);
   assert.equal(Object.keys(evidence.fixtures).length, 4);
-  assert.equal(loadPlan().suites.reduce((n, s) => n + s.cases.length, 0), 38);
+  assert.equal(loadPlan().suites.reduce((n, s) => n + s.cases.length, 0), 52);
   assert.equal(loadAdmissionPlan().suites.reduce((n, s) => n + s.cases.length, 0), 140);
   assert.equal(loadEvidencePlan({ catalogFile: path.join(HERE, "external-schema-catalog.json") }).suites[0].cases.length, 15);
   assert.equal(loadEvidencePlan({ catalogFile: path.join(HERE, "external-policy-catalog.json") }).suites[0].cases.length, 74);

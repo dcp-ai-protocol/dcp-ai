@@ -1,6 +1,6 @@
 {
   "contract": "dcp-ai-conformance-external/1",
-  "catalog_version": "1.0.0",
+  "catalog_version": "1.1.0",
   "collections": [
     {
       "file": "tests/conformance/v2/golden_vectors.json",
@@ -56,6 +56,20 @@
       ]
     },
     {
+      "file": "tests/interop/v2/interop_vectors.json",
+      "path": [
+        "canonicalization",
+        "edge_cases",
+        "integer_range"
+      ],
+      "coverage": "all",
+      "variants": [
+        {
+          "op": "canonicalize"
+        }
+      ]
+    },
+    {
       "file": "tests/conformance/v2/golden_vectors.json",
       "path": [
         "hash_vectors"
@@ -93,7 +107,7 @@
     {
       "id": "external.dcp-jcs-v1.canonicalize",
       "title": "dcp-jcs-v1 canonical bytes of an external implementation",
-      "claim": "For each committed input (JSON text; input_json vectors are sent exactly as committed), the implementation returns the expected dcp-jcs-v1 bytes, or rejects the three committed fractional inputs. It covers the parser the implementation uses plus its canonicalizer on these 30 vectors only.",
+      "claim": "For each committed input (JSON text; input_json vectors are sent exactly as committed), the implementation returns the expected dcp-jcs-v1 bytes, or rejects the committed inputs that must be rejected: three fractional numbers and, since Erratum 1 (catalog 1.1.0), eleven integers out of range. It covers the parser the implementation uses plus its canonicalizer on these 44 vectors only.",
       "limits": [
         "Not a complete dcp-jcs-v1 implementation: only these committed vectors.",
         "The dcp-jcs-v2 candidate and new edge cases are outside this suite."
@@ -496,6 +510,202 @@
             ]
           },
           "expect": "accept"
+        },
+        {
+          "id": "external.dcp-jcs-v1.canonicalize.edge.integer_max_safe",
+          "op": "canonicalize",
+          "source": {
+            "file": "tests/interop/v2/interop_vectors.json",
+            "path": [
+              "canonicalization",
+              "edge_cases",
+              "integer_range",
+              "integer_max_safe"
+            ]
+          },
+          "expect": "accept"
+        },
+        {
+          "id": "external.dcp-jcs-v1.canonicalize.edge.integer_min_safe",
+          "op": "canonicalize",
+          "source": {
+            "file": "tests/interop/v2/interop_vectors.json",
+            "path": [
+              "canonicalization",
+              "edge_cases",
+              "integer_range",
+              "integer_min_safe"
+            ]
+          },
+          "expect": "accept"
+        },
+        {
+          "id": "external.dcp-jcs-v1.canonicalize.edge.integer_max_safe_decimal_point",
+          "op": "canonicalize",
+          "source": {
+            "file": "tests/interop/v2/interop_vectors.json",
+            "path": [
+              "canonicalization",
+              "edge_cases",
+              "integer_range",
+              "integer_max_safe_decimal_point"
+            ]
+          },
+          "expect": "accept"
+        },
+        {
+          "id": "external.dcp-jcs-v1.canonicalize.edge.integer_2p53_rejected",
+          "op": "canonicalize",
+          "source": {
+            "file": "tests/interop/v2/interop_vectors.json",
+            "path": [
+              "canonicalization",
+              "edge_cases",
+              "integer_range",
+              "integer_2p53_rejected"
+            ]
+          },
+          "expect": "reject"
+        },
+        {
+          "id": "external.dcp-jcs-v1.canonicalize.edge.integer_minus_2p53_rejected",
+          "op": "canonicalize",
+          "source": {
+            "file": "tests/interop/v2/interop_vectors.json",
+            "path": [
+              "canonicalization",
+              "edge_cases",
+              "integer_range",
+              "integer_minus_2p53_rejected"
+            ]
+          },
+          "expect": "reject"
+        },
+        {
+          "id": "external.dcp-jcs-v1.canonicalize.edge.integer_2p53_plus_1_rejected",
+          "op": "canonicalize",
+          "source": {
+            "file": "tests/interop/v2/interop_vectors.json",
+            "path": [
+              "canonicalization",
+              "edge_cases",
+              "integer_range",
+              "integer_2p53_plus_1_rejected"
+            ]
+          },
+          "expect": "reject"
+        },
+        {
+          "id": "external.dcp-jcs-v1.canonicalize.edge.integer_2p53_decimal_point_rejected",
+          "op": "canonicalize",
+          "source": {
+            "file": "tests/interop/v2/interop_vectors.json",
+            "path": [
+              "canonicalization",
+              "edge_cases",
+              "integer_range",
+              "integer_2p53_decimal_point_rejected"
+            ]
+          },
+          "expect": "reject"
+        },
+        {
+          "id": "external.dcp-jcs-v1.canonicalize.edge.integer_rounds_past_the_range_rejected",
+          "op": "canonicalize",
+          "source": {
+            "file": "tests/interop/v2/interop_vectors.json",
+            "path": [
+              "canonicalization",
+              "edge_cases",
+              "integer_range",
+              "integer_rounds_past_the_range_rejected"
+            ]
+          },
+          "expect": "reject"
+        },
+        {
+          "id": "external.dcp-jcs-v1.canonicalize.edge.integer_i64_max_rejected",
+          "op": "canonicalize",
+          "source": {
+            "file": "tests/interop/v2/interop_vectors.json",
+            "path": [
+              "canonicalization",
+              "edge_cases",
+              "integer_range",
+              "integer_i64_max_rejected"
+            ]
+          },
+          "expect": "reject"
+        },
+        {
+          "id": "external.dcp-jcs-v1.canonicalize.edge.integer_i64_min_rejected",
+          "op": "canonicalize",
+          "source": {
+            "file": "tests/interop/v2/interop_vectors.json",
+            "path": [
+              "canonicalization",
+              "edge_cases",
+              "integer_range",
+              "integer_i64_min_rejected"
+            ]
+          },
+          "expect": "reject"
+        },
+        {
+          "id": "external.dcp-jcs-v1.canonicalize.edge.integer_u64_max_rejected",
+          "op": "canonicalize",
+          "source": {
+            "file": "tests/interop/v2/interop_vectors.json",
+            "path": [
+              "canonicalization",
+              "edge_cases",
+              "integer_range",
+              "integer_u64_max_rejected"
+            ]
+          },
+          "expect": "reject"
+        },
+        {
+          "id": "external.dcp-jcs-v1.canonicalize.edge.integer_2p64_rejected",
+          "op": "canonicalize",
+          "source": {
+            "file": "tests/interop/v2/interop_vectors.json",
+            "path": [
+              "canonicalization",
+              "edge_cases",
+              "integer_range",
+              "integer_2p64_rejected"
+            ]
+          },
+          "expect": "reject"
+        },
+        {
+          "id": "external.dcp-jcs-v1.canonicalize.edge.integer_1e21_rejected",
+          "op": "canonicalize",
+          "source": {
+            "file": "tests/interop/v2/interop_vectors.json",
+            "path": [
+              "canonicalization",
+              "edge_cases",
+              "integer_range",
+              "integer_1e21_rejected"
+            ]
+          },
+          "expect": "reject"
+        },
+        {
+          "id": "external.dcp-jcs-v1.canonicalize.edge.integer_nested_rejected",
+          "op": "canonicalize",
+          "source": {
+            "file": "tests/interop/v2/interop_vectors.json",
+            "path": [
+              "canonicalization",
+              "edge_cases",
+              "integer_range",
+              "integer_nested_rejected"
+            ]
+          },
+          "expect": "reject"
         }
       ]
     },

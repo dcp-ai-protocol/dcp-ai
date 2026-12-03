@@ -137,9 +137,34 @@ class TestGoldenCanonicalVectors:
 
 
 class TestV2Canonicalization:
-    def test_integer_only(self, vectors: dict) -> None:
-        case = vectors["v2_canonicalization"]["integer_only"]
-        assert canonicalize_v2(case["input"]) == case["expected_canonical"]
+    def test_every_v2_vector(self, vectors: dict) -> None:
+        for name, case in vectors["v2_canonicalization"].items():
+            assert canonicalize_v2(case["input"]) == case["expected_canonical"], name
+
+    # Rule 4, Erratum 1: integers from -(2**53 - 1) to 2**53 - 1 only. A number past them is one that a
+    # binary64 reader cannot tell from its neighbour, so no SDK signs it.
+    @pytest.mark.parametrize(
+        ("value", "canonical"),
+        [
+            (2**53 - 1, '{"n":9007199254740991}'),
+            (-(2**53 - 1), '{"n":-9007199254740991}'),
+            (9007199254740991.0, '{"n":9007199254740991}'),
+            (True, '{"n":true}'),
+        ],
+    )
+    def test_accepts_integers_in_range(self, value: object, canonical: str) -> None:
+        assert canonicalize_v2({"n": value}) == canonical
+
+    @pytest.mark.parametrize(
+        "value",
+        [2**53, -(2**53), 2**53 + 1, 2**64, 10**21, 10**5000, float(2**53), 1e21, -1e300],
+        ids=["2^53", "-2^53", "2^53+1", "2^64", "10^21", "10^5000", "float 2^53", "1e21", "-1e300"],
+    )
+    def test_rejects_integers_out_of_range(self, value: object) -> None:
+        with pytest.raises(TypeError, match=r"out of range at \$\.a\[0\]\.n"):
+            canonicalize_v2({"a": [{"n": value}]})
+        with pytest.raises(TypeError, match="out of range"):
+            assert_no_floats(value)
 
     def test_rejects_floats(self) -> None:
         with pytest.raises(TypeError):

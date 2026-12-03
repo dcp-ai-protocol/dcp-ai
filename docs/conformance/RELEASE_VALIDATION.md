@@ -27,7 +27,8 @@ bytes, and only then runs the evidence:
 - **60 catalog cells.** The eight external catalogs of the
   [conformance kit](../../tools/conformance/README.md) on six lanes (the SDK, the two Python lanes, Go
   and the two Rust lanes), and the six that apply to the WebAssembly API on its two lanes. The CLI lane
-  has no catalog. That is 6142 cases with the catalogs at this revision.
+  has no catalog. That is 6142 cases with the catalogs at this revision. The default catalog is version 1.0.0, archived as
+  `tools/conformance/external-catalog-1.0.0.json`: these versions predate `dcp-jcs-v1` Erratum 1, which version 1.1.0 checks.
 - **103 direct cases** of the public `DcpWasm` API in the browser.
 - **The four CLI suites** (218 tests) against the installed CLI, and their negative control.
 - **58 controls** in the same run. Some are positives that must pass; the others are altered copies of

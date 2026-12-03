@@ -4,7 +4,8 @@
 //
 //   node tools/conformance-external.js [--list] [--catalog evidence|admission|delegation|<file>] [--assessment legacy|verdict] [--suite <id>]... [--report <file>] [--timeout-ms <n>] -- <argv...>
 //
-// Without --catalog, the default catalog (contract /1, 38 cases) runs exactly as before. --catalog evidence selects
+// Without --catalog, the default catalog 1.1.0 (contract /1, 52 cases) runs; the archived 1.0.0 (38 cases) runs by its
+// path, tools/conformance/external-catalog-1.0.0.json. --catalog evidence selects
 // the opt-in evidence catalog (contract /2: Merkle roots, composite signatures, V2 bundle verification), and
 // --catalog admission the opt-in admission catalog (contract /3: strict-v1 admission and its configuration), and
 // --catalog delegation the opt-in delegation catalog 2.0.0 (contract /4: DCP-09 mandate chain verdicts; the archived

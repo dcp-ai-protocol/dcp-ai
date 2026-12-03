@@ -373,7 +373,8 @@ class TestCanonicalizationEdgeCases:
     """dcp-jcs-v1 profile edge cases — every SDK must agree byte-for-byte."""
 
     def test_all_vectors(self, V):
-        edge = V["canonicalization"]["edge_cases"]["vectors"]
+        cases = V["canonicalization"]["edge_cases"]
+        edge = cases["vectors"] + cases["integer_range"]
         for vec in edge:
             name = vec["name"]
             if "input" in vec:

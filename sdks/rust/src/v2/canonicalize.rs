@@ -4,29 +4,45 @@
 //! explicitly pinned; unlike JCS, keys are ordered by code point (Rule 1). See
 //! `spec/CANONICALIZATION_PROFILE.md` for the normative reference.
 //!
-//! Numeric rule: a number is valid iff its value is a finite integer.
-//! `1.0`, `1.00`, `1e2`, and `100` are all accepted and emitted in
-//! integer form. `0.1`, `NaN`, `±inf` are rejected.
+//! Numeric rule: a number is valid iff its value is a finite integer from
+//! -(2^53 - 1) to 2^53 - 1 (Erratum 1). `1.0`, `1.00`, `1e2`, and `100` are
+//! all accepted and emitted in integer form. `0.1`, `NaN`, `±inf` and
+//! integers past the range are rejected.
 
 use serde_json::Value;
 
-/// Reject any JSON number whose value is not a finite integer.
+/// The integers of profile `dcp-jcs-v1` (Erratum 1): the ones every JSON parser of the four
+/// SDKs reads exactly. 2^53 is out: a binary64 reader cannot tell it from 2^53 + 1.
+const MAX_SAFE_INTEGER: u64 = (1 << 53) - 1;
+
+fn out_of_range(n: &serde_json::Number) -> String {
+    format!(
+        "Integer out of range in V2 canonical form: {} (dcp-jcs-v1 admits -(2^53 - 1) to 2^53 - 1; carry larger values as decimal strings)",
+        n
+    )
+}
+
+/// Reject any JSON number that is not an integer from -(2^53 - 1) to 2^53 - 1.
 ///
 /// Accepts integers (`as_i64` / `as_u64`) and floats whose value has no
-/// fractional component. Rejects `NaN`, infinities, and any float with
-/// a non-zero fractional part.
+/// fractional component, within that range. Rejects `NaN`, infinities, any
+/// float with a non-zero fractional part, and integers past the range.
 pub fn assert_no_floats(value: &Value) -> Result<(), String> {
     match value {
         Value::Number(n) => {
-            if n.as_i64().is_some() || n.as_u64().is_some() {
-                return Ok(());
+            if let Some(i) = n.as_i64() {
+                return if i.unsigned_abs() <= MAX_SAFE_INTEGER { Ok(()) } else { Err(out_of_range(n)) };
+            }
+            if n.as_u64().is_some() {
+                // Only a u64 past i64::MAX gets here.
+                return Err(out_of_range(n));
             }
             if let Some(f) = n.as_f64() {
                 if !f.is_finite() {
                     return Err(format!("Non-finite number in V2 canonical form: {}", n));
                 }
                 if f.fract() == 0.0 {
-                    return Ok(());
+                    return if f.abs() <= MAX_SAFE_INTEGER as f64 { Ok(()) } else { Err(out_of_range(n)) };
                 }
                 return Err(format!("Non-integer number in V2 canonical form: {}", n));
             }
@@ -165,6 +181,36 @@ mod tests {
     fn test_accepts_scientific_notation_with_integer_value() {
         let v: Value = serde_json::from_str(r#"{"n":1e2}"#).unwrap();
         assert_eq!(canonicalize_v2(&v).unwrap(), r#"{"n":100}"#);
+    }
+
+    /// Rule 4, Erratum 1: integers from -(2^53 - 1) to 2^53 - 1 only, whatever number type holds them. A number
+    /// past them is one that a binary64 reader cannot tell from its neighbour, so no SDK signs it.
+    #[test]
+    fn test_integer_range() {
+        let max = (1i64 << 53) - 1;
+        for (value, canonical) in [
+            (json!({"n": max}), "{\"n\":9007199254740991}"),
+            (json!({"n": -max}), "{\"n\":-9007199254740991}"),
+            (json!({"n": max as u64}), "{\"n\":9007199254740991}"),
+            (json!({"n": max as f64}), "{\"n\":9007199254740991}"),
+        ] {
+            assert_eq!(canonicalize_v2(&value).unwrap(), canonical);
+        }
+        for n in [
+            json!(1u64 << 53),
+            json!(-(1i64 << 53)),
+            json!((1u64 << 53) + 1),
+            json!(i64::MAX),
+            json!(i64::MIN),
+            json!(u64::MAX),
+            json!(1e21_f64),
+            json!((1u64 << 53) as f64),
+            json!(f64::MAX),
+        ] {
+            let err = canonicalize_v2(&json!({"a": [{"n": n}]})).unwrap_err();
+            assert!(err.contains("Integer out of range"), "{n}: {err}");
+            assert!(assert_no_floats(&n).is_err(), "{n}");
+        }
     }
 
     #[test]

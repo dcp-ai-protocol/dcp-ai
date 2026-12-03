@@ -331,9 +331,10 @@ fn mandate_chain_builders() {
     );
 }
 
-/// Numeric limits compare only within ±(2^53 − 1): serde_json keeps 2^53 exact, so the
-/// signature over the canonical bytes verifies, and the limit is still not comparable, as it
-/// is for a verifier that reads JSON numbers as doubles.
+/// Numeric limits compare only within ±(2^53 − 1): a limit at the bound verifies. Since
+/// dcp-jcs-v1 Erratum 1 the SDK signs no mandate with 2^53 in it; a chain that holds one, as an
+/// earlier SDK could sign it, is still not comparable (and `must_reject` in
+/// tests/interop/v2/mandate_chain_vectors.json carries chains signed that way).
 #[test]
 fn limits_past_the_safe_integers_are_not_comparable() {
     let (ed, pq) = (Ed25519Provider, MlDsa65Provider);
@@ -385,21 +386,15 @@ fn limits_past_the_safe_integers_are_not_comparable() {
                 options: MandateChainOptions::default(),
             },
         )
-        .unwrap()
     };
-    let equal = verify_mandate_chain(
-        &[root.clone(), sub_with(9007199254740991)],
-        &HashSet::new(),
-        &keys,
-        None,
-    );
+    let sub = sub_with(9007199254740991).unwrap();
+    let equal = verify_mandate_chain(&[root.clone(), sub.clone()], &HashSet::new(), &keys, None);
     assert!(equal.valid, "{:?}", equal.errors);
-    let past = verify_mandate_chain(
-        &[root.clone(), sub_with(9007199254740992)],
-        &HashSet::new(),
-        &keys,
-        None,
-    );
+    let refused = sub_with(9007199254740992).unwrap_err();
+    assert!(format!("{refused:?}").contains("Integer out of range"), "{refused:?}");
+    let mut held = sub;
+    held["authority_scope"][0]["limits"]["n"] = json!(9007199254740992u64);
+    let past = verify_mandate_chain(&[root.clone(), held], &HashSet::new(), &keys, None);
     assert!(!past.valid);
     assert!(
         past.errors

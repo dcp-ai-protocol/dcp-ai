@@ -64,7 +64,7 @@ The Digital Citizenship Protocol for AI (DCP-AI) v2.0 defines a post-quantum-res
 
 ### 2.4 Numeric Types
 
-All numeric fields in DCP-AI v2.0 MUST be integers. Floating-point values are prohibited to eliminate canonicalization ambiguity.
+All numeric fields in DCP-AI v2.0 MUST be integers from −(2^53 − 1) to 2^53 − 1. Floating-point values are prohibited to eliminate canonicalization ambiguity, and larger integers because the SDKs' JSON parsers do not all read them alike ([`dcp-jcs-v1`](CANONICALIZATION_PROFILE.md), Erratum 1).
 
 ---
 
@@ -503,7 +503,7 @@ Summary:
 
 1. Keys sorted lexicographically by Unicode code point
 2. Compact form (no whitespace)
-3. Integer-only numbers, decided post-parse (`1.0`, `1e2`, `1.00` accepted; `0.1`, `NaN`, `Infinity` rejected)
+3. Integer-only numbers within ±(2^53 − 1), decided post-parse (`1.0`, `1e2`, `1.00` accepted; `0.1`, `NaN`, `Infinity`, `9007199254740992` rejected)
 4. `null` preserved with its key; arrays preserve `null` positionally
 5. `undefined` (TypeScript-only): omit in objects, serialize as `null` in arrays
 6. No field exclusion (SignedPayload envelope)

@@ -4,7 +4,7 @@
 
 # Especificación normativa de DCP-AI v2.0
 
-> Traducción informativa de [la especificación en inglés](../../../spec/DCP-AI-v2.0.md), actualizada el 30/11/2026. **La versión normativa es la inglesa**: esta traducción no tiene valor normativo y, si difieren, prevalece el inglés. Los identificadores y bloques de código se conservan sin traducir.
+> Traducción informativa de [la especificación en inglés](../../../spec/DCP-AI-v2.0.md), actualizada el 01/12/2026. **La versión normativa es la inglesa**: esta traducción no tiene valor normativo y, si difieren, prevalece el inglés. Los identificadores y bloques de código se conservan sin traducir.
 
 **Estado:** Final  
 **Versión:** 2.0.0  
@@ -86,7 +86,7 @@ El Digital Citizenship Protocol for AI (DCP-AI) v2.0 define un marco resistente 
 
 ### 2.4 Tipos numéricos
 
-Todos los campos numéricos de DCP-AI v2.0 deben (MUST) ser enteros. Los valores de coma flotante están prohibidos para eliminar la ambigüedad en la canonicalización.
+Todos los campos numéricos de DCP-AI v2.0 deben (MUST) ser enteros de −(2^53 − 1) a 2^53 − 1. Los valores de coma flotante están prohibidos para eliminar la ambigüedad en la canonicalización, y los enteros mayores porque los parsers JSON de los SDK no los leen todos igual ([`dcp-jcs-v1`](CANONICALIZATION_PROFILE.md), fe de erratas 1).
 
 ---
 
@@ -569,7 +569,7 @@ Resumen:
 
 1. Claves ordenadas lexicográficamente por punto de código Unicode
 2. Forma compacta (sin espacios en blanco)
-3. Solo números enteros, decidido tras el análisis (`1.0`, `1e2`, `1.00` se aceptan; `0.1`, `NaN`, `Infinity` se rechazan)
+3. Solo números enteros dentro de ±(2^53 − 1), decidido tras el análisis (`1.0`, `1e2`, `1.00` se aceptan; `0.1`, `NaN`, `Infinity`, `9007199254740992` se rechazan)
 4. `null` se conserva con su clave; los arrays conservan `null` en su posición
 5. `undefined` (solo TypeScript): se omite en los objetos y se serializa como `null` en los arrays
 6. Ninguna exclusión de campos (sobre SignedPayload)

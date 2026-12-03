@@ -66,7 +66,7 @@
       "expected_canonical": "{\"agent_id\":\"agent-interop-test-001\",\"audit_id\":\"audit-interop-001\",\"dcp_version\":\"2.0\",\"outcome\":\"success\",\"session_nonce\":\"a1b2c3d4e5f6a7b8a1b2c3d4e5f6a7b8a1b2c3d4e5f6a7b8a1b2c3d4e5f6a7b8\"}"
     },
     "edge_cases": {
-      "_description": "Edge cases for the dcp-jcs-v1 canonicalization profile. Every SDK MUST produce identical output for the `canonical` field, or raise an error when `expects_error` is true.",
+      "_description": "Edge cases for the dcp-jcs-v1 canonicalization profile. Every SDK MUST produce identical output for the `canonical` field, or raise an error when `expects_error` is true. `integer_range` holds the cases of Erratum 1 (the bounds ±(2^53 − 1) and integers past them), apart from `vectors`, which external conformance catalog 1.0.0 covers as it was.",
       "vectors": [
         {
           "name": "null_preservation",
@@ -204,6 +204,92 @@
           },
           "canonical": "{\"a\":3,\"ﬁ\":1,\"😀\":2}",
           "_note": "Rule 1 orders by code point: U+FB01 < U+1F600. UTF-16 code-unit order (JavaScript's default sort) would put the emoji (0xD83D) first."
+        }
+      ],
+      "integer_range": [
+        {
+          "name": "integer_max_safe",
+          "input_json": "{\"n\":9007199254740991}",
+          "canonical": "{\"n\":9007199254740991}",
+          "_note": "Rule 4, Erratum 1: 2^53 - 1, the largest integer in range."
+        },
+        {
+          "name": "integer_min_safe",
+          "input_json": "{\"n\":-9007199254740991}",
+          "canonical": "{\"n\":-9007199254740991}",
+          "_note": "Rule 4, Erratum 1: -(2^53 - 1), the smallest integer in range."
+        },
+        {
+          "name": "integer_max_safe_decimal_point",
+          "input_json": "{\"n\":9007199254740991.0}",
+          "canonical": "{\"n\":9007199254740991}",
+          "_note": "Rule 4, Erratum 1: an integer-valued literal at the bound reads as that integer in every parser."
+        },
+        {
+          "name": "integer_2p53_rejected",
+          "input_json": "{\"n\":9007199254740992}",
+          "expects_error": true,
+          "_note": "Rule 4, Erratum 1: 2^53 is out of range: a binary64 reader cannot tell it from 2^53 + 1."
+        },
+        {
+          "name": "integer_minus_2p53_rejected",
+          "input_json": "{\"n\":-9007199254740992}",
+          "expects_error": true,
+          "_note": "Rule 4, Erratum 1: -2^53 is out of range."
+        },
+        {
+          "name": "integer_2p53_plus_1_rejected",
+          "input_json": "{\"n\":9007199254740993}",
+          "expects_error": true,
+          "_note": "Rule 4, Erratum 1: 2^53 + 1 reads as 2^53 in a binary64 parser and exactly in others; out of range either way."
+        },
+        {
+          "name": "integer_2p53_decimal_point_rejected",
+          "input_json": "{\"n\":9007199254740992.0}",
+          "expects_error": true,
+          "_note": "Rule 4, Erratum 1: 2^53 written with a decimal point is still 2^53."
+        },
+        {
+          "name": "integer_rounds_past_the_range_rejected",
+          "input_json": "{\"n\":9007199254740991.5}",
+          "expects_error": true,
+          "_note": "Rule 4, Erratum 1: the literal rounds to the binary64 value 2^53, which is out of range."
+        },
+        {
+          "name": "integer_i64_max_rejected",
+          "input_json": "{\"n\":9223372036854775807}",
+          "expects_error": true,
+          "_note": "Rule 4, Erratum 1: 2^63 - 1 fits a 64-bit signed integer and is out of range."
+        },
+        {
+          "name": "integer_i64_min_rejected",
+          "input_json": "{\"n\":-9223372036854775808}",
+          "expects_error": true,
+          "_note": "Rule 4, Erratum 1: -2^63 fits a 64-bit signed integer and is out of range."
+        },
+        {
+          "name": "integer_u64_max_rejected",
+          "input_json": "{\"n\":18446744073709551615}",
+          "expects_error": true,
+          "_note": "Rule 4, Erratum 1: 2^64 - 1 fits a 64-bit unsigned integer and is out of range."
+        },
+        {
+          "name": "integer_2p64_rejected",
+          "input_json": "{\"n\":18446744073709551616}",
+          "expects_error": true,
+          "_note": "Rule 4, Erratum 1: 2^64 fits no 64-bit integer and is out of range."
+        },
+        {
+          "name": "integer_1e21_rejected",
+          "input_json": "{\"n\":1e21}",
+          "expects_error": true,
+          "_note": "Rule 4, Erratum 1: 10^21 is out of range (binary64 writers would emit it with an exponent)."
+        },
+        {
+          "name": "integer_nested_rejected",
+          "input_json": "{\"a\":[1,{\"b\":1000000000000000000000}]}",
+          "expects_error": true,
+          "_note": "Rule 4, Erratum 1: an out-of-range integer at any depth is an error."
         }
       ]
     }

@@ -5,8 +5,9 @@
 //   node tools/conformance/wrappers/ts-sdk.mjs [--sdk <path to the SDK's ESM entry>]
 //
 // canonicalize: fatal UTF-8 decoding and JSON.parse (a failure is rejected/parse), then ONE call to
-// canonicalizeV2. Only the SDK's documented float rejection ("Float value prohibited in DCP v2.0 at ...",
-// a plain Error with no stable code) is reported as rejected/profile; any other exception is an error.
+// canonicalizeV2. Only the SDK's documented number rejections ("Float value prohibited in DCP v2.0 at ..." and,
+// since dcp-jcs-v1 Erratum 1, "Integer out of range in DCP v2.0 at ...", plain Errors with no stable code) are
+// reported as rejected/profile; any other exception is an error.
 // digest: sha256Hex / sha3_256Hex of the decoded bytes. Without --sdk, `@dcp-ai/sdk` is resolved from here.
 // Contracts /2, /3, /4 and /5 (opt-in) are described where they are handled below.
 import fs from "fs";
@@ -215,7 +216,7 @@ async function runDelegationCase(c) {
   return { id: c.id, status: "ok", valid: r.valid, errors: r.errors, effective_tier: r.effective_tier ?? null, depth: r.depth };
 }
 
-const isDocumentedRejection = (e) => e?.constructor === Error && /^Float value prohibited in DCP v2\.0 at /.test(e.message);
+const isDocumentedRejection = (e) => e?.constructor === Error && /^(Float value prohibited|Integer out of range) in DCP v2\.0 at /.test(e.message);
 
 function runCase(c) {
   if (V2 && isObj(c) && typeof c.id === "string" && Object.hasOwn(EVIDENCE, c.op)) return runEvidenceCase(c);

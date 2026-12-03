@@ -23,6 +23,9 @@ const MERKLE_URL = pathToFileURL(path.join(REPO, "tools", "merkle.js")).href;
 const PYTHON = process.env.DCP_EXTERNAL_PYTHON;
 const REQUIRE_PYTHON = process.env.DCP_EXTERNAL_REQUIRE_PYTHON === "1";
 const FRACTIONS = ["non_integer_float_rejected", "fractional_rejected", "scientific_fractional_rejected"].map((n) => `external.dcp-jcs-v1.canonicalize.edge.${n}`);
+// dcp-jcs-v1 Erratum 1 (catalog 1.1.0): the integers past ±(2^53 - 1) that must be rejected.
+const OUT_OF_RANGE = ["2p53", "minus_2p53", "2p53_plus_1", "2p53_decimal_point", "rounds_past_the_range", "i64_max", "i64_min", "u64_max", "2p64", "1e21", "nested"]
+  .map((n) => `external.dcp-jcs-v1.canonicalize.edge.integer_${n}_rejected`);
 
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), "dcp-external-"));
 process.on("exit", () => fs.rmSync(TMP, { recursive: true, force: true }));
@@ -124,11 +127,11 @@ const alive = (pid) => { try { process.kill(pid, 0); return true; } catch { retu
 
 // ── Positive ────────────────────────────────────────────────────
 
-test("P1: the TS wrapper passes 38/38 and reports what it loaded", () => {
+test("P1: the TS wrapper passes 52/52 and reports what it loaded", () => {
   const r = run(["--", process.execPath, TS_WRAPPER]);
   assert.equal(r.code, 0, r.stdout + r.stderr);
   assert.equal(r.report.status, "pass");
-  assert.deepEqual(r.report.totals, { cases: 38, executed: 38, pass: 38, fail: 0, error: 0 });
+  assert.deepEqual(r.report.totals, { cases: 52, executed: 52, pass: 52, fail: 0, error: 0 });
   assert.equal(r.report.implementation.self_declared.resolved_from, fileURLToPath(SDK_URL));
   assert.match(r.report.implementation.self_declared.version, /^\d+\.\d+\.\d+$/);
   assert.match(r.report.kit.catalog_sha256, /^[0-9a-f]{64}$/);
@@ -136,7 +139,14 @@ test("P1: the TS wrapper passes 38/38 and reports what it loaded", () => {
   assert.match(r.report.run.request_sha256, /^[0-9a-f]{64}$/);
 });
 
-test("P2: the Python wrapper passes 38/38 with the installed dcp_ai", (t) => {
+test("P1b: catalog 1.0.0, archived byte for byte before Erratum 1, still runs: 38/38", () => {
+  const r = run(["--catalog", path.join(HERE, "external-catalog-1.0.0.json"), "--", process.execPath, TS_WRAPPER]);
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  assert.deepEqual(r.report.totals, { cases: 38, executed: 38, pass: 38, fail: 0, error: 0 });
+  assert.equal(r.report.kit.catalog_sha256, "c1718c35bc13e60f6f2e7454a534252538549a03b30d8c12d9b33af7f520e011");
+});
+
+test("P2: the Python wrapper passes 52/52 with the installed dcp_ai", (t) => {
   if (!PYTHON) {
     if (REQUIRE_PYTHON) assert.fail("DCP_EXTERNAL_REQUIRE_PYTHON=1 but DCP_EXTERNAL_PYTHON is not set");
     t.skip("DCP_EXTERNAL_PYTHON is not set: the Python wrapper was NOT run");
@@ -144,7 +154,7 @@ test("P2: the Python wrapper passes 38/38 with the installed dcp_ai", (t) => {
   }
   const r = run(["--", PYTHON, "-I", PY_WRAPPER]);
   assert.equal(r.code, 0, r.stdout + r.stderr);
-  assert.deepEqual(r.report.totals, { cases: 38, executed: 38, pass: 38, fail: 0, error: 0 });
+  assert.deepEqual(r.report.totals, { cases: 52, executed: 52, pass: 52, fail: 0, error: 0 });
   assert.match(r.report.implementation.self_declared.version, /^\d+\.\d+\.\d+/);
 });
 
@@ -157,17 +167,17 @@ test("P3: selecting only external.digest runs and claims 8 cases", () => {
 
 // ── Wrong or incomplete implementations ─────────────────────────
 
-test("F3/N1: the historical json-stable-stringify path fails exactly the 4 known cases", () => {
+test("F3/N1: the historical json-stable-stringify path fails exactly the 15 known cases", () => {
   const r = run(["--", process.execPath, TS_WRAPPER, "--sdk", FAKE_HISTORICAL]);
   assert.equal(r.code, 1);
   assert.deepEqual(byStatus(r.report, "fail").map((c) => c.id).sort(),
-    [...FRACTIONS, "external.dcp-jcs-v1.canonicalize.edge.key_sort_code_point_astral"].sort());
+    [...FRACTIONS, ...OUT_OF_RANGE, "external.dcp-jcs-v1.canonicalize.edge.key_sort_code_point_astral"].sort());
 });
 
-test("F1: a canonicalizer that accepts fractions gives 3 discrepancies through the wrapper", () => {
+test("F1: a canonicalizer that accepts fractions and integers out of range gives 14 discrepancies through the wrapper", () => {
   const r = run(["--", process.execPath, TS_WRAPPER, "--sdk", FAKE_ACCEPTS_FRACTIONS]);
   assert.equal(r.code, 1);
-  assert.deepEqual(byStatus(r.report, "fail").map((c) => c.id).sort(), [...FRACTIONS].sort());
+  assert.deepEqual(byStatus(r.report, "fail").map((c) => c.id).sort(), [...FRACTIONS, ...OUT_OF_RANGE].sort());
   assert.equal(r.report.implementation.self_declared.version, "unknown (no package.json)");
 });
 
@@ -187,11 +197,11 @@ test("N2: one changed byte is one discrepancy", () => {
   assert.equal(byStatus(r.report, "fail").length, 1);
 });
 
-test("N3: rejecting everything fails the 35 accept cases", () => {
+test("N3: rejecting everything fails the 38 accept cases", () => {
   const r = run(control("reject-all"));
   assert.equal(r.code, 1);
-  assert.equal(byStatus(r.report, "fail").length, 35);
-  assert.equal(byStatus(r.report, "pass").length, 3);
+  assert.equal(byStatus(r.report, "fail").length, 38);
+  assert.equal(byStatus(r.report, "pass").length, 14);
 });
 
 for (const [mode, kind] of [["omit-one", "missing"], ["duplicate-one", "duplicate"], ["extra-one", "extra"], ["unsupported-digest", "unsupported"],
@@ -208,7 +218,7 @@ for (const [mode, kind] of [["omit-one", "missing"], ["duplicate-one", "duplicat
 test("N14: unsupported digest still passes when only canonicalize is selected", () => {
   const r = run(["--suite", "external.dcp-jcs-v1.canonicalize", ...control("unsupported-digest")]);
   assert.equal(r.code, 0);
-  assert.equal(r.report.totals.pass, 30);
+  assert.equal(r.report.totals.pass, 44);
 });
 
 test("N6: a wrong nonce, a wrong run_id or a recorded earlier response is stale", () => {
@@ -421,7 +431,7 @@ test("C3: the placeholder, the final report and error reports carry one fresh ru
 test("C3: --list prints the suites and their pinned counts", () => {
   const r = spawnSync(process.execPath, [CLI, "--list"], { encoding: "utf8" });
   assert.equal(r.status, 0);
-  assert.match(r.stdout, /external\.dcp-jcs-v1\.canonicalize {2}30 cases/);
+  assert.match(r.stdout, /external\.dcp-jcs-v1\.canonicalize {2}44 cases/);
   assert.match(r.stdout, /external\.digest {2}8 cases/);
 });
 
@@ -443,9 +453,9 @@ _real = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(_real)
 `;
 
 for (const [label, body, check] of [
-  ["F1 (Python): a canonicalizer that accepts fractions gives 3 discrepancies", PY_REAL +
+  ["F1 (Python): a canonicalizer that accepts fractions and integers out of range gives 14 discrepancies", PY_REAL +
     "def canonicalize_v2(obj):\n    try:\n        return _real.canonicalize_v2(obj)\n    except TypeError:\n        return json.dumps(obj, separators=(',', ':'))\n",
-  (r) => { assert.equal(r.code, 1); assert.deepEqual(byStatus(r.report, "fail").map((c) => c.id).sort(), [...FRACTIONS].sort()); }],
+  (r) => { assert.equal(r.code, 1); assert.deepEqual(byStatus(r.report, "fail").map((c) => c.id).sort(), [...FRACTIONS, ...OUT_OF_RANGE].sort()); }],
   ["F2 (Python): an internal TypeError is an error, never an approved rejection",
     "def canonicalize_v2(obj):\n    raise TypeError('internal failure')\n",
   (r) => { assert.equal(r.code, 3); assert.ok(r.report.suites[0].cases.every((c) => c.status === "error" && c.kind === "implementation")); }],

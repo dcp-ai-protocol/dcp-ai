@@ -5,9 +5,12 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"math"
+	"math/big"
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
 
 	"golang.org/x/crypto/sha3"
@@ -295,15 +298,39 @@ func TestCanonicalUnicode(t *testing.T) {
 	}
 }
 
-func TestV2CanonicalIntegerOnly(t *testing.T) {
+func TestV2CanonicalEveryVector(t *testing.T) {
 	gv := loadGoldenVectors(t)
-	c := gv.V2Canonicalization["integer_only"]
-	result, err := v2.CanonicalizeV2(c.Input)
-	if err != nil {
-		t.Fatalf("canonicalize_v2: %v", err)
+	for name, c := range gv.V2Canonicalization {
+		result, err := v2.CanonicalizeV2(c.Input)
+		if err != nil {
+			t.Fatalf("%s: canonicalize_v2: %v", name, err)
+		}
+		if result != c.ExpectedCanonical {
+			t.Fatalf("%s: got %s, want %s", name, result, c.ExpectedCanonical)
+		}
 	}
-	if result != c.ExpectedCanonical {
-		t.Fatalf("got %s, want %s", result, c.ExpectedCanonical)
+}
+
+// Rule 4, Erratum 1: integers from -(2^53 - 1) to 2^53 - 1 only, whatever Go type holds them. A number past
+// them is one that a binary64 reader cannot tell from its neighbour, so no SDK signs it.
+func TestV2CanonicalIntegerRange(t *testing.T) {
+	type sized struct {
+		Size int64 `json:"size"`
+	}
+	for _, in := range []interface{}{int64(1<<53 - 1), -(1<<53 - 1), uint64(1<<53 - 1), sized{1<<53 - 1}, json.Number("9007199254740991")} {
+		if _, err := v2.CanonicalizeV2(map[string]interface{}{"n": in}); err != nil {
+			t.Fatalf("%T %v: %v", in, in, err)
+		}
+	}
+	tenTo21, _ := new(big.Int).SetString("1000000000000000000000", 10)
+	for _, in := range []interface{}{
+		int64(1 << 53), -(1 << 53), int64(1<<53 + 1), uint64(math.MaxUint64), int64(math.MinInt64),
+		sized{1<<53 + 1}, tenTo21, json.Number("9007199254740993"), 1e21, math.MaxFloat64,
+	} {
+		_, err := v2.CanonicalizeV2(map[string]interface{}{"a": []interface{}{map[string]interface{}{"n": in}}})
+		if err == nil || !strings.Contains(err.Error(), "integer out of range at .a[0].n") {
+			t.Fatalf("%T %v: want out of range at .a[0].n, got %v", in, in, err)
+		}
 	}
 }
 

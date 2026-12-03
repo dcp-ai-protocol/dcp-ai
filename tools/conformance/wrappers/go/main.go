@@ -4,7 +4,8 @@
 // canonicalize: the input bytes must be UTF-8 (checked first, because encoding/json would replace
 // invalid bytes), then json.Unmarshal into interface{} as the SDK's own interop test does (a failure is
 // rejected/parse), then ONE call to v2.CanonicalizeV2. Only its documented rejection ("non-integer float
-// at" / "non-finite float at", a plain error with no stable type or code) is rejected/profile; any other
+// at" / "non-finite float at" / "integer out of range at", the last since dcp-jcs-v1 Erratum 1; a plain error
+// with no stable type or code) is rejected/profile; any other
 // error is an error. digest: v2.SHA256Hex / v2.SHA3256Hex of the decoded bytes. Contracts /2, /3, /4 and /5 (opt-in)
 // are described where they are handled below.
 package main
@@ -356,7 +357,7 @@ func runDelegationCase(id string, c map[string]json.RawMessage) map[string]inter
 	return map[string]interface{}{"id": id, "status": "ok", "valid": r.Valid, "errors": errs, "effective_tier": tier, "depth": r.Depth}
 }
 
-var documentedRejection = regexp.MustCompile(`^non-(integer|finite) float at `)
+var documentedRejection = regexp.MustCompile(`^(non-(integer|finite) float|integer out of range) at `)
 
 func fail(msg string) {
 	fmt.Fprintf(os.Stderr, "go wrapper: %s\n", msg)

@@ -4,11 +4,12 @@
 
 # Perfil de canonicalização do DCP-AI
 
-> Tradução informativa da [especificação em inglês](../../../spec/CANONICALIZATION_PROFILE.md), atualizada em 25/10/2026. **A versão normativa é a inglesa**: esta tradução não tem valor normativo e, em caso de divergência, prevalece o inglês. Identificadores e blocos de código são mantidos sem tradução.
+> Tradução informativa da [especificação em inglês](../../../spec/CANONICALIZATION_PROFILE.md), atualizada em 01/12/2026. **A versão normativa é a inglesa**: esta tradução não tem valor normativo e, em caso de divergência, prevalece o inglês. Identificadores e blocos de código são mantidos sem tradução.
 
 **Identificador do perfil:** `dcp-jcs-v1`
 **Estado:** Publicado — v2.0
 **Incluído pela primeira vez em:** Python 2.8.0, Rust 2.8.0, Go v2.8.0, TypeScript 2.1.0
+**Errata 1 (intervalo de inteiros):** 01/12/2026, veja [§8](#8-errata)
 
 Este documento é a referência normativa da canonicalização JSON
 exata byte a byte no DCP-AI. Ele substitui o resumo de cinco tópicos que
@@ -95,13 +96,15 @@ output   → {"emoji":"🔑","kanji":"鍵"}
 O formato de transmissão só aceita números cujo valor é um inteiro exato.
 “Inteiro exato” é decidido **depois da análise**:
 
-- Um `Number` JSON é válido se e somente se (a) for finito e (b) o seu valor não tiver
-  parte fracionária (`floor(n) == n`).
+- Um `Number` JSON é válido se e somente se (a) for finito, (b) o seu valor não tiver
+  parte fracionária (`floor(n) == n`) e (c) a sua magnitude for no máximo
+  2^53 − 1 (`-9007199254740991 <= n <= 9007199254740991`). A condição (c)
+  foi acrescentada pela errata 1.
 - Um `Number` cujo literal de origem era `1.0`, `1.00`, `1e2`, `100` ou
   `-0` é válido porque todos esses literais são decodificados para um valor inteiro
   após a análise.
-- Um `Number` cujo valor é `0.1`, `1.5`, `1e-1`, `NaN` ou `±Infinity`
-  não é válido e o canonicalizador deve (MUST) lançar um erro antes de produzir qualquer
+- Um `Number` cujo valor é `0.1`, `1.5`, `1e-1`, `NaN`, `±Infinity` ou um
+  inteiro de magnitude 2^53 ou maior (`9007199254740992`, `1e21`) não é válido e o canonicalizador deve (MUST) lançar um erro antes de produzir qualquer
   saída.
 
 Normalização da saída: todo número válido é emitido em forma de inteiro simples,
@@ -114,12 +117,37 @@ sem ponto decimal, sem expoente, sem zeros à esquerda (exceto
 {"n": -0}     → {"n":0}
 {"n": 0.1}    → ERROR
 {"n": NaN}    → ERROR
+{"n": 9007199254740991} → {"n":9007199254740991}
+{"n": 9007199254740992} → ERROR
+{"n": 1e21}             → ERROR
 ```
 
 Esta regra é o que faz os quatro SDKs convergirem: um produtor JavaScript
 pode passar `1.0` como literal (não tem tipo inteiro), um produtor Python
 pode passar `int(100)`, um produtor Go pode passar `1e2` analisado a partir de
 JSON, e os quatro emitem os mesmos bytes.
+
+*Intervalo (errata 1).* ±(2^53 − 1) são os inteiros que todos os parsers JSON
+dos quatro SDKs leem exatamente: TypeScript e Go leem os números JSON como
+binary64 do IEEE 754, e Python e Rust leem exatos os literais inteiros. Fora
+desse intervalo o mesmo literal é lido como valores diferentes
+(`9007199254740993` é lido como `9007199254740992` em TypeScript e Go), então
+os SDKs não conseguem produzir todos os mesmos bytes para qualquer entrada ali,
+e uma assinatura sobre um valor pode valer por outro. 2^53 fica fora do intervalo porque um leitor
+binary64 não o distingue de 2^53 + 1.
+
+O limite é verificado sobre o valor analisado, como o resto desta regra. Para
+um literal sem fração nem expoente isso equivale a verificar o literal: todo
+inteiro de magnitude no máximo 2^53 é exato em binary64 e o arredondamento é
+monótono, então um literal dentro do intervalo é lido como ele mesmo e um
+fora dele é lido como um valor de magnitude 2^53 ou maior. Um literal com
+fração ou expoente é decidido sobre o valor binary64 para o qual arredonda, o
+mesmo nos quatro SDKs (`9007199254740991.5` arredonda para `9007199254740992` e
+é rejeitado).
+
+Aplicações que precisam de inteiros maiores (identificadores de 64 bits,
+carimbos de tempo em nanossegundos, valores em unidades mínimas) os levam como
+cadeias decimais.
 
 <a id="rule-5--null-preservation"></a>
 <a id="rule-5-null-preservation"></a>
@@ -267,6 +295,11 @@ tabela.
 | `1e2` | `100` | Regra 4, notação científica com valor inteiro |
 | `100` | `100` | Regra 4 |
 | `-42` | `-42` | Regra 4 |
+| `9007199254740991` | `9007199254740991` | Regra 4, o maior inteiro do intervalo (errata 1) |
+| `-9007199254740991` | `-9007199254740991` | Regra 4, o menor inteiro do intervalo (errata 1) |
+| `9007199254740992` | ERROR | Regra 4, fora do intervalo (errata 1) |
+| `9007199254740993` | ERROR | Regra 4, fora do intervalo; um parser binary64 o lê como `9007199254740992` |
+| `1e21` | ERROR | Regra 4, fora do intervalo |
 | `0.1` | ERROR | Regra 4, valor fracionário |
 | `1.5` | ERROR | Regra 4, valor fracionário |
 | `1.0e-1` | ERROR | Regra 4, valor fracionário |
@@ -325,9 +358,10 @@ O campo é acrescentado a `schemas/v2/bundle_manifest.schema.json`:
 
 ## 5. Versionamento
 
-Este documento define o perfil `dcp-jcs-v1`, que está **congelado**: qualquer
-mudança nas regras acima exige um novo identificador de perfil. A
-governança para acrescentar um perfil novo:
+Este documento define o perfil `dcp-jcs-v1`, que está **congelado**: uma
+mudança nas regras acima exige um novo identificador de perfil, exceto as
+mudanças no próprio documento que a lista abaixo permite. A governança para
+acrescentar um perfil novo:
 
 - Uma mudança que admite entradas novas ou normaliza de outra forma → perfil
   novo (por exemplo, `dcp-jcs-v2`).
@@ -336,6 +370,8 @@ governança para acrescentar um perfil novo:
   se atualizar ao mesmo tempo; se não, exige um perfil novo.
 - Um esclarecimento que documenta o comportamento existente sem mudá-lo
   → atualização no local, registrada no CHANGELOG com o mesmo identificador de perfil.
+
+A errata 1 (§8) é uma mudança do segundo tipo, feita no próprio documento.
 
 Quando um perfil futuro for publicado:
 
@@ -355,7 +391,8 @@ Quando um perfil futuro for publicado:
 O arquivo compartilhado `tests/interop/v2/interop_vectors.json` contém um
 bloco `canonicalization.edge_cases` que materializa o §3 como um conjunto de
 fixtures de teste. Os quatro SDKs (TypeScript, Python, Rust, Go) devem (MUST) passar
-neste bloco para afirmar que cumprem o perfil.
+neste bloco para afirmar que cumprem o perfil. O bloco inclui os casos de
+fronteira da errata 1.
 
 Os vetores são consumidos pelos testes de interoperabilidade de cada SDK:
 
@@ -379,6 +416,45 @@ bloqueia uma versão.
 - `schemas/v2/bundle_manifest.schema.json` — declaração do campo do manifesto.
 - `tests/interop/v2/interop_vectors.json#canonicalization.edge_cases` — fixtures de teste.
 
+## 8. Errata
+
+<a id="erratum-1-integer-range-01122026"></a>
+
+### Errata 1 — intervalo de inteiros (01/12/2026)
+
+**Mudança.** A Regra 4 admite apenas inteiros de magnitude no máximo 2^53 − 1.
+Um maior é um erro, como uma fração.
+
+**Por que no próprio documento e com o mesmo identificador.** O §5 mantém no
+próprio documento uma mudança que apenas endurece a validação quando os
+verificadores a jusante podem ser atualizados ao mesmo tempo. Podem: os quatro
+SDKs, o build de WASM e o verificador de referência incorporam a errata juntos,
+e uma implantação que atualiza seus verificadores um a um continua verificando
+todo artefato que um produtor novo assina, porque dentro do intervalo nenhum
+byte de saída muda: um artefato com todos os seus números nele é canonicalizado
+nos mesmos bytes antes e depois, em todos os SDKs. Fora do intervalo a promessa
+de saída idêntica do perfil não se cumpria: para o mesmo literal os quatro SDKs
+podiam escrever três textos diferentes, uma assinatura feita com um SDK podia
+falhar em outros, e um literal alterado em trânsito de `9007199254740992` para
+`9007199254740993` continuava verificando nos SDKs de TypeScript e Go. Um
+identificador novo também não mudaria nenhum byte, e todos os verificadores em
+uso rejeitam um manifesto que nomeie outro perfil.
+
+**Efeito sobre os artefatos assinados.** Os produtores não podem mais assinar
+um inteiro fora do intervalo. Um artefato assinado por uma versão anterior com
+um inteiro assim em conteúdo canonicalizado não verifica em uma versão que
+implemente esta errata, mesmo que antes verificasse em todos os SDKs. Os SDKs
+de TypeScript e Go escreviam um inteiro assim com os dígitos mais curtos que
+identificam o seu valor binary64 (`9007199254740994`, `1152921504606847000`),
+que todos os SDKs leem de volta como o mesmo texto dentro do intervalo dos
+inteiros de 64 bits, então muitos dos artefatos que eles assinavam verificavam
+em todos. O que os SDKs de Python e Rust assinavam com um inteiro que binary64
+não representa exatamente só verificava em alguns.
+
+**Versões.** `@dcp-ai/sdk` 2.5.0, `dcp-ai` (PyPI) 2.12.0, Go v2.15.0,
+Rust `dcp-ai` 2.15.0, `@dcp-ai/wasm` 2.2.0 e as versões anteriores não
+implementam esta errata.
+
 <a id="implementation-notes-informative"></a>
 
 ## Notas de implementação (informativas)
@@ -386,7 +462,7 @@ bloqueia uma versão.
 > **Acrescentadas em 25/10/2026. Não normativas.** Estas notas não acrescentam nenhum requisito nem mudam nada do que está acima: descrevem como
 > o código de referência em `main` se relaciona com este texto. Onde divergem, prevalece o texto normativo acima.
 
-- `dcp-jcs-v1` continua congelado (§5) e continua sendo o único perfil de canonicalização normativo e o padrão. O
+- `dcp-jcs-v1` continua congelado (§5; a errata 1, §8, foi feita no próprio documento conforme ele em 01/12/2026) e continua sendo o único perfil de canonicalização normativo e o padrão. O
   identificador `dcp-jcs-v2` nomeia um candidato não normativo, descrito em
   [docs/proposals/canonicalization-candidate](../../../docs/proposals/canonicalization-candidate/README.md), com
   APIs experimentais de ativação explícita nos SDKs que nenhum caminho padrão chama. O schema do manifesto continua fixando

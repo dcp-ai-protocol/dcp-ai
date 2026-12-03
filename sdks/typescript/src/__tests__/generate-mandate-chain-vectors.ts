@@ -19,7 +19,7 @@ import { fileURLToPath } from 'url';
 import { Ed25519Provider } from '../providers/ed25519.js';
 import { MlDsa65Provider } from '../providers/ml-dsa-65.js';
 import { AlgorithmRegistry } from '../core/crypto-registry.js';
-import { canonicalizeV2 } from '../core/canonicalize.js';
+import { canonicalizeBeforeErratum1 } from './canonicalize-before-erratum-1.js';
 import { DCP_CONTEXTS } from '../core/domain-separation.js';
 import type { DcpContext } from '../core/domain-separation.js';
 import { compositeSign } from '../core/composite-ops.js';
@@ -64,7 +64,9 @@ type Mandate = Record<string, unknown>;
 async function signed(payload: Mandate, context: DcpContext, keys: CompositeKeyPair, field: string): Promise<Mandate> {
   // An override of undefined removes a field, as JSON would.
   payload = Object.fromEntries(Object.entries(payload).filter(([, v]) => v !== undefined));
-  const bytes = new TextEncoder().encode(canonicalizeV2(payload));
+  // As an SDK before dcp-jcs-v1 Erratum 1 signed it: the must_reject chains carry limits of 2^53, which the
+  // SDK no longer signs and a verifier must still refuse as not comparable.
+  const bytes = new TextEncoder().encode(canonicalizeBeforeErratum1(payload));
   return { ...payload, [field]: await compositeSign(registry, context, bytes, keys) };
 }
 

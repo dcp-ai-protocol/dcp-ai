@@ -10,8 +10,13 @@ import (
 )
 
 // AssertNoFloats walks a decoded JSON value and returns an error if any
-// non-integer float64 is found. JSON numbers that are whole integers
-// (e.g. 42.0) are permitted; actual fractional values are rejected.
+// float64 is not an integer from -(2^53 - 1) to 2^53 - 1. JSON numbers that
+// are whole integers (e.g. 42.0) are permitted; fractional values and
+// integers past the range are rejected (Erratum 1: the integers every JSON
+// parser of the four SDKs reads exactly; 2^53 is out because a float64
+// cannot tell it from 2^53 + 1). A literal past the range decodes to a
+// float64 of magnitude 2^53 or more, so the check on the float64 is the
+// check on the literal. maxSafeInteger is 2^53 - 1 (mandate_acknowledgment.go).
 func AssertNoFloats(value interface{}) error {
 	return assertNoFloats(value, "")
 }
@@ -39,14 +44,18 @@ func assertNoFloats(value interface{}, path string) error {
 		if v != math.Trunc(v) {
 			return fmt.Errorf("non-integer float at %s: %v", path, v)
 		}
+		if math.Abs(v) > maxSafeInteger {
+			return fmt.Errorf("integer out of range at %s: %s (dcp-jcs-v1 admits -(2^53 - 1) to 2^53 - 1; carry larger values as decimal strings)",
+				path, strconv.FormatFloat(v, 'f', -1, 64))
+		}
 	}
 	return nil
 }
 
 // CanonicalizeV2 produces canonical JSON per profile dcp-jcs-v1
 // (spec/CANONICALIZATION_PROFILE.md): sorted keys, compact form,
-// RFC 8785 string escaping and integer-only numbers. Any non-integer
-// float64 value causes an error.
+// RFC 8785 string escaping and integer-only numbers from -(2^53 - 1) to
+// 2^53 - 1. Any other number causes an error.
 func CanonicalizeV2(obj interface{}) (string, error) {
 	raw, err := toJSONValue(obj)
 	if err != nil {

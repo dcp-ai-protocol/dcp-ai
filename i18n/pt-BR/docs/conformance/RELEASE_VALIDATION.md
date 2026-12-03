@@ -25,7 +25,7 @@ Seis versões, por meio de nove lanes: as quatro versões dos SDKs publicadas em
 
 Cada lane instala seu pacote em um diretório temporário com um ambiente construído para ele, verifica que os bytes baixados são os publicados e que o que é instalado ou compilado são esses bytes, e só então executa a evidência:
 
-- **60 células de catálogo.** Os oito catálogos externos do [kit de conformidade](../../../../tools/conformance/README.md) em seis lanes (o SDK, os dois lanes de Python, Go e os dois lanes de Rust), e os seis que se aplicam à API de WebAssembly em seus dois lanes. O lane da CLI não tem catálogo. São 6142 casos com os catálogos desta revisão.
+- **60 células de catálogo.** Os oito catálogos externos do [kit de conformidade](../../../../tools/conformance/README.md) em seis lanes (o SDK, os dois lanes de Python, Go e os dois lanes de Rust), e os seis que se aplicam à API de WebAssembly em seus dois lanes. O lane da CLI não tem catálogo. São 6142 casos com os catálogos desta revisão. O catálogo padrão é a versão 1.0.0, arquivada como `tools/conformance/external-catalog-1.0.0.json`: estas versões são anteriores à errata 1 de `dcp-jcs-v1`, que a 1.1.0 verifica.
 - **103 casos diretos** da API pública `DcpWasm` no navegador.
 - **As quatro suítes da CLI** (218 testes) contra a CLI instalada, e seu controle negativo.
 - **58 controles** na mesma execução. Alguns são positivos que devem passar; os demais são cópias alteradas dos relatórios reais, expectativas invertidas, falhas injetadas, prazos esgotados e origens locais, cada um dos quais deve ser recusado da maneira que lhe é exigida.

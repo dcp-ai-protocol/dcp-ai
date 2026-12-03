@@ -8,7 +8,9 @@ use std::sync::OnceLock;
 
 use dcp_ai::providers::ed25519::Ed25519Provider;
 use dcp_ai::providers::ml_dsa_65::MlDsa65Provider;
-use dcp_ai::v2::composite_ops::CompositeKeyInfo;
+use dcp_ai::v2::canonicalize::canonicalize_v2;
+use dcp_ai::v2::composite_ops::{composite_sign, CompositeKeyInfo};
+use dcp_ai::v2::domain_separation::CTX_MULTI_PARTY_AUTH;
 use dcp_ai::v2::crypto_provider::CryptoProvider;
 use dcp_ai::v2::multi_party_auth::{
     build_multi_party_authorization, check_multi_party_authorization_structure, create_multi_party_request,
@@ -310,6 +312,30 @@ fn a_request_built_with_no_clock_given_is_issued_now() {
     assert_eq!(codes(&at(now + 61_000)), ["MPA_EXPIRED"]);
 }
 
+/// The bytes an SDK before dcp-jcs-v1 Erratum 1 signed for `value`: the same canonical form, with an integer past
+/// ±(2^53 - 1) written as its digits (an f64 as the integer it holds) instead of refused.
+fn canonical_before_erratum_1(value: &Value) -> String {
+    fn mark(v: &Value, past: &mut Vec<String>) -> Value {
+        match v {
+            // Only an integer past the range; a fraction is not something an earlier SDK signed.
+            Value::Number(n) if canonicalize_v2(v).is_err() && n.as_f64().is_some_and(|f| f.fract() == 0.0) => {
+                let digits = n.as_i64().map(|i| i.to_string()).or_else(|| n.as_u64().map(|u| u.to_string()));
+                past.push(digits.unwrap_or_else(|| (n.as_f64().unwrap() as i128).to_string()));
+                json!(format!("@@{}@@", past.len() - 1))
+            }
+            Value::Array(a) => Value::Array(a.iter().map(|x| mark(x, past)).collect()),
+            Value::Object(o) => Value::Object(o.iter().map(|(k, x)| (k.clone(), mark(x, past))).collect()),
+            _ => v.clone(),
+        }
+    }
+    let mut past = Vec::new();
+    let mut out = canonicalize_v2(&mark(value, &mut past)).unwrap();
+    for (i, digits) in past.iter().enumerate() {
+        out = out.replace(&format!("\"@@{i}@@\""), digits);
+    }
+    out
+}
+
 #[test]
 fn takes_the_integers_a_binary64_holds_exactly_and_no_other_number() {
     let (owner, admin) = (party("human:owner"), party("human:admin"));
@@ -334,10 +360,13 @@ fn takes_the_integers_a_binary64_holds_exactly_and_no_other_number() {
             request_id: None,
         })
     };
-    // A record whose two parties signed payload, whatever it holds: the signer signs what it is given.
+    // A record whose two parties signed payload, whatever it holds, as an SDK before dcp-jcs-v1 Erratum 1 signed
+    // it: create_party_authorization now refuses an integer past ±(2^53 - 1), and an evaluator can still meet one.
     let signed_over = |payload: &Value| {
         let sign = |p: &Party, role: &str| {
-            create_party_authorization(&Ed25519Provider, &MlDsa65Provider, "revoke_agent", payload, p.id, role, &p.classical, &p.pq).unwrap()
+            let signed = canonical_before_erratum_1(&json!({ "operation": "revoke_agent", "operation_payload": payload, "party_id": p.id, "role": role }));
+            let sig = composite_sign(&Ed25519Provider, &MlDsa65Provider, CTX_MULTI_PARTY_AUTH, signed.as_bytes(), &p.classical, &p.pq).unwrap();
+            json!({ "party_id": p.id, "role": role, "composite_sig": serde_json::to_value(&sig).unwrap() })
         };
         build_multi_party_authorization("revoke_agent", payload, vec![sign(&owner, "owner"), sign(&admin, "org_admin")], 0)
     };

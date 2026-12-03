@@ -139,6 +139,27 @@ Publicado em 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 e `@dcp-ai/cl
 
 ### Segurança
 
+- **Errata 1 de `dcp-jcs-v1`: inteiros fora de ±(2^53 − 1) são rejeitados** (código-fonte na `main`, não está em
+  nenhuma versão publicada; sem mudança de versão). Correção e mudança do que é aceito. Os canonicalizadores dos quatro
+  SDKs (`canonicalizeV2`, `canonicalize_v2`, `CanonicalizeV2` e o build de WASM via Rust) rejeitam um inteiro de
+  magnitude 2^53 ou maior, como rejeitam uma fração, e também `assertNoFloats` e `assert_no_floats` (o `AssertNoFloats`
+  de Go, como antes, verifica um valor decodificado de JSON); também o verificador de referência (`lib/verify.js`, usado
+  pelo servidor e pela CLI), que canonicaliza com o SDK de TypeScript. Python lança `TypeError`, como para uma fração.
+  Antes, um inteiro assim era assinado, mas os SDKs não o liam da mesma forma: TypeScript e Go leem os números JSON
+  como binary64, e Python e Rust leem exatos os literais inteiros, então o mesmo literal podia ser canonicalizado em
+  três textos diferentes, uma assinatura feita com um SDK podia falhar em outros, e em um bundle assinado com
+  `9007199254740992` o literal alterado em trânsito para `9007199254740993` continuava verificando em TypeScript, Go e
+  no verificador de referência. Dentro do intervalo nenhum byte canônico muda. Um artefato assinado por uma versão
+  anterior com um inteiro assim em conteúdo canonicalizado não verifica aqui, mesmo que antes verificasse em todos os
+  SDKs: os SDKs de TypeScript e Go escreviam esses inteiros com os dígitos mais curtos do seu valor binary64
+  (`1152921504606847000`), que os quatro SDKs leem de volta da mesma forma dentro do intervalo de 64 bits. Inteiros
+  maiores vão como cadeias decimais. O perfil mantém seu identificador
+  ([errata 1](../../spec/CANONICALIZATION_PROFILE.md#8-errata)). O catálogo padrão do kit externo de conformidade é o
+  1.1.0, com mais 14 casos de `dcp-jcs-v1` (44, 14 deles rejeições), e seus seis wrappers informam a nova rejeição como
+  `rejected`/`profile`; a versão 1.0.0 fica arquivada byte a byte como `tools/conformance/external-catalog-1.0.0.json`,
+  e com ela a validação de versões verifica as publicadas. `@dcp-ai/sdk` 2.5.0, `dcp-ai` 2.12.0, Go v2.15.0, Rust
+  `dcp-ai` 2.15.0, `@dcp-ai/wasm` 2.2.0 e anteriores mantêm o comportamento anterior.
+
 - **Serviços de log de transparência e de ancoragem: as escritas exigem o token do operador e têm limite, as listas
   vêm em páginas e um registro local não é mais chamado de ancorado** (código-fonte na `main`, não está em nenhuma
   versão publicada; sem mudança de versão). `POST /add` (log de transparência) e `POST /anchor` (serviço de ancoragem)
