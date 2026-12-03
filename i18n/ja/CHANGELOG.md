@@ -1348,6 +1348,13 @@
 
 ### ドキュメント
 
+- **暗号プロファイルは、複合の結び付けが一方向にだけ働くことを明記します**（ドキュメントのみ。コード、スキーマ、バージョンの
+  変更はありません）。プロファイルは、`pq_over_classical` の結び付けがどちらの構成要素も取り除けないようにすると書いて
+  いました。PQ の署名は古典の署名を対象に含みますが、その逆はありません。PQ の署名を取り除き、結び付けを
+  `classical_only` に書き換えたバンドルにも有効な古典の署名が残り、それを拒否するのは実効モードが `hybrid_required`
+  または `pq_only` の検証器だけです。また、署名者が常に両方で署名すると宣言する手段はありません。プロファイルの複合の
+  結び付けの節と、`composite-ops.ts` と `composite-sig.ts`（TypeScript）および `composite_ops.py`（Python）のコメントは、現在そのように説明しています。
+
 - **2 つの設計の提案**（新しい [docs/proposals/a2a-handshake-r2](../../docs/proposals/a2a-handshake-r2/README.md) と
   [docs/proposals/pq-required-principals](../../docs/proposals/pq-required-principals/README.md)。ドキュメントのみで、コード、スキーマ、デフォルト、バージョンの変更はありません）。
   1 つ目は DCP-04 のハンドシェイクの改訂 `dcp-a2a/r2` を提案します。各エージェントは自身のパスポートの鍵でハンドシェイクのトランスクリプトに署名し、MAC でそれを確認します。X-Wing KEM が DCP-04 §3.4 のハイブリッド KEM に代わることになり、方向ごとに独自の鍵を持ち、認証されるアイデンティティはプリンシパルの `human_id` と `agent_id` の組となり、再開は別の拡張になります。

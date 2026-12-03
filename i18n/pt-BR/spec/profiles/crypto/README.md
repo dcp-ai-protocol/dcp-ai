@@ -42,12 +42,19 @@ Veja a seção 2 do [DCP-AI v2.0](../../../../../spec/DCP-AI-v2.0.md) para o reg
 
 ### Vinculação de assinaturas compostas
 
-O protocolo de vinculação `pq_over_classical`, que garante que nem o componente de assinatura clássico nem o pós-quântico possa ser removido:
+O protocolo de vinculação `pq_over_classical`, em que a assinatura pós-quântica cobre a clássica:
 
 1. A assinatura clássica assina `context || 0x00 || payload`
 2. A assinatura PQ assina `context || 0x00 || payload || classical_sig`
 
 Veja a seção 5 do [DCP-AI v2.0](../../../../../spec/DCP-AI-v2.0.md) para o protocolo de vinculação e o formato de transmissão.
+
+A vinculação funciona em um só sentido. A assinatura clássica não pode ser substituída sob uma assinatura PQ válida,
+porque a assinatura PQ a cobre. A assinatura clássica não cobre nem a assinatura PQ nem o modo de vinculação: remover a
+assinatura PQ e rerrotular a vinculação como `classical_only` deixa uma assinatura clássica válida, que só é recusada por um
+verificador cujo modo efetivo seja `hybrid_required` ou `pq_only`. Um signatário não pode declarar que
+sempre assina com os dois componentes, então, diante de um adversário capaz de falsificar a assinatura clássica, a
+assinatura PQ só protege os verificadores que a exigem (veja as notas de implementação abaixo).
 
 <a id="domain-separation"></a>
 

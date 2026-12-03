@@ -28,12 +28,19 @@ See [DCP-AI v2.0](../../DCP-AI-v2.0.md) Section 2 for the full registry.
 
 ### Composite Signature Binding
 
-The `pq_over_classical` binding protocol that ensures neither the classical nor the post-quantum signature component can be stripped:
+The `pq_over_classical` binding protocol, in which the post-quantum signature covers the classical one:
 
 1. Classical signature signs `context || 0x00 || payload`
 2. PQ signature signs `context || 0x00 || payload || classical_sig`
 
 See [DCP-AI v2.0](../../DCP-AI-v2.0.md) Section 5 for the binding protocol and wire format.
+
+The binding works in one direction. The classical signature cannot be replaced under a valid PQ signature, since the
+PQ signature covers it. The classical signature covers neither the PQ signature nor the binding mode: removing the PQ
+signature and relabelling the binding `classical_only` leaves a valid classical signature, which only a verifier whose
+effective mode is `hybrid_required` or `pq_only` refuses. A signer cannot declare that it always signs
+with both components, so against an adversary able to forge the classical signature the PQ signature protects only
+the verifiers that require it (see the implementation notes below).
 
 ### Domain Separation
 
