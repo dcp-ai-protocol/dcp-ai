@@ -196,7 +196,7 @@ curl -X POST http://localhost:3003/v2/register \
 
 带复合签名的 kid 级撤销。`composite_sig` 在 `DCP-AI.v2.Revocation` 下，用该智能体的有效密钥，对不含它本身的记录（按发送
 原样的 `dcp_version`、`agent_id`、`human_id`、`revoked_kid`、`timestamp`、`reason`）签名；`revoked_kid` 必须是其已登记的
-kid 之一。
+kid 之一。它只撤销该密钥：该智能体的其他密钥及其智能体级状态（`/check/:agent_id`、列表中的 `revocations`）都不会改变。
 
 ```bash
 curl -X POST http://localhost:3003/v2/revoke \
@@ -351,8 +351,9 @@ curl http://localhost:3003/.well-known/dcp-revocations.json
       "agent_id": "agent-001",
       "human_id": "human-001",
       "timestamp": "2026-03-01T00:00:00.000Z",
-      "reason": "Compromised credentials",
-      "signature": "composite:a1b2c3d4"
+      "reason": "key_compromise_emergency",
+      "signature": "emergency_revocation",
+      "emergency": true
     }
   ],
   "kid_revocations": [

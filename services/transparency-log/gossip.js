@@ -16,8 +16,8 @@ const MAX_PEER_STH_BYTES = 16_384; // a tree head is a few hundred bytes
 // What a log keeps of each peer log, in memory: the first head of each size, for the
 // 256 largest sizes seen, so replaying old (small) heads cannot push recent ones out.
 const MAX_HEADS_PER_LOG = 256;
-// ponytail: logs beyond 8 per pinned key are not tracked, so a key signing more logs, plus
-// replays, can keep one untracked; learn log_ids from polls only if keys sign many logs.
+// Logs followed per pinned key. A head of a further log of that key is not recorded: it is an alert of its
+// own, since that log's split views would go unseen. Only the key's holder can sign such a head.
 const MAX_LOGS_PER_KEY = 8;
 
 // The 32 key bytes in canonical base64: two spellings of one key are one identity.
@@ -153,7 +153,7 @@ export class GossipManager {
     if (!logs) this.observed.set(key, (logs = new Map()));
     let heads = logs.get(head.log_id);
     if (!heads) {
-      if (logs.size >= MAX_LOGS_PER_KEY) return null;
+      if (logs.size >= MAX_LOGS_PER_KEY) return this._untracked(logs, head, key, peerId, source);
       logs.set(head.log_id, (heads = new Map()));
     }
     const seen = heads.get(head.size);
@@ -183,6 +183,22 @@ export class GossipManager {
     };
     // A static message: log_id and the alias come from other logs, so they stay inside the logged object.
     console.error("[SECURITY ALERT] Split view detected", alert);
+    this.onInconsistency(alert);
+    return alert;
+  }
+
+  // A pinned key signed one log more than are followed: the evidence is one head of each followed log and this one.
+  _untracked(logs, head, key, peerId, source) {
+    const alert = {
+      type: "untracked_log_detected",
+      peer_id: peerId,
+      peer_log_id: head.log_id,
+      peer_public_key: key,
+      source,
+      evidence: { tracked: [...logs.values()].map((heads) => ({ ...heads.values().next().value })), untracked: { ...head } },
+      detected_at: new Date().toISOString(),
+    };
+    console.error("[SECURITY ALERT] A pinned key signed more logs than are followed", alert);
     this.onInconsistency(alert);
     return alert;
   }

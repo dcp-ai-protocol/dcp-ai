@@ -209,7 +209,8 @@ uma chave clássica ou PQ ativa, ou um kid revogado, expirado ou de outro agente
 
 Revogação no nível do kid com assinatura composta. `composite_sig` assina o registro sem ela (`dcp_version`,
 `agent_id`, `human_id`, `revoked_kid`, `timestamp`, `reason`, tal como enviados) com `DCP-AI.v2.Revocation`, com as
-chaves ativas do agente; `revoked_kid` deve ser um dos seus kids registrados.
+chaves ativas do agente; `revoked_kid` deve ser um dos seus kids registrados. Revoga só essa chave: as outras chaves
+do agente e o seu status no nível do agente (`/check/:agent_id`, as `revocations` das listas) não mudam.
 
 ```bash
 curl -X POST http://localhost:3003/v2/revoke \
@@ -368,8 +369,9 @@ curl http://localhost:3003/.well-known/dcp-revocations.json
       "agent_id": "agent-001",
       "human_id": "human-001",
       "timestamp": "2026-03-01T00:00:00.000Z",
-      "reason": "Compromised credentials",
-      "signature": "composite:a1b2c3d4"
+      "reason": "key_compromise_emergency",
+      "signature": "emergency_revocation",
+      "emergency": true
     }
   ],
   "kid_revocations": [

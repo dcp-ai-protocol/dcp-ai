@@ -202,6 +202,8 @@ key, or a kid that is revoked, expired or owned by another agent), 429 (more tha
 Kid-level revocation with composite signature. `composite_sig` signs the record without it
 (`dcp_version`, `agent_id`, `human_id`, `revoked_kid`, `timestamp`, `reason`, as sent) under
 `DCP-AI.v2.Revocation`, with the agent's active keys; `revoked_kid` must be one of its registered kids.
+It revokes that key only: the agent's other keys and its agent-level status (`/check/:agent_id`, the
+`revocations` of the lists) do not change.
 
 ```bash
 curl -X POST http://localhost:3003/v2/revoke \
@@ -358,8 +360,9 @@ curl http://localhost:3003/.well-known/dcp-revocations.json
       "agent_id": "agent-001",
       "human_id": "human-001",
       "timestamp": "2026-03-01T00:00:00.000Z",
-      "reason": "Compromised credentials",
-      "signature": "composite:a1b2c3d4"
+      "reason": "key_compromise_emergency",
+      "signature": "emergency_revocation",
+      "emergency": true
     }
   ],
   "kid_revocations": [

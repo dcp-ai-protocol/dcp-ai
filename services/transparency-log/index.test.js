@@ -336,7 +336,7 @@ test("two independent logs that pin each other and poll for real never report a 
   assert.deepEqual([(await logA.alerts()).length, (await logB.alerts()).length], [0, 0]);
 });
 
-test("history is bounded: 256 sizes per log, the smallest leave first, and 8 logs per pinned key", async () => {
+test("history is bounded: 256 sizes per log, the smallest leave first, and 8 logs followed per pinned key", async () => {
   const [k, many] = [nacl.sign.keyPair(), nacl.sign.keyPair()];
   const log = await startLog({ GOSSIP_PEERS: [k, many].map((kp) => `http://127.0.0.1:9#${b64(kp.publicKey)}`).join(",") });
   const send = async (kp, log_id, label, size) => (await log.exchange(signHead(kp, log_id, root(label), size))).body.alert;
@@ -350,10 +350,39 @@ test("history is bounded: 256 sizes per log, the smallest leave first, and 8 log
   assert.notEqual(await send(k, "log-h", "B256", 256), null, "and so is the first one observed");
   assert.notEqual(await send(k, "log-h", "B257", 257), null, "and the largest");
 
-  for (let i = 1; i <= 9; i++) assert.equal(await send(many, `log-k${i}`, "A", 1), null);
-  assert.equal(await send(many, "log-k9", "B", 1), null, "a ninth log of one key is not tracked");
-  assert.notEqual(await send(many, "log-k8", "B", 1), null, "the first eight are");
-  assert.notEqual(await send(many, "log-k1", "B", 1), null);
+  for (let i = 1; i <= 8; i++) assert.equal(await send(many, `log-k${i}`, "A", 1), null);
+  assert.equal((await send(many, "log-k9", "A", 1)).type, "untracked_log_detected", "a ninth log of one key is not followed");
+  assert.equal((await send(many, "log-k9", "B", 1)).type, "untracked_log_detected", "nor recorded");
+  assert.equal((await send(many, "log-k8", "B", 1)).type, "split_view_detected", "the first eight are");
+  assert.equal((await send(many, "log-k1", "B", 1)).type, "split_view_detected");
+});
+
+test("a pinned key that signs more logs than are followed raises an alert, one per key", async () => {
+  const k = nacl.sign.keyPair();
+  const key = b64(k.publicKey);
+  const log = await startLog({ GOSSIP_PEERS: `http://127.0.0.1:9#${key}` });
+  const send = async (log_id, label, size) => (await log.exchange(signHead(k, log_id, root(label), size))).body.alert;
+
+  // Eight logs of the key are followed; a ninth is not, so its heads raise an alert instead.
+  for (let i = 1; i <= 8; i++) assert.equal(await send(`log-filler-${i}`, "A", 1), null);
+  const alert = await send("log-served", "A", 5);
+  assert.equal(alert.type, "untracked_log_detected");
+  assert.deepEqual([alert.peer_log_id, alert.peer_public_key, alert.source], ["log-served", key, "exchange"]);
+  assert.deepEqual(alert.evidence.tracked.map((head) => head.log_id), Array.from({ length: 8 }, (_, i) => `log-filler-${i + 1}`));
+  assert.deepEqual([alert.evidence.untracked.log_id, alert.evidence.untracked.root], ["log-served", root("A")]);
+  for (const head of [...alert.evidence.tracked, alert.evidence.untracked]) {
+    assert.deepEqual(Object.keys(head).sort(), ["log_id", "root", "signature", "size", "timestamp"]);
+    assert.equal(verifiesUnder(head, key), true, "the evidence verifies under the pinned key");
+  }
+  assert.equal((await send("log-served", "B", 5)).type, "untracked_log_detected");
+  for (let i = 1; i <= 120; i++) assert.equal((await send(`log-more-${i}`, "A", 1)).type, "untracked_log_detected");
+  assert.deepEqual((await log.alerts()).map((a) => [a.type, a.peer_log_id]), [["untracked_log_detected", "log-served"]],
+    "one alert per key, however many logs it signs: they cannot push other alerts out");
+
+  const schema = schemaOf("UntrackedLogAlert");
+  for (const field of schema.required) assert.ok(field in alert, `required ${field}`);
+  for (const field of Object.keys(alert)) assert.ok(schema.properties.includes(field), `documented ${field}`);
+  assert.match(schema.text, /\$ref: "#\/components\/schemas\/SignedTreeHeadEvidence"/);
 });
 
 test("history follows the pinned key, not the alias: kept while any alias pins it, dropped when none does", async () => {

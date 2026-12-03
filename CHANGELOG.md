@@ -116,6 +116,22 @@ Published on 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/
 
 ### Security
 
+- **Revocation and transparency-log services: a kid revocation revokes that key only, and a pinned key that signs
+  more logs than are followed raises an alert** (source on `main`, not in a published version; no version bump).
+  `POST /v2/revoke` on the revocation service also recorded an agent-level revocation the first time one of the
+  agent's kids was revoked, although its comment said it would only when no key was left: after a routine key
+  rotation the agent showed as revoked in `/check/:agent_id` and in the deny list for good, since revocations are
+  final. It now records the kid revocation only. **Behaviour change:** after a kid revocation, `/check/:agent_id` and
+  the `revocations` of the lists no longer show the agent; a client reads the kid's status in `/v2/check/kid/:kid` or
+  in `kid_revocations`, as the admission deny list and the Express middleware already do, and `POST /revoke` can still
+  revoke the agent (it used to get 409). Agent-level records that an earlier version derived this way (`signature`
+  `composite:<kid>`) stay in a state file: with the service stopped, the operator deletes their lines. The
+  transparency log's gossip follows at most 8 `log_id`s per pinned key and ignored a head of any further log of that
+  key without a word, so that log's split views went unseen. Such a head now raises an `untracked_log_detected`
+  alert, one per key, with one head of each followed log and the head received as evidence (`UntrackedLogAlert` in
+  `api/openapi.yaml`). **Behaviour change:** `GET /gossip/alerts`, `GET /gossip/peers` and `POST /gossip/exchange`
+  can return this second alert type; a client that reads only split views filters on `type`.
+
 - **Key rotation records: a key counts only when its signed kid is derived from it** (source on `main`, not in a
   published version; no version bump). The two signatures of a rotation record cover `{old_kid, new_kid, timestamp}`:
   kids, not keys. `verifyKeyRotation` (TypeScript), `verify_key_rotation` (Python, Rust) and `VerifyKeyRotation` (Go)

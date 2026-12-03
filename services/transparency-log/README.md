@@ -156,8 +156,8 @@ curl http://localhost:3002/entries
 |--------|------|-------------|
 | GET | `/gossip/peers` | Known peers and the last 20 alerts |
 | POST | `/gossip/peers` | Add a peer `{ peer_id, endpoint, public_key }` (http/https endpoint, base64 Ed25519 key). Requires `Authorization: Bearer <OPERATOR_TOKEN>`: the log fetches peers itself, so an open list would allow SSRF |
-| POST | `/gossip/exchange` | Exchange STHs with a pinned peer `{ sth }`; returns ours and any split-view alert |
-| GET | `/gossip/alerts` | Split-view alerts (the last 100) |
+| POST | `/gossip/exchange` | Exchange STHs with a pinned peer `{ sth }`; returns ours and any alert |
+| GET | `/gossip/alerts` | Alerts, split views and untracked logs (the last 100) |
 
 A peer's tree heads only count when they verify under its **pinned** public key: give it as
 `<endpoint>#<base64 Ed25519 public key>` in `GOSSIP_PEERS`, or `public_key` in
@@ -176,7 +176,7 @@ that pin each other do not alert. Heads of different sizes prove nothing here: t
 replicate each other and there are no consistency proofs. The local tree is only compared with heads
 of this log's own key and `LOG_ID` (if its operator pins its own key), at its current size.
 
-**Alerts.** An alert names the log (`peer_log_id`, `peer_public_key`), `tree_size`, the root observed
+**Alerts.** A split-view alert names the log (`peer_log_id`, `peer_public_key`), `tree_size`, the root observed
 first (`observed_root`) and the conflicting one (`peer_root`), the alias it came through (`peer_id`)
 and the route (`source`: `poll` or `exchange`). `evidence` holds both heads as observed (the four
 signed fields and `signature`, without any `public_key` or other member). An auditor who has
@@ -188,12 +188,19 @@ Alerts are deduplicated by log, tree size and the pair of roots against the 100 
 replaying a signed tree head, through any alias or route, adds nothing while its alert is among
 them; once it has been pushed out, the same split view can be reported again.
 
+**Untracked logs.** A head of a `log_id` beyond the 8 followed for its pinned key (see Limits)
+raises an alert of type `untracked_log_detected`: `peer_log_id` is that log, `evidence.tracked` one
+head of each log followed for the key and `evidence.untracked` the head received, all signed by
+`peer_public_key`. Only the holder of that key can sign such a head. That log's split views go
+unseen, so the alert stands in for them. One such alert is kept per key: heads of further untracked
+logs of that key add nothing while it is among the 100 alerts kept.
+
 **Limits.** For each log a log witnesses, it keeps the first head of each size for the 256 largest
 sizes seen. Older, smaller heads replayed later do not push recent ones out. It tracks at most 8
-`log_id`s per pinned key; heads of any further `log_id` of that key are verified but neither recorded
-nor compared with what was retained, silently (the log's own heads are still compared with its
-current tree). These limits are fixed: at most 256 × 8 heads per pinned key, so the total grows with
-the number of keys the operator pins.
+`log_id`s per pinned key; a head of any further `log_id` of that key is verified but neither recorded
+nor compared with what was retained: it raises an untracked-log alert instead (the log's own heads are
+still compared with its current tree). These limits are fixed: at most 256 × 8 heads per pinned key,
+so the total grows with the number of keys the operator pins.
 
 - **Rotation and removal.** Re-pinning an alias with a new key, or removing it, drops what was
   observed under a key no alias pins any more. A key still pinned by another alias, or by the same

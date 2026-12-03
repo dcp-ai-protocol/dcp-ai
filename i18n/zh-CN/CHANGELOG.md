@@ -134,6 +134,18 @@
 
 ### 安全
 
+- **撤销服务和透明日志服务：撤销一个 kid 只撤销该密钥；已固定的密钥签署的日志多于被跟踪的数量时会产生告警**（仅 `main` 上
+  的源代码，不在任何已发布版本中；版本号不变）。撤销服务的 `POST /v2/revoke` 在智能体的某个 kid 第一次被撤销时，也会记录一条
+  智能体级撤销，尽管其注释说只有在没有剩余密钥时才会这样做：一次例行的密钥轮换之后，该智能体会在 `/check/:agent_id` 和拒绝
+  列表中永久显示为已撤销，因为撤销是最终的。现在它只记录 kid 的撤销。**行为变更：** 撤销一个 kid 之后，`/check/:agent_id`
+  和列表中的 `revocations` 不再显示该智能体；客户端在 `/v2/check/kid/:kid` 或 `kid_revocations` 中读取该 kid 的状态，
+  准入的拒绝列表和 Express 中间件已经这样做；`POST /revoke` 仍然可以撤销该智能体（此前返回 409）。旧版本以这种方式派生的
+  智能体记录（`signature` 为 `composite:<kid>`）会留在状态文件中：运营者在停止服务后删除这些行。透明日志的 gossip 每个已固定
+  密钥最多跟踪 8 个 `log_id`，并且会不加提示地忽略该密钥其他日志的树头，因此该日志的分叉视图无法被发现。现在这样的树头会产生
+  `untracked_log_detected` 告警，每个密钥一条，以每个被跟踪日志的一个树头和收到的树头作为证据（`api/openapi.yaml` 中的
+  `UntrackedLogAlert`）。**行为变更：** `GET /gossip/alerts`、`GET /gossip/peers` 和 `POST /gossip/exchange` 可能返回
+  这第二种告警；只读取分叉视图的客户端按 `type` 过滤。
+
 - **密钥轮换记录：只有当已签名的 kid 由某个密钥派生而来时，该密钥才算数**（仅 `main` 上的源代码，不在任何已发布版本中；
   版本号不变）。轮换记录的两个签名覆盖的是 `{old_kid, new_kid, timestamp}`：是 kid，而不是密钥。`verifyKeyRotation`
   （TypeScript）、`verify_key_rotation`（Python、Rust）和 `VerifyKeyRotation`（Go）用传入的密钥验证这两个签名，却没有
