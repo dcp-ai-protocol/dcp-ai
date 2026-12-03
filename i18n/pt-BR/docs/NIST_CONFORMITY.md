@@ -187,7 +187,8 @@ A assinatura clássica (Ed25519) assina esses bytes como estão. Na vinculação
 | `DCP-AI.v2.Governance` | Operações de governança |
 
 É uma seleção. `DCP_CONTEXTS` no SDK TypeScript lista 19 tags de contexto, incluindo as do DCP-05 ao DCP-09;
-`DCP-AI.v2.Governance` não é uma delas: o módulo de governança do TypeScript a define como sua própria constante.
+`DCP-AI.v2.Governance` não é uma delas: só o módulo de governança do TypeScript a definia, e esse módulo foi removido em
+01/12/2026, à espera de um design revisado para os avisos assinados pela governança.
 
 ---
 
@@ -464,7 +465,7 @@ O DCP-AI se alinha às diretrizes de transição publicadas pelo NIST para a cri
 | Começar cedo as implantações híbridas | Assinaturas compostas híbridas desde o lançamento da v2.0 |
 | Usar algoritmos aprovados das FIPS 203/204/205 | ML-KEM-768, ML-DSA-65, SLH-DSA-192f (ML-DSA-87 reservado, não implementado) |
 | Manter a agilidade criptográfica | Registro de algoritmos + sistema de avisos + abstração de provedores |
-| Planejar a obsolescência de algoritmos | Avisos assinados pela governança com resposta automática |
+| Planejar a obsolescência de algoritmos | Avisos aplicados sob o token do operador; avisos assinados pela governança não implementados (ainda sem design revisado) |
 | Proteger dados de longa duração | Trilhas de auditoria encadeadas por hash; as cadeias de hash duplo são produzidas, e os verificadores V2 desde `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1, `dcp-ai` 2.10.1 (PyPI), Go v2.11.1 e Rust `dcp-ai` 2.11.1 verificam os campos secundários presentes (as versões anteriores não) ([STORAGE_AND_ANCHORING.md](../../../docs/STORAGE_AND_ANCHORING.md#dual-hash-chains)) |
 | Usar construções híbridas durante a transição | Vinculação composta `pq_over_classical` |
 | Módulos de segurança de hardware para guardar as chaves | Não implementado: não há integração com HSM/TPM; o `HsmCryptoProvider` simulado foi removido do código-fonte em 06/11/2026 (§2.2) |

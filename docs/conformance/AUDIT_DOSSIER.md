@@ -193,6 +193,7 @@ Other changes after the versions of 28/10/2026:
 - **No HSM provider.** The simulated `HsmCryptoProvider` was removed from the TypeScript source on 06/11/2026; no SDK has an HSM provider, the reference server advertises `hsm_provider: false` and `dcp audit gaps` keeps Gap #11 open ([NIST_CONFORMITY.md](../NIST_CONFORMITY.md)).
 - **Key recovery.** The shares are not encrypted with the hybrid KEM.
 - **Reference server.** It checks the structure of an advisory's signature, not the signature itself ([server/README.md](../../server/README.md)).
+- **No governance-signed advisories.** The TypeScript advisory and governance modules and the `dcp governance` commands were removed on 01/12/2026 pending a reviewed design; no SDK verifies governance signatures, the reference server advertises `governance_keys: false` and `advisory_auto_response: false`, and `dcp audit gaps` keeps Gap #4 open.
 - **WASM.** It exports no mandate chain verification.
 - **Rust.** It lacks A2A AES-256-GCM session encryption and its replay window ([RUST_RELEASE.md](../RUST_RELEASE.md)).
 - **Versions published before 05/11/2026.** They lack the changes listed under [Artifacts](#artifacts).

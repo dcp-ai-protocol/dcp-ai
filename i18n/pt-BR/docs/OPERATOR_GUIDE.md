@@ -353,8 +353,8 @@ Os serviços V2 expõem `GET /.well-known/dcp-capabilities.json`. O servidor de 
     "emergency_revocation": true,
     "multi_party_auth": false,
     "pq_only_mode": true,
-    "advisory_auto_response": true,
-    "governance_keys": true,
+    "advisory_auto_response": false,
+    "governance_keys": false,
     "hsm_provider": false,
     "agent_lifecycle": false,
     "succession": false,
@@ -371,7 +371,7 @@ Os serviços V2 expõem `GET /.well-known/dcp-capabilities.json`. O servidor de 
 }
 ```
 
-Isso é o que o servidor anuncia, não uma lista de garantias verificadas. Os endpoints dele só leem corpos JSON, embora `application/cbor` seja listado. Desde 06/11/2026 ele anuncia `hsm_provider: false`: o repositório não tem nenhum provedor HSM ([SECURITY_MODEL.md](../../../docs/SECURITY_MODEL.md)). `multi_party_auth` é `true` apenas quando o operador configurou um conjunto de políticas multipartes (`DCP_MULTI_PARTY_POLICY_FILE`, [server/README.md](../../../server/README.md)). O seu endpoint exige o token do operador. Desde 07/11/2026 as funcionalidades do DCP-05 ao DCP-09 são `false`: o servidor não implementa nenhuma de forma normativa. `dcp05_09_demo_endpoints` e `demo_endpoints` dizem se os [endpoints demo](#dcp-0509-service-endpoints) estão ativados; não são normativos, não verificam assinaturas e precisam do token do operador.
+Isso é o que o servidor anuncia, não uma lista de garantias verificadas. Os endpoints dele só leem corpos JSON, embora `application/cbor` seja listado. Desde 06/11/2026 ele anuncia `hsm_provider: false`: o repositório não tem nenhum provedor HSM ([SECURITY_MODEL.md](../../../docs/SECURITY_MODEL.md)). Desde 01/12/2026 `governance_keys` e `advisory_auto_response` também são `false`, até que os avisos assinados pela governança tenham um design revisado: o servidor aplica os avisos sob o token do operador e não verifica assinaturas de governança. `multi_party_auth` é `true` apenas quando o operador configurou um conjunto de políticas multipartes (`DCP_MULTI_PARTY_POLICY_FILE`, [server/README.md](../../../server/README.md)). O seu endpoint exige o token do operador. Desde 07/11/2026 as funcionalidades do DCP-05 ao DCP-09 são `false`: o servidor não implementa nenhuma de forma normativa. `dcp05_09_demo_endpoints` e `demo_endpoints` dizem se os [endpoints demo](#dcp-0509-service-endpoints) estão ativados; não são normativos, não verificam assinaturas e precisam do token do operador.
 
 <a id="observability"></a>
 

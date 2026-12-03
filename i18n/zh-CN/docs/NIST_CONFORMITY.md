@@ -187,7 +187,8 @@ signed_bytes = UTF8(context_tag) || 0x00 || canonical_payload_bytes
 | `DCP-AI.v2.Governance` | 治理操作 |
 
 这只是一部分。TypeScript SDK 中的 `DCP_CONTEXTS` 列出了 19 个上下文标签，包括 DCP-05 至 DCP-09 的标签；
-`DCP-AI.v2.Governance` 不在其中：TypeScript 的治理模块把它定义为自己的常量。
+`DCP-AI.v2.Governance` 不在其中：只有 TypeScript 的治理模块定义过它，而该模块已于 2026 年 12 月 1 日移除，
+由治理签名的通告尚待经过评审的设计。
 
 ---
 
@@ -468,7 +469,7 @@ DCP-AI 与 NIST 发布的后量子密码过渡指南保持一致：
 | 尽早开始混合部署 | 自 v2.0 发布起提供混合复合签名 |
 | 使用 FIPS 203/204/205 批准的算法 | ML-KEM-768、ML-DSA-65、SLH-DSA-192f（ML-DSA-87 已保留，未实现） |
 | 保持密码敏捷性 | 算法注册表 + 通告系统 + 提供程序抽象 |
-| 为算法弃用做好计划 | 由治理签名并带自动响应的通告 |
+| 为算法弃用做好计划 | 凭运营方令牌应用的通告；由治理签名的通告未实现（尚无经过评审的设计） |
 | 保护长期数据 | 哈希链接的审计轨迹；会生成双哈希链，自 `@dcp-ai/sdk` 2.2.1、`@dcp-ai/wasm` 2.1.1、`dcp-ai` 2.10.1（PyPI）、Go v2.11.1 和 Rust `dcp-ai` 2.11.1 起，V2 验证器会检查存在的次级字段（更早的版本不检查）（[STORAGE_AND_ANCHORING.md](../../../docs/STORAGE_AND_ANCHORING.md#dual-hash-chains)） |
 | 过渡期间使用混合构造 | `pq_over_classical` 复合绑定 |
 | 用硬件安全模块存储密钥 | 未实现：没有 HSM/TPM 集成；模拟的 `HsmCryptoProvider` 已于2026 年 11 月 6 日从源码中移除（§2.2） |

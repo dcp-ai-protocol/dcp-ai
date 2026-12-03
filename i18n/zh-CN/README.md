@@ -81,7 +81,7 @@ DCP 分为三个概念层：
 
 - **Crypto Profile** — 算法选择、后量子混合签名、密码学敏捷性、验证器策略（[spec/profiles/crypto/](../../spec/profiles/crypto/)）
 - **Agent-to-Agent (A2A) Profile** — 发现、握手、会话管理、传输绑定（[spec/profiles/a2a/](../../spec/profiles/a2a/)）
-- **Governance Profile** — 风险等级、司法辖区证明、吊销、密钥恢复、治理仪式（[spec/profiles/governance/](../../spec/profiles/governance/)）
+- **Governance Profile** — 风险等级、司法辖区证明、吊销、密钥恢复、治理仪式（仅有规范，没有参考实现；[spec/profiles/governance/](../../spec/profiles/governance/)）
 
 <a id="services"></a>
 

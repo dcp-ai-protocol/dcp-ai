@@ -197,13 +197,10 @@ Usage:
     dcp capabilities <endpoint_url>                       Query server capabilities
     dcp advisory check [url]                              Check algorithm advisories
 
-  Phase 3 Commands (PQ-First / Governance):
+  Phase 3 Commands (PQ-First):
     dcp keys rotate --key-dir <dir> --new-alg <alg>       Key rotation ceremony (local)
     dcp keys certify --key-dir <dir> --endpoint <url>     Certify rotated key with gateway
-    dcp governance ceremony --threshold <M> --parties <N> [out_dir]   Governance key ceremony
-    dcp governance sign-advisory <advisory.json> --key-dir <dir>      Sign advisory as governance
-    dcp governance verify-advisory <advisory.json> --keys <gov_keys>  Verify governance sigs
-    dcp audit gaps                                        File checks for the 13 v2.0 gaps (Gap #11 stays open)
+    dcp audit gaps                                        File checks for the 13 v2.0 gaps (Gaps #4 and #11 stay open)
 `);
 }
 
@@ -1101,309 +1098,11 @@ if (cmd === "keys" && args[1] === "certify") {
   process.exit(0);
 }
 
-// ── Phase 3: Governance key ceremony ──
-if (cmd === "governance" && args[1] === "ceremony") {
-  const thresholdIdx = args.indexOf("--threshold");
-  const partiesIdx = args.indexOf("--parties");
-
-  const threshold = thresholdIdx >= 0 ? safeParseInt(args[thresholdIdx + 1], "threshold") : 2;
-  const totalParties = partiesIdx >= 0 ? safeParseInt(args[partiesIdx + 1], "parties") : 3;
-
-  let outDir = "governance";
-  for (let i = 2; i < args.length; i++) {
-    if (!args[i].startsWith("--") &&
-        !["--threshold", "--parties"].includes(args[i - 1]) &&
-        args[i] !== "ceremony") {
-      outDir = args[i];
-      break;
-    }
-  }
-  ensureDir(outDir);
-
-  if (threshold < 2 || totalParties < threshold) {
-    console.error("Error: threshold must be >= 2 and <= total parties");
-    process.exit(2);
-  }
-
-  console.log("=== DCP Governance Key Ceremony ===\n");
-  console.log(`Threshold:    ${threshold}-of-${totalParties}`);
-  console.log(`Output dir:   ${outDir}/\n`);
-
-  const participants = [];
-  const allKeys = [];
-
-  for (let i = 1; i <= totalParties; i++) {
-    const participantId = `governance-signer-${i}`;
-
-    const edKp = nacl.sign.keyPair();
-    const edPk = Buffer.from(edKp.publicKey);
-    const edSk = Buffer.from(edKp.secretKey);
-    const edKid = deriveKid("ed25519", edPk);
-
-    const pqKeys = ml_dsa65.keygen();
-    const pqPk = Buffer.from(pqKeys.publicKey);
-    const pqSk = Buffer.from(pqKeys.secretKey);
-    const pqKid = deriveKid("ml-dsa-65", pqPk);
-
-    const participant = {
-      participant_id: participantId,
-      display_name: `Governance Signer #${i}`,
-      ed25519_kid: edKid,
-      ed25519_public_key_b64: edPk.toString("base64"),
-      mldsa65_kid: pqKid,
-      mldsa65_public_key_b64: pqPk.toString("base64"),
-    };
-
-    participants.push(participant);
-    allKeys.push(
-      { kid: edKid, alg: "ed25519", public_key_b64: edPk.toString("base64"), status: "active" },
-      { kid: pqKid, alg: "ml-dsa-65", public_key_b64: pqPk.toString("base64"), status: "active" },
-    );
-
-    // Write participant secrets to individual files
-    const pDir = path.join(outDir, `participant_${i}`);
-    ensureDir(pDir);
-    writeSecretFile(path.join(pDir, "ed25519_secret_key.txt"), edSk.toString("base64") + "\n");
-    writeSecretFile(path.join(pDir, "mldsa65_secret_key.txt"), pqSk.toString("base64") + "\n");
-    writeConfined(path.join(pDir, "participant.json"), JSON.stringify(participant, null, 2) + "\n");
-
-    console.log(`  Participant ${i}: ${participantId}`);
-    console.log(`    Ed25519 kid:   ${edKid}`);
-    console.log(`    ML-DSA-65 kid: ${pqKid}`);
-  }
-
-  const governanceKeySet = {
-    governance_id: `dcp-governance-${crypto.randomUUID().slice(0, 8)}`,
-    keys: allKeys,
-    threshold,
-    created_at: new Date().toISOString(),
-    description: `DCP-AI v2.0 Governance Key Set (${threshold}-of-${totalParties})`,
-  };
-
-  const ceremonyHash = "sha256:" + crypto.createHash("sha256")
-    .update(JSON.stringify(governanceKeySet))
-    .digest("hex");
-
-  const ceremonySummary = {
-    governance_key_set: governanceKeySet,
-    participants: participants.map(p => ({
-      participant_id: p.participant_id,
-      display_name: p.display_name,
-      keys: [
-        { kid: p.ed25519_kid, alg: "ed25519" },
-        { kid: p.mldsa65_kid, alg: "ml-dsa-65" },
-      ],
-    })),
-    ceremony_hash: ceremonyHash,
-    created_at: new Date().toISOString(),
-    spec_version: "2.0",
-  };
-
-  // Write governance keys document
-  const keysDocPath = path.join(outDir, "governance-keys.json");
-  writeConfined(keysDocPath, JSON.stringify(ceremonySummary, null, 2) + "\n");
-
-  console.log(`\n✅ Governance ceremony complete`);
-  console.log(`   ID:        ${governanceKeySet.governance_id}`);
-  console.log(`   Threshold: ${threshold}-of-${totalParties}`);
-  console.log(`   Hash:      ${ceremonyHash.slice(0, 40)}...`);
-  console.log(`   Keys doc:  ${keysDocPath}`);
-  console.log(`\nPublish ${keysDocPath} at https://dcp-ai.org/.well-known/governance-keys.json`);
-  process.exit(0);
-}
-
-// ── Phase 3: Sign advisory as governance participant ──
-if (cmd === "governance" && args[1] === "sign-advisory") {
-  const advisoryPath = args[2];
-  const keyDirIdx = args.indexOf("--key-dir");
-  const outIdx = args.indexOf("--out");
-
-  const keyDir = keyDirIdx >= 0 ? args[keyDirIdx + 1] : null;
-  const outPath = outIdx >= 0 ? args[outIdx + 1] : null;
-
-  if (!advisoryPath || !keyDir) {
-    console.error("Usage: dcp governance sign-advisory <advisory.json> --key-dir <dir> [--out <file>]");
-    process.exit(2);
-  }
-
-  if (!existsConfined(advisoryPath)) {
-    console.error(`Advisory file not found: ${advisoryPath}`);
-    process.exit(2);
-  }
-
-  const advisory = safeParseJSON(safePath(advisoryPath), "advisory");
-  const participantPath = path.join(keyDir, "participant.json");
-
-  if (!existsConfined(participantPath)) {
-    console.error(`Participant file not found at ${participantPath}`);
-    process.exit(2);
-  }
-
-  const participant = safeParseJSON(participantPath, "participant");
-
-  console.log("=== Sign Algorithm Advisory ===\n");
-  console.log(`Advisory:    ${advisory.advisory_id || "unknown"}`);
-  console.log(`Severity:    ${advisory.severity}`);
-  console.log(`Action:      ${advisory.action}`);
-  console.log(`Affected:    ${advisory.affected_algorithms?.join(", ")}`);
-  console.log(`Signer:      ${participant.participant_id}`);
-
-  // Create advisory signature
-  const advisoryPayload = JSON.stringify({
-    advisory_id: advisory.advisory_id,
-    affected_algorithms: advisory.affected_algorithms,
-    action: advisory.action,
-    effective_date: advisory.effective_date,
-    issued_at: advisory.issued_at,
-  });
-
-  const sigHash = crypto.createHash("sha256").update(advisoryPayload).digest("hex");
-
-  const edSkPath = path.join(keyDir, "ed25519_secret_key.txt");
-  const pqSkPath = path.join(keyDir, "mldsa65_secret_key.txt");
-  if (!existsConfined(edSkPath) || !existsConfined(pqSkPath)) {
-    console.error("Missing secret key files in key directory");
-    process.exit(2);
-  }
-  const edSkB64 = readConfined(edSkPath, "utf8").trim();
-  const pqSkB64 = readConfined(pqSkPath, "utf8").trim();
-
-  const payloadBytes = Buffer.from(advisoryPayload, "utf8");
-  const edSk = Buffer.from(edSkB64, "base64");
-  const edSig = nacl.sign.detached(payloadBytes, edSk);
-  const edSigB64 = Buffer.from(edSig).toString("base64");
-
-  const pqSk = Buffer.from(pqSkB64, "base64");
-  const bindingInput = Buffer.concat([payloadBytes, Buffer.from(edSig)]);
-  const pqSig = ml_dsa65.sign(bindingInput, pqSk);
-  const pqSigB64 = Buffer.from(pqSig).toString("base64");
-
-  const governanceSig = {
-    party_id: participant.participant_id,
-    ed25519_kid: participant.ed25519_kid,
-    mldsa65_kid: participant.mldsa65_kid,
-    advisory_hash: "sha256:" + sigHash,
-    composite_sig: {
-      classical: {
-        alg: "ed25519",
-        kid: participant.ed25519_kid,
-        sig_b64: edSigB64,
-      },
-      pq: {
-        alg: "ml-dsa-65",
-        kid: participant.mldsa65_kid,
-        sig_b64: pqSigB64,
-      },
-      binding: "pq_over_classical",
-    },
-    signed_at: new Date().toISOString(),
-  };
-
-  const sigOutPath = outPath || advisoryPath.replace(".json", `.sig.${participant.participant_id}.json`);
-  writeConfined(sigOutPath, JSON.stringify(governanceSig, null, 2) + "\n");
-
-  console.log(`\n✅ Advisory signed`);
-  console.log(`   Signature: ${sigOutPath}`);
-  console.log(`   Hash:      ${governanceSig.advisory_hash}`);
-  process.exit(0);
-}
-
-// ── Phase 3: Verify governance advisory signatures ──
-if (cmd === "governance" && args[1] === "verify-advisory") {
-  const advisoryPath = args[2];
-  const keysIdx = args.indexOf("--keys");
-  const sigsIdx = args.indexOf("--sigs");
-
-  const keysPath = keysIdx >= 0 ? args[keysIdx + 1] : null;
-
-  if (!advisoryPath || !keysPath) {
-    console.error("Usage: dcp governance verify-advisory <advisory.json> --keys <governance-keys.json> [--sigs <sig1.json>,<sig2.json>]");
-    process.exit(2);
-  }
-
-  const advisory = safeParseJSON(safePath(advisoryPath), "advisory");
-  const govKeys = safeParseJSON(safePath(keysPath), "governance keys");
-
-  const threshold = govKeys.governance_key_set?.threshold || govKeys.threshold || 2;
-  const knownParticipants = new Set(
-    (govKeys.participants || govKeys.governance_key_set?.participants || []).map(p => p.participant_id)
-  );
-  const knownKids = new Set();
-  for (const p of (govKeys.participants || [])) {
-    for (const k of (p.keys || [])) knownKids.add(k.kid);
-  }
-
-  let sigFiles = [];
-  if (sigsIdx >= 0) {
-    sigFiles = args[sigsIdx + 1].split(",");
-  } else {
-    const dir = path.dirname(advisoryPath);
-    const prefix = path.basename(advisoryPath, ".json") + ".sig.";
-    if (existsConfined(dir)) {
-      sigFiles = readdirConfined(dir)
-        .filter(f => f.startsWith(prefix) && f.endsWith(".json"))
-        .map(f => path.join(dir, f));
-    }
-  }
-
-  console.log("=== Verify Governance Advisory ===\n");
-  console.log(`Advisory:    ${advisory.advisory_id || "unknown"}`);
-  console.log(`Threshold:   ${threshold}`);
-  console.log(`Signatures:  ${sigFiles.length} found`);
-
-  const advisoryPayload = JSON.stringify({
-    advisory_id: advisory.advisory_id,
-    affected_algorithms: advisory.affected_algorithms,
-    action: advisory.action,
-    effective_date: advisory.effective_date,
-    issued_at: advisory.issued_at,
-  });
-  const expectedHash = "sha256:" + crypto.createHash("sha256").update(advisoryPayload).digest("hex");
-
-  const validSigners = new Set();
-  for (const sigFile of sigFiles) {
-    if (!existsConfined(sigFile)) {
-      console.log(`  ❌ ${sigFile}: file not found`);
-      continue;
-    }
-    const sig = safeParseJSON(sigFile, "signature");
-
-    if (!sig.party_id || !sig.advisory_hash || !sig.composite_sig) {
-      console.log(`  ❌ ${sig.party_id || "unknown"}: malformed signature file`);
-      continue;
-    }
-
-    if (knownParticipants.size > 0 && !knownParticipants.has(sig.party_id)) {
-      console.log(`  ❌ ${sig.party_id}: not a registered governance participant`);
-      continue;
-    }
-
-    if (sig.advisory_hash !== expectedHash) {
-      console.log(`  ❌ ${sig.party_id}: advisory_hash mismatch (expected ${expectedHash.slice(0, 24)}..., got ${sig.advisory_hash?.slice(0, 24)}...)`);
-      continue;
-    }
-
-    if (!sig.composite_sig?.classical?.sig_b64) {
-      console.log(`  ❌ ${sig.party_id}: missing classical signature`);
-      continue;
-    }
-
-    console.log(`  ✅ ${sig.party_id} (${sig.ed25519_kid?.slice(0, 8)}...) — hash verified`);
-    console.log(`     ⚠️  Cryptographic signature verification requires DCP core SDK`);
-    validSigners.add(sig.party_id);
-  }
-
-  const thresholdMet = validSigners.size >= threshold;
-  console.log(`\nThreshold: ${validSigners.size}/${threshold} ${thresholdMet ? "✅ MET" : "❌ NOT MET"}`);
-
-  if (thresholdMet) {
-    console.log("\n✅ Advisory governance signatures verified (structural + hash binding)");
-    console.log("   ⚠️  Full cryptographic verification requires DCP SDK integration");
-  } else {
-    console.error(`\n❌ Need ${threshold - validSigners.size} more valid signature(s)`);
-    process.exit(1);
-  }
-  process.exit(0);
+// ── governance: removed ──
+// Governance-signed advisories wait for a reviewed design: the ceremony, signing and verification commands are gone.
+if (cmd === "governance") {
+  console.error("Error: dcp governance was removed: governance-signed advisories have no reviewed design yet");
+  process.exit(2);
 }
 
 // ── Phase 3: Audit gaps verification ──
@@ -1414,7 +1113,8 @@ if (cmd === "audit" && args[1] === "gaps") {
     { id: 1,  name: "Key Recovery (M-of-N Social Recovery)", file: "sdks/typescript/src/core/key-recovery.ts" },
     { id: 2,  name: "RPR Privacy — Blinded Mode", file: "sdks/typescript/src/core/blinded-rpr.ts" },
     { id: 3,  name: "Missing V2 Artifacts (JurisdictionAttestation, HumanConfirmation)", file: "schemas/v2/jurisdiction_attestation.schema.json" },
-    { id: 4,  name: "Algorithm Deprecation Protocol", file: "sdks/typescript/src/core/algorithm-advisory.ts" },
+    // Governance-signed advisories wait for a reviewed design; advisories are applied under the operator token.
+    { id: 4,  name: "Algorithm Deprecation Protocol", open: "no reviewed design for governance-signed advisories yet" },
     { id: 5,  name: "Multi-Party Authorization", file: "sdks/typescript/src/core/multi-party-auth.ts" },
     { id: 6,  name: "Dual-Hash Chains (SHA-256 + SHA3-256)", file: "sdks/typescript/src/core/dual-hash.ts" },
     { id: 7,  name: "Python Integrations V2", file: "integrations/fastapi/__init__.py" },
@@ -1456,8 +1156,6 @@ if (cmd === "audit" && args[1] === "gaps") {
 
   const phase3Files = [
     { name: "pq_only verifier mode", file: "sdks/typescript/src/core/verify-v2.ts", marker: "pq_only" },
-    { name: "Governance ceremony", file: "sdks/typescript/src/core/governance.ts", marker: "executeGovernanceCeremony" },
-    { name: "Advisory auto-response", file: "sdks/typescript/src/core/algorithm-advisory.ts", marker: "autoApplyAdvisoriesToPolicy" },
     { name: "Key rotation ceremony CLI", file: "bin/dcp.js", marker: "Key Rotation Ceremony" },
     { name: "DCP-AI v2.0 Spec", file: "spec/DCP-AI-v2.0.md", marker: "Normative Specification" },
   ];

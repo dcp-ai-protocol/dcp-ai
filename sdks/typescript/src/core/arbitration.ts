@@ -23,7 +23,7 @@ export interface ArbitrationPanel {
 }
 
 /**
- * Create an arbitration panel (M-of-N pattern from governance.ts).
+ * Create an arbitration panel (an M-of-N pattern).
  */
 export function createArbitrationPanel(
   arbitratorIds: string[],

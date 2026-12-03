@@ -81,7 +81,7 @@ DCP は 3 つの概念的なレイヤーで構成されています。
 
 - **Crypto Profile** — アルゴリズムの選択、ポスト量子のハイブリッド署名、暗号の俊敏性、検証器のポリシー（[spec/profiles/crypto/](../../spec/profiles/crypto/)）
 - **Agent-to-Agent (A2A) Profile** — ディスカバリー、ハンドシェイク、セッション管理、トランスポートのバインディング（[spec/profiles/a2a/](../../spec/profiles/a2a/)）
-- **Governance Profile** — リスクティア、管轄の証明、失効、鍵の回復、ガバナンスのセレモニー（[spec/profiles/governance/](../../spec/profiles/governance/)）
+- **Governance Profile** — リスクティア、管轄の証明、失効、鍵の回復、ガバナンスのセレモニー（仕様のみで、リファレンス実装はありません。[spec/profiles/governance/](../../spec/profiles/governance/)）
 
 <a id="services"></a>
 

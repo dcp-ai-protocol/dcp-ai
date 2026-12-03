@@ -221,6 +221,7 @@ node tools/difffuzz/run-mandates.mjs --iterations 120 --report /tmp/mandates.jso
 - **HSM プロバイダーなし。** 模擬の `HsmCryptoProvider` は 06/11/2026 に TypeScript のソースから削除されました。HSM プロバイダーを持つ SDK はなく、リファレンスサーバーは `hsm_provider: false` を宣伝し、`dcp audit gaps` は欠落 11 を未解消のままにします（[NIST_CONFORMITY.md](../../../../docs/NIST_CONFORMITY.md)）。
 - **鍵の回復。** シェアはハイブリッド KEM で暗号化されません。
 - **参照サーバー。** 勧告の署名の構造を確認しますが、署名そのものは確認しません（[server/README.md](../../../../server/README.md)）。
+- **ガバナンスが署名した勧告なし。** TypeScript の勧告とガバナンスのモジュール、および `dcp governance` のコマンドは 01/12/2026 に削除され、レビューした設計を待っている状態です。ガバナンスの署名を検証する SDK はなく、リファレンスサーバーは `governance_keys: false` と `advisory_auto_response: false` を宣伝し、`dcp audit gaps` は欠落 4 を未解消のままにします。
 - **WASM。** 委任状チェーンの検証を公開していません。
 - **Rust。** A2A の AES-256-GCM セッション暗号化とそのリプレイウィンドウがありません（[RUST_RELEASE.md](../../../../docs/RUST_RELEASE.md)）。
 - **05/11/2026 より前の公開バージョン。** [成果物](#artifacts)に挙げた変更を含みません。
