@@ -28,19 +28,33 @@ func GenerateEmergencyRevocationToken() EmergencyRevocationTokenPair {
 	}
 }
 
-// VerifyEmergencyRevocationSecret checks sha256(secret) == commitmentToken.
+// VerifyEmergencyRevocationSecret checks sha256(secret) == commitmentToken. The
+// secret is exactly 64 lowercase hex characters, as generated: hex.DecodeString
+// alone would also take upper case.
 func VerifyEmergencyRevocationSecret(revocationSecret, commitmentToken string) bool {
-	if !strings.HasPrefix(commitmentToken, "sha256:") {
+	if !strings.HasPrefix(commitmentToken, "sha256:") || !isLowerHex64(revocationSecret) {
 		return false
 	}
 	expected := commitmentToken[len("sha256:"):]
 	secretBytes, err := hex.DecodeString(revocationSecret)
-	if err != nil || len(secretBytes) != 32 {
+	if err != nil {
 		return false
 	}
 	sum := sha256.Sum256(secretBytes)
 	actual := hex.EncodeToString(sum[:])
 	return subtle.ConstantTimeCompare([]byte(actual), []byte(expected)) == 1
+}
+
+func isLowerHex64(s string) bool {
+	if len(s) != 64 {
+		return false
+	}
+	for i := 0; i < len(s); i++ {
+		if c := s[i]; !(c >= '0' && c <= '9' || c >= 'a' && c <= 'f') {
+			return false
+		}
+	}
+	return true
 }
 
 // BuildEmergencyRevocation constructs an unsigned emergency-revocation request.

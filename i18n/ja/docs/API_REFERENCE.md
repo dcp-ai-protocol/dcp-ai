@@ -1885,12 +1885,12 @@ interface ShamirShare {
 }
 ```
 
-### `shamirReconstruct(shares)`
+### `shamirReconstruct(shares, threshold?)`
 
-Shamir のシェアからシークレットを復元します。
+Shamir のシェアからシークレットを復元します。2 つのシェアのインデックスが同じとき、インデックスが 1 から 255 までの整数でないとき、シェアの長さが異なるとき、シェアが空のとき、または `data` が `Uint8Array` でないとき（JSON から読み戻したシェアは変換が必要です）はエラーを投げます。`threshold`（リカバリー設定のもの。既定は 2）を渡した場合は、シェアがそれより少ないときもエラーを投げます。誤ったシェアからはエラーなしに誤ったシークレットが復元されるため、使う前に、結果をシークレットから導かれるもの（たとえば公開鍵）と照合してください。
 
 ```typescript
-function shamirReconstruct(shares: ShamirShare[]): Uint8Array;
+function shamirReconstruct(shares: ShamirShare[], threshold?: number): Uint8Array;
 ```
 
 ### `setupKeyRecovery({ humanId, masterSecret, threshold, holders })`
@@ -1932,7 +1932,7 @@ interface EmergencyRevocationTokenPair {
 
 ### `verifyEmergencyRevocationSecret(revocationSecret, commitmentToken)`
 
-緊急失効用のシークレットを、パスポートのコミットメントトークンと照合して検証します。
+緊急失効用のシークレットを、パスポートのコミットメントトークンと照合して検証します。シークレットは、`generateEmergencyRevocationToken` が書き出すとおりの、小文字の 16 進数ちょうど 64 文字です。それ以外の表記は `false` を返します。
 
 ```typescript
 function verifyEmergencyRevocationSecret(revocationSecret: string, commitmentToken: string): boolean;

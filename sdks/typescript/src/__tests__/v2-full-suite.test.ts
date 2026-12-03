@@ -13,7 +13,7 @@
  */
 
 import { describe, it, expect, beforeAll } from 'vitest';
-import { randomUUID, randomBytes } from 'crypto';
+import { createHash, randomUUID, randomBytes } from 'crypto';
 
 import { AlgorithmRegistry } from '../core/crypto-registry.js';
 import { Ed25519Provider } from '../providers/ed25519.js';
@@ -1456,6 +1456,16 @@ describe('Negative: Emergency Revocation', () => {
     expect(verifyEmergencyRevocationSecret(pair.revocation_secret, 'not-sha256:abc')).toBe(false);
   });
 
+  it('only the 64 lowercase hex characters of the secret verify', () => {
+    const pair = generateEmergencyRevocationToken();
+    const secret = `${pair.revocation_secret.slice(0, 63)}a`;
+    const token = `sha256:${createHash('sha256').update(Buffer.from(secret, 'hex')).digest('hex')}`;
+    expect(verifyEmergencyRevocationSecret(secret, token)).toBe(true);
+    for (const spelling of [secret.toUpperCase(), `${secret}\n`, `${secret}zz`, ` ${secret}`]) {
+      expect(verifyEmergencyRevocationSecret(spelling, token)).toBe(false);
+    }
+  });
+
   it('buildEmergencyRevocation produces correct structure', () => {
     const pair = generateEmergencyRevocationToken();
     const revocation = buildEmergencyRevocation({
@@ -2003,6 +2013,21 @@ describe('Key Recovery: Shamir Secret Sharing', () => {
     const shares = shamirSplit(secret, 3, 5);
     const reconstructed = shamirReconstruct([shares[0], shares[1]]);
     expect(arraysEqual(reconstructed, secret)).toBe(false);
+  });
+
+  it('refuses fewer shares than the threshold given, and indices that are not distinct points from 1 to 255', () => {
+    const secret = makeSecret(32);
+    const shares = shamirSplit(secret, 3, 5);
+    expect(arraysEqual(shamirReconstruct(shares.slice(0, 3), 3), secret)).toBe(true);
+    expect(() => shamirReconstruct(shares.slice(0, 2), 3)).toThrow('Need at least 3 shares');
+    expect(() => shamirReconstruct(shares.slice(0, 3), 1)).toThrow('Threshold must be an integer from 2 to 255');
+    const data = shares[0].data;
+    for (const index of [0, 256, -1, 1.5, Number.NaN]) {
+      expect(() => shamirReconstruct([shares[1], { index, data }])).toThrow('Share indices must be integers from 1 to 255');
+    }
+    expect(() => shamirReconstruct([shares[1], { ...shares[1] }])).toThrow('Share index 2 is repeated');
+    expect(() => shamirReconstruct([shares[1], { index: 9, data: data.subarray(1) }])).toThrow('same non-zero length');
+    expect(() => shamirReconstruct([shares[1], { index: 9, data: [...data] as unknown as Uint8Array }])).toThrow('Uint8Array');
   });
 
   it('rejects threshold < 2', () => {

@@ -115,16 +115,37 @@ export function shamirSplit(
  * Reconstruct the secret from M or more Shamir shares using Lagrange
  * interpolation over GF(2^8).
  *
- * @param shares - At least `threshold` shares
+ * Fewer shares than the threshold the secret was split with give another
+ * value, without error: pass that threshold (the recovery config's) to refuse
+ * them. A share with a wrong `data` also gives another value, so compare the
+ * result with what the secret is known to derive (its public key, say) before
+ * using it.
+ *
+ * @param shares - At least `threshold` shares, with distinct indices from 1 to 255
+ * @param threshold - The threshold the secret was split with (default 2)
  * @returns The reconstructed secret
  */
-export function shamirReconstruct(shares: ShamirShare[]): Uint8Array {
-  if (shares.length < 2) throw new Error('Need at least 2 shares to reconstruct');
+export function shamirReconstruct(shares: ShamirShare[], threshold = 2): Uint8Array {
+  if (!Number.isInteger(threshold) || threshold < 2 || threshold > 255) {
+    throw new Error('Threshold must be an integer from 2 to 255');
+  }
+  if (!Array.isArray(shares) || shares.length < threshold) {
+    throw new Error(`Need at least ${threshold} shares to reconstruct`);
+  }
 
-  const secretLen = shares[0].data.length;
+  const secretLen = shares[0]?.data?.length;
+  const indices = new Set<number>();
   for (const s of shares) {
-    if (s.data.length !== secretLen) {
-      throw new Error('All shares must have the same length');
+    // The secret is the polynomial at x = 0: a share at index 0 would be taken as the secret itself,
+    // and an index outside GF(2^8) is not a point of the polynomial at all.
+    if (!Number.isInteger(s.index) || s.index < 1 || s.index > 255) {
+      throw new Error('Share indices must be integers from 1 to 255');
+    }
+    if (indices.has(s.index)) throw new Error(`Share index ${s.index} is repeated`);
+    indices.add(s.index);
+    if (!(s.data instanceof Uint8Array)) throw new Error('Share data must be a Uint8Array');
+    if (s.data.length === 0 || s.data.length !== secretLen) {
+      throw new Error('All shares must have the same non-zero length');
     }
   }
 

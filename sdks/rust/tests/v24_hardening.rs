@@ -143,6 +143,30 @@ fn emergency_revocation_round_trip() {
     assert!(!verify_emergency_revocation_secret(&pair.revocation_secret, "md5:0"));
     assert!(!verify_emergency_revocation_secret("ab", &pair.emergency_revocation_token));
 
+    // One spelling: 64 lowercase hex characters.
+    let secret = format!("{}a", &pair.revocation_secret[..63]);
+    let token = format!(
+        "sha256:{}",
+        hex::encode(<sha2::Sha256 as sha2::Digest>::digest(
+            hex::decode(&secret).unwrap()
+        ))
+    );
+    assert!(verify_emergency_revocation_secret(&secret, &token));
+    for (i, spelling) in [
+        secret.to_uppercase(),
+        format!("{secret}\n"),
+        format!("{secret}zz"),
+        format!(" {secret}"),
+    ]
+    .iter()
+    .enumerate()
+    {
+        assert!(
+            !verify_emergency_revocation_secret(spelling, &token),
+            "spelling {i} verified"
+        );
+    }
+
     let req = build_emergency_revocation("agent_X", "human_1", &pair.revocation_secret);
     assert_eq!(req["type"], "emergency_revocation");
     assert_eq!(req["reason"], "key_compromise_emergency");

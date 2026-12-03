@@ -139,6 +139,21 @@ Publicado em 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 e `@dcp-ai/cl
 
 ### Segurança
 
+- **SDKs: o segredo de revogação de emergência tem uma só grafia, e `shamirReconstruct` verifica as suas partes**
+  (código-fonte na `main`, não está em nenhuma versão publicada; vai com a próxima versão menor de cada SDK, sem mudança
+  de versão por enquanto). `verifyEmergencyRevocationSecret` (TypeScript), `verify_emergency_revocation_secret`
+  (Python, Rust) e `VerifyEmergencyRevocationSecret` (Go) aceitavam também o segredo em maiúsculas, o TypeScript ainda
+  com qualquer texto depois dele e o Python com espaços em branco no meio; os serviços de referência já verificavam o
+  formato por conta própria. Agora só aceitam os 64 caracteres hexadecimais em minúsculas que
+  `generateEmergencyRevocationToken` e as suas versões nos outros SDKs escrevem. `shamirReconstruct` (TypeScript)
+  aceitava uma parte com índice 0, que tornava o resultado os dados dessa parte, e índices fora de 1 a 255 (os índices
+  repetidos só falhavam com um erro de divisão alheio ao problema). Agora lança um erro nesses casos, com índices
+  repetidos, com partes vazias e com dados de parte que não são um `Uint8Array`, e, se receber como novo segundo
+  argumento o `threshold` da configuração de recuperação, com menos partes do que esse limiar. Uma parte errada ainda dá um segredo
+  errado, sem erro: compare o resultado com o que o segredo deriva antes de usá-lo. **Mudança de aceitação:** um segredo
+  com qualquer outra grafia não verifica mais, e essas partes lançam um erro, entre elas as partes cujo `data` é um
+  array de números (como o JSON as devolve) ou cujo `index` é uma string, que antes eram reconstruídas.
+
 - **Errata 1 de `dcp-jcs-v1`: inteiros fora de ±(2^53 − 1) são rejeitados** (código-fonte na `main`, não está em
   nenhuma versão publicada; sem mudança de versão). Correção e mudança do que é aceito. Os canonicalizadores dos quatro
   SDKs (`canonicalizeV2`, `canonicalize_v2`, `CanonicalizeV2` e o build de WASM via Rust) rejeitam um inteiro de

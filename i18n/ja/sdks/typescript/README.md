@@ -360,7 +360,7 @@ console.log(result.verified, result.errors); // true []
 | `generateEmergencyRevocationToken()` | 失効用のシークレットと、その `sha256:` トークンのコミットメントを生成する |
 | `buildEmergencyRevocation({ agentId, humanId, revocationSecret })` | 失効用のシークレットから緊急失効リクエストを組み立てる |
 | `shamirSplit(secret, threshold, totalShares)` | シークレットを `totalShares` 個のシェアに分割する。そのうち任意の `threshold` 個で復元できる |
-| `shamirReconstruct(shares)` | 少なくとも `threshold` 個のシェアからシークレットを復元する |
+| `shamirReconstruct(shares, threshold?)` | 少なくとも `threshold` 個（既定は 2）の、1 から 255 までの重複しないインデックスを持つシェアからシークレットを復元する |
 | `generatePiiSalt()` | `pii_salt`（ランダムな 32 バイトの 16 進表現）を生成する。RPR に署名する前に設定し、非公開に保つこと。`blindRpr` はブラインド化されたレコードからこれを除外するが、完全な RPR には残る |
 | `blindRpr(rpr)` | RPR の個人情報（`legal_name`、`contact`）をソルト付きのハッシュコミットメントに置き換える。`rpr.pii_salt` がないか不正な形式の場合は例外を投げる |
 | `verifyBlindedRpr(fullRpr, blindedRpr)` | ブラインド化された RPR が完全なレコードと一致するかを確認する。`warnings` はソルトなしの旧来のコミットメントを示す |

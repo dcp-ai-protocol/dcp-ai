@@ -116,6 +116,20 @@ Published on 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/
 
 ### Security
 
+- **SDKs: an emergency revocation secret has a single spelling, and `shamirReconstruct` checks its shares** (source on
+  `main`, not in a published version; it goes with the next minor version of each SDK, no version bump yet).
+  `verifyEmergencyRevocationSecret` (TypeScript), `verify_emergency_revocation_secret` (Python, Rust) and
+  `VerifyEmergencyRevocationSecret` (Go) took the secret in upper case too, TypeScript also with any text after it and
+  Python with whitespace in it; the reference services already checked the form themselves. They now take only the
+  64 lowercase hex characters that `generateEmergencyRevocationToken` and its ports write. `shamirReconstruct`
+  (TypeScript) took a share at index 0, which made the result that share's data, and indices outside 1 to 255
+  (repeated indices failed only with an unrelated division error). It now throws for those, for repeated indices, for
+  empty shares and for share data that is not a `Uint8Array`, and, given the recovery config's `threshold` as its new
+  second argument, for fewer shares than that. A wrong share still gives a wrong secret, without
+  error: compare the result with what the secret derives before using it. **Acceptance change:** a secret in any other
+  spelling no longer verifies, and such shares throw, among them shares whose `data` is an array of numbers (as JSON
+  gives them back) or whose `index` is a string, which reconstructed before.
+
 - **`dcp-jcs-v1` Erratum 1: integers past ±(2^53 − 1) are rejected** (source on `main`, not in a published version;
   no version bump). Fix and acceptance change. The canonicalizers of the four SDKs (`canonicalizeV2`, `canonicalize_v2`,
   `CanonicalizeV2`, and the WASM build through Rust) reject an integer whose magnitude is 2^53 or more, as they reject a
