@@ -47,10 +47,13 @@ curl http://localhost:3002/health
 ### `POST /add`
 
 Adiciona um hash de bundle ao log: `sha256:` seguido de 64 caracteres hexadecimais minúsculos. Qualquer outra coisa,
-ou um corpo de mais de 1 MB, dá 400.
+ou um corpo de mais de 1 MB, dá 400. Só o operador adiciona entradas: exige `Authorization: Bearer <OPERATOR_TOKEN>`
+(401 sem ele, e sempre sem `OPERATOR_TOKEN` configurado), e quando o log contém `MAX_LOG_ENTRIES` entradas ele
+responde 507.
 
 ```bash
 curl -X POST http://localhost:3002/add \
+  -H "Authorization: Bearer $OPERATOR_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"bundle_hash": "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"}'
 ```
@@ -142,10 +145,11 @@ A prova permite verificar que uma entrada está incluída na árvore de Merkle s
 
 ### `GET /entries`
 
-Lista todas as entradas do log.
+Lista as entradas do log, uma página por vez: `start` é o primeiro índice (padrão 0) e `limit` o número de entradas
+(padrão e máximo de 1000). `size` é o tamanho do log. Um `start` ou `limit` que não seja um inteiro não negativo dá 400.
 
 ```bash
-curl http://localhost:3002/entries
+curl "http://localhost:3002/entries?start=0&limit=2"
 ```
 
 ```json
@@ -235,7 +239,8 @@ por chave fixada, então o total cresce com o número de chaves que o operador f
 | `PORT` | `3002` | Porta HTTP |
 | `LOG_ID` | aleatório | Identificador desta instância do log |
 | `OPERATOR_KEY` | — | Semente Ed25519 da chave que assina as STHs: 64 caracteres hexadecimais (`openssl rand -hex 32`). Qualquer outro valor interrompe o serviço; sem definir, usa-se uma chave efêmera |
-| `OPERATOR_TOKEN` | — | Token Bearer para `POST /gossip/peers`. Sem definir: bloqueado |
+| `OPERATOR_TOKEN` | — | Token Bearer para `POST /add` e `POST /gossip/peers`. Sem definir: bloqueado |
+| `MAX_LOG_ENTRIES` | `100000` | Entradas antes de `POST /add` responder 507 |
 | `GOSSIP_PEERS` | — | Pares separados por vírgulas, cada um `<endpoint>#<base64 Ed25519 public key>` (a `public_key` de `/health` do par, fixada pela sua `OPERATOR_KEY`), consultados a cada `GOSSIP_INTERVAL_MS` |
 | `GOSSIP_INTERVAL_MS` | `30000` | Intervalo de consulta do gossip |
 
@@ -249,6 +254,8 @@ O log segue um formato inspirado no Certificate Transparency (RFC 6962):
 2. **Árvore de Merkle:** RFC 6962 §2.1. `leaf_hash = SHA-256(0x00 || UTF-8(entry.hash))` e os nós internos são
    `SHA-256(0x01 || left || right)`, então uma folha nunca pode se passar por uma subárvore. Uma árvore de `n` folhas
    se divide na maior potência de dois menor que `n`; o último nó nunca é duplicado.
+   As raízes das subárvores completas são mantidas à medida que as entradas chegam, então uma raiz ou uma prova não
+   recalcula os hashes do log inteiro.
 3. **Provas de inclusão:** qualquer pessoa pode verificar com a prova que uma entrada existe no log
 4. **Raiz assinada:** cabeças de árvore assinadas com Ed25519 (`GET /root/signed`)
 
@@ -274,11 +281,12 @@ Para verificar que uma entrada está no log:
 
 ```bash
 # Start in development mode, from the root of a checkout
-PORT=3002 node services/transparency-log/index.js
+PORT=3002 OPERATOR_TOKEN="$(openssl rand -hex 32)" node services/transparency-log/index.js
 
-# Test
+# Test, with the same OPERATOR_TOKEN in the shell
 curl http://localhost:3002/health
 curl -X POST http://localhost:3002/add \
+  -H "Authorization: Bearer $OPERATOR_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"bundle_hash": "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"}'
 curl http://localhost:3002/root

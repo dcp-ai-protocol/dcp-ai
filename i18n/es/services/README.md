@@ -67,8 +67,8 @@ node services/revocation/index.js
 1. **El agente se registra** mediante el Gateway (`POST /v2/passport/register`), y el operador lo registra en el servicio de revocación (`POST /v2/register`, token del operador), en ambos casos con su pasaporte autofirmado
 2. **Se declara la intención** y se evalúa la política (`POST /v2/intent/declare`)
 3. **Se firma y verifica el bundle** (`POST /v2/bundle/verify`)
-4. **Se envía el hash** al servicio de anclaje (`POST /anchor`) para registrarlo localmente o agruparlo en lotes; el envío on-chain no está implementado
-5. **Se registra el hash** en el registro de transparencia (`POST /add`)
+4. **Se envía el hash** al servicio de anclaje (`POST /anchor`, token del operador) para registrarlo localmente o agruparlo en lotes; el envío on-chain no está implementado
+5. **Se registra el hash** en el registro de transparencia (`POST /add`, token del operador)
 6. **Se comprueba la revocación** antes de aceptar bundles: `GET /v2/check/kid/:kid` cubre las revocaciones a nivel de kid, de emergencia y por caducidad de cada kid registrado con `POST /v2/register`, y responde 404 (`registered: false`, estado desconocido) para cualquier otro kid; `GET /check/:agent_id` cubre las revocaciones a nivel de agente.
 
 <a id="authentication"></a>
@@ -77,9 +77,9 @@ node services/revocation/index.js
 
 - Las escrituras de **revocación** están firmadas: el registro, por las propias claves del pasaporte; las revocaciones, por las claves registradas del agente. Las lecturas no lo están: las listas que sirve (`/list`, `/v2/list`, `/.well-known/dcp-revocations.json`) no llevan firma, por lo que el verificador confía en la URL del servicio y en su transporte. Registrar un `agent_id` nuevo también requiere el token del operador, para que nadie pueda reclamar primero el de otro. La revocación de emergencia necesita la preimagen del token registrado.
 - Los **nuevos `agent_id`** los registra el operador, tanto en el Gateway (`POST /v2/passport/register`) como en el servicio de revocación (`POST /v2/register`); volver a registrarlos es autoservicio, firmado con las claves del agente.
-- **Anclaje** `POST /flush` y **registro de transparencia** `POST /gossip/peers` requieren `Authorization: Bearer <OPERATOR_TOKEN>`; sin `OPERATOR_TOKEN` permanecen bloqueados. El registro consulta a sus pares por sí mismo, por lo que una lista abierta permitiría que cualquiera lo dirigiera a URL internas.
+- **Anclaje** `POST /anchor` y `POST /flush`, y **registro de transparencia** `POST /add` y `POST /gossip/peers`, requieren `Authorization: Bearer <OPERATOR_TOKEN>`; sin `OPERATOR_TOKEN` permanecen bloqueados. Lo que almacenan se guarda en memoria y se publica, y el registro consulta a sus pares por sí mismo, por lo que una lista abierta permitiría que cualquiera lo dirigiera a URL internas.
 - Los cuerpos de solicitudes tienen un límite de 1 MB. Los límites de frecuencia (registros y revocaciones de emergencia, POST del Gateway) se basan en la dirección del socket; configura `TRUST_PROXY=true` solo detrás de un proxy que añada la IP del cliente a `X-Forwarded-For`.
-- Cuando se llenan, los registros rechazan entradas nuevas (507) en lugar de expulsar las existentes: el servicio de revocación limita los agentes (`MAX_AGENTS`); el Gateway limita las claves (`MAX_REGISTERED_KEYS`, `MAX_KEYS_PER_AGENT` durante toda la vida de un agente) y conserva cuatro claves retiradas por agente. Las claves y firmas deben estar en base64 canónico con el tamaño exacto de su algoritmo. El registro de transparencia solo confía en cabeceras de árbol firmadas por pares cuyas claves se fijaron (`GOSSIP_PEERS=<url>#<key>`).
+- Cuando se llenan, los registros rechazan entradas nuevas (507) en lugar de expulsar las existentes: el servicio de revocación limita los agentes (`MAX_AGENTS`); el registro de transparencia, las entradas (`MAX_LOG_ENTRIES`); el servicio de anclaje, los hashes (`MAX_HASHES`); el Gateway limita las claves (`MAX_REGISTERED_KEYS`, `MAX_KEYS_PER_AGENT` durante toda la vida de un agente) y conserva cuatro claves retiradas por agente. Las claves y firmas deben estar en base64 canónico con el tamaño exacto de su algoritmo. El registro de transparencia solo confía en cabeceras de árbol firmadas por pares cuyas claves se fijaron (`GOSSIP_PEERS=<url>#<key>`).
 
 <a id="persistence"></a>
 

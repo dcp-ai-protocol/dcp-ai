@@ -142,7 +142,7 @@ SDK はファイルシステムに依存しません。オブジェクトを受�
 
 **提案する API**（`services/transparency-log/` のリファレンスサービスはこれらのルートに加え、`GET /entries` とログ間のゴシップを持ち、ツリーをメモリに保持します）：
 
-- `POST /add` — `bundle_hash` を受け取り、この設計では `{ log_index, timestamp }` を返す（リファレンスサービスは `{ index, leaf_hash, root, size }` を返します）。
+- `POST /add` — `bundle_hash` を受け取り、この設計では `{ log_index, timestamp }` を返す（リファレンスサービスはオペレーターのトークンを必要とし、`{ index, leaf_hash, root, size }` を返します）。
 - `GET /proof/:log_index` — マークルの包含証明（ハッシュの配列 + ルート）を返す。
 - `GET /root` — 現在のツリーのルートとログのサイズを返す。
 - `GET /root/signed` — ログのオペレーターが署名したツリーのルートを返す（監査用）。

@@ -122,7 +122,7 @@ DCP API 的正式定义：用于 HTTP/REST 的 OpenAPI 3.1 规范，以及用于
 
 | 方法 | 路径 | 说明 |
 |--------|------|-------------|
-| `POST /anchor` | 锚定 bundle 哈希 | 在锚定服务（`:3001`）上：请求 `{ bundle_hash }` → 响应 `{ anchored, chain, tx_hash }`（在实现链上提交之前 `tx_hash: null`），批量模式下返回 202。在网关（`:3000`）上：501 |
+| `POST /anchor` | 锚定 bundle 哈希 | 在锚定服务（`:3001`）上，需要运营方令牌：请求 `{ bundle_hash }` → 响应 `{ anchored, recorded, chain, tx_hash, … }`（在实现链上提交之前为 `anchored: false` 和 `tx_hash: null`；本地记录为 `recorded: true`），批量模式下返回 202。在网关（`:3000`）上：501 |
 
 <a id="revocation-service-on-port-3003"></a>
 
@@ -144,7 +144,7 @@ DCP API 的正式定义：用于 HTTP/REST 的 OpenAPI 3.1 规范，以及用于
 
 | 方法 | 网关路径 | 直接路径（`:3002`） | 说明 |
 |--------|-------------|----------------------|-------------|
-| `POST` | `/transparency-log/add` | `/add` | 添加条目 |
+| `POST` | `/transparency-log/add` | `/add` | 添加条目（运营方令牌） |
 | `GET` | `/transparency-log/root` | `/root` | 当前的 Merkle 根 |
 | `GET` | `/transparency-log/proof/{index}` | `/proof/{index}` | 包含证明 |
 

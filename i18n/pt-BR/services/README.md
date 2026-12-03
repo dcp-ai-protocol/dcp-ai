@@ -67,8 +67,8 @@ node services/revocation/index.js
 1. **O agente se registra** pelo Gateway (`POST /v2/passport/register`), e o operador o registra no serviço de revogação (`POST /v2/register`, token do operador), ambos com seu passaporte autoassinado
 2. **A intenção é declarada** e a política é avaliada (`POST /v2/intent/declare`)
 3. **O bundle é assinado e verificado** (`POST /v2/bundle/verify`)
-4. **O hash é enviado** ao serviço de ancoragem (`POST /anchor`) para registro local ou agrupamento em lote; o envio on-chain não está implementado
-5. **O hash é registrado** no log de transparência (`POST /add`)
+4. **O hash é enviado** ao serviço de ancoragem (`POST /anchor`, token do operador) para registro local ou agrupamento em lote; o envio on-chain não está implementado
+5. **O hash é registrado** no log de transparência (`POST /add`, token do operador)
 6. **A revogação é consultada** antes de aceitar bundles: `GET /v2/check/kid/:kid` cobre revogações no nível de kid, de emergência e por expiração de cada kid registrado com `POST /v2/register`, e responde 404 (`registered: false`, status desconhecido) para qualquer outro kid; `GET /check/:agent_id` cobre as revogações no nível do agente.
 
 <a id="authentication"></a>
@@ -77,9 +77,9 @@ node services/revocation/index.js
 
 - Escritas de **revogação** são assinadas: o registro, pelas próprias chaves do passaporte; as revogações, pelas chaves registradas para o agente. Leituras não são: as listas servidas (`/list`, `/v2/list`, `/.well-known/dcp-revocations.json`) não têm assinatura, então o verificador confia na URL e no transporte do serviço. Registrar um novo `agent_id` também exige o token do operador, para ninguém reivindicar primeiro o de outra pessoa. A revogação de emergência exige a pré-imagem do token registrado.
 - **Novos `agent_id`s** são registrados pelo operador, no Gateway (`POST /v2/passport/register`) e no serviço de revogação (`POST /v2/register`); o recadastramento é de autosserviço, assinado pelas chaves do agente.
-- **Ancoragem** `POST /flush` e **log de transparência** `POST /gossip/peers` exigem `Authorization: Bearer <OPERATOR_TOKEN>`; sem `OPERATOR_TOKEN`, continuam bloqueados. O log consulta seus pares por conta própria, então uma lista aberta permitiria que qualquer pessoa o direcionasse a URLs internas.
+- **Ancoragem** `POST /anchor` e `POST /flush`, e **log de transparência** `POST /add` e `POST /gossip/peers`, exigem `Authorization: Bearer <OPERATOR_TOKEN>`; sem `OPERATOR_TOKEN`, continuam bloqueados. O que eles armazenam fica em memória e é publicado, e o log consulta seus pares por conta própria, então uma lista aberta permitiria que qualquer pessoa o direcionasse a URLs internas.
 - Corpos de requisições são limitados a 1 MB. Limites de taxa (registros e revogações de emergência, POSTs do Gateway) usam o endereço do socket; defina `TRUST_PROXY=true` apenas atrás de um proxy que acrescente o IP do cliente a `X-Forwarded-For`.
-- Ao ficarem cheios, os registros recusam novas entradas (507) em vez de expulsar as existentes: o serviço de revogação limita agentes (`MAX_AGENTS`); o Gateway limita chaves (`MAX_REGISTERED_KEYS`, `MAX_KEYS_PER_AGENT` ao longo da vida do agente) e mantém quatro chaves aposentadas por agente. Chaves e assinaturas devem ser base64 canônico com o tamanho exato de seu algoritmo. O log de transparência só confia em cabeçalhos de árvore assinados por pares com chaves fixadas (`GOSSIP_PEERS=<url>#<key>`).
+- Ao ficarem cheios, os registros recusam novas entradas (507) em vez de expulsar as existentes: o serviço de revogação limita agentes (`MAX_AGENTS`); o log de transparência, entradas (`MAX_LOG_ENTRIES`); o serviço de ancoragem, hashes (`MAX_HASHES`); o Gateway limita chaves (`MAX_REGISTERED_KEYS`, `MAX_KEYS_PER_AGENT` ao longo da vida do agente) e mantém quatro chaves aposentadas por agente. Chaves e assinaturas devem ser base64 canônico com o tamanho exato de seu algoritmo. O log de transparência só confia em cabeçalhos de árvore assinados por pares com chaves fixadas (`GOSSIP_PEERS=<url>#<key>`).
 
 <a id="persistence"></a>
 

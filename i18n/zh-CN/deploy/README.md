@@ -94,12 +94,13 @@ fly deploy --config verification.toml
 
 fly launch --config anchor.toml          --no-deploy
 # on-chain submission is not implemented: no RPC URL, wallet key or contract is read
-fly secrets set --app dcp-ai-anchor OPERATOR_TOKEN="$(openssl rand -hex 32)"   # unlocks POST /flush
+fly secrets set --app dcp-ai-anchor OPERATOR_TOKEN="$(openssl rand -hex 32)"   # unlocks POST /anchor and POST /flush
 fly deploy --config anchor.toml
 
 fly launch --config transparency-log.toml --no-deploy
 fly secrets set --app dcp-ai-transparency-log \
   OPERATOR_KEY="$(openssl rand -hex 32)" \
+  OPERATOR_TOKEN="$(openssl rand -hex 32)" \
   GOSSIP_PEERS="https://<your-second-log>.fly.dev#<its /health public_key>"
 fly deploy --config transparency-log.toml
 
@@ -114,8 +115,8 @@ fly deploy --config revocation.toml
 状态保存在内存中。验证、撤销和透明日志的配置会让一台机器保持运行，以免空闲时清空其注册表；但部署或重启仍会从空状态开始。
 锚定的配置允许其机器停止（`min_machines_running = 0`），这会丢弃其待处理的哈希和本地记录。只有撤销服务可以在重启之间保留
 状态：按照 `revocation.toml` 中注释的说明，把 `REVOCATION_STATE_PATH` 放在卷上。透明日志没有持久化选项。
-也请在撤销应用上设置 `OPERATOR_TOKEN`，因为在那里登记新的 `agent_id` 需要它；如果需要 `POST /flush` 或
-`POST /gossip/peers`，也请在锚定和透明日志应用上设置。
+也请在撤销应用上设置 `OPERATOR_TOKEN`，因为在那里登记新的 `agent_id` 需要它；也请在锚定和透明日志应用上设置，它们的写入
+（`POST /anchor`、`POST /add`）和管理路由（`POST /flush`、`POST /gossip/peers`）需要它。
 
 在生产中，你需要在不同区域部署**两个**透明日志实例，每个都有自己的 `OPERATOR_KEY`，并通过 `GOSSIP_PEERS` 指向对方、固定对方的公钥。这样，每个日志都会通过轮询和 `POST /gossip/exchange` 见证对方的已签名树头，当某个日志（其已固定密钥和精确的 `log_id`）为同一树大小签署了两个不同的根时发出告警，并以两个已签名树头作为证据。两个日志保存的条目不同，彼此之间从不比较。日志之间不会互相复制条目，大小不同的树头也不会被比较（没有一致性证明）。以相同的 `OPERATOR_KEY` 和 `LOG_ID` 重启的日志会在同一身份下从空树开始；如果对等节点仍保留某个先前的树头，而新树在该大小上签署了另一个根，对等节点就会报告分叉视图；参见[透明日志 README](../services/transparency-log/README.md#gossip)。
 

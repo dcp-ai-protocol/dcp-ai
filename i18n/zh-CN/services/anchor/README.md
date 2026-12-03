@@ -53,19 +53,21 @@ curl http://localhost:3001/health
 
 ### `POST /anchor`
 
-提交待锚定的 bundle 哈希：`sha256:` 后接64个小写十六进制字符（前缀可选）。其他格式或超过1 MB的请求体会得到400响应。
+提交待锚定的 bundle 哈希：`sha256:` 后接64个小写十六进制字符（前缀可选）。其他格式或超过1 MB的请求体会得到400响应。只有运营方可以提交哈希：需要 `Authorization: Bearer <OPERATOR_TOKEN>`（缺少时返回401；未配置 `OPERATOR_TOKEN` 时始终返回401），服务接受 `MAX_HASHES` 个哈希后返回507。
 
 ```bash
 curl -X POST http://localhost:3001/anchor \
+  -H "Authorization: Bearer $OPERATOR_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"bundle_hash": "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"}'
 ```
 
-**单独模式** — 立即在本地记录哈希：`anchored: true` 表示此服务已记录，并不表示已经上链（`onchain: false`、`tx_hash: null`）：
+**单独模式** — 立即在本地记录哈希：`recorded: true` 表示此服务已记录；在记录上链之前，`anchored` 保持为 `false`（`onchain: false`、`tx_hash: null`）：
 
 ```json
 {
-  "anchored": true,
+  "anchored": false,
+  "recorded": true,
   "hash": "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
   "count": 1,
   "timestamp": "2025-01-01T00:00:00.000Z",
@@ -82,7 +84,7 @@ curl -X POST http://localhost:3001/anchor \
   "accepted": true,
   "bundle_hash": "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
   "position": 3,
-  "hint": "Will be anchored in next batch (interval: 60000ms)"
+  "hint": "Will be recorded in the next batch (interval: 60000ms)"
 }
 ```
 
@@ -96,7 +98,8 @@ curl http://localhost:3001/status/sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1
 
 ```json
 {
-  "anchored": true,
+  "anchored": false,
+  "recorded": true,
   "hash": "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
   "count": 1,
   "timestamp": "2025-01-01T00:00:00.000Z",
@@ -106,30 +109,32 @@ curl http://localhost:3001/status/sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1
 }
 ```
 
-尚未锚定但仍在等待时：
+只有已上链的记录，`anchored` 才为 `true`，而此服务目前尚不提交上链；此服务持有该哈希后，`recorded` 即为 `true`。仍在等待时：
 
 ```json
 {
   "anchored": false,
+  "recorded": false,
   "pending": true
 }
 ```
 
-只能按记录中保存的哈希查到该记录。在单独模式或仅含一个哈希的批次中，它就是提交的哈希（带 `sha256:` 前缀）。对于含多个哈希的批次，只保存其 Merkle 根，因此查询每个原始哈希会得到 `{"anchored": false, "pending": false}`；尚无针对每个哈希的包含证明。仍在等待时，哈希按提交时的形式匹配（带前缀或不带前缀）。记录保存在内存中，重启会丢失。
+匹配哈希时带或不带 `sha256:` 前缀均可。在单独模式或仅含一个哈希的批次中，记录的 `hash` 就是提交的哈希，带 `sha256:` 前缀。再次提交的哈希保留其第一条记录。对于含多个哈希的批次，它是这些哈希的 Merkle 根（RFC 6962，与透明日志相同：叶子为 `SHA-256(0x00 || "sha256:<hex>")`，节点为 `SHA-256(0x01 || left || right)`），响应还会附加 `leaf_index`、`leaf_hash` 和 `proof`，即从该叶子到根的审计路径，格式与透明日志相同。从未提交过的哈希返回 `{"anchored": false, "recorded": false, "pending": false}`。记录保存在内存中，重启会丢失。
 
 ### `GET /anchored`
 
-列出所有锚定记录。
+分页列出记录：`start` 是第一个索引（默认0），`limit` 是记录数量（默认且最多1000）。`total` 是记录总数。`start` 或 `limit` 不是非负整数时返回400。
 
 ```bash
-curl http://localhost:3001/anchored
+curl "http://localhost:3001/anchored?start=0&limit=100"
 ```
 
 ```json
 {
   "records": [
     { "hash": "sha256:...", "count": 1, "timestamp": "...", "tx_hash": null, "onchain": false, "chain": "base" }
-  ]
+  ],
+  "total": 1
 }
 ```
 
@@ -162,7 +167,8 @@ curl -X POST http://localhost:3001/flush -H "Authorization: Bearer $OPERATOR_TOK
 | `ANCHOR_PRIVATE_KEY` | — | 用于签署交易的钱包私钥（尚未使用） |
 | `ANCHOR_CONTRACT` | — | 已部署 DCPAnchor 合约的地址（尚未使用） |
 | `ANCHOR_CHAIN` | `"base"` | 链标识符 |
-| `OPERATOR_TOKEN` | — | `POST /flush` 的 Bearer 令牌。未设置时锁定 |
+| `OPERATOR_TOKEN` | — | `POST /anchor` 和 `POST /flush` 的 Bearer 令牌。未设置时锁定 |
+| `MAX_HASHES` | `100000` | `POST /anchor` 返回507之前接受的哈希数量（包括等待中和已记录的） |
 
 <a id="operating-modes"></a>
 
@@ -170,7 +176,7 @@ curl -X POST http://localhost:3001/flush -H "Authorization: Bearer $OPERATOR_TOK
 
 **单独模式（`ANCHOR_MODE=individual`）：** 每个哈希立即获得独立的本地记录。接入链上提交后，每个哈希预计对应一笔独立交易。
 
-**批处理模式（`ANCHOR_MODE=batch`）：** 累积哈希，每隔 `BATCH_INTERVAL_MS` 毫秒将其记录为一个 Merkle 根，也可以通过 `POST /flush` 立即处理。接入链上提交后，每个批次预计对应一笔交易。
+**批处理模式（`ANCHOR_MODE=batch`）：** 累积哈希，每隔 `BATCH_INTERVAL_MS` 毫秒将其记录为一个 RFC 6962 Merkle 根，也可以通过 `POST /flush` 立即处理。接入链上提交后，每个批次预计对应一笔交易。
 
 <a id="integration-with-dcpanchorsol"></a>
 
@@ -189,11 +195,12 @@ curl -X POST http://localhost:3001/flush -H "Authorization: Bearer $OPERATOR_TOK
 
 ```bash
 # Start in development mode, from the repo root
-PORT=3001 ANCHOR_MODE=batch node services/anchor/index.js
+PORT=3001 ANCHOR_MODE=batch OPERATOR_TOKEN="$(openssl rand -hex 32)" node services/anchor/index.js
 
-# Test with curl
+# Test with curl, with the same OPERATOR_TOKEN in the shell
 curl http://localhost:3001/health
 curl -X POST http://localhost:3001/anchor \
+  -H "Authorization: Bearer $OPERATOR_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"bundle_hash": "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"}'
 ```

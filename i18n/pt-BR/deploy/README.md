@@ -98,12 +98,13 @@ fly deploy --config verification.toml
 
 fly launch --config anchor.toml          --no-deploy
 # on-chain submission is not implemented: no RPC URL, wallet key or contract is read
-fly secrets set --app dcp-ai-anchor OPERATOR_TOKEN="$(openssl rand -hex 32)"   # unlocks POST /flush
+fly secrets set --app dcp-ai-anchor OPERATOR_TOKEN="$(openssl rand -hex 32)"   # unlocks POST /anchor and POST /flush
 fly deploy --config anchor.toml
 
 fly launch --config transparency-log.toml --no-deploy
 fly secrets set --app dcp-ai-transparency-log \
   OPERATOR_KEY="$(openssl rand -hex 32)" \
+  OPERATOR_TOKEN="$(openssl rand -hex 32)" \
   GOSSIP_PEERS="https://<your-second-log>.fly.dev#<its /health public_key>"
 fly deploy --config transparency-log.toml
 
@@ -122,7 +123,8 @@ os seus hashes pendentes e registros locais. Só o serviço de revogação pode 
 coloque `REVOCATION_STATE_PATH` em um volume, como mostra o comentário em `revocation.toml`. O log de transparência não
 tem opção de persistência.
 Defina `OPERATOR_TOKEN` também na aplicação de revogação, porque registrar um `agent_id` novo ali o exige, e nas
-aplicações de ancoragem e de log de transparência se você precisar de `POST /flush` ou `POST /gossip/peers`.
+aplicações de ancoragem e de log de transparência, cujas escritas (`POST /anchor`, `POST /add`) e rotas de administração
+(`POST /flush`, `POST /gossip/peers`) o exigem.
 
 Para produção, convém ter **duas** instâncias do log de transparência em regiões diferentes, cada uma com a sua própria `OPERATOR_KEY` e apontando para a outra via `GOSSIP_PEERS` com a chave pública da outra fixada. Cada log passa então a ser testemunha das cabeças de árvore assinadas do outro, consultando-o e via `POST /gossip/exchange`, e emite um alerta quando um log (a sua chave fixada e o seu `log_id` exato) assinou duas raízes diferentes para o mesmo tamanho de árvore, com as duas cabeças assinadas como evidência. Os dois logs contêm entradas diferentes e nunca são comparados entre si. Os logs não replicam as entradas, e cabeças de tamanhos diferentes não são comparadas (não há prova de consistência). Um log reiniciado com a mesma `OPERATOR_KEY` e o mesmo `LOG_ID` começa uma árvore vazia com a mesma identidade, e o seu par informa uma visão dividida se ainda guardar uma cabeça anterior num tamanho que a árvore nova assina com outra raiz; veja [o README do log de transparência](../services/transparency-log/README.md#gossip).
 

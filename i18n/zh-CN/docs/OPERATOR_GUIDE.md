@@ -173,6 +173,8 @@ go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.15.0
 | 吊销 | 每个客户端每小时 20 次注册（429） | `REGISTRATIONS_PER_HOUR` |
 | 吊销 | 最多 10,000 个已注册智能体；超过后新的会得到 507 | `MAX_AGENTS` |
 | 吊销 | 文本字段最多 256 个字符；每个客户端每分钟 5 次紧急吊销 | — |
+| 透明度日志 | 添加条目需要运营方令牌（401）；最多 100,000 个条目，超过后得到 507 | `OPERATOR_TOKEN`、`MAX_LOG_ENTRIES` |
+| 锚定 | 提交哈希需要运营方令牌（401）；最多接受 100,000 个哈希，超过后得到 507 | `OPERATOR_TOKEN`、`MAX_HASHES` |
 | 透明度日志 | gossip 交换需要由固定的对等方签名的树头（`GOSSIP_PEERS=<url>#<key>`）；请求体 16 KB；保留最近 100 条不同的告警；轮询最多读取 16 KB，在一个间隔后超时，且从不重叠；每个已固定密钥最多见证 8 个日志、每个日志 256 个树大小，保存在内存中 | `GOSSIP_PEERS` |
 | 读取请求体的端点 | 请求体 1 MB（413）；`POST /v2/disputes/:id/escalate` 和 `POST /v2/delegation/mandate/:id/revoke` 不读取请求体 | — |
 

@@ -87,7 +87,7 @@ What they cover (25/10/2026):
 
 | Method | Path | Description |
 |--------|------|-------------|
-| `POST /anchor` | Anchor bundle hash | On the anchor service (`:3001`): request `{ bundle_hash }` → response `{ anchored, chain, tx_hash }` (`tx_hash: null` until on-chain submission is implemented), or 202 in batch mode. On the gateway (`:3000`): 501 |
+| `POST /anchor` | Anchor bundle hash | On the anchor service (`:3001`), with the operator token: request `{ bundle_hash }` → response `{ anchored, recorded, chain, tx_hash, … }` (`anchored: false` and `tx_hash: null` until on-chain submission is implemented; `recorded: true` for the local record), or 202 in batch mode. On the gateway (`:3000`): 501 |
 
 #### Revocation (service on port 3003)
 
@@ -105,7 +105,7 @@ What they cover (25/10/2026):
 
 | Method | Gateway path | Direct path (`:3002`) | Description |
 |--------|-------------|----------------------|-------------|
-| `POST` | `/transparency-log/add` | `/add` | Add entry |
+| `POST` | `/transparency-log/add` | `/add` | Add entry (operator token) |
 | `GET` | `/transparency-log/root` | `/root` | Current Merkle root |
 | `GET` | `/transparency-log/proof/{index}` | `/proof/{index}` | Inclusion proof |
 

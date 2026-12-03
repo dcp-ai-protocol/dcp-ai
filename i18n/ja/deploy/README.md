@@ -97,12 +97,13 @@ fly deploy --config verification.toml
 
 fly launch --config anchor.toml          --no-deploy
 # on-chain submission is not implemented: no RPC URL, wallet key or contract is read
-fly secrets set --app dcp-ai-anchor OPERATOR_TOKEN="$(openssl rand -hex 32)"   # unlocks POST /flush
+fly secrets set --app dcp-ai-anchor OPERATOR_TOKEN="$(openssl rand -hex 32)"   # unlocks POST /anchor and POST /flush
 fly deploy --config anchor.toml
 
 fly launch --config transparency-log.toml --no-deploy
 fly secrets set --app dcp-ai-transparency-log \
   OPERATOR_KEY="$(openssl rand -hex 32)" \
+  OPERATOR_TOKEN="$(openssl rand -hex 32)" \
   GOSSIP_PEERS="https://<your-second-log>.fly.dev#<its /health public_key>"
 fly deploy --config transparency-log.toml
 
@@ -120,7 +121,8 @@ fly deploy --config revocation.toml
 失効サービスだけで、`revocation.toml` のコメントのとおり `REVOCATION_STATE_PATH` をボリュームに置きます。透明性ログには
 永続化の選択肢はありません。
 失効のアプリにも `OPERATOR_TOKEN` を設定してください。そこで新しい `agent_id` を登録するのに必要だからです。また、
-`POST /flush` や `POST /gossip/peers` が必要なら、アンカーと透明性ログのアプリにも設定してください。
+アンカーと透明性ログのアプリにも設定してください。それらの書き込み（`POST /anchor`、`POST /add`）と管理用のルート
+（`POST /flush`、`POST /gossip/peers`）に必要です。
 
 本番では、異なるリージョンに**2 つ**の透明性ログのインスタンスを置き、それぞれに独自の `OPERATOR_KEY` を持たせ、相手の公開鍵を固定したうえで `GOSSIP_PEERS` で互いを指すようにします。これにより各ログは、取得と `POST /gossip/exchange` を通じて相手の署名付きツリーヘッドの証人となり、あるログ（その固定した鍵と正確な `log_id`）が同じツリーのサイズに対して 2 つの異なるルートに署名した場合に、署名付きの両方のヘッドを証拠としてアラートを出します。2 つのログは異なるエントリを持ち、互いに比較されることはありません。ログどうしはエントリを複製せず、サイズの異なるヘッドは比較されません（一貫性の証明はありません）。同じ `OPERATOR_KEY` と `LOG_ID` で再起動したログは同じ識別のもとで空のツリーから始まり、ピアは以前のヘッドをまだ保持していて、新しいツリーがそのサイズで別のルートに署名した場合にスプリットビューを報告します。[透明性ログの README](../services/transparency-log/README.md#gossip) を参照してください。
 

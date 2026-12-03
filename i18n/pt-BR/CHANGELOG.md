@@ -139,6 +139,25 @@ Publicado em 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 e `@dcp-ai/cl
 
 ### Segurança
 
+- **Serviços de log de transparência e de ancoragem: as escritas exigem o token do operador e têm limite, as listas
+  vêm em páginas e um registro local não é mais chamado de ancorado** (código-fonte na `main`, não está em nenhuma
+  versão publicada; sem mudança de versão). `POST /add` (log de transparência) e `POST /anchor` (serviço de ancoragem)
+  aceitavam qualquer hash de qualquer pessoa, sem limite, e `GET /entries` e `GET /anchored` retornavam tudo; além
+  disso, o log recalculava os hashes de toda a sua árvore a cada entrada, raiz, prova e cabeça de árvore assinada.
+  Agora as duas escritas exigem `Authorization: Bearer <OPERATOR_TOKEN>`, e um serviço cheio responde 507
+  (`MAX_LOG_ENTRIES`, `MAX_HASHES`, 100000 por padrão). As duas listas aceitam `?start=&limit=`, no máximo 1000 por
+  página. O log guarda as raízes das suas subárvores completas (`lib/merkle.js`), então uma raiz ou uma prova não
+  recalcula mais os hashes de todas as entradas; as raízes e as provas não mudam. O serviço de ancoragem respondia
+  `anchored: true` para um registro que só guardava localmente (`onchain: false`, `tx_hash: null`): agora `anchored`
+  só é verdadeiro on-chain, e `recorded: true` indica que o serviço guarda o hash. Um lote de vários hashes é uma
+  árvore da RFC 6962, como no log (a sua raiz duplicava a última folha e não distinguia folhas de nós), e
+  `GET /status/:hash` agora encontra cada hash de um lote, com o seu `leaf_index`, o seu `leaf_hash` e a sua `proof`
+  de inclusão; antes, um hash assim respondia `pending: false` e nada mostrava que ele estava no lote. Um hash enviado
+  de novo mantém o seu primeiro registro, e `GET /status/:hash` o encontra com ou sem o prefixo `sha256:`. **Mudança de
+  comportamento:** uma escrita sem o token do operador recebe 401; `GET /entries` e `GET /anchored` retornam os
+  primeiros 1000 por padrão; `anchored` é `false` em todos os registros do serviço de ancoragem de referência; as raízes
+  dos lotes mudam. O serviço não envia nada on-chain, então nenhuma raiz ancorada é afetada.
+
 - **Serviços de revogação e de log de transparência: revogar um kid revoga só essa chave, e uma chave fixada que assina
   mais logs do que os acompanhados gera um alerta** (código-fonte na `main`, não está em nenhuma versão publicada; sem
   mudança de versão). `POST /v2/revoke` do serviço de revogação também registrava uma revogação do agente na primeira

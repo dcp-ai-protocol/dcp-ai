@@ -67,8 +67,8 @@ node services/revocation/index.js
 1. **エージェントが登録**：Gateway（`POST /v2/passport/register`）で登録し、運用者が失効サービス（`POST /v2/register`、運用者トークン）にも登録します。どちらも自己署名したパスポートを使用します
 2. **意図を宣言**し、ポリシーを評価します（`POST /v2/intent/declare`）
 3. **バンドルを署名し検証**します（`POST /v2/bundle/verify`）
-4. **ハッシュを送信**：アンカリングサービス（`POST /anchor`）でローカル記録またはバッチ処理を行います。オンチェーン送信は未実装です
-5. **ハッシュをログに記録**：透明性ログ（`POST /add`）へ追加します
+4. **ハッシュを送信**：アンカリングサービス（`POST /anchor`、運用者トークン）でローカル記録またはバッチ処理を行います。オンチェーン送信は未実装です
+5. **ハッシュをログに記録**：透明性ログ（`POST /add`、運用者トークン）へ追加します
 6. **失効を確認**してからバンドルを受け入れます。`GET /v2/check/kid/:kid` は `POST /v2/register` で登録した各 kid の個別失効、緊急失効、有効期限切れを確認し、それ以外の kid には404（`registered: false`、状態不明）を返します。`GET /check/:agent_id` はエージェント単位の失効を確認します。
 
 <a id="authentication"></a>
@@ -77,9 +77,9 @@ node services/revocation/index.js
 
 - **失効**の書き込みには署名があります。登録はパスポート自身の鍵、失効はエージェントに登録済みの鍵で署名します。読み取りには署名がありません。提供するリスト（`/list`、`/v2/list`、`/.well-known/dcp-revocations.json`）には署名がなく、検証器はサービスの URL と通信経路を信頼します。新しい `agent_id` の登録には運用者トークンも必要で、他者の ID の先取りを防ぎます。緊急失効には登録済みトークンの原像が必要です。
 - **新しい `agent_id`** は運用者が Gateway（`POST /v2/passport/register`）と失効サービス（`POST /v2/register`）で登録します。再登録はエージェントの鍵で署名するセルフサービスです。
-- **アンカリング**の `POST /flush` と**透明性ログ**の `POST /gossip/peers` には `Authorization: Bearer <OPERATOR_TOKEN>` が必要です。`OPERATOR_TOKEN` がなければロックされたままです。ログ自身がピアへアクセスするため、ピアリストを公開編集可能にすると、誰でも内部 URL にアクセスさせられてしまいます。
+- **アンカリング**の `POST /anchor` と `POST /flush`、および**透明性ログ**の `POST /add` と `POST /gossip/peers` には `Authorization: Bearer <OPERATOR_TOKEN>` が必要です。`OPERATOR_TOKEN` がなければロックされたままです。これらが保存する内容はメモリ内に保持されて公開されます。また、ログ自身がピアへアクセスするため、ピアリストを公開編集可能にすると、誰でも内部 URL にアクセスさせられてしまいます。
 - リクエスト本文の上限は1 MBです。レート制限（登録、緊急失効、Gateway の POST）はソケットアドレスをキーとします。`TRUST_PROXY=true` は、クライアント IP を `X-Forwarded-For` に追記するプロキシの背後でのみ設定してください。
-- レジストリが満杯になると、既存項目を追い出さず新規登録を拒否します（507）。失効サービスはエージェント数（`MAX_AGENTS`）、Gateway は鍵数（`MAX_REGISTERED_KEYS`、エージェントの全存続期間にわたる `MAX_KEYS_PER_AGENT`）を制限し、エージェントごとに退役した鍵を4個保持します。鍵と署名は、アルゴリズムごとの正確なサイズの正規 base64 でなければなりません。透明性ログは、鍵を固定したピアが署名するツリーヘッドだけを信頼します（`GOSSIP_PEERS=<url>#<key>`）。
+- レジストリが満杯になると、既存項目を追い出さず新規登録を拒否します（507）。失効サービスはエージェント数（`MAX_AGENTS`）、透明性ログはエントリ数（`MAX_LOG_ENTRIES`）、アンカリングサービスはハッシュ数（`MAX_HASHES`）、Gateway は鍵数（`MAX_REGISTERED_KEYS`、エージェントの全存続期間にわたる `MAX_KEYS_PER_AGENT`）を制限し、エージェントごとに退役した鍵を4個保持します。鍵と署名は、アルゴリズムごとの正確なサイズの正規 base64 でなければなりません。透明性ログは、鍵を固定したピアが署名するツリーヘッドだけを信頼します（`GOSSIP_PEERS=<url>#<key>`）。
 
 <a id="persistence"></a>
 

@@ -7,7 +7,7 @@
 #   fly launch --config transparency-log.toml --no-deploy
 #   fly secrets set OPERATOR_KEY=$(openssl rand -hex 32) \
 #     GOSSIP_PEERS='https://other-log.example#<the other log's /health public_key>'
-#   fly secrets set OPERATOR_TOKEN=...   # unlocks POST /gossip/peers
+#   fly secrets set OPERATOR_TOKEN=...   # unlocks POST /add and POST /gossip/peers
 #   fly deploy --config transparency-log.toml
 #
 # The log is in memory: restarts and deploys start a new, empty tree.

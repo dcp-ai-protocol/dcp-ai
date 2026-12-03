@@ -116,6 +116,23 @@ Published on 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/
 
 ### Security
 
+- **Transparency-log and anchor services: writes take the operator token and are bounded, lists come in pages, and a
+  local record is no longer called anchored** (source on `main`, not in a published version; no version bump).
+  `POST /add` (transparency log) and `POST /anchor` (anchor service) took any hash from anyone with no bound, and
+  `GET /entries` and `GET /anchored` returned everything; the log also hashed its whole tree again for every entry,
+  root, proof and signed tree head. Both writes now take `Authorization: Bearer <OPERATOR_TOKEN>`, and a full service
+  answers 507 (`MAX_LOG_ENTRIES`, `MAX_HASHES`, 100000 by default). Both lists take `?start=&limit=`, at most 1000
+  per page. The log keeps the roots of its complete subtrees (`lib/merkle.js`), so a root or a proof no longer hashes
+  every entry; roots and proofs do not change. The anchor service answered `anchored: true` for a record it only kept
+  locally (`onchain: false`, `tx_hash: null`): `anchored` is now true only on chain, and `recorded: true` says that
+  the service holds the hash. A batch of several hashes is an RFC 6962 tree, as in the log (its root duplicated the
+  last leaf and did not tell leaves from nodes), and `GET /status/:hash` now finds each hash of a batch, with its
+  `leaf_index`, `leaf_hash` and inclusion `proof`; before, such a hash answered `pending: false` and nothing showed it
+  was in the batch. A hash submitted again keeps its first record, and `GET /status/:hash` finds it with or without
+  the `sha256:` prefix. **Behaviour change:** a write without the operator token gets 401; `GET /entries` and
+  `GET /anchored` return the first 1000 by default; `anchored` is `false` for every record of the reference anchor
+  service; batch roots change. The service submits nothing on chain, so no anchored root is affected.
+
 - **Revocation and transparency-log services: a kid revocation revokes that key only, and a pinned key that signs
   more logs than are followed raises an alert** (source on `main`, not in a published version; no version bump).
   `POST /v2/revoke` on the revocation service also recorded an agent-level revocation the first time one of the

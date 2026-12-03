@@ -121,7 +121,7 @@ Qué cubren (25/10/2026):
 
 | Método | Ruta | Descripción |
 |--------|------|-------------|
-| `POST /anchor` | Ancla un hash de bundle | En el servicio de anclaje (`:3001`): petición `{ bundle_hash }` → respuesta `{ anchored, chain, tx_hash }` (`tx_hash: null` hasta que se implemente el envío on-chain), o 202 en modo por lotes. En la pasarela (`:3000`): 501 |
+| `POST /anchor` | Ancla un hash de bundle | En el servicio de anclaje (`:3001`), con el token del operador: petición `{ bundle_hash }` → respuesta `{ anchored, recorded, chain, tx_hash, … }` (`anchored: false` y `tx_hash: null` hasta que se implemente el envío on-chain; `recorded: true` para el registro local), o 202 en modo por lotes. En la pasarela (`:3000`): 501 |
 
 <a id="revocation-service-on-port-3003"></a>
 
@@ -143,7 +143,7 @@ Qué cubren (25/10/2026):
 
 | Método | Ruta en la pasarela | Ruta directa (`:3002`) | Descripción |
 |--------|-------------|----------------------|-------------|
-| `POST` | `/transparency-log/add` | `/add` | Añade una entrada |
+| `POST` | `/transparency-log/add` | `/add` | Añade una entrada (token del operador) |
 | `GET` | `/transparency-log/root` | `/root` | Raíz de Merkle actual |
 | `GET` | `/transparency-log/proof/{index}` | `/proof/{index}` | Prueba de inclusión |
 

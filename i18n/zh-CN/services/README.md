@@ -67,8 +67,8 @@ node services/revocation/index.js
 1. **智能体注册**：通过网关（`POST /v2/passport/register`）注册，运营方还将其注册到吊销服务（`POST /v2/register`，运营方令牌）；两处均使用其自签名护照
 2. **声明意图**并评估策略（`POST /v2/intent/declare`）
 3. **签署并验证 bundle**（`POST /v2/bundle/verify`）
-4. **提交哈希**到锚定服务（`POST /anchor`），用于本地记录或批处理；尚未实现链上提交
-5. **记录哈希**到透明度日志（`POST /add`）
+4. **提交哈希**到锚定服务（`POST /anchor`，运营方令牌），用于本地记录或批处理；尚未实现链上提交
+5. **记录哈希**到透明度日志（`POST /add`，运营方令牌）
 6. 接受 bundle 前**检查吊销状态**：`GET /v2/check/kid/:kid` 检查通过 `POST /v2/register` 注册的每个 kid 的单独吊销、紧急吊销和过期状态；其他 kid 均返回404（`registered: false`，状态未知）；`GET /check/:agent_id` 检查智能体级吊销。
 
 <a id="authentication"></a>
@@ -77,9 +77,9 @@ node services/revocation/index.js
 
 - **吊销**写入带有签名：注册由护照自身的密钥签名，吊销由该智能体已注册的密钥签名。读取不带签名：服务提供的列表（`/list`、`/v2/list`、`/.well-known/dcp-revocations.json`）没有签名，验证器依赖服务 URL 和传输通道的可信性。注册新的 `agent_id` 还需要运营方令牌，以防他人抢先注册别人的 ID。紧急吊销需要已注册令牌的原像。
 - **新的 `agent_id`** 由运营方在网关（`POST /v2/passport/register`）和吊销服务（`POST /v2/register`）注册；再次注册为自助操作，使用智能体密钥签名。
-- **锚定**的 `POST /flush` 和**透明度日志**的 `POST /gossip/peers` 需要 `Authorization: Bearer <OPERATOR_TOKEN>`；未设置 `OPERATOR_TOKEN` 时保持锁定。日志会自行访问对等节点，因此开放的节点列表会让任何人把它指向内部 URL。
+- **锚定**的 `POST /anchor` 和 `POST /flush`，以及**透明度日志**的 `POST /add` 和 `POST /gossip/peers` 需要 `Authorization: Bearer <OPERATOR_TOKEN>`；未设置 `OPERATOR_TOKEN` 时保持锁定。它们存储的内容保存在内存中并会被公开，而且日志会自行访问对等节点，因此开放的节点列表会让任何人把它指向内部 URL。
 - 请求体上限为1 MB。速率限制（注册、紧急吊销以及网关的 POST）以套接字地址为键；仅在会将客户端 IP 追加到 `X-Forwarded-For` 的代理后面设置 `TRUST_PROXY=true`。
-- 注册表满时拒绝新条目（507），而不是驱逐已有条目：吊销服务限制智能体数量（`MAX_AGENTS`），网关限制密钥数量（`MAX_REGISTERED_KEYS`、覆盖智能体整个生命周期的 `MAX_KEYS_PER_AGENT`），并为每个智能体保留4个已退役密钥。密钥和签名必须使用规范 base64，且长度与相应算法要求完全一致。透明度日志只信任由固定公钥的对等节点签署的树头（`GOSSIP_PEERS=<url>#<key>`）。
+- 注册表满时拒绝新条目（507），而不是驱逐已有条目：吊销服务限制智能体数量（`MAX_AGENTS`），透明度日志限制条目数量（`MAX_LOG_ENTRIES`），锚定服务限制哈希数量（`MAX_HASHES`），网关限制密钥数量（`MAX_REGISTERED_KEYS`、覆盖智能体整个生命周期的 `MAX_KEYS_PER_AGENT`），并为每个智能体保留4个已退役密钥。密钥和签名必须使用规范 base64，且长度与相应算法要求完全一致。透明度日志只信任由固定公钥的对等节点签署的树头（`GOSSIP_PEERS=<url>#<key>`）。
 
 <a id="persistence"></a>
 

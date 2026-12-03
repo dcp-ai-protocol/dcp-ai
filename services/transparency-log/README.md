@@ -39,10 +39,13 @@ curl http://localhost:3002/health
 ### `POST /add`
 
 Add a bundle hash to the log: `sha256:` followed by 64 lowercase hex characters. Anything else,
-or a body over 1 MB, is a 400.
+or a body over 1 MB, is a 400. Only the operator adds entries: it takes
+`Authorization: Bearer <OPERATOR_TOKEN>` (401 without it, and always without `OPERATOR_TOKEN`
+configured), and once the log holds `MAX_LOG_ENTRIES` entries it answers 507.
 
 ```bash
 curl -X POST http://localhost:3002/add \
+  -H "Authorization: Bearer $OPERATOR_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"bundle_hash": "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"}'
 ```
@@ -134,10 +137,12 @@ The proof allows verifying that an entry is included in the Merkle tree without 
 
 ### `GET /entries`
 
-List all log entries.
+List log entries, a page at a time: `start` is the first index (default 0) and `limit` the number
+of entries (default and at most 1000). `size` is the size of the log. A `start` or `limit` that is
+not a non-negative integer is a 400.
 
 ```bash
-curl http://localhost:3002/entries
+curl "http://localhost:3002/entries?start=0&limit=2"
 ```
 
 ```json
@@ -224,7 +229,8 @@ so the total grows with the number of keys the operator pins.
 | `PORT` | `3002` | HTTP port |
 | `LOG_ID` | random | Identifier of this log instance |
 | `OPERATOR_KEY` | — | Ed25519 seed of the STH signing key: 64 hex chars (`openssl rand -hex 32`). Any other value stops the service; unset means an ephemeral key |
-| `OPERATOR_TOKEN` | — | Bearer token for `POST /gossip/peers`. Unset: locked |
+| `OPERATOR_TOKEN` | — | Bearer token for `POST /add` and `POST /gossip/peers`. Unset: locked |
+| `MAX_LOG_ENTRIES` | `100000` | Entries before `POST /add` answers 507 |
 | `GOSSIP_PEERS` | — | Comma-separated peers, each `<endpoint>#<base64 Ed25519 public key>` (the peer's `/health` `public_key`, fixed by its `OPERATOR_KEY`), polled every `GOSSIP_INTERVAL_MS` |
 | `GOSSIP_INTERVAL_MS` | `30000` | Gossip polling interval |
 
@@ -236,6 +242,8 @@ The log follows a format inspired by Certificate Transparency (RFC 6962):
 2. **Merkle tree:** RFC 6962 §2.1. `leaf_hash = SHA-256(0x00 || UTF-8(entry.hash))` and interior
    nodes are `SHA-256(0x01 || left || right)`, so a leaf can never pass for a subtree. A tree of
    `n` leaves splits at the largest power of two below `n`; the last node is never duplicated.
+   The roots of the complete subtrees are kept as entries arrive, so a root or a proof does not hash
+   the whole log again.
 3. **Inclusion proofs:** Anyone can verify that an entry exists in the log using the proof
 4. **Signed root:** Ed25519-signed tree heads (`GET /root/signed`)
 
@@ -256,11 +264,12 @@ To verify that an entry is in the log:
 
 ```bash
 # Start in development mode, from the root of a checkout
-PORT=3002 node services/transparency-log/index.js
+PORT=3002 OPERATOR_TOKEN="$(openssl rand -hex 32)" node services/transparency-log/index.js
 
-# Test
+# Test, with the same OPERATOR_TOKEN in the shell
 curl http://localhost:3002/health
 curl -X POST http://localhost:3002/add \
+  -H "Authorization: Bearer $OPERATOR_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"bundle_hash": "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"}'
 curl http://localhost:3002/root

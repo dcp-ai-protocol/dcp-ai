@@ -112,7 +112,8 @@ curl http://localhost:3000/.well-known/dcp-capabilities.json
 | `ANCHOR_RPC_URL` | — | L2 ノードの JSON-RPC の URL |
 | `ANCHOR_PRIVATE_KEY` | — | ウォレットの秘密鍵 |
 | `ANCHOR_CONTRACT` | — | DCPAnchor のコントラクトのアドレス |
-| `OPERATOR_TOKEN` | — | `POST /flush` の Bearer トークン（ホストの環境から渡されます） |
+| `OPERATOR_TOKEN` | — | `POST /anchor` と `POST /flush` の Bearer トークン（ホストの環境から渡されます） |
+| `MAX_HASHES` | `100000` | `POST /anchor` が 507 を返すまでに受け付けるハッシュの数 |
 
 オンチェーンへの送信はまだ実装されていないため、3 つのチェーン用の `ANCHOR_*` の設定は使われません。
 
@@ -123,7 +124,8 @@ curl http://localhost:3000/.well-known/dcp-capabilities.json
 | `PORT` | `3002` | HTTP のポート |
 | `LOG_ID` | 自動生成 | このログのインスタンスの一意な識別子 |
 | `OPERATOR_KEY` | 一時的 | STH に署名する鍵の Ed25519 のシード：16 進数 64 文字（`openssl rand -hex 32`）、ログごとに 1 つ。それ以外ではサービスが停止します |
-| `OPERATOR_TOKEN` | — | `POST /gossip/peers` の Bearer トークン（ホストの環境から渡されます） |
+| `OPERATOR_TOKEN` | — | `POST /add` と `POST /gossip/peers` の Bearer トークン（ホストの環境から渡されます） |
+| `MAX_LOG_ENTRIES` | `100000` | `POST /add` が 507 を返すまでのエントリの数 |
 | `GOSSIP_PEERS` | — | カンマ区切りのピア。それぞれ `<endpoint>#<base64 Ed25519 public key>`（例：`http://log-b:3002#q1w2...`）。固定していないピアのツリーヘッドは無視されます |
 | `GOSSIP_INTERVAL_MS` | `30000` | ゴシップの取得間隔（ミリ秒） |
 
@@ -225,7 +227,8 @@ docker compose -f docker/docker-compose.yml build
 
 ```bash
 # Run from the repo root: the example files are under tests/.
-# 1. Start services
+# 1. Start services. Anchoring and adding to the log take the operator token.
+export OPERATOR_TOKEN=$(openssl rand -hex 32)
 docker compose -f docker/docker-compose.yml up -d
 
 # 2. Verify a signed bundle (note: body must wrap in signed_bundle key)
@@ -236,11 +239,13 @@ curl -X POST http://localhost:3000/verify \
 # 3. Take the bundle_hash the signature carries (computed over the canonical bundle) and anchor it
 HASH=$(node -e 'console.log(require("./tests/conformance/examples/citizenship_bundle.signed.json").signature.bundle_hash)')
 curl -X POST http://localhost:3001/anchor \
+  -H "Authorization: Bearer $OPERATOR_TOKEN" \
   -H "Content-Type: application/json" \
   -d "{\"bundle_hash\": \"$HASH\"}"
 
 # 4. Add to transparency log (service on port 3002, route is /add)
 curl -X POST http://localhost:3002/add \
+  -H "Authorization: Bearer $OPERATOR_TOKEN" \
   -H "Content-Type: application/json" \
   -d "{\"bundle_hash\": \"$HASH\"}"
 

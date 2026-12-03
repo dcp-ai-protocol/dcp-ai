@@ -112,7 +112,8 @@ Numa imagem construída com estas fontes, como a que o `docker-compose.yml` cons
 | `ANCHOR_RPC_URL` | — | URL JSON-RPC do nó L2 |
 | `ANCHOR_PRIVATE_KEY` | — | Chave privada da carteira |
 | `ANCHOR_CONTRACT` | — | Endereço do contrato DCPAnchor |
-| `OPERATOR_TOKEN` | — | Token Bearer para `POST /flush` (repassado do ambiente do host) |
+| `OPERATOR_TOKEN` | — | Token Bearer para `POST /anchor` e `POST /flush` (repassado do ambiente do host) |
+| `MAX_HASHES` | `100000` | Hashes aceitos antes de `POST /anchor` responder 507 |
 
 O envio on-chain ainda não está implementado, então as três configurações de cadeia `ANCHOR_*` não são usadas.
 
@@ -123,7 +124,8 @@ O envio on-chain ainda não está implementado, então as três configurações 
 | `PORT` | `3002` | Porta HTTP |
 | `LOG_ID` | gerado automaticamente | Identificador único desta instância do log |
 | `OPERATOR_KEY` | efêmera | Semente Ed25519 da chave que assina as STHs: 64 caracteres hexadecimais (`openssl rand -hex 32`), uma por log. Qualquer outra coisa interrompe o serviço |
-| `OPERATOR_TOKEN` | — | Token Bearer para `POST /gossip/peers` (repassado do ambiente do host) |
+| `OPERATOR_TOKEN` | — | Token Bearer para `POST /add` e `POST /gossip/peers` (repassado do ambiente do host) |
+| `MAX_LOG_ENTRIES` | `100000` | Entradas antes de `POST /add` responder 507 |
 | `GOSSIP_PEERS` | — | Pares separados por vírgulas, cada um `<endpoint>#<base64 Ed25519 public key>` (por exemplo, `http://log-b:3002#q1w2...`); as cabeças de árvore de pares não fixados são ignoradas |
 | `GOSSIP_INTERVAL_MS` | `30000` | Intervalo de consulta do gossip, em milissegundos |
 
@@ -228,7 +230,8 @@ O passo 2 envia um fixture V1. Com `VERIFIER_MODE=hybrid_required`, que é o que
 
 ```bash
 # Run from the repo root: the example files are under tests/.
-# 1. Start services
+# 1. Start services. Anchoring and adding to the log take the operator token.
+export OPERATOR_TOKEN=$(openssl rand -hex 32)
 docker compose -f docker/docker-compose.yml up -d
 
 # 2. Verify a signed bundle (note: body must wrap in signed_bundle key)
@@ -239,11 +242,13 @@ curl -X POST http://localhost:3000/verify \
 # 3. Take the bundle_hash the signature carries (computed over the canonical bundle) and anchor it
 HASH=$(node -e 'console.log(require("./tests/conformance/examples/citizenship_bundle.signed.json").signature.bundle_hash)')
 curl -X POST http://localhost:3001/anchor \
+  -H "Authorization: Bearer $OPERATOR_TOKEN" \
   -H "Content-Type: application/json" \
   -d "{\"bundle_hash\": \"$HASH\"}"
 
 # 4. Add to transparency log (service on port 3002, route is /add)
 curl -X POST http://localhost:3002/add \
+  -H "Authorization: Bearer $OPERATOR_TOKEN" \
   -H "Content-Type: application/json" \
   -d "{\"bundle_hash\": \"$HASH\"}"
 
