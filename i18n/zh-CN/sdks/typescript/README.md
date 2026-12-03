@@ -362,7 +362,7 @@ console.log(result.verified, result.errors); // true []
 | `generateEmergencyRevocationToken()` | 生成吊销秘密值及其 `sha256:` 令牌承诺 |
 | `buildEmergencyRevocation({ agentId, humanId, revocationSecret })` | 根据吊销秘密值构建紧急吊销请求 |
 | `shamirSplit(secret, threshold, totalShares)` | 将秘密值拆分为 `totalShares` 份；其中任意 `threshold` 份即可重建 |
-| `shamirReconstruct(shares)` | 用至少 `threshold` 份重建秘密值 |
+| `shamirReconstruct(shares, threshold?)` | 用至少 `threshold` 份（默认为 2）、索引互不相同且在 1 到 255 之间的份额重建秘密值 |
 | `generatePiiSalt()` | 生成 `pii_salt`（32 个随机字节的十六进制表示）。在签署 RPR 之前设置它并将其保密：`blindRpr` 会从盲化记录中省略它，但完整 RPR 仍保留它 |
 | `blindRpr(rpr)` | 用加盐的哈希承诺替换 RPR 的个人信息（`legal_name`、`contact`）；如果 `rpr.pii_salt` 缺失或格式错误则抛出异常 |
 | `verifyBlindedRpr(fullRpr, blindedRpr)` | 检查盲化的 RPR 是否与完整记录相符；`warnings` 会标出旧的未加盐承诺 |

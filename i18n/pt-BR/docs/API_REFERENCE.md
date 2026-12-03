@@ -2064,12 +2064,12 @@ interface ShamirShare {
 }
 ```
 
-### `shamirReconstruct(shares)`
+### `shamirReconstruct(shares, threshold?)`
 
-Reconstrói um segredo a partir de partes Shamir.
+Reconstrói um segredo a partir de partes Shamir. Lança um erro quando duas partes têm o mesmo índice, um índice não é um inteiro de 1 a 255, as partes têm comprimentos diferentes, estão vazias ou têm um `data` que não é um `Uint8Array` (as partes lidas de JSON precisam ser convertidas), e, se receber `threshold` (o da configuração de recuperação; 2 por padrão), quando há menos partes. Uma parte errada ainda dá um segredo errado, sem erro: compare o resultado com o que o segredo deriva (a sua chave pública, por exemplo) antes de usá-lo.
 
 ```typescript
-function shamirReconstruct(shares: ShamirShare[]): Uint8Array;
+function shamirReconstruct(shares: ShamirShare[], threshold?: number): Uint8Array;
 ```
 
 ### `setupKeyRecovery({ humanId, masterSecret, threshold, holders })`
@@ -2111,7 +2111,7 @@ interface EmergencyRevocationTokenPair {
 
 ### `verifyEmergencyRevocationSecret(revocationSecret, commitmentToken)`
 
-Verifica um segredo de revogação de emergência contra o token de compromisso do passaporte.
+Verifica um segredo de revogação de emergência contra o token de compromisso do passaporte. O segredo tem exatamente 64 caracteres hexadecimais em minúsculas, como `generateEmergencyRevocationToken` o escreve: qualquer outra grafia retorna `false`.
 
 ```typescript
 function verifyEmergencyRevocationSecret(revocationSecret: string, commitmentToken: string): boolean;

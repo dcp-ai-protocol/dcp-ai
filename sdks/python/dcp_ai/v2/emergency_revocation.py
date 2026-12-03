@@ -10,10 +10,14 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import re
 import secrets
 from typing import Any
 
 from dcp_ai.v2.session_nonce import generate_session_expiry  # just to register shared imports
+
+
+_SECRET = re.compile(r"[0-9a-f]{64}")
 
 
 def generate_emergency_revocation_token() -> dict[str, str]:
@@ -35,17 +39,20 @@ def verify_emergency_revocation_secret(
     revocation_secret: str,
     commitment_token: str,
 ) -> bool:
-    """Return True iff sha256(secret) matches the `sha256:<hex>` commitment token."""
-    if not commitment_token.startswith("sha256:"):
+    """Return True iff sha256(secret) matches the `sha256:<hex>` commitment token.
+
+    The secret is exactly 64 lowercase hex characters, as generated: `bytes.fromhex`
+    alone would also take upper case and whitespace.
+    """
+    if not isinstance(commitment_token, str) or not commitment_token.startswith("sha256:"):
         return False
-    try:
-        secret_bytes = bytes.fromhex(revocation_secret)
-    except ValueError:
-        return False
-    if len(secret_bytes) != 32:
+    if not isinstance(revocation_secret, str) or not _SECRET.fullmatch(revocation_secret):
         return False
     expected_hex = commitment_token[len("sha256:"):]
-    actual = hashlib.sha256(secret_bytes).hexdigest()
+    # The token is the caller's: compare_digest refuses a str that is not ASCII, so anything else is just no match.
+    if not _SECRET.fullmatch(expected_hex):
+        return False
+    actual = hashlib.sha256(bytes.fromhex(revocation_secret)).hexdigest()
     return hmac.compare_digest(actual, expected_hex)
 
 

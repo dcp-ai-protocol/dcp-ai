@@ -134,6 +134,16 @@
 
 ### 安全
 
+- **SDK：紧急吊销秘密值只有一种写法，`shamirReconstruct` 会检查其份额**（仅 `main` 上的源代码，不在任何已发布版本中；随各
+  SDK 的下一个次版本发布，版本号暂不变）。`verifyEmergencyRevocationSecret`（TypeScript）、`verify_emergency_revocation_secret`
+  （Python、Rust）和 `VerifyEmergencyRevocationSecret`（Go）此前也接受大写的秘密值，TypeScript 还接受后面带任意文本的，
+  Python 还接受中间带空白的；参考服务此前已自行检查格式。现在它们只接受 `generateEmergencyRevocationToken` 及其在其他 SDK 中的
+  对应函数写出的 64 个小写十六进制字符。`shamirReconstruct`（TypeScript）此前接受索引为 0 的份额（结果就是该份额的数据），也
+  接受超出 1 到 255 的索引（重复的索引只会因一个与此无关的除法错误而失败）。现在遇到这些情况、索引重复、份额为空、份额数据
+  不是 `Uint8Array`，以及在新的第二个参数中传入恢复配置的 `threshold` 而份额少于该数量时，它都会抛出错误。错误的份额仍会不报错地得出错误的秘密值：使用前，请将结果与该秘密值派生出的内容进行比对。
+  **接受行为变更：** 其他写法的秘密值不再通过验证，这样的份额会抛出错误，其中包括此前可以重建的、`data` 为数字数组（如从 JSON
+  读回时）或 `index` 为字符串的份额。
+
 - **`dcp-jcs-v1` 勘误 1：拒绝超出 ±(2^53 − 1) 的整数**（仅 `main` 上的源代码，不在任何已发布版本中；版本号不变）。
   修复并改变可接受的范围。四个 SDK 的规范化函数（`canonicalizeV2`、`canonicalize_v2`、`CanonicalizeV2`，以及通过 Rust
   构建的 WASM）拒绝绝对值为 2^53 及以上的整数，与拒绝小数一样，`assertNoFloats` 和 `assert_no_floats` 也是如此（Go 的

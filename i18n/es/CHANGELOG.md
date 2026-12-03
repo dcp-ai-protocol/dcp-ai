@@ -139,6 +139,22 @@ Publicado el 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 y `@dcp-ai/cl
 
 ### Seguridad
 
+- **SDK: el secreto de revocación de emergencia tiene una sola grafía, y `shamirReconstruct` comprueba sus partes**
+  (código fuente en `main`, no está en ninguna versión publicada; va con la siguiente versión menor de cada SDK, sin
+  cambio de versión todavía). `verifyEmergencyRevocationSecret` (TypeScript), `verify_emergency_revocation_secret`
+  (Python, Rust) y `VerifyEmergencyRevocationSecret` (Go) aceptaban también el secreto en mayúsculas, TypeScript además
+  con cualquier texto detrás y Python con espacios en blanco dentro; los servicios de referencia ya comprobaban la forma
+  por su cuenta. Ahora solo aceptan los 64 caracteres hexadecimales en minúsculas que escriben
+  `generateEmergencyRevocationToken` y sus versiones en los otros SDK. `shamirReconstruct` (TypeScript) aceptaba una
+  parte con índice 0, que convertía el resultado en los datos de esa parte, e índices fuera de 1 a 255 (los índices
+  repetidos solo fallaban con un error de división ajeno al problema). Ahora lanza un error en esos casos, con índices
+  repetidos, con partes vacías y con datos de parte que no son un `Uint8Array`, y, si recibe como nuevo segundo
+  argumento el `threshold` de la configuración de recuperación, con menos partes que ese umbral. Una parte equivocada sigue dando un
+  secreto equivocado, sin error: compara el resultado con lo que deriva el secreto antes de usarlo. **Cambio de
+  aceptación:** un secreto con cualquier otra grafía ya no verifica, y esas partes lanzan un error, entre ellas las
+  partes cuyo `data` es un array de números (como las devuelve JSON) o cuyo `index` es una cadena, que antes se
+  reconstruían.
+
 - **Fe de erratas 1 de `dcp-jcs-v1`: se rechazan los enteros fuera de ±(2^53 − 1)** (código fuente en `main`, no está
   en ninguna versión publicada; sin cambio de versión). Corrección y cambio de lo que se acepta. Los canonicalizadores
   de los cuatro SDK (`canonicalizeV2`, `canonicalize_v2`, `CanonicalizeV2` y el build de WASM a través de Rust) rechazan

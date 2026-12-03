@@ -179,6 +179,16 @@ class TestEmergencyRevocation:
         pair = generate_emergency_revocation_token()
         assert verify_emergency_revocation_secret("ab", pair["emergency_revocation_token"]) is False
 
+    def test_one_spelling(self):
+        secret = generate_emergency_revocation_token()["revocation_secret"][:63] + "a"
+        token = "sha256:" + hashlib.sha256(bytes.fromhex(secret)).hexdigest()
+        assert verify_emergency_revocation_secret(secret, token) is True
+        spaced = " ".join(secret[i : i + 2] for i in range(0, 64, 2))
+        for spelling in (secret.upper(), secret + "\n", secret + "zz", " " + secret, spaced):
+            assert verify_emergency_revocation_secret(spelling, token) is False
+        for token in ("sha256:é", "sha256:\ud800", "sha256:" + "0" * 63):
+            assert verify_emergency_revocation_secret(secret, token) is False
+
     def test_build_request(self):
         pair = generate_emergency_revocation_token()
         req = build_emergency_revocation(

@@ -39,7 +39,7 @@ export function generateEmergencyRevocationToken(): EmergencyRevocationTokenPair
 /**
  * Verify that a revocation secret matches the commitment token in a passport.
  *
- * @param revocationSecret - The 64-char hex pre-image
+ * @param revocationSecret - The pre-image: exactly 64 lowercase hex characters, as generated
  * @param commitmentToken - The "sha256:<hex>" token from the passport
  * @returns true if sha256(secret) matches the commitment
  */
@@ -47,10 +47,11 @@ export function verifyEmergencyRevocationSecret(
   revocationSecret: string,
   commitmentToken: string,
 ): boolean {
-  if (!commitmentToken.startsWith('sha256:')) return false;
+  if (typeof commitmentToken !== 'string' || !commitmentToken.startsWith('sha256:')) return false;
+  // One spelling only: Buffer.from(_, 'hex') would also take upper case and stop at the first non-hex character.
+  if (typeof revocationSecret !== 'string' || !/^[0-9a-f]{64}$/.test(revocationSecret)) return false;
   const expectedHex = commitmentToken.slice('sha256:'.length);
   const secretBytes = Buffer.from(revocationSecret, 'hex');
-  if (secretBytes.length !== 32) return false;
   const actualHex = createHash('sha256').update(secretBytes).digest('hex');
   return actualHex === expectedHex;
 }

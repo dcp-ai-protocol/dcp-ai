@@ -329,7 +329,7 @@ is source on `main`, not in a published version. It does not interoperate with t
 | `generateEmergencyRevocationToken()` | Generates a revocation secret and its `sha256:` token commitment |
 | `buildEmergencyRevocation({ agentId, humanId, revocationSecret })` | Builds an emergency revocation request from the revocation secret |
 | `shamirSplit(secret, threshold, totalShares)` | Splits a secret into `totalShares` shares; any `threshold` of them reconstruct it |
-| `shamirReconstruct(shares)` | Reconstructs a secret from at least `threshold` shares |
+| `shamirReconstruct(shares, threshold?)` | Reconstructs a secret from at least `threshold` shares (2 by default), with distinct indices from 1 to 255 |
 | `generatePiiSalt()` | Generates a `pii_salt` (32 random bytes as hex). Set it on the RPR before signing and keep it private: `blindRpr` omits it from the blinded record, but the full RPR retains it |
 | `blindRpr(rpr)` | Replaces an RPR's PII (`legal_name`, `contact`) with a salted hash commitment; throws if `rpr.pii_salt` is missing or malformed |
 | `verifyBlindedRpr(fullRpr, blindedRpr)` | Checks that a blinded RPR matches the full record; `warnings` flags a legacy unsalted commitment |

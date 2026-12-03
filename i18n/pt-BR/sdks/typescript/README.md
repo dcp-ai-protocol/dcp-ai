@@ -366,7 +366,7 @@ revisão. É código-fonte na `main`, não está em nenhuma versão publicada. N
 | `generateEmergencyRevocationToken()` | Gera um segredo de revogação e o seu compromisso de token `sha256:` |
 | `buildEmergencyRevocation({ agentId, humanId, revocationSecret })` | Monta uma solicitação de revogação de emergência a partir do segredo de revogação |
 | `shamirSplit(secret, threshold, totalShares)` | Divide um segredo em `totalShares` partes; quaisquer `threshold` delas o reconstroem |
-| `shamirReconstruct(shares)` | Reconstrói um segredo a partir de pelo menos `threshold` partes |
+| `shamirReconstruct(shares, threshold?)` | Reconstrói um segredo a partir de pelo menos `threshold` partes (2 por padrão), com índices distintos de 1 a 255 |
 | `generatePiiSalt()` | Gera um `pii_salt` (32 bytes aleatórios em hexadecimal). Defina-o no RPR antes de assiná-lo e mantenha-o privado: `blindRpr` o omite do registro cegado, mas o RPR completo o mantém |
 | `blindRpr(rpr)` | Substitui os dados pessoais de um RPR (`legal_name`, `contact`) por um compromisso de hash com sal; lança uma exceção se `rpr.pii_salt` estiver ausente ou malformado |
 | `verifyBlindedRpr(fullRpr, blindedRpr)` | Verifica se um RPR ocultado corresponde ao registro completo; `warnings` sinaliza um compromisso legado sem sal |
