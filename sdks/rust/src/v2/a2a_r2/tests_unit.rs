@@ -97,7 +97,9 @@ fn the_running_transcript_equals_the_hash_over_all_entries() {
 
 #[test]
 fn aes_gcm_refuses_another_aad_nonce_or_a_short_input() {
-    let (key, nonce) = ([9u8; 32], [1u8; 12]);
+    let (key, nonce): ([u8; 32], [u8; 12]) = (rand::random(), rand::random());
+    let mut other_nonce = nonce;
+    other_nonce[0] ^= 1;
     let sealed = aead_seal(&key, &nonce, b"aad", b"plaintext");
     assert_eq!(sealed.len(), 9 + 16);
     assert_eq!(
@@ -105,7 +107,7 @@ fn aes_gcm_refuses_another_aad_nonce_or_a_short_input() {
         b"plaintext"
     );
     assert!(aead_open(&key, &nonce, b"aae", &sealed).is_none());
-    assert!(aead_open(&key, &[2u8; 12], b"aad", &sealed).is_none());
+    assert!(aead_open(&key, &other_nonce, b"aad", &sealed).is_none());
     assert!(aead_open(&key, &nonce, b"aad", &sealed[..15]).is_none());
 }
 

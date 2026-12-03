@@ -500,6 +500,8 @@ pub(crate) struct HandshakeSecrets {
 }
 
 pub(crate) fn handshake_secrets(shared_secret: &[u8], th2: &[u8]) -> HandshakeSecrets {
+    // The all-zero salt is fixed by the proposal (§ 6.3), as in RFC 5869 § 2.2 when no salt is given:
+    // the secret input is the X-Wing shared secret, never this constant.
     let handshake = hkdf_extract(&[0u8; 32], shared_secret);
     let i2r = derive_secret(handshake.as_slice(), "i hs traffic", th2);
     let r2i = derive_secret(handshake.as_slice(), "r hs traffic", th2);

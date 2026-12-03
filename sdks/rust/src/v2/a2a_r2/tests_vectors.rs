@@ -34,7 +34,8 @@ fn vectors() -> Value {
 }
 
 fn s(v: &Value) -> &str {
-    v.as_str().unwrap_or_else(|| panic!("not a string: {v}"))
+    // The value itself is not printed: it may be a key or a secret of the vectors.
+    v.as_str().expect("a string")
 }
 
 fn hx(v: &Value) -> Vec<u8> {
