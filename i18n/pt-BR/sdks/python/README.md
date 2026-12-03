@@ -5,7 +5,7 @@
 
 # dcp-ai — SDK Python
 
-> Tradução informativa da [versão em inglês](../../../../sdks/python/README.md), atualizada em 30/11/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
+> Tradução informativa da [versão em inglês](../../../../sdks/python/README.md), atualizada em 02/12/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
 
 SDK oficial em Python para o Digital Citizenship Protocol (DCP v2.0). Modelos Pydantic v2, assinaturas híbridas pós-quânticas (Ed25519 + ML-DSA-65, além de SLH-DSA-192f), a primitiva KEM ML-KEM-768, assinaturas compostas com vinculação `pq_over_classical`, assinatura e verificação de bundles V1 e V2, observabilidade com OpenTelemetry, o comportamento do DCP-04 ao DCP-09 e uma CLI completa.
 
@@ -76,12 +76,13 @@ pip install "dcp-ai[otlp]>=2.12.0,<3"       # OpenTelemetry OTLP exporter
 |---|---|
 | Provedores Ed25519 / ML-DSA-65 (FIPS 204) | Sim |
 | Provedor SLH-DSA-192f | Sim, FIPS 205 (puro, contexto vazio), interoperável com os outros SDKs |
-| ML-KEM-768 | Primitiva KEM: sim (`MlKem768Provider`, FIPS 203). Troca de chaves híbrida X25519 + ML-KEM-768 do DCP-04: ainda não |
+| ML-KEM-768 | Primitiva KEM: sim (`MlKem768Provider`, FIPS 203). Troca de chaves híbrida X25519 + ML-KEM-768 do DCP-04: não está em nenhuma versão publicada; na `main`, só na revisão 2 do handshake (X-Wing), mais abaixo |
 | Assinaturas compostas (`pq_over_classical`) + verificação | Sim |
 | JSON canônico v2 + separação de domínio | Sim |
 | Hash duplo (SHA-256 + SHA3-256) + raízes de Merkle | Sim |
 | Assinatura + verificação de bundles | V1: sim. V2 (`SignedBundleV2`): sim, `BundleBuilderV2` / `sign_bundle_v2` / `verify_signed_bundle_v2` |
 | Descoberta A2A do DCP-04 + handshake + sessão AES-256-GCM (via `cryptography`); cada mensagem é aceita uma única vez dentro da janela (§8.4); não autentica a contraparte: o [DCP-04 §3](../../../../spec/DCP-04.md#3-handshake-protocol) está em revisão | Sim |
+| Revisão 2 do handshake do DCP-04 (`dcp-a2a/r2`, uma proposta) em `dcp_ai.v2.a2a_r2`: `create_r2_initiator`, `create_r2_responder` e `R2Session`. Autentica os dois agentes e tem a sua própria troca de chaves (X-Wing) e camada de registros. Código-fonte na `main`, não está em nenhuma versão publicada ([API](../../../../docs/API_REFERENCE.md#a2a-handshake-r2)) | Sim |
 | Ciclo de vida do agente do DCP-05 (comissionamento / vitalidade / descomissionamento) | Sim |
 | Sucessão digital do DCP-06 (testamento, transferência de memória, cerimônia) | Sim |
 | Resolução de disputas do DCP-07 + arbitragem + jurisprudência | Sim |

@@ -678,6 +678,46 @@ Published on 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/
 
 ### Added
 
+- **DCP-04 handshake revision 2 (`dcp-a2a/r2`) in the four SDKs.** This is source on `main`, not in a published
+  version, with no version bump. DCP-04 §3 stays under revision and its notice applies. `dcp-jcs-v1` and the NIST KATs
+  are unchanged. The proposal is not normative, and DCP-04 conformance cannot be claimed with this API.
+
+  A new API runs the whole handshake of the
+  [proposed revision](docs/proposals/a2a-handshake-r2/README.md), then the record layer, rekey and close. No caller
+  supplies session keys or randomness. The entry points are:
+
+  - TypeScript: `createR2Initiator` and `createR2Responder`;
+  - Python (`dcp_ai.v2.a2a_r2`): `create_r2_initiator` and `create_r2_responder`;
+  - Go: `NewA2AR2Initiator` and `NewA2AR2Responder`;
+  - Rust (`dcp_ai::v2::a2a_r2`): `R2Initiator::new` and `R2Responder::new`.
+
+  Each agent signs the transcript with the Ed25519 and ML-DSA-65 keys of its passport, under the new context
+  `DCP-AI.v2.A2AHandshake`. That context is exported as `A2A_HANDSHAKE_CONTEXT` (TypeScript, Python),
+  `CtxA2AHandshake` (Go) and `CTX_A2A_HANDSHAKE` (Rust). It is not one of the 19 contexts of `DCP_CONTEXTS`.
+
+  A peer is accepted as the pair (`human_id`, `agent_id`) of a bundle that:
+
+  - verifies in `hybrid_required`;
+  - has its principal in the local trust set;
+  - is within its session window;
+  - has no `intended_verifier`, or names the local `agent_id`;
+  - has a fresh revocation snapshot.
+
+  The key exchange is X-Wing (ML-KEM-768 + X25519), with keys per direction. A session ends no later than the expiry
+  of the peer's bundle and handshake keys.
+
+  This implementation leaves out delegation (refused with `mandate_verification_failed`), resumption, HelloRetry,
+  directory pinning, the JSON schemas of the messages and WASM. The r1 helpers are unchanged and do not interoperate
+  with r2.
+
+  The four SDKs replay `tests/interop/v2/a2a_r2_vectors.json`: every handshake message and record they produce
+  matches it byte for byte. Python checks the ML-KEM half of X-Wing against recorded expanded keys. The file is
+  written by `sdks/typescript/src/__tests__/generate-a2a-r2-vectors.ts`.
+
+  The Rust SDK adds the RustCrypto crates `hkdf` 0.12.4, `hmac` 0.12.1, `aes-gcm` 0.10.3 and `aes` 0.8.4. It also
+  lists `curve25519-dalek` 4.1.3 and `subtle` 2.6.1, which were already among its dependencies, as direct
+  dependencies. See the [API reference](docs/API_REFERENCE.md#a2a-handshake-r2).
+
 - **Enterprise integration rehearsal** (new [tools/enterprise-rehearsal/README.md](tools/enterprise-rehearsal/README.md);
   an optional kit outside the protocol, the SDKs and the adapters, with no SDK, adapter, profile, default or wire
   change, `dcp-jcs-v1` unchanged, and nothing published). It builds the TypeScript SDK, the Express adapter and the

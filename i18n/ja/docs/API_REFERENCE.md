@@ -4,7 +4,7 @@
 
 # DCP-AI API リファレンス
 
-> [英語版](../../../docs/API_REFERENCE.md)の参考訳です（30/11/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
+> [英語版](../../../docs/API_REFERENCE.md)の参考訳です（02/12/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
 
 `main` にある TypeScript SDK `@dcp-ai/sdk`（パッケージのバージョン 2.5.0、プロトコル DCP v2.0）のリファレンスです。
 
@@ -1058,6 +1058,9 @@ X25519 + ML-KEM-768 のハイブリッドな鍵交換を前提に設計された
 
 これらの関数は相手方の認証も行いません。相手方のバンドルを検証しても認証にはなりません。[DCP-04 §3](../../../spec/DCP-04.md#3-handshake-protocol) は改訂中です。
 
+このセクションの最後にある[ハンドシェイクの改訂 2 の API](#a2a-handshake-r2) は、改訂案のハンドシェイク全体を実行し、
+両方のエージェントを認証します（`main` のソースで、公開済みのどのバージョンにも含まれません）。
+
 ### `createHello(initiatorBundle, kemPublicKeyB64, requestedCapabilities, securityTier)`
 
 A2A_HELLO のハンドシェイクメッセージを作成します（開始側）。
@@ -1241,6 +1244,166 @@ function createCloseMessage(
 ```typescript
 function generateNonce(): string;
 ```
+
+<a id="a2a-handshake-r2"></a>
+<a id="handshake-revision-2-dcp-a2ar2"></a>
+
+### ハンドシェイクの改訂 2（`dcp-a2a/r2`）
+
+`main` のソースで、公開済みのどのバージョンにも含まれません。この API は、DCP-04 のハンドシェイクの
+[改訂案](../../../docs/proposals/a2a-handshake-r2/README.md)を実装します。この提案は規範的ではありません。
+[DCP-04 §3](../../../spec/DCP-04.md#3-handshake-protocol) は引き続き改訂中で、この API で DCP-04 への適合を表明することは
+できません。上のヘルパーとは相互運用しません。
+
+これらのヘルパーと異なり、この API はハンドシェイク全体を実行し、両方のエージェントを認証します。各エージェントは、自身の
+パスポートの Ed25519 と ML-DSA-65 の鍵でハンドシェイクのトランスクリプトに署名します。相手側は、そのエージェントを、次の
+条件を満たすバンドルの組（`human_id`、`agent_id`）としてのみ受け入れます。
+
+- `hybrid_required` のモードで検証に成功すること
+- そのプリンシパルがローカルの信頼セットにあること
+- そのセッションウィンドウの範囲内にあること。セッションウィンドウの長さは最大 `maxBundleLifetimeSeconds` です
+- `intended_verifier` がないか、ローカルの `agent_id` を指定していること
+- 十分に新しい失効スナップショットがあること
+
+セッション鍵は、X-Wing の鍵交換（ML-KEM-768 + X25519）であるハンドシェイクから得られます。セッション鍵や乱数を受け取る
+関数はありません。
+
+この実装に含まれないもの：
+
+- 委任：DCP-09 のマンデートを運ぶハンドシェイクは `mandate_verification_failed` で拒否されます
+- 再開
+- HelloRetry
+- ディレクトリによる固定：イニシエーターが期待する組を指定します
+- メッセージの JSON スキーマ
+- WASM
+
+トランスポート、ハンドシェイクのタイムアウト、監査エントリーは呼び出し側の責任です。
+
+```typescript
+// Fragment: the registry, trust store, revocation source, local identities and transport are the caller's.
+const policy = { trust: trustStore, revocation: (subjects) => fetchSnapshot(subjects) };
+
+const initiator = createR2Initiator({
+  registry, local: alice, policy, minTier: 'standard',
+  expectedPeer: { humanId: 'human:acme', agentId: 'agent:acme-support' },
+});
+const responder = createR2Responder({ registry, locals: { 'agent:acme-support': bob }, policy, minTier: 'standard' });
+
+const answer = await responder.onHello(initiator.hello());  // send answer.bytes: A2A_WELCOME or A2A_REJECT
+const confirm = await initiator.onWelcome(answer.bytes);    // throws R2HandshakeError
+const result = await responder.onConfirm(confirm);          // 'established' (send result.bytes), 'reject' or 'peer_rejected'
+const session = initiator.onEstablished(result.bytes);      // an R2Session on each side
+```
+
+| 関数 / メソッド | 説明 |
+|----------|-------------|
+| `createR2Initiator({ registry, local, expectedPeer, policy, minTier, requestedCapabilities? })` | イニシエーター。`expectedPeer` は到達しようとする組です |
+| `initiator.hello()` | `A2A_HELLO` のバイト列。1 回だけ呼び出します。`R2HandshakeError` を投げます |
+| `initiator.onWelcome(bytes)` | 非同期。`A2A_WELCOME`（または `A2A_REJECT`）を処理し、レスポンダーを認証して、`A2A_CONFIRM` のバイト列を返します。`R2HandshakeError` を投げます。失敗した場合、イニシエーターは何も応答しません |
+| `initiator.onEstablished(bytes)` | レスポンダーの最初のレコードを処理し、セッションを返します |
+| `createR2Responder({ registry, locals, policy, minTier, acceptPeer?, acceptCapabilities? })` | `locals` に `agent_id` をキーとして登録したエージェントのための、1 回のハンドシェイク（接続ごとに 1 つ）のレスポンダー |
+| `responder.onHello(bytes)` | 非同期。`{ kind: 'welcome', bytes }` または `{ kind: 'reject', bytes, code, detail }`。どちらの場合も `bytes` を送ります |
+| `responder.onConfirm(bytes)` | 非同期。イニシエーターを認証します：`{ kind: 'established', bytes, session }`、送るべき `reject`、またはイニシエーターが `A2A_REJECT` を送った場合の `{ kind: 'peer_rejected', code }` |
+
+`local` は `{ agentId, humanId, signedBundle, classicalKey, pqKey }` です。`classicalKey` と `pqKey` はそのパスポートの
+`ed25519` と `ml-dsa-65` の鍵で、それぞれ `{ kid, secretKeyB64, publicKeyB64 }` です。`minTier` は `routine`、`standard`、
+`elevated`、`maximum` のいずれかです。決定されるティアは、両側の最小値のうち高いほうです。
+
+`policy`：
+
+| フィールド | 既定値 | 意味 |
+|-------|---------|---------|
+| `trust` | — | プリンシパルの信頼セット、または `createPrincipalTrustStore` のストア |
+| `revocation(subjects)` | — | 対象（相手方のエージェント ID と kid）についての[失効スナップショット](#admission-trusted-principals-and-strict-v1-unreleased)を返します。答えられない場合は `null` を返し、`null` は失敗になります |
+| `maxRevocationAgeSeconds` | 300 | ハンドシェイクとセッションで受け入れる、最も古いスナップショットの経過時間 |
+| `maxBundleLifetimeSeconds` | 86400 | 相手方のバンドルの `session_expires_at − session_issued_at` の最大値 |
+| `clockSkewSeconds` | 30 | 0 から 30 |
+| `allowedAgentIds` | なし | `human_id` ごとに、そのプリンシパルが使ってよい `agent_id` の値。列挙されていないプリンシパルは制限されません |
+| `maxSessionLifetimeSeconds` | なし | 相手方の資格情報とは別に設ける、セッションの存続期間の上限 |
+| `now()` | `Date.now` | 時計（ミリ秒） |
+
+値 0 は既定値で置き換えられません。TypeScript では、非負の整数以外の値は、当事者の作成時に `TypeError` になります。
+
+レスポンダーは、イニシエーターが認証された後にだけ `acceptPeer(peer)` を呼び出します。拒否は `authentication_failed` に
+なります。`acceptCapabilities(peer)` は付与する能力を選びます。既定では、要求された能力のうち、イニシエーターのパスポートが
+列挙しているものです。コールバックが何を返しても、結果は重複が除かれ、要求された能力に限定されます。
+
+**ハンドシェイクのエラー。** `R2HandshakeError.code` は次のいずれかで、これらは `A2A_REJECT` の `reason` の値でもあります。
+
+- `unsupported_protocol`
+- `unsupported_suite`
+- `unknown_agent`
+- `busy`
+- `authentication_failed`
+- `admission_failed`
+- `mandate_verification_failed`
+
+`fromPeer` は、そのコードが相手方の `A2A_REJECT` で届いた場合に true です。拒否の `detail` はローカルのログのためのもので、
+送信されることはありません。
+
+**セッション**（`R2Session`）：
+
+| メンバー | 説明 |
+|--------|-------------|
+| `send(body)` | JSON オブジェクト `body` を運ぶ、1 つの `A2A_RECORD` のバイト列 |
+| `receive(bytes)` | `{ contentType, sentAt, body, reply? }`。`reply` がある場合（鍵の更新への応答）は、それを送ります |
+| `startRekey()` | イニシエーターのみ：新しい X-Wing の鍵を持つ `rekey` レコード。鍵の更新は一度に 1 つだけです |
+| `requestRekey()` | レスポンダーのみ：`rekey_request` レコード。イニシエーターの `receive` がそれを返し、`startRekey()` をいつ呼ぶかはイニシエーターのアプリケーションが決めます |
+| `needsRekey` | 現在の送信鍵が `rekeyInterval` 個のレコード（既定値 1000）を運んだ時点で true |
+| `checkRevocation(auditSummaryHash?)` | 非同期。新しい失効スナップショットを取得し、`{ ok: true }` または `{ ok: false, codes, close }` に解決されます。`auditSummaryHash` の既定値は、`sha256:` の後に 64 個のゼロが続くものです |
+| `close(reason, auditSummaryHash)` | `close` レコード。`reason` は `complete`、`timeout`、`error`、`revocation`、`policy_violation` のいずれかで、`auditSummaryHash` は `sha256:<64 hex>` です |
+| `sessionId`、`role`、`peer`、`resolvedSecurityTier`、`acceptedCapabilities`、`epoch`、`rekeyInterval`、`expiresAt`、`state` | 読み取り専用 |
+
+**失効。** `checkRevocation` は、少なくとも `maxRevocationAgeSeconds` ごとに、また鍵の更新のたびに呼び出します。経過時間は
+スナップショットの `checked_at` から数えます。最後に成功したスナップショットがそれより古くなると、`send` と `receive` は
+`revocation_stale` で拒否します。スナップショットがそれより古い場合、または日付が未来の場合、確認は失敗します。確認に失敗するとセッションは
+終わります。その結果の `close` は、送るべき `revocation` の終了レコードで、暗号化できない場合は `null` です。
+
+**存続期間。** セッションは、次の時点のうち最も早いもので終わります。
+
+- 相手方のバンドルの `session_expires_at`
+- 相手方のハンドシェイク鍵の有効期限
+- 上限 `maxSessionLifetimeSeconds`
+- イニシエーターでは、レスポンダーが告知する `session_expires_at`（それより早い場合）
+
+その後、`send` と `receive` は `session_expired` で拒否します。引き続き送信され、受け入れられるのは `close` レコードだけです。
+
+**レコード。** 各シーケンス番号は、1000 のウィンドウ内で 1 回だけ受け入れられます。タグの検証に失敗したレコードは、セッションを
+終わらせます。1 つのレコードが運ぶ平文は最大 2^20 バイトです（`record_too_large`）。1 つの送信鍵が運ぶのは、最大 2^24 レコード
+かつ 2^34 バイトです。鍵の更新と終了のレコードがまだ収まるように、どちらかの上限の少し手前で、`send` は鍵の更新まで `key_limit`
+で拒否します。鍵の更新の後、直前のエポックは 30 秒間受け入れられます。`close` を受信すると、セッションは終わります。
+
+**セッションのエラー。** `R2SessionError.code` は次のいずれかです。
+
+| 影響 | コード |
+|--------|-------------|
+| レコードは拒否され、セッションは開いたまま | `wrong_session`、`malformed_record`、`record_too_large`、`bad_sequence`、`unknown_epoch`、`outside_window`、`replayed_record` |
+| セッションが終わる | `record_authentication_failed`、`malformed_plaintext`、`protocol_violation` |
+| 状態のエラー | `session_closed`、`session_expired`、`revocation_stale`、`key_limit`、`rekey_state` |
+
+**ほかの SDK。** ほかの SDK にも同等の API があります。
+
+| | Python `dcp_ai.v2.a2a_r2` | Go `dcp/v2` | Rust `dcp_ai::v2::a2a_r2` |
+|---|---|---|---|
+| イニシエーター | `create_r2_initiator` | `NewA2AR2Initiator` | `R2Initiator::new` |
+| レスポンダー | `create_r2_responder` | `NewA2AR2Responder` | `R2Responder::new` |
+| セッション | `R2Session` | `*A2AR2Session` | `R2Session` |
+| エラー | `R2HandshakeError`、`R2SessionError` | `*A2AR2Error`（`Code`、`Remote`） | `R2Error`（`code()`） |
+
+各 SDK の違い：
+
+- **Python：** `on_hello`、`on_welcome`、`on_confirm`、`check_revocation` はコルーチンです。結果は `bytes` ではなく `data` を
+  持ち、`detail` はありません。イニシエーターが `A2A_REJECT` を送ると、`on_confirm` は `from_peer` が true の
+  `R2HandshakeError` を送出します。負のポリシーの値は `ValueError` になります。
+- **Go：** `OnHello` と `OnConfirm` は、送るべき `A2A_REJECT` を `*A2AR2Error` と一緒に返します。`CheckRevocation` は
+  `OK`、`Reason`、`Close` を返します。`needsRekey` は `RekeyDue()` で、存続期間の上限は `MaxSessionSeconds` です。不正な設定や
+  順序を誤った呼び出しは、コード `invalid_argument` または `invalid_state` の `*A2AR2Error` になります。
+- **Rust：** `on_hello` と `on_confirm` は `R2HelloOutcome` と `R2ConfirmOutcome` を返します。不正なオプションは
+  `R2Error::Usage` で、`code()` は `invalid_use` と `internal` も返すことがあります。
+
+4 つの SDK は `tests/interop/v2/a2a_r2_vectors.json` の共通のベクターを再生します。各 SDK が生成するハンドシェイクの
+メッセージとレコードはすべて、このファイルとバイト単位で一致します。Python は、X-Wing の ML-KEM の部分を、記録された
+展開済みの鍵に照らして確認します（[提案](../../../docs/proposals/a2a-handshake-r2/README.md) §15）。
 
 ---
 
@@ -1823,6 +1986,10 @@ const DCP_CONTEXTS: Record<string, DcpContext>;
 `MANDATE_ACKNOWLEDGMENT_CONTEXT`（`DCP-AI.v2.MandateAcknowledgment`、`@dcp-ai/sdk` 2.4.0 以降）は、19 項目を保つ
 このマップの横にある別の定数で、`domainSeparatedMessage` はこれを受け入れます。Python には同じ定数があり、Go では
 `CtxMandateAcknowledgment`、Rust では `CTX_MANDATE_ACKNOWLEDGMENT` です。
+
+`A2A_HANDSHAKE_CONTEXT`（`DCP-AI.v2.A2AHandshake`、`main` のソースで、公開済みのどのバージョンにも含まれません）は、
+[ハンドシェイクの改訂 2](#a2a-handshake-r2) のための 2 つ目の同様の定数です。Python には同じ定数があり、Go では
+`CtxA2AHandshake`、Rust では `CTX_A2A_HANDSHAKE` です。
 
 ### `domainSeparatedMessage(context, canonicalPayloadBytes)`
 

@@ -4,7 +4,7 @@
 
 # DCP-04：代理间通信
 
-> 本文是[英文规范](../../../spec/DCP-04.md)的参考译文，更新于 01/12/2026。**具有规范效力的是英文版**：本译文不具规范效力，如有出入，以英文版为准。标识符和代码块保持原文，不作翻译。
+> 本文是[英文规范](../../../spec/DCP-04.md)的参考译文，更新于 02/12/2026。**具有规范效力的是英文版**：本译文不具规范效力，如有出入，以英文版为准。标识符和代码块保持原文，不作翻译。
 
 <a id="status"></a>
 
@@ -542,12 +542,12 @@ Content-Type：CBOR 使用 `application/cbor`，JSON 使用 `application/json`�
 > **2026 年 10 月 25 日添加。非规范性。** 这些说明不增加任何要求，也不改变上文任何内容：它们描述 `main` 上的参考代码
 > 与本文的关系。两者不一致时，以上文的规范性文本为准。
 
-- **SDK 实现了什么。** 在 `main` 上，所有 SDK 都能构建 `A2A_HELLO` 和 `A2A_WELCOME`；没有任何 SDK 实现
-  `A2A_CONFIRM` / `A2A_ESTABLISHED` 或 §3.4 的密钥派生，只有 TypeScript SDK 具备混合
-  X25519 + ML-KEM-768 KEM，Rust SDK 没有会话层
+- **SDK 实现了什么。** 撇开对拟议修订的实现（最后一条说明）不谈，在 `main` 上，所有 SDK 都能构建 §3 的
+  `A2A_HELLO` 和 `A2A_WELCOME`。没有任何 SDK 实现 §3 的 `A2A_CONFIRM` 和 `A2A_ESTABLISHED`，也没有任何 SDK 实现
+  §3.4 的密钥派生。只有 TypeScript SDK 具备混合 X25519 + ML-KEM-768 KEM，Rust SDK 没有会话层
   （[tools/interop-matrix](../../../tools/interop-matrix/README.md#roadmap)）。没有任何 SDK 或服务声称符合 §9 所定义的
   DCP-04 一致性。
-- **辅助函数不做什么。** TypeScript 辅助函数构建消息、目录和会话对象，并用调用方提供的密钥加密和解密会话消息：
+- **辅助函数不做什么。** §3 的 TypeScript 辅助函数（不是修订版 2 的 API）构建消息、目录和会话对象，并用调用方提供的密钥加密和解密会话消息：
   `createSession` 以参数形式接收 `session_key`，不会派生它。它们不执行握手、KEM 交换、对方 bundle 的验证或准入、
   网络传输，也不生成 §6 的审计条目；这些都由调用方负责。
 - **审计条目。** §6.2 的 A2A 审计条目没有 JSON Schema；其结构（`event_id`、`event_type`）不同于
@@ -555,5 +555,9 @@ Content-Type：CBOR 使用 `application/cbor`，JSON 使用 `application/json`�
   schema。SDK 类型请参阅 [docs/API_REFERENCE.md](../../../docs/API_REFERENCE.md)。
 - 示例是带有占位符（`...`、`<hex>`、`<uuid>`）的说明，而不是 fixtures。
 - **拟议的修订（2026 年 12 月 1 日）。** [docs/proposals/a2a-handshake-r2](../../../docs/proposals/a2a-handshake-r2/README.md)
-  描述了替换 §3 以及 §4 中密码学部分的方案，其中每个代理都用其护照中的密钥对握手转录签名。它是提案，不具规范效力，
-  也没有任何 SDK 实现它：在 §3 的修订版发布之前，该节开头的提示继续适用。
+  描述了替换 §3 以及 §4 中密码学部分的方案，其中每个代理都用其护照中的密钥对握手转录签名。它是提案，不具规范效力：
+  在 §3 的修订版发布之前，该节开头的提示继续适用。
+- **拟议修订的实现（2026 年 12 月 2 日）。** 四个 SDK 通过一个新的 API 实现了该提案
+  （[docs/API_REFERENCE.md](../../../docs/API_REFERENCE.md#a2a-handshake-r2)）。这是 `main` 上的源代码，不在任何已发布
+  版本中。这些 SDK 重放 `tests/interop/v2/a2a_r2_vectors.json` 的共享向量。该实现不包含委托、会话恢复、HelloRetry、
+  目录固定、消息的 JSON schema 以及 WASM。它不改变本规范，也不意味着可以声称符合 DCP-04 一致性。

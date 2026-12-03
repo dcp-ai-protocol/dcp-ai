@@ -4,7 +4,7 @@
 
 **Rust の公開 (26/10/2026).** Rust `dcp-ai` 2.11.0 は crates.io で公開済みで、検証器の修正、受け入れ、実験的なオプトイン API を含みます。`dcp-jcs-v1` は引き続き規範かつデフォルトです。参照： [Rust 2.11.0](../../../../docs/RUST_RELEASE.md).
 
-> [英語版 README](../../../../sdks/rust/README.md)の参考訳です。更新日：30/11/2026。検証済みの例を維持するため、識別子とコードブロック（コメントを含む）は原文のままにしています。
+> [英語版 README](../../../../sdks/rust/README.md)の参考訳です。更新日：02/12/2026。検証済みの例を維持するため、識別子とコードブロック（コメントを含む）は原文のままにしています。
 
 Digital Citizenship Protocol（DCP v2.0）向けの公式 Rust SDK。Serde ベースの型、ハイブリッド耐量子暗号（Ed25519 + ML-DSA-65 + SLH-DSA-192f + ML-KEM-768）、`pq_over_classical` による結合を持つ複合署名、二重ハッシュチェーン、OpenTelemetry による可観測性、DCP-04..09 の動作、オプションの WebAssembly サポートを提供します。
 
@@ -82,6 +82,7 @@ dcp-ai = { version = "2.15.0", features = ["wasm"] }
 | DCP-09 委任と検証可能な委任チェーン（`create_sub_mandate`、`verify_mandate_chain`、§3.5）、認識しきい値、責任主体のミラー | 対応 |
 | DCP-04 A2A 探索、ハンドシェイク、セッション ID の導出。相手方を認証しません（[DCP-04 §3](../../../../spec/DCP-04.md#3-handshake-protocol) は改訂中） | 対応 |
 | DCP-04 A2A AES-256-GCM セッション暗号化 | _後続リリースに延期_ |
+| `dcp_ai::v2::a2a_r2` の DCP-04 のハンドシェイクの改訂 2（`dcp-a2a/r2`、提案）：`R2Initiator`、`R2Responder`、`R2Session`。両方のエージェントを認証し、独自の鍵交換（X-Wing）と AES-256-GCM のレコード層を持ちます。`main` のソースで、公開済みのどのバージョンにも含まれず、WASM にもありません（[API](../../../../docs/API_REFERENCE.md#a2a-handshake-r2)） | 対応 |
 | セッション nonce の補助関数、セキュリティ階層エンジン（`compute_security_tier(&intent, Some(&policy_decision))`、仕様 §14.2。`compute_security_tier_with_floor` は委任チェーンの階層を加味する）、緊急失効 | 対応 |
 | 遅延 PQ チェックポイントと `PQCheckpointManager` | 対応 |
 | ブラインド化 RPR、アルゴリズム勧告の補助関数 | 対応 |

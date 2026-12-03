@@ -5,7 +5,7 @@
 
 # @dcp-ai/sdk — DCP-AI v2.0 的 TypeScript SDK
 
-> 本文是[英文版](../../../../sdks/typescript/README.md)的参考译文，更新于 30/11/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
+> 本文是[英文版](../../../../sdks/typescript/README.md)的参考译文，更新于 02/12/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
 
 Digital Citizenship Protocol（DCP-AI）的官方 TypeScript SDK。使用后量子混合密码学（Ed25519 + ML-DSA-65）、复合签名、自适应安全等级、智能体间（A2A）通信、内置可观测性和面向生产的加固，创建、签署并验证 Citizenship Bundle。
 
@@ -320,6 +320,8 @@ console.log(result.verified, result.errors); // true []
 | `needsRekeying(session)` | 检查会话是否需要密钥轮换 |
 | `generateResumeProof(session, lastSeenSequence)` | 生成会话恢复证明 |
 | `verifyResumeProof(session, lastSeenSequence, proof)` | 验证会话恢复证明 |
+
+**握手修订版 2（`dcp-a2a/r2`）。** `createR2Initiator` 和 `createR2Responder` 运行一项[拟议修订](../../../../docs/proposals/a2a-handshake-r2/README.md)的完整握手。它们认证双方智能体，并为每一方提供一个带有自己记录层的 `R2Session`。该提案不具规范效力，DCP-04 §3 仍处于修订中。这是 `main` 上的源代码，不在任何已发布版本中。它不与上面的函数互操作。见 [API 参考](../../../../docs/API_REFERENCE.md#a2a-handshake-r2)。
 
 <a id="observability"></a>
 

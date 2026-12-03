@@ -65,12 +65,13 @@ pip install "dcp-ai[otlp]>=2.12.0,<3"       # OpenTelemetry OTLP exporter
 |---|---|
 | Ed25519 / ML-DSA-65 (FIPS 204) providers | Yes |
 | SLH-DSA-192f provider | Yes, FIPS 205 (pure, empty context), interoperable with the other SDKs |
-| ML-KEM-768 | KEM primitive: yes (`MlKem768Provider`, FIPS 203). DCP-04 X25519 + ML-KEM-768 hybrid key exchange: not yet |
+| ML-KEM-768 | KEM primitive: yes (`MlKem768Provider`, FIPS 203). DCP-04 X25519 + ML-KEM-768 hybrid key exchange: not in a published version; on `main`, only in the handshake revision 2 (X-Wing), below |
 | Composite signatures (`pq_over_classical`) + verification | Yes |
 | Canonical JSON v2 + domain separation | Yes |
 | Dual hash (SHA-256 + SHA3-256) + Merkle roots | Yes |
 | Bundle signing + verification | V1: yes. V2 (`SignedBundleV2`): yes, `BundleBuilderV2` / `sign_bundle_v2` / `verify_signed_bundle_v2` |
 | DCP-04 A2A discovery + handshake + AES-256-GCM session (via `cryptography`); each message accepted once within the window (§8.4); does not authenticate the counterparty: [DCP-04 §3](../../spec/DCP-04.md#3-handshake-protocol) is under revision | Yes |
+| DCP-04 handshake revision 2 (`dcp-a2a/r2`, a proposal) in `dcp_ai.v2.a2a_r2`: `create_r2_initiator`, `create_r2_responder` and `R2Session`. It authenticates both agents and has its own key exchange (X-Wing) and record layer. Source on `main`, not in a published version ([API](../../docs/API_REFERENCE.md#a2a-handshake-r2)) | Yes |
 | DCP-05 agent lifecycle (commissioning / vitality / decommissioning) | Yes |
 | DCP-06 digital succession (testament, memory transfer, ceremony) | Yes |
 | DCP-07 dispute resolution + arbitration + jurisprudence | Yes |

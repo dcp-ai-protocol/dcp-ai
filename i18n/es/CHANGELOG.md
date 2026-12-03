@@ -4,7 +4,7 @@
 
 # Registro de cambios
 
-> Traducción informativa de [la versión en inglés](../../CHANGELOG.md), actualizada el 01/12/2026. Cada entrada, también las de `[Unreleased]`, describe un cambio en su momento y no garantiza el comportamiento actual; las versiones publicadas son **registro histórico con fecha**. Si difieren, prevalece la versión en inglés.
+> Traducción informativa de [la versión en inglés](../../CHANGELOG.md), actualizada el 02/12/2026. Cada entrada, también las de `[Unreleased]`, describe un cambio en su momento y no garantiza el comportamiento actual; las versiones publicadas son **registro histórico con fecha**. Si difieren, prevalece la versión en inglés.
 
 **Versiones publicadas (26/10/2026).** Están publicados npm (13 paquetes, incluido `@dcp-ai/sdk` 2.2.0), Python `dcp-ai` 2.10.0, Go `v2.11.0` y Rust `dcp-ai` 2.11.0, con las correcciones del verificador, la admisión y las API experimentales opt-in; `dcp-jcs-v1` sigue siendo el valor normativo predeterminado. Véase [Versiones publicadas](../../docs/README.md#published-versions). Las entradas siguientes conservan su historial de desarrollo; `[Unreleased]` no significa que estas funciones no estén publicadas. Las seis publicaciones de corrección del 28/10/2026 están en [su propia sección](#2026-10-28-sha3-patch-releases). Las cinco publicaciones del 05/11/2026 están en [la suya](#2026-11-05-auditable-releases), las seis del 09/11/2026, en [la suya](#2026-11-09-six-releases), y las de seguridad del 30/11/2026, en [la suya](#2026-11-30-security-releases).
 
@@ -732,6 +732,47 @@ Publicado el 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 y `@dcp-ai/cl
 <a id="added"></a>
 
 ### Añadido
+
+- **Revisión 2 del handshake de DCP-04 (`dcp-a2a/r2`) en los cuatro SDK.** Es código fuente en `main`, no está en
+  ninguna versión publicada, sin cambio de versión. DCP-04 §3 sigue en revisión y se aplica su aviso. `dcp-jcs-v1` y
+  los KAT del NIST no cambian. La propuesta no es normativa, y con esta API no se puede declarar conformidad con
+  DCP-04.
+
+  Una API nueva ejecuta el handshake completo de la
+  [revisión propuesta](../../docs/proposals/a2a-handshake-r2/README.md) y después la capa de registros, la renovación
+  de claves y el cierre. Quien llama no aporta claves de sesión ni aleatoriedad. Los puntos de entrada son:
+
+  - TypeScript: `createR2Initiator` y `createR2Responder`;
+  - Python (`dcp_ai.v2.a2a_r2`): `create_r2_initiator` y `create_r2_responder`;
+  - Go: `NewA2AR2Initiator` y `NewA2AR2Responder`;
+  - Rust (`dcp_ai::v2::a2a_r2`): `R2Initiator::new` y `R2Responder::new`.
+
+  Cada agente firma la transcripción con las claves Ed25519 y ML-DSA-65 de su pasaporte, bajo el contexto nuevo
+  `DCP-AI.v2.A2AHandshake`. Ese contexto se exporta como `A2A_HANDSHAKE_CONTEXT` (TypeScript, Python),
+  `CtxA2AHandshake` (Go) y `CTX_A2A_HANDSHAKE` (Rust). No es uno de los 19 contextos de `DCP_CONTEXTS`.
+
+  Una contraparte se acepta como el par (`human_id`, `agent_id`) de un bundle que:
+
+  - verifica en `hybrid_required`;
+  - tiene su principal en el conjunto de confianza local;
+  - está dentro de su ventana de sesión;
+  - no tiene `intended_verifier`, o nombra el `agent_id` local;
+  - tiene una instantánea de revocación reciente.
+
+  El intercambio de claves es X-Wing (ML-KEM-768 + X25519), con claves por dirección. Una sesión termina, a más
+  tardar, cuando caducan el bundle y las claves del handshake de la contraparte.
+
+  Esta implementación deja fuera la delegación (se rechaza con `mandate_verification_failed`), la reanudación,
+  HelloRetry, la fijación por directorio, los esquemas JSON de los mensajes y WASM. Las funciones auxiliares de r1 no
+  cambian y no interoperan con r2.
+
+  Los cuatro SDK reproducen `tests/interop/v2/a2a_r2_vectors.json`: cada mensaje del handshake y cada registro que
+  producen coinciden con él byte a byte. Python comprueba la mitad ML-KEM de X-Wing con claves expandidas
+  registradas. El archivo lo escribe `sdks/typescript/src/__tests__/generate-a2a-r2-vectors.ts`.
+
+  El SDK de Rust añade los crates de RustCrypto `hkdf` 0.12.4, `hmac` 0.12.1, `aes-gcm` 0.10.3 y `aes` 0.8.4. También
+  declara como dependencias directas `curve25519-dalek` 4.1.3 y `subtle` 2.6.1, que ya estaban entre sus
+  dependencias. Véase la [referencia de la API](../../docs/API_REFERENCE.md#a2a-handshake-r2).
 
 - **Ensayo de integración empresarial** (nuevo [tools/enterprise-rehearsal/README.md](../../tools/enterprise-rehearsal/README.md);
   un kit opcional fuera del protocolo, los SDK y los adaptadores, sin cambios en SDK, adaptadores, perfiles, valores

@@ -4,7 +4,7 @@
 
 # DCP-AI API 参考
 
-> 本文是[英文版](../../../docs/API_REFERENCE.md)的参考译文，更新于 30/11/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
+> 本文是[英文版](../../../docs/API_REFERENCE.md)的参考译文，更新于 02/12/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
 
 本文是 `main` 上的 TypeScript SDK `@dcp-ai/sdk`（软件包版本 2.5.0，协议 DCP v2.0）的参考文档。
 
@@ -1055,6 +1055,9 @@ effectiveVerificationMode('pq_only', 'maximum'); // 'pq_only'
 
 这些函数也不认证对方，验证对方的 bundle 同样不能认证：[DCP-04 §3](../../../spec/DCP-04.md#3-handshake-protocol) 正在修订。
 
+本节末尾的[握手修订版 2 API](#a2a-handshake-r2) 运行一项拟议修订的完整握手，并认证双方智能体（`main` 上的源代码，
+不在任何已发布版本中）。
+
 ### `createHello(initiatorBundle, kemPublicKeyB64, requestedCapabilities, securityTier)`
 
 创建 A2A_HELLO 握手消息（发起方）。
@@ -1238,6 +1241,163 @@ function createCloseMessage(
 ```typescript
 function generateNonce(): string;
 ```
+
+<a id="a2a-handshake-r2"></a>
+<a id="handshake-revision-2-dcp-a2ar2"></a>
+
+### 握手修订版 2（`dcp-a2a/r2`）
+
+`main` 上的源代码，不在任何已发布版本中。此 API 实现 DCP-04 握手的
+[拟议修订](../../../docs/proposals/a2a-handshake-r2/README.md)。该提案不具规范效力：
+[DCP-04 §3](../../../spec/DCP-04.md#3-handshake-protocol) 仍处于修订中，使用此 API 不能声称符合 DCP-04 一致性。
+它不与上面的辅助函数互操作。
+
+与那些辅助函数不同，它运行完整的握手，并认证双方智能体。每个智能体用其护照的 Ed25519 和 ML-DSA-65 密钥对握手转录
+签名。另一方只把它作为满足以下条件的 bundle 的（`human_id`，`agent_id`）这一对来接受：
+
+- 在 `hybrid_required` 模式下通过验证；
+- 其委托人在本地信任集中；
+- 处于其会话窗口之内，该窗口最长为 `maxBundleLifetimeSeconds`；
+- 没有 `intended_verifier`，或其中指明的是本地的 `agent_id`；
+- 有一份新鲜的吊销快照。
+
+会话密钥由握手产生，即一次 X-Wing 密钥交换（ML-KEM-768 + X25519）。没有任何函数接收会话密钥或随机数。
+
+本实现不包含以下内容：
+
+- 委托：携带 DCP-09 授权书的握手会以 `mandate_verification_failed` 被拒绝；
+- 会话恢复；
+- HelloRetry；
+- 目录固定：由发起方指明它预期的那一对；
+- 消息的 JSON schema；
+- WASM。
+
+传输、握手超时和审计条目由调用方负责。
+
+```typescript
+// Fragment: the registry, trust store, revocation source, local identities and transport are the caller's.
+const policy = { trust: trustStore, revocation: (subjects) => fetchSnapshot(subjects) };
+
+const initiator = createR2Initiator({
+  registry, local: alice, policy, minTier: 'standard',
+  expectedPeer: { humanId: 'human:acme', agentId: 'agent:acme-support' },
+});
+const responder = createR2Responder({ registry, locals: { 'agent:acme-support': bob }, policy, minTier: 'standard' });
+
+const answer = await responder.onHello(initiator.hello());  // send answer.bytes: A2A_WELCOME or A2A_REJECT
+const confirm = await initiator.onWelcome(answer.bytes);    // throws R2HandshakeError
+const result = await responder.onConfirm(confirm);          // 'established' (send result.bytes), 'reject' or 'peer_rejected'
+const session = initiator.onEstablished(result.bytes);      // an R2Session on each side
+```
+
+| 函数 / 方法 | 说明 |
+|----------|-------------|
+| `createR2Initiator({ registry, local, expectedPeer, policy, minTier, requestedCapabilities? })` | 发起方。`expectedPeer` 是它要联系的那一对 |
+| `initiator.hello()` | `A2A_HELLO` 的字节。只调用一次。抛出 `R2HandshakeError` |
+| `initiator.onWelcome(bytes)` | 异步。处理 `A2A_WELCOME`（或 `A2A_REJECT`），认证响应方，并返回 `A2A_CONFIRM` 的字节。抛出 `R2HandshakeError`；失败时发起方从不应答 |
+| `initiator.onEstablished(bytes)` | 处理响应方的第一条记录并返回会话 |
+| `createR2Responder({ registry, locals, policy, minTier, acceptPeer?, acceptCapabilities? })` | 一次握手的响应方（每个连接一个），代表 `locals` 中的智能体（以 `agent_id` 为键） |
+| `responder.onHello(bytes)` | 异步。返回 `{ kind: 'welcome', bytes }` 或 `{ kind: 'reject', bytes, code, detail }`：两种情况下都要发送 `bytes` |
+| `responder.onConfirm(bytes)` | 异步。认证发起方：返回 `{ kind: 'established', bytes, session }`、一个要发送的 `reject`，或在发起方发送了 `A2A_REJECT` 时返回 `{ kind: 'peer_rejected', code }` |
+
+`local` 为 `{ agentId, humanId, signedBundle, classicalKey, pqKey }`。`classicalKey` 和 `pqKey` 是其护照的
+`ed25519` 和 `ml-dsa-65` 密钥，均为 `{ kid, secretKeyB64, publicKeyB64 }`。`minTier` 为 `routine`、`standard`、
+`elevated` 或 `maximum`。最终确定的等级取双方最低等级中较高的那个。
+
+`policy`：
+
+| 字段 | 默认值 | 含义 |
+|-------|---------|---------|
+| `trust` | — | 委托人的信任集，或由 `createPrincipalTrustStore` 返回的存储 |
+| `revocation(subjects)` | — | 返回这些主体（对端的智能体 ID 和 kid）的[吊销快照](#admission-trusted-principals-and-strict-v1-unreleased)，无法回答时返回 `null`；`null` 会导致失败 |
+| `maxRevocationAgeSeconds` | 300 | 握手和会话中所接受快照的最大时长 |
+| `maxBundleLifetimeSeconds` | 86400 | 对端 bundle 的 `session_expires_at − session_issued_at` 的最大值 |
+| `clockSkewSeconds` | 30 | 0 到 30 |
+| `allowedAgentIds` | 无 | 按 `human_id` 列出该委托人可以使用的 `agent_id` 值；未列出的委托人不受限制 |
+| `maxSessionLifetimeSeconds` | 无 | 会话生命周期的上限，在对端凭据的限制之外另行施加 |
+| `now()` | `Date.now` | 时钟，以毫秒为单位 |
+
+值 0 不会被默认值替换。在 TypeScript 中，如果某个值不是非负整数，会在创建发起方或响应方时导致 `TypeError`。
+
+响应方只在发起方通过认证之后才调用 `acceptPeer(peer)`；若其拒绝，结果为 `authentication_failed`。
+`acceptCapabilities(peer)` 选择授予的能力。默认情况下，授予的是发起方护照中列出的那些被请求的能力。无论回调返回
+什么，结果都会去重，并限于被请求的能力。
+
+**握手错误。** `R2HandshakeError.code` 是以下值之一，它们也是 `A2A_REJECT` 的 `reason` 值：
+
+- `unsupported_protocol`
+- `unsupported_suite`
+- `unknown_agent`
+- `busy`
+- `authentication_failed`
+- `admission_failed`
+- `mandate_verification_failed`
+
+当该代码来自对端的 `A2A_REJECT` 时，`fromPeer` 为 true。拒绝的 `detail` 供本地日志使用，从不发送。
+
+**会话**（`R2Session`）：
+
+| 成员 | 说明 |
+|--------|-------------|
+| `send(body)` | 携带 `body`（一个 JSON 对象）的一条 `A2A_RECORD` 的字节 |
+| `receive(bytes)` | `{ contentType, sentAt, body, reply? }`；存在 `reply`（对密钥更新的应答）时，发送它 |
+| `startRekey()` | 仅限发起方：一条带有新 X-Wing 密钥的 `rekey` 记录。同一时间只进行一次密钥更新 |
+| `requestRekey()` | 仅限响应方：一条 `rekey_request` 记录。发起方的 `receive` 会返回它；由发起方的应用决定何时调用 `startRekey()` |
+| `needsRekey` | 当前发送密钥承载了 `rekeyInterval` 条记录（默认 1000）后为 true |
+| `checkRevocation(auditSummaryHash?)` | 异步。获取新的吊销快照，并解析为 `{ ok: true }` 或 `{ ok: false, codes, close }`。`auditSummaryHash` 默认为 `sha256:` 后跟 64 个零 |
+| `close(reason, auditSummaryHash)` | `close` 记录。`reason` 为 `complete`、`timeout`、`error`、`revocation` 或 `policy_violation`；`auditSummaryHash` 为 `sha256:<64 hex>` |
+| `sessionId`, `role`, `peer`, `resolvedSecurityTier`, `acceptedCapabilities`, `epoch`, `rekeyInterval`, `expiresAt`, `state` | 只读 |
+
+**吊销。** 至少每隔 `maxRevocationAgeSeconds` 以及在每次密钥更新时调用 `checkRevocation`。时长从快照的
+`checked_at` 起算。一旦最近一次成功的快照超过该时长，`send` 和 `receive` 就以 `revocation_stale` 拒绝。快照
+超过该时长或日期在未来时，检查失败。检查失败会关闭会话；结果中的 `close` 是要发送的、原因为 `revocation` 的关闭记录，
+无法密封时为 `null`。
+
+**生命周期。** 会话在以下时间中最早的一个结束：
+
+- 对端 bundle 的 `session_expires_at`；
+- 对端握手密钥的到期时间；
+- `maxSessionLifetimeSeconds` 上限；
+- 在发起方上，响应方通告的 `session_expires_at`（如果更早）。
+
+此后，`send` 和 `receive` 以 `session_expired` 拒绝；只有 `close` 记录仍会被发送和接受。
+
+**记录。** 在大小为 1000 的窗口内，每个序号只接受一次。认证标签验证失败的记录会关闭会话。一条记录最多携带 2^20
+字节明文（`record_too_large`）。一个发送密钥最多承载 2^24 条记录和 2^34 字节。在达到任一限制之前不久，为了让密钥
+更新记录和关闭记录仍能容纳，`send` 会以 `key_limit` 拒绝，直到完成密钥更新。密钥更新之后，上一个纪元在 30 秒内
+仍被接受。收到 `close` 会关闭会话。
+
+**会话错误。** `R2SessionError.code` 是以下值之一：
+
+| 效果 | 代码 |
+|--------|-------|
+| 记录被拒绝；会话保持打开 | `wrong_session`, `malformed_record`, `record_too_large`, `bad_sequence`, `unknown_epoch`, `outside_window`, `replayed_record` |
+| 会话关闭 | `record_authentication_failed`, `malformed_plaintext`, `protocol_violation` |
+| 状态错误 | `session_closed`, `session_expired`, `revocation_stale`, `key_limit`, `rekey_state` |
+
+**其他 SDK。** 其他 SDK 中有等价的 API：
+
+| | Python `dcp_ai.v2.a2a_r2` | Go `dcp/v2` | Rust `dcp_ai::v2::a2a_r2` |
+|---|---|---|---|
+| 发起方 | `create_r2_initiator` | `NewA2AR2Initiator` | `R2Initiator::new` |
+| 响应方 | `create_r2_responder` | `NewA2AR2Responder` | `R2Responder::new` |
+| 会话 | `R2Session` | `*A2AR2Session` | `R2Session` |
+| 错误 | `R2HandshakeError`, `R2SessionError` | `*A2AR2Error`（`Code`、`Remote`） | `R2Error`（`code()`） |
+
+各 SDK 的差异：
+
+- **Python：** `on_hello`、`on_welcome`、`on_confirm` 和 `check_revocation` 是协程。结果携带 `data` 而不是
+  `bytes`，并且没有 `detail`。当发起方发送 `A2A_REJECT` 时，`on_confirm` 抛出 `from_peer` 为 true 的
+  `R2HandshakeError`。策略值为负数时是 `ValueError`。
+- **Go：** `OnHello` 和 `OnConfirm` 把要发送的 `A2A_REJECT` 与一个 `*A2AR2Error` 一起返回。
+  `CheckRevocation` 返回 `OK`、`Reason` 和 `Close`。`needsRekey` 对应 `RekeyDue()`，生命周期上限对应
+  `MaxSessionSeconds`。错误的配置或顺序错误的调用是代码为 `invalid_argument` 或 `invalid_state` 的 `*A2AR2Error`。
+- **Rust：** `on_hello` 和 `on_confirm` 分别返回 `R2HelloOutcome` 和 `R2ConfirmOutcome`。错误的选项是
+  `R2Error::Usage`，并且 `code()` 还可能返回 `invalid_use` 和 `internal`。
+
+四个 SDK 重放 `tests/interop/v2/a2a_r2_vectors.json` 中的共享向量：它们生成的每条握手消息和每条记录都与之逐字节
+一致。Python 对照已记录的展开密钥检查 X-Wing 的 ML-KEM 部分
+（[提案](../../../docs/proposals/a2a-handshake-r2/README.md) §15）。
 
 ---
 
@@ -1815,6 +1975,10 @@ const DCP_CONTEXTS: Record<string, DcpContext>;
 `MANDATE_ACKNOWLEDGMENT_CONTEXT`（`DCP-AI.v2.MandateAcknowledgment`，自 `@dcp-ai/sdk` 2.4.0 起）是该映射旁边的一个单独
 常量，映射本身保留其 19 个条目；`domainSeparatedMessage` 接受它。Python 有同样的常量，Go 为
 `CtxMandateAcknowledgment`，Rust 为 `CTX_MANDATE_ACKNOWLEDGMENT`。
+
+`A2A_HANDSHAKE_CONTEXT`（`DCP-AI.v2.A2AHandshake`，`main` 上的源代码，不在任何已发布版本中）是第二个这样的常量，
+用于[握手修订版 2](#a2a-handshake-r2)。Python 有同样的常量，Go 为 `CtxA2AHandshake`，Rust 为
+`CTX_A2A_HANDSHAKE`。
 
 ### `domainSeparatedMessage(context, canonicalPayloadBytes)`
 

@@ -8,7 +8,7 @@
 
 **Publicação Go (26/10/2026).** O SDK Go `v2.11.0` está disponível pela tag `sdks/go/v2.11.0`, incluindo correções do verificador, admissão e APIs experimentais opt-in. A publicação Rust continua independente. Veja [Go v2.11.0](../../../../docs/GO_RELEASE.md).
 
-> Tradução informativa do [README em inglês](../../../../sdks/go/README.md), atualizada em 30/11/2026. Identificadores e blocos de código, incluindo comentários, são preservados no idioma original para manter os exemplos verificados.
+> Tradução informativa do [README em inglês](../../../../sdks/go/README.md), atualizada em 02/12/2026. Identificadores e blocos de código, incluindo comentários, são preservados no idioma original para manter os exemplos verificados.
 
 SDK oficial em Go para o Digital Citizenship Protocol (DCP) v1.0 e v2.0. Suporta Ed25519, ML-DSA-65, SLH-DSA-192f, ML-KEM-768, assinaturas compostas, cadeias de hash duplas e verificação de bundles.
 
@@ -82,6 +82,7 @@ go mod edit -replace github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2=/path/to/dcp-a
 | Prova de posse | — | Sim |
 | Rotação de chaves | — | Sim |
 | Descoberta A2A DCP-04, handshake e sessão AES-256-GCM (biblioteca padrão; uso concorrente seguro, cada mensagem é aceita uma única vez dentro da janela); não autentica a contraparte: o [DCP-04 §3](../../../../spec/DCP-04.md#3-handshake-protocol) está em revisão | — | Sim |
+| Revisão 2 do handshake do DCP-04 (`dcp-a2a/r2`, uma proposta): `NewA2AR2Initiator`, `NewA2AR2Responder` e `*A2AR2Session`. Autentica os dois agentes e tem a sua própria camada de registros AES-256-GCM. Código-fonte na `main`, não está em nenhuma versão publicada ([API](../../../../docs/API_REFERENCE.md#a2a-handshake-r2)) | — | Sim |
 | Ciclo de vida dos agentes DCP-05 (comissionamento / vitalidade / descomissionamento) | — | Sim |
 | Sucessão digital DCP-06 (testamento, transferência de memória, cerimônia) | — | Sim |
 | Resolução de disputas, arbitragem e jurisprudência DCP-07 | — | Sim |

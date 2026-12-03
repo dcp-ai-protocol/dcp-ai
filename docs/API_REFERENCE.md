@@ -1028,6 +1028,9 @@ perform that exchange: the caller performs it and supplies the resulting session
 
 They do not authenticate the counterparty either, and verifying its bundle does not: [DCP-04 §3](../spec/DCP-04.md#3-handshake-protocol) is under revision.
 
+The [handshake revision 2 API](#a2a-handshake-r2) at the end of this section runs the whole handshake of a proposed
+revision and authenticates both agents (source on `main`, not in a published version).
+
 ### `createHello(initiatorBundle, kemPublicKeyB64, requestedCapabilities, securityTier)`
 
 Create an A2A_HELLO handshake message (initiator side).
@@ -1211,6 +1214,170 @@ Generate a 32-byte cryptographic random nonce (hex-encoded).
 ```typescript
 function generateNonce(): string;
 ```
+
+<a id="a2a-handshake-r2"></a>
+
+### Handshake revision 2 (`dcp-a2a/r2`)
+
+Source on `main`, not in a published version. This API implements the
+[proposed revision](proposals/a2a-handshake-r2/README.md) of the DCP-04 handshake. The proposal is not normative:
+[DCP-04 §3](../spec/DCP-04.md#3-handshake-protocol) stays under revision, and DCP-04 conformance cannot be claimed
+with it. It does not interoperate with the helpers above.
+
+Unlike those helpers, it runs the whole handshake and authenticates both agents. Each agent signs the handshake
+transcript with the Ed25519 and ML-DSA-65 keys of its passport. The other side accepts it only as the pair
+(`human_id`, `agent_id`) of a bundle that:
+
+- verifies in `hybrid_required`;
+- has its principal in the local trust set;
+- is within its session window, which lasts at most `maxBundleLifetimeSeconds`;
+- has no `intended_verifier`, or names the local `agent_id`;
+- has a fresh revocation snapshot.
+
+The session keys come out of the handshake, an X-Wing key exchange (ML-KEM-768 + X25519). No function takes a session
+key or randomness.
+
+What this implementation leaves out:
+
+- delegation: a handshake that carries a DCP-09 mandate is refused with `mandate_verification_failed`;
+- resumption;
+- HelloRetry;
+- directory pinning: the initiator names the pair it expects;
+- the JSON schemas of the messages;
+- WASM.
+
+The transport, the handshake timeout and the audit entries are the caller's.
+
+```typescript
+// Fragment: the registry, trust store, revocation source, local identities and transport are the caller's.
+const policy = { trust: trustStore, revocation: (subjects) => fetchSnapshot(subjects) };
+
+const initiator = createR2Initiator({
+  registry, local: alice, policy, minTier: 'standard',
+  expectedPeer: { humanId: 'human:acme', agentId: 'agent:acme-support' },
+});
+const responder = createR2Responder({ registry, locals: { 'agent:acme-support': bob }, policy, minTier: 'standard' });
+
+const answer = await responder.onHello(initiator.hello());  // send answer.bytes: A2A_WELCOME or A2A_REJECT
+const confirm = await initiator.onWelcome(answer.bytes);    // throws R2HandshakeError
+const result = await responder.onConfirm(confirm);          // 'established' (send result.bytes), 'reject' or 'peer_rejected'
+const session = initiator.onEstablished(result.bytes);      // an R2Session on each side
+```
+
+| Function / method | Description |
+|----------|-------------|
+| `createR2Initiator({ registry, local, expectedPeer, policy, minTier, requestedCapabilities? })` | The initiator. `expectedPeer` is the pair it means to reach |
+| `initiator.hello()` | The `A2A_HELLO` bytes. Called once. Throws `R2HandshakeError` |
+| `initiator.onWelcome(bytes)` | Async. Processes `A2A_WELCOME` (or an `A2A_REJECT`), authenticates the responder and returns the `A2A_CONFIRM` bytes. Throws `R2HandshakeError`; the initiator never answers a failure |
+| `initiator.onEstablished(bytes)` | Processes the responder's first record and returns the session |
+| `createR2Responder({ registry, locals, policy, minTier, acceptPeer?, acceptCapabilities? })` | The responder for one handshake (one per connection), for the agents of `locals`, by `agent_id` |
+| `responder.onHello(bytes)` | Async. `{ kind: 'welcome', bytes }` or `{ kind: 'reject', bytes, code, detail }`: send `bytes` either way |
+| `responder.onConfirm(bytes)` | Async. Authenticates the initiator: `{ kind: 'established', bytes, session }`, a `reject` to send, or `{ kind: 'peer_rejected', code }` when the initiator sent an `A2A_REJECT` |
+
+`local` is `{ agentId, humanId, signedBundle, classicalKey, pqKey }`. `classicalKey` and `pqKey` are its passport's
+`ed25519` and `ml-dsa-65` keys, each `{ kid, secretKeyB64, publicKeyB64 }`. `minTier` is `routine`, `standard`,
+`elevated` or `maximum`. The resolved tier is the higher of the two sides' minimums.
+
+`policy`:
+
+| Field | Default | Meaning |
+|-------|---------|---------|
+| `trust` | — | The trust set of principals, or a store from `createPrincipalTrustStore` |
+| `revocation(subjects)` | — | Returns a [revocation snapshot](#admission-trusted-principals-and-strict-v1-unreleased) for the subjects (the peer's agent id and kids), or `null` when it cannot answer; `null` fails |
+| `maxRevocationAgeSeconds` | 300 | The oldest snapshot accepted, in the handshake and in the session |
+| `maxBundleLifetimeSeconds` | 86400 | The longest `session_expires_at − session_issued_at` of a peer bundle |
+| `clockSkewSeconds` | 30 | 0 to 30 |
+| `allowedAgentIds` | none | Per `human_id`, the `agent_id` values that principal may use; a principal not listed is not restricted |
+| `maxSessionLifetimeSeconds` | none | A cap on the session lifetime, besides the peer's credentials |
+| `now()` | `Date.now` | The clock, in milliseconds |
+
+A value of 0 is not replaced by the default. In TypeScript, a value that is not an integer from 0 up is a `TypeError`
+when the party is created.
+
+The responder calls `acceptPeer(peer)` only once the initiator is authenticated; a refusal is
+`authentication_failed`. `acceptCapabilities(peer)` chooses the capabilities granted. By default these are the
+requested ones that the initiator's passport lists. Whatever the callback returns, the result is deduplicated and
+limited to the requested ones.
+
+**Handshake errors.** `R2HandshakeError.code` is one of the following, which are also the `reason` values of
+`A2A_REJECT`:
+
+- `unsupported_protocol`
+- `unsupported_suite`
+- `unknown_agent`
+- `busy`
+- `authentication_failed`
+- `admission_failed`
+- `mandate_verification_failed`
+
+`fromPeer` is true when the peer's `A2A_REJECT` carried the code. The `detail` of a rejection is for local logs; it is
+never sent.
+
+**The session** (`R2Session`):
+
+| Member | Description |
+|--------|-------------|
+| `send(body)` | The bytes of one `A2A_RECORD` carrying `body`, a JSON object |
+| `receive(bytes)` | `{ contentType, sentAt, body, reply? }`; when `reply` is present (the answer to a rekey), send it |
+| `startRekey()` | Initiator only: a `rekey` record with a fresh X-Wing key. One rekey at a time |
+| `requestRekey()` | Responder only: a `rekey_request` record. The initiator's `receive` returns it; the initiator's application decides when to call `startRekey()` |
+| `needsRekey` | True once the current sending key has carried `rekeyInterval` records (default 1000) |
+| `checkRevocation(auditSummaryHash?)` | Async. Takes a new revocation snapshot and resolves to `{ ok: true }` or `{ ok: false, codes, close }`. `auditSummaryHash` defaults to `sha256:` followed by 64 zeros |
+| `close(reason, auditSummaryHash)` | The `close` record. `reason` is `complete`, `timeout`, `error`, `revocation` or `policy_violation`; `auditSummaryHash` is `sha256:<64 hex>` |
+| `sessionId`, `role`, `peer`, `resolvedSecurityTier`, `acceptedCapabilities`, `epoch`, `rekeyInterval`, `expiresAt`, `state` | Read-only |
+
+**Revocation.** Call `checkRevocation` at least every `maxRevocationAgeSeconds` and at every rekey. The age is counted
+from the snapshot's `checked_at`. Once the last successful snapshot is older than that, `send` and `receive` refuse
+with `revocation_stale`. A snapshot older than that, or dated in the future, fails the check. A failed check closes
+the session; its `close` is the `revocation` close record to send, or `null` when it cannot be sealed.
+
+**Lifetime.** The session ends at the earliest of these times:
+
+- the `session_expires_at` of the peer's bundle;
+- the expiry of the peer's handshake keys;
+- the `maxSessionLifetimeSeconds` cap;
+- on the initiator, the `session_expires_at` the responder announces, if earlier.
+
+After that, `send` and `receive` refuse with `session_expired`; only `close` records are still sent and accepted.
+
+**Records.** Each sequence number is accepted once, within a window of 1000. A record whose tag does not verify
+closes the session. A record carries at most 2^20 bytes of plaintext (`record_too_large`). A sending key carries at
+most 2^24 records and 2^34 bytes. A little before either limit, so that the rekey and close records still fit, `send`
+refuses with `key_limit` until a rekey. After a rekey, the previous epoch is accepted for 30 s. A received `close`
+closes the session.
+
+**Session errors.** `R2SessionError.code` is one of the following:
+
+| Effect | Codes |
+|--------|-------|
+| The record is refused; the session stays open | `wrong_session`, `malformed_record`, `record_too_large`, `bad_sequence`, `unknown_epoch`, `outside_window`, `replayed_record` |
+| The session closes | `record_authentication_failed`, `malformed_plaintext`, `protocol_violation` |
+| A state error | `session_closed`, `session_expired`, `revocation_stale`, `key_limit`, `rekey_state` |
+
+**Other SDKs.** An equivalent API exists in the other SDKs:
+
+| | Python `dcp_ai.v2.a2a_r2` | Go `dcp/v2` | Rust `dcp_ai::v2::a2a_r2` |
+|---|---|---|---|
+| Initiator | `create_r2_initiator` | `NewA2AR2Initiator` | `R2Initiator::new` |
+| Responder | `create_r2_responder` | `NewA2AR2Responder` | `R2Responder::new` |
+| Session | `R2Session` | `*A2AR2Session` | `R2Session` |
+| Errors | `R2HandshakeError`, `R2SessionError` | `*A2AR2Error` (`Code`, `Remote`) | `R2Error` (`code()`) |
+
+How each SDK differs:
+
+- **Python:** `on_hello`, `on_welcome`, `on_confirm` and `check_revocation` are coroutines. Results carry `data`,
+  not `bytes`, and have no `detail`. When the initiator sends an `A2A_REJECT`, `on_confirm` raises
+  `R2HandshakeError` with `from_peer` true. A negative policy value is a `ValueError`.
+- **Go:** `OnHello` and `OnConfirm` return the `A2A_REJECT` to send together with an `*A2AR2Error`.
+  `CheckRevocation` returns `OK`, `Reason` and `Close`. `needsRekey` is `RekeyDue()`, and the lifetime cap is
+  `MaxSessionSeconds`. A bad configuration or a call out of order is an `*A2AR2Error` with code `invalid_argument` or
+  `invalid_state`.
+- **Rust:** `on_hello` and `on_confirm` return `R2HelloOutcome` and `R2ConfirmOutcome`. A bad option is
+  `R2Error::Usage`, and `code()` can also return `invalid_use` and `internal`.
+
+The four SDKs replay the shared vectors of `tests/interop/v2/a2a_r2_vectors.json`: every handshake message and record
+they produce matches it byte for byte. Python checks the ML-KEM half of X-Wing against recorded expanded keys
+([proposal](proposals/a2a-handshake-r2/README.md) §15).
 
 ---
 
@@ -1784,6 +1951,10 @@ const DCP_CONTEXTS: Record<string, DcpContext>;
 `MANDATE_ACKNOWLEDGMENT_CONTEXT` (`DCP-AI.v2.MandateAcknowledgment`, from `@dcp-ai/sdk` 2.4.0) is a separate
 constant beside the map, which keeps its 19 entries; `domainSeparatedMessage` accepts it. Python has the same
 constant, Go `CtxMandateAcknowledgment` and Rust `CTX_MANDATE_ACKNOWLEDGMENT`.
+
+`A2A_HANDSHAKE_CONTEXT` (`DCP-AI.v2.A2AHandshake`, source on `main`, not in a published version) is a second such
+constant, for the [handshake revision 2](#a2a-handshake-r2). Python has the same constant, Go `CtxA2AHandshake` and
+Rust `CTX_A2A_HANDSHAKE`.
 
 ### `domainSeparatedMessage(context, canonicalPayloadBytes)`
 
