@@ -155,7 +155,8 @@ The classical (Ed25519) signature signs these bytes as they are. In the `pq_over
 | `DCP-AI.v2.Governance` | Governance operations |
 
 This is a selection. `DCP_CONTEXTS` in the TypeScript SDK lists 19 context tags, including those of DCP-05 to DCP-09;
-`DCP-AI.v2.Governance` is not one of them: the TypeScript governance module defines it as its own constant.
+`DCP-AI.v2.Governance` is not one of them: only the TypeScript governance module defined it, and that module was
+removed on 01/12/2026, pending a reviewed design for governance-signed advisories.
 
 ---
 
@@ -402,7 +403,7 @@ DCP-AI aligns with NIST's published transition guidance for post-quantum cryptog
 | Begin hybrid deployments early | Hybrid composite signatures from v2.0 launch |
 | Use FIPS 203/204/205 approved algorithms | ML-KEM-768, ML-DSA-65, SLH-DSA-192f (ML-DSA-87 reserved, not implemented) |
 | Maintain crypto-agility | Algorithm registry + advisory system + provider abstraction |
-| Plan for algorithm deprecation | Governance-signed advisories with auto-response |
+| Plan for algorithm deprecation | Advisories applied under the operator token; governance-signed advisories not implemented (no reviewed design yet) |
 | Protect long-lived data | Hash-chained audit trails; dual-hash chains are produced, and the V2 verifiers from `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1, `dcp-ai` 2.10.1 (PyPI), Go v2.11.1 and Rust `dcp-ai` 2.11.1 check the secondary fields that are present (earlier versions do not) ([STORAGE_AND_ANCHORING.md](STORAGE_AND_ANCHORING.md#dual-hash-chains)) |
 | Use hybrid constructions during transition | `pq_over_classical` composite binding |
 | Hardware security modules for key storage | Not implemented: no HSM/TPM integration; the simulated `HsmCryptoProvider` was removed from the source on 06/11/2026 (§2.2) |

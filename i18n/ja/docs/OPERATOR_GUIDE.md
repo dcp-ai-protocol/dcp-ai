@@ -355,8 +355,8 @@ V2 のサービスは `GET /.well-known/dcp-capabilities.json` を公開しま�
     "emergency_revocation": true,
     "multi_party_auth": false,
     "pq_only_mode": true,
-    "advisory_auto_response": true,
-    "governance_keys": true,
+    "advisory_auto_response": false,
+    "governance_keys": false,
     "hsm_provider": false,
     "agent_lifecycle": false,
     "succession": false,
@@ -373,7 +373,7 @@ V2 のサービスは `GET /.well-known/dcp-capabilities.json` を公開しま�
 }
 ```
 
-これはサーバーが宣伝している内容であって、確認済みの保証の一覧ではありません。`application/cbor` が挙げられていますが、そのエンドポイントが読むのは JSON のボディだけです。06/11/2026 からは `hsm_provider: false` と宣伝しています。リポジトリには HSM プロバイダーがありません（[SECURITY_MODEL.md](../../../docs/SECURITY_MODEL.md)）。`multi_party_auth` が `true` になるのは、オペレーターがマルチパーティ承認のポリシーセットを設定したときだけです（`DCP_MULTI_PARTY_POLICY_FILE`、[server/README.md](../../../server/README.md)）。そのエンドポイントにはオペレーターのトークンが必要です。2026 年 11 月 7 日からは、DCP-05 から DCP-09 の機能は `false` です。サーバーはどれも規範どおりには実装していません。`dcp05_09_demo_endpoints` と `demo_endpoints` は[デモのエンドポイント](#dcp-0509-service-endpoints)が有効かどうかを示します。これらは規範的ではなく、署名を検証せず、オペレーターのトークンを必要とします。
+これはサーバーが宣伝している内容であって、確認済みの保証の一覧ではありません。`application/cbor` が挙げられていますが、そのエンドポイントが読むのは JSON のボディだけです。06/11/2026 からは `hsm_provider: false` と宣伝しています。リポジトリには HSM プロバイダーがありません（[SECURITY_MODEL.md](../../../docs/SECURITY_MODEL.md)）。01/12/2026 からは、ガバナンスが署名した勧告についてレビューした設計ができるまで、`governance_keys` と `advisory_auto_response` も `false` です。サーバーはオペレーターのトークンのもとで勧告を適用し、ガバナンスの署名を検証しません。`multi_party_auth` が `true` になるのは、オペレーターがマルチパーティ承認のポリシーセットを設定したときだけです（`DCP_MULTI_PARTY_POLICY_FILE`、[server/README.md](../../../server/README.md)）。そのエンドポイントにはオペレーターのトークンが必要です。2026 年 11 月 7 日からは、DCP-05 から DCP-09 の機能は `false` です。サーバーはどれも規範どおりには実装していません。`dcp05_09_demo_endpoints` と `demo_endpoints` は[デモのエンドポイント](#dcp-0509-service-endpoints)が有効かどうかを示します。これらは規範的ではなく、署名を検証せず、オペレーターのトークンを必要とします。
 
 <a id="observability"></a>
 

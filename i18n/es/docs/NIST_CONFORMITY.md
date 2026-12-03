@@ -187,7 +187,8 @@ La firma clásica (Ed25519) firma estos bytes tal cual. En la vinculación `pq_o
 | `DCP-AI.v2.Governance` | Operaciones de gobernanza |
 
 Es una selección. `DCP_CONTEXTS` en el SDK de TypeScript enumera 19 etiquetas de contexto, incluidas las de DCP-05 a DCP-09;
-`DCP-AI.v2.Governance` no es una de ellas: el módulo de gobernanza de TypeScript la define como su propia constante.
+`DCP-AI.v2.Governance` no es una de ellas: solo la definía el módulo de gobernanza de TypeScript, y ese módulo se retiró
+el 01/12/2026, a la espera de un diseño revisado para los avisos firmados por la gobernanza.
 
 ---
 
@@ -464,7 +465,7 @@ DCP-AI se alinea con las directrices de transición publicadas por el NIST para 
 | Empezar pronto los despliegues híbridos | Firmas compuestas híbridas desde el lanzamiento de v2.0 |
 | Usar algoritmos aprobados de FIPS 203/204/205 | ML-KEM-768, ML-DSA-65, SLH-DSA-192f (ML-DSA-87 reservado, no implementado) |
 | Mantener la agilidad criptográfica | Registro de algoritmos + sistema de avisos + abstracción de proveedores |
-| Planificar la obsolescencia de algoritmos | Avisos firmados por la gobernanza con respuesta automática |
+| Planificar la obsolescencia de algoritmos | Avisos aplicados bajo el token del operador; avisos firmados por la gobernanza no implementados (aún sin diseño revisado) |
 | Proteger los datos de larga duración | Rastros de auditoría encadenados por hash; las cadenas de doble hash se producen, y los verificadores V2 desde `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1, `dcp-ai` 2.10.1 (PyPI), Go v2.11.1 y Rust `dcp-ai` 2.11.1 comprueban los campos secundarios presentes (las versiones anteriores no) ([STORAGE_AND_ANCHORING.md](../../../docs/STORAGE_AND_ANCHORING.md#dual-hash-chains)) |
 | Usar construcciones híbridas durante la transición | Vinculación compuesta `pq_over_classical` |
 | Módulos de seguridad de hardware para guardar las claves | No implementado: no hay integración con HSM/TPM; el `HsmCryptoProvider` simulado se retiró del código fuente el 06/11/2026 (§2.2) |

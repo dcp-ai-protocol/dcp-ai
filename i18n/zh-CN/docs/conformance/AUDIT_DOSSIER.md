@@ -221,6 +221,7 @@ node tools/difffuzz/run-mandates.mjs --iterations 120 --report /tmp/mandates.jso
 - **没有 HSM 提供者。** 模拟的 `HsmCryptoProvider` 已于 06/11/2026 从 TypeScript 源码中移除；没有任何 SDK 提供 HSM 提供者，参考服务器声明 `hsm_provider: false`，`dcp audit gaps` 始终把第 11 号缺口报告为未关闭（[NIST_CONFORMITY.md](../../../../docs/NIST_CONFORMITY.md)）。
 - **密钥恢复。** 份额不使用混合 KEM 加密。
 - **参考服务器。** 它检查公告签名的结构，而不是签名本身（[server/README.md](../../../../server/README.md)）。
+- **没有由治理方签名的公告。** TypeScript 的公告模块和治理模块以及 `dcp governance` 命令已于 01/12/2026 移除，尚待经过评审的设计；没有任何 SDK 验证治理签名，参考服务器声明 `governance_keys: false` 和 `advisory_auto_response: false`，`dcp audit gaps` 始终把第 4 号缺口报告为未关闭。
 - **WASM。** 不提供授权书链验证。
 - **Rust。** 缺少 A2A 的 AES-256-GCM 会话加密及其重放窗口（[RUST_RELEASE.md](../../../../docs/RUST_RELEASE.md)）。
 - **05/11/2026 之前发布的版本。** 不包含[制品](#artifacts)中列出的更改。

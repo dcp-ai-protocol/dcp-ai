@@ -16,11 +16,11 @@
 >
 > - **第 11 号缺口与 HSM 参考实现。** `HsmCryptoProvider` 和 `HsmProviderFactory` 曾是一个模拟的模式，而不是 HSM 集成。它们没有从 `@dcp-ai/sdk` 导出，也没有 PKCS#11 绑定；`sign` 返回的是哈希而不是签名，`verify` 接受任何长度正确的签名。它们已于2026 年 11 月 6 日从源码中移除：仓库中没有 HSM 提供者，第 11 号缺口并未关闭（[docs/NIST_CONFORMITY.md](../../../docs/NIST_CONFORMITY.md) §2.2）。
 > - **第 1 号缺口。** SDK 的密钥恢复和 `dcp recovery-setup` 会生成 Shamir 份额，但不会用混合 KEM 加密这些份额。
-> - **第 4 号缺口。** 参考服务器检查公告 `composite_sig` 的结构，而不检查其签名；保护它的是运营方令牌（[server/README.md](../../../server/README.md)）。
+> - **第 4 号缺口。** 参考服务器检查公告 `composite_sig` 的结构，而不检查其签名；保护它的是运营方令牌（[server/README.md](../../../server/README.md)）。自 2026 年 12 月 1 日起，下文引用的、没有任何软件包导出过的 TypeScript 模块（`algorithm-advisory.ts`、`governance.ts`）和 `dcp governance` 命令已被移除，直到由治理方签名的公告有经过评审的设计为止，服务器也不再声明 `governance_keys` 或 `advisory_auto_response`：第 4 号缺口并未关闭。
 > - **第 5 号缺口。** 在 `@dcp-ai/sdk` 2.4.0、`dcp-ai` 2.11.0（PyPI）、Go v2.14.0 和 Rust `dcp-ai` 2.14.0 及之前，Python、Go 和 Rust SDK 中已发布的多方授权函数只检查记录的形式：它们不验证任何签名，也不应用运营方的任何策略；下文引用的 TypeScript 模块也没有由 `@dcp-ai/sdk` 导出。一条记录是否授权某项操作，由选择性启用的 `mpa-v1` 配置文件（[profiles/multi-party](../../../spec/profiles/multi-party/README.md)）决定，它已在 `@dcp-ai/sdk` 2.5.0、`dcp-ai` 2.12.0（PyPI）、Go v2.15.0 和 Rust `dcp-ai` 2.15.0 中发布，较早的那些函数在其中仍作为已弃用的形式检查保留。参考服务器的端点只在运营方的策略集下应用该配置文件（[server/README.md](../../../server/README.md)）。
 > - **仅 PQ 模式。** SDK 验证器中的 `pq_only` 仍然需要经典签名字节：在 `pq_over_classical` 下 PQ 签名覆盖这些字节，因此这并不意味着可以省略经典组件。
 > - **缺口 #6。** 自 28/10/2026 起，已发布的验证器（`@dcp-ai/sdk` 2.2.1、`@dcp-ai/wasm` 2.1.1、`dcp-ai` 2.10.1、Go v2.11.1、Rust `dcp-ai` 2.11.1）会在 `prev_hash_secondary`、`intent_hash_secondary` 和 `audit_merkle_root_secondary` 存在时检查它们（[VERIFICATION.md](../../../spec/VERIFICATION.md)，V2-11 及其勘误）；更早的版本不检查。这些可选字段不是必需的，因此已验证的 bundle 仍可能没有完整的二级链。
-> - **`dcp audit gaps`** 检查的是文件是否存在以及是否包含标记，而不是行为。在 2026 年 10 月 25 日，它把第 7 号缺口报告为未关闭，因为它查找的是 `integrations/fastapi/__init__.py`，而该文件现在是 `sdks/python/dcp_ai/fastapi/__init__.py`。自2026 年 11 月 6 日起，无论存在哪些文件，它都把第 11 号缺口报告为未关闭，因此不再显示全部 13 个缺口已关闭。
+> - **`dcp audit gaps`** 检查的是文件是否存在以及是否包含标记，而不是行为。在 2026 年 10 月 25 日，它把第 7 号缺口报告为未关闭，因为它查找的是 `integrations/fastapi/__init__.py`，而该文件现在是 `sdks/python/dcp_ai/fastapi/__init__.py`。自2026 年 11 月 6 日起，无论存在哪些文件，它都把第 11 号缺口报告为未关闭，因此不再显示全部 13 个缺口已关闭；自 2026 年 12 月 1 日起，它也把第 4 号缺口报告为未关闭。
 
 ---
 

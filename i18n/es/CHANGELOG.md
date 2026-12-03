@@ -139,6 +139,20 @@ Publicado el 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 y `@dcp-ai/cl
 
 ### Seguridad
 
+- **Retirados los módulos de avisos de gobernanza, y el servidor de referencia ya no anuncia claves de gobernanza ni
+  respuesta automática a los avisos** (código fuente en `main`, no está en ninguna versión publicada; sin cambio de
+  versión). `algorithm-advisory.ts` y `governance.ts` (TypeScript) no se exportaban desde `@dcp-ai/sdk` y nada en el
+  repositorio los usaba; su verificación de los avisos firmados por la gobernanza no superó la revisión, y su función de
+  firma no podía producir una firma que la verificación aceptara. Se retiran hasta que los avisos firmados por la
+  gobernanza tengan un diseño revisado: el código que importaba los archivos directamente ya no puede hacerlo, y la API
+  pública de `@dcp-ai/sdk` no cambia. Los SDK de Python, Go y Rust solo evalúan los avisos y no cambian. El
+  `/.well-known/dcp-capabilities.json` del servidor de referencia anuncia `governance_keys: false` y
+  `advisory_auto_response: false`: aplica los avisos bajo el token del operador (`POST /v2/advisory/publish`,
+  `POST /v2/advisory/auto-apply`) y no verifica las firmas de la gobernanza. La CLI de referencia ya no ofrece
+  `dcp governance ceremony`, `sign-advisory` ni `verify-advisory`, que firmaban y comprobaban avisos al margen de
+  cualquier diseño revisado (`verify-advisory` comprobaba la vinculación por hash y los firmantes, no las firmas), y
+  `dcp audit gaps` informa la carencia n.º 4 como abierta.
+
 - **Contrato `DCPAnchor`: la propiedad cambia en dos pasos, y el propietario anterior deja de enviar** (código fuente
   en `main`; este repositorio no despliega nada; sin cambio de versión). `transferOwnership` entregaba el contrato de
   inmediato, a cualquier dirección distinta de cero, y el propietario anterior, autorizado como remitente en el

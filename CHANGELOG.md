@@ -116,6 +116,19 @@ Published on 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/
 
 ### Security
 
+- **Governance advisory modules removed, and the reference server no longer advertises governance keys or advisory
+  auto-response** (source on `main`, not in a published version; no version bump). `algorithm-advisory.ts` and
+  `governance.ts` (TypeScript) were not exported from `@dcp-ai/sdk` and nothing in the repository used them; their
+  verification of governance-signed advisories did not hold up to review, and their signing function could not
+  produce a signature that the verification accepted. They are removed until governance-signed advisories have a
+  reviewed design: code that imported the files directly no longer can, and the public API of `@dcp-ai/sdk` does not
+  change. The Python, Go and Rust SDKs only evaluate advisories and do not change. The reference server's
+  `/.well-known/dcp-capabilities.json` advertises `governance_keys: false` and `advisory_auto_response: false`: it
+  applies advisories under the operator token (`POST /v2/advisory/publish`, `POST /v2/advisory/auto-apply`) and does
+  not verify governance signatures. The reference CLI no longer offers `dcp governance ceremony`, `sign-advisory` or
+  `verify-advisory`, which signed and checked advisories outside any reviewed design (`verify-advisory` checked the
+  hash binding and the signers, not the signatures), and `dcp audit gaps` reports Gap #4 as open.
+
 - **`DCPAnchor` contract: ownership changes in two steps, and the previous owner stops submitting** (source on `main`;
   this repository deploys nothing; no version bump). `transferOwnership` handed the contract over at once, to any
   non-zero address, and the previous owner, authorized as a submitter at deployment, kept that right. Now

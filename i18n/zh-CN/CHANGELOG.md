@@ -134,6 +134,16 @@
 
 ### 安全
 
+- **移除治理通告模块，参考服务器不再声明治理密钥和通告自动响应**（仅 `main` 上的源代码，不在任何已发布版本中；版本号不
+  变）。`algorithm-advisory.ts` 和 `governance.ts`（TypeScript）没有从 `@dcp-ai/sdk` 导出，仓库中也没有任何代码使用它
+  们；它们对由治理方签名的通告所作的验证经不起评审，它们的签名函数也无法生成验证能够接受的签名。在由治理方签名的通告有经
+  过评审的设计之前，它们被移除：直接导入这些文件的代码将无法再导入，`@dcp-ai/sdk` 的公开 API 不变。Python、Go 和 Rust
+  SDK 只评估通告，没有变化。参考服务器的 `/.well-known/dcp-capabilities.json` 声明 `governance_keys: false` 和
+  `advisory_auto_response: false`：它凭运营方令牌应用通告（`POST /v2/advisory/publish`、
+  `POST /v2/advisory/auto-apply`），不验证治理签名。参考 CLI 不再提供 `dcp governance ceremony`、`sign-advisory` 或
+  `verify-advisory`，这些命令此前在任何经过评审的设计之外对通告进行签名和检查（`verify-advisory` 检查的是哈希绑定和签名
+  者，而不是签名）；`dcp audit gaps` 把第 4 号缺口报告为未关闭。
+
 - **`DCPAnchor` 合约：所有权分两步变更，前任所有者无法再提交**（仅 `main` 上的源代码；本仓库不部署任何内容；版本号不变）。
   `transferOwnership` 此前会立即把合约交给任意非零地址，而部署时被授权为提交者的前任所有者仍保留这项权利。现在
   `transferOwnership` 只指定 `pendingOwner`，且不能是所有者自己（零地址会取消该指定），被指定的地址通过 `acceptOwnership` 接管，接受时会把

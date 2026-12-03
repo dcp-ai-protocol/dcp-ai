@@ -34,7 +34,7 @@ node server/index.js
 | メソッド | パス | 説明 |
 |--------|------|-------------|
 | GET | `/` , `/health` | ヘルスチェック：`{ ok, service, supported_versions, registered_agents, registered_keys }` |
-| GET | `/.well-known/dcp-capabilities.json` | プロトコルのケイパビリティの発見（アルゴリズム、機能、ワイヤ形式）。サーバーが宣伝している内容であり、確認済みの保証ではありません。`application/cbor` を挙げていますが、ボディは JSON としてしか読みません。HSM はないため、`hsm_provider` は `false` です。DCP-05 から DCP-09 の機能は `false` で、`demo_endpoints` が後述のデモのエンドポイントを説明します |
+| GET | `/.well-known/dcp-capabilities.json` | プロトコルのケイパビリティの発見（アルゴリズム、機能、ワイヤ形式）。サーバーが宣伝している内容であり、確認済みの保証ではありません。`application/cbor` を挙げていますが、ボディは JSON としてしか読みません。HSM はないため、`hsm_provider` は `false` です。ガバナンスが署名したアドバイザリーについてレビューした設計ができるまで、`governance_keys` と `advisory_auto_response` は `false` です。DCP-05 から DCP-09 の機能は `false` で、`demo_endpoints` が後述のデモのエンドポイントを説明します |
 | POST | `/verify` | 署名付きバンドルを `VERIFIER_POLICY` に照らして検証する（V1 か V2 かを自動判別）。V1 のバンドルには耐量子の署名がないため、古典のみのバンドルが通る場合にだけ通る（`ALLOW_V1_BUNDLES` を参照） |
 | POST | `/v2/admit` | オペレーターが信頼するプリンシパルに対するアドミッション、設定されていれば strict-v1 も（`docs/ADMISSION.md`）。ボディからは `signed_bundle` だけを読みます。未設定なら 501 |
 | POST | `/anchor` | スタブ：501 を返す（オペレーターごとに実装） |

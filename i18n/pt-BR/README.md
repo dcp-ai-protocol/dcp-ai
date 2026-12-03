@@ -81,7 +81,7 @@ Veja [spec/core/](../../spec/core/) para a especificação do núcleo.
 
 - **Crypto Profile** — seleção de algoritmos, assinaturas híbridas pós-quânticas, agilidade criptográfica, política do verificador ([spec/profiles/crypto/](../../spec/profiles/crypto/))
 - **Agent-to-Agent (A2A) Profile** — descoberta, handshake, gestão de sessões, vinculações de transporte ([spec/profiles/a2a/](../../spec/profiles/a2a/))
-- **Governance Profile** — níveis de risco, atestação de jurisdição, revogação, recuperação de chaves, cerimônias de governança ([spec/profiles/governance/](../../spec/profiles/governance/))
+- **Governance Profile** — níveis de risco, atestação de jurisdição, revogação, recuperação de chaves, cerimônias de governança (especificado, sem implementação de referência) ([spec/profiles/governance/](../../spec/profiles/governance/))
 
 <a id="services"></a>
 

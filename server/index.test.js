@@ -1241,8 +1241,9 @@ test("admission: the server refuses to start with a contradictory or invalid con
   }
 });
 
-test("capabilities do not advertise an HSM provider", async () => {
+test("capabilities do not advertise an HSM provider, governance keys or advisory auto-response", async () => {
   const res = await fetch(`${base}/.well-known/dcp-capabilities.json`);
   assert.equal(res.status, 200);
-  assert.equal((await res.json()).features.hsm_provider, false);
+  const { features } = await res.json();
+  assert.deepEqual([features.hsm_provider, features.governance_keys, features.advisory_auto_response], [false, false, false]);
 });

@@ -324,8 +324,10 @@ const DCP_CAPABILITIES = {
     emergency_revocation: true,
     multi_party_auth: MULTI_PARTY !== null, // only under the operator's policy set (DCP_MULTI_PARTY_POLICY_FILE)
     pq_only_mode: true,
-    advisory_auto_response: true,
-    governance_keys: true,
+    // Not advertised until governance-signed advisories have a reviewed design: the gateway applies advisories under
+    // the operator token, and does not verify governance signatures.
+    advisory_auto_response: false,
+    governance_keys: false,
     hsm_provider: false,         // no HSM backend in this repository
     // DCP-05 to DCP-09 are not implemented normatively here: the only endpoints are the schema-only demo below.
     agent_lifecycle: false,      // DCP-05

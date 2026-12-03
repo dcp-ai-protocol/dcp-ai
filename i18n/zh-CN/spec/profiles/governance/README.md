@@ -77,7 +77,7 @@ DCP 核心定义工件和验证模型。Governance 配置文件定义政策、�
 
 ### 治理密钥仪式
 
-用于签名算法公告和协议决定的 M-of-N 多方治理操作。
+用于签名算法公告和协议决定的 M-of-N 多方治理操作。参考实现中没有这类操作：自 01/12/2026 起，在由治理方签名的通告有经过评审的设计之前，TypeScript 模块和 `dcp governance` 命令已被移除；参考服务器声明 `governance_keys: false`（[AUDIT 报告](../../../../../spec/AUDIT-v2.0-FINAL.md) 的第 4 号缺口）。
 
 见 [DCP-AI v2.0](../../../../../spec/DCP-AI-v2.0.md) 第 13.1 节以及 [AUDIT 报告](../../../../../spec/AUDIT-v2.0-FINAL.md) 的“Governance Key Ceremony”。
 

@@ -77,7 +77,7 @@ Veja a seção 11.1 do [DCP-AI v2.0](../../../../../spec/DCP-AI-v2.0.md).
 
 ### Cerimônias de chaves de governança
 
-Operações de governança M de N entre várias partes para assinar avisos de algoritmos e decisões do protocolo.
+Operações de governança M de N entre várias partes para assinar avisos de algoritmos e decisões do protocolo. A implementação de referência não tem nenhuma: desde 01/12/2026, os módulos TypeScript e os comandos `dcp governance` foram removidos até que os avisos assinados pela governança tenham um design revisado, e o servidor de referência anuncia `governance_keys: false` (lacuna nº 4 do [relatório de AUDIT](../../../../../spec/AUDIT-v2.0-FINAL.md)).
 
 Veja a seção 13.1 do [DCP-AI v2.0](../../../../../spec/DCP-AI-v2.0.md) e a seção “Governance Key Ceremony” do [relatório de AUDIT](../../../../../spec/AUDIT-v2.0-FINAL.md).
 

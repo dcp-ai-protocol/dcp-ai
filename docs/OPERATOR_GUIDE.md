@@ -309,8 +309,8 @@ V2 services expose `GET /.well-known/dcp-capabilities.json`. The reference serve
     "emergency_revocation": true,
     "multi_party_auth": false,
     "pq_only_mode": true,
-    "advisory_auto_response": true,
-    "governance_keys": true,
+    "advisory_auto_response": false,
+    "governance_keys": false,
     "hsm_provider": false,
     "agent_lifecycle": false,
     "succession": false,
@@ -327,7 +327,7 @@ V2 services expose `GET /.well-known/dcp-capabilities.json`. The reference serve
 }
 ```
 
-This is what the server advertises, not a list of checked guarantees. Its endpoints read JSON bodies only, although `application/cbor` is listed. Since 06/11/2026 it advertises `hsm_provider: false`: the repository has no HSM provider ([SECURITY_MODEL.md](SECURITY_MODEL.md)). `multi_party_auth` is `true` only when the operator has configured a multi-party policy set (`DCP_MULTI_PARTY_POLICY_FILE`, [server/README.md](../server/README.md)). Its endpoint needs the operator token. Since 07/11/2026 the DCP-05 to DCP-09 features are `false`: the server implements none of them normatively. `dcp05_09_demo_endpoints` and `demo_endpoints` say whether the [demo endpoints](#dcp-0509-service-endpoints) are enabled; they are not normative, verify no signature and need the operator token.
+This is what the server advertises, not a list of checked guarantees. Its endpoints read JSON bodies only, although `application/cbor` is listed. Since 06/11/2026 it advertises `hsm_provider: false`: the repository has no HSM provider ([SECURITY_MODEL.md](SECURITY_MODEL.md)). Since 01/12/2026 `governance_keys` and `advisory_auto_response` are `false` too, until governance-signed advisories have a reviewed design: the server applies advisories under the operator token and does not verify governance signatures. `multi_party_auth` is `true` only when the operator has configured a multi-party policy set (`DCP_MULTI_PARTY_POLICY_FILE`, [server/README.md](../server/README.md)). Its endpoint needs the operator token. Since 07/11/2026 the DCP-05 to DCP-09 features are `false`: the server implements none of them normatively. `dcp05_09_demo_endpoints` and `demo_endpoints` say whether the [demo endpoints](#dcp-0509-service-endpoints) are enabled; they are not normative, verify no signature and need the operator token.
 
 ### Observability
 
