@@ -110,7 +110,7 @@ forge script script/Deploy.s.sol \
 
 锚定服务没有连接到该合约：它不读取 `ANCHOR_RPC_URL`、`ANCHOR_PRIVATE_KEY` 或 `ANCHOR_CONTRACT`，因此不要给它任何钱包密钥。在连接之前，请像上面的测试网测试那样，从你自己的代码或用 `cast` 进行锚定，并使用 Foundry keystore 中的提交者账户（`--account`），而不是在命令行中使用原始密钥。
 
-最佳做法：提交者不是所有者。所有者密钥放在冷存储中，只用于所有者的函数：`addSubmitter`、`removeSubmitter`、`pause`、`unpause` 和 `transferOwnership`。提交者是一个余额不多、定期充值的热密钥。部署者就是所有者，同时也被授权提交。在部署前设置 `INITIAL_SUBMITTER`，即可在同一次运行中授权一个单独的提交者。
+最佳做法：提交者不是所有者。所有者密钥放在冷存储中，只用于所有者的函数：`addSubmitter`、`removeSubmitter`、`pause`、`unpause` 和 `transferOwnership`（由新所有者用 `acceptOwnership` 完成）。提交者是一个余额不多、定期充值的热密钥。部署者就是所有者，同时也被授权提交。在部署前设置 `INITIAL_SUBMITTER`，即可在同一次运行中授权一个单独的提交者。
 
 <a id="other-chains"></a>
 
@@ -141,5 +141,5 @@ forge script script/Deploy.s.sol \
 
 - 在 DCP 协议中，锚定是可选的，但使用方的策略可能要求锚定。如果某个合约无法再使用（提交者被攻破、链故障），就停止向它提交。只有在验证者自己的策略明确允许时，它们才会转而使用透明日志或普通的审计链；本仓库没有实现这样的故障切换。（锚定服务没有 `disabled` 模式；它的模式是 `individual` 和 `batch`，而且它本来就不向链上提交任何内容。）
 - 轮换提交者：`cast send <ADDR> "removeSubmitter(address)" <OLD> --rpc-url <alias> --account <owner keystore>`，然后用同样的方式添加新的提交者。
-- 轮换所有者：`transferOwnership` 不会更改 `authorizedSubmitters`，因此前任所有者（部署时被授权）仍然可以提交。转移之后，由新所有者用 `removeSubmitter` 将其移除。
+- 轮换所有者：所有者调用 `transferOwnership(<NEW>)`，新所有者调用 `acceptOwnership()`；在此之前什么都不会改变，`transferOwnership(0x0000000000000000000000000000000000000000)` 会取消该转移。接受时会把前任所有者从 `authorizedSubmitters` 中移除，无论它是在部署时还是通过 `addSubmitter` 被授权的；如果它应继续提交，由新所有者用 `addSubmitter` 将其重新添加。
 - 在紧急情况下暂停所有新的锚定：`cast send <ADDR> "pause()" --rpc-url <alias> --account <owner keystore>`（`unpause()` 恢复锚定）。

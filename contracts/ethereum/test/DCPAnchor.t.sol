@@ -55,9 +55,58 @@ contract DCPAnchorTest is Test {
         anchor.anchorBundle(h);
     }
 
-    function test_ownership_transfer() public {
+    event OwnershipTransferStarted(address indexed owner, address indexed pendingOwner);
+    event OwnerTransferred(address indexed oldOwner, address indexed newOwner);
+    event SubmitterRemoved(address indexed submitter);
+
+    function test_ownership_transfer_takes_two_steps_and_drops_the_old_owner_as_submitter() public {
+        address newOwner = address(0xCAFE);
+        vm.expectEmit(true, true, false, false);
+        emit OwnershipTransferStarted(owner, newOwner);
+        anchor.transferOwnership(newOwner);
+        assertEq(anchor.owner(), owner, "nothing changes before acceptance");
+        assertEq(anchor.pendingOwner(), newOwner);
+
+        vm.prank(outsider);
+        vm.expectRevert(bytes("DCPAnchor: caller is not pending owner"));
+        anchor.acceptOwnership();
+
+        vm.expectEmit(true, false, false, false);
+        emit SubmitterRemoved(owner);
+        vm.expectEmit(true, true, false, false);
+        emit OwnerTransferred(owner, newOwner);
+        vm.prank(newOwner);
+        anchor.acceptOwnership();
+        assertEq(anchor.owner(), newOwner);
+        assertEq(anchor.pendingOwner(), address(0));
+        assertFalse(anchor.authorizedSubmitters(owner));
+
+        vm.expectRevert(bytes("DCPAnchor: unauthorized submitter"));
+        anchor.anchorBundle(keccak256("bundle-4"));
+        vm.expectRevert(bytes("DCPAnchor: caller is not owner"));
+        anchor.pause();
+    }
+
+    function test_the_owner_cannot_name_itself() public {
+        vm.expectRevert(bytes("DCPAnchor: already owner"));
+        anchor.transferOwnership(owner);
+    }
+
+    function test_a_new_owner_that_was_a_submitter_stays_one() public {
+        anchor.transferOwnership(submitter);
+        vm.prank(submitter);
+        anchor.acceptOwnership();
+        assertTrue(anchor.authorizedSubmitters(submitter));
+        assertFalse(anchor.authorizedSubmitters(owner));
+    }
+
+    function test_a_pending_transfer_can_be_cancelled() public {
         address newOwner = address(0xCAFE);
         anchor.transferOwnership(newOwner);
-        assertEq(anchor.owner(), newOwner);
+        anchor.transferOwnership(address(0));
+        vm.prank(newOwner);
+        vm.expectRevert(bytes("DCPAnchor: caller is not pending owner"));
+        anchor.acceptOwnership();
+        assertEq(anchor.owner(), owner);
     }
 }

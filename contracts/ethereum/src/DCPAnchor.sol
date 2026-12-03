@@ -13,9 +13,12 @@ pragma solidity ^0.8.20;
  *
  * Security features:
  *   - Role-based access control (owner + authorized submitters)
- *   - Commit-reveal scheme to prevent front-running
+ *   - Two-step ownership transfer; the previous owner loses its submitter entry
+ *   - Commit-reveal: hides a bundle hash until it is anchored, against parties that
+ *     cannot submit; another authorized submitter can still anchor the hash first
+ *     with anchorBundle
  *   - Emergency pause mechanism
- *   - Batch size limits
+ *   - Batch size limits (the batch count is the submitter's word, not checked)
  */
 contract DCPAnchor {
     // ── Events ──
@@ -36,6 +39,7 @@ contract DCPAnchor {
     event Paused(address indexed by);
     event Unpaused(address indexed by);
     event OwnerTransferred(address indexed oldOwner, address indexed newOwner);
+    event OwnershipTransferStarted(address indexed owner, address indexed pendingOwner);
     event CommitSubmitted(bytes32 indexed commitHash, address indexed submitter);
 
     // ── Storage ──
@@ -54,6 +58,7 @@ contract DCPAnchor {
     }
 
     address public owner;
+    address public pendingOwner;
     bool public paused;
 
     mapping(address => bool) public authorizedSubmitters;
@@ -99,10 +104,30 @@ contract DCPAnchor {
 
     // ── Admin Functions ──
 
+    /**
+     * @notice Step 1: name the new owner, who takes over only by calling acceptOwnership.
+     * The zero address cancels a pending transfer.
+     */
     function transferOwnership(address newOwner) external onlyOwner {
-        require(newOwner != address(0), "DCPAnchor: zero address");
-        emit OwnerTransferred(owner, newOwner);
-        owner = newOwner;
+        require(newOwner != owner, "DCPAnchor: already owner");
+        pendingOwner = newOwner;
+        emit OwnershipTransferStarted(owner, newOwner);
+    }
+
+    /**
+     * @notice Step 2: the pending owner takes over. The previous owner loses its submitter
+     * entry, whether it had it from deployment or from addSubmitter; the new owner can add it back.
+     */
+    function acceptOwnership() external {
+        require(msg.sender == pendingOwner, "DCPAnchor: caller is not pending owner");
+        address oldOwner = owner;
+        owner = msg.sender;
+        pendingOwner = address(0);
+        if (authorizedSubmitters[oldOwner]) {
+            authorizedSubmitters[oldOwner] = false;
+            emit SubmitterRemoved(oldOwner);
+        }
+        emit OwnerTransferred(oldOwner, msg.sender);
     }
 
     function addSubmitter(address submitter) external onlyOwner {
@@ -126,10 +151,11 @@ contract DCPAnchor {
         emit Unpaused(msg.sender);
     }
 
-    // ── Commit-Reveal (front-running protection) ──
+    // ── Commit-Reveal (hides a hash until it is anchored; not an exclusive reservation) ──
 
     /**
-     * @notice Phase 1: Submit a commitment hash to reserve an anchor slot.
+     * @notice Phase 1: Submit a commitment hash. It hides the bundle hash and ties the reveal to
+     * the sender; it does not stop another authorized submitter from anchoring the hash first.
      * @param commitHash keccak256(abi.encodePacked(bundleHash, salt, msg.sender))
      */
     function commit(bytes32 commitHash) external onlyAuthorized whenNotPaused {

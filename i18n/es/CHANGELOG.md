@@ -139,6 +139,17 @@ Publicado el 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 y `@dcp-ai/cl
 
 ### Seguridad
 
+- **Contrato `DCPAnchor`: la propiedad cambia en dos pasos, y el propietario anterior deja de enviar** (código fuente
+  en `main`; este repositorio no despliega nada; sin cambio de versión). `transferOwnership` entregaba el contrato de
+  inmediato, a cualquier dirección distinta de cero, y el propietario anterior, autorizado como remitente en el
+  despliegue, conservaba ese derecho. Ahora `transferOwnership` solo designa `pendingOwner`, nunca al propio propietario (la dirección cero lo
+  cancela), la dirección designada toma el control con `acceptOwnership`, y al aceptar se quita al propietario anterior
+  de `authorizedSubmitters`. La cabecera del contrato ya no presenta el commit-reveal como protección contra el
+  front-running: otro remitente autorizado todavía puede anclar primero un hash con `anchorBundle`, como ya decía el
+  README, y el `count` de un lote es lo que declara el remitente. **Cambio de interfaz:** un nuevo propietario debe
+  llamar a `acceptOwnership`; un script o un procedimiento operativo que solo llama a `transferOwnership` deja el
+  propietario sin cambios.
+
 - **CLI de referencia: los secretos no pasan por la línea de comandos ni por la terminal, y viajan por https** (código
   fuente en `main`, no está en ninguna versión publicada; sin cambio de versión). `dcp emergency-revoke` recibía el
   secreto de revocación como `--token <secret>`, donde otros usuarios de la máquina pueden leerlo en la lista de

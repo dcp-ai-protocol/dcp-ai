@@ -110,7 +110,7 @@ Guarde o endereço em algum lugar durável (README, wiki de operações e o `.we
 
 O serviço de ancoragem não está conectado ao contrato: ele não lê `ANCHOR_RPC_URL`, `ANCHOR_PRIVATE_KEY` nem `ANCHOR_CONTRACT`, então não lhe dê nenhuma chave de carteira. Até que esteja, ancore a partir do seu próprio código ou com `cast`, como no teste na rede de teste acima, usando uma conta de remetente de um keystore do Foundry (`--account`) em vez de uma chave bruta na linha de comando.
 
-Boa prática: o remetente não é o dono. A chave do dono fica em armazenamento a frio e só é usada para as funções do dono: `addSubmitter`, `removeSubmitter`, `pause`, `unpause` e `transferOwnership`. O remetente é uma chave quente com um saldo modesto que é recarregado periodicamente. O implantador é o dono e também está autorizado a enviar. Defina `INITIAL_SUBMITTER` antes de implantar para autorizar um remetente separado na mesma execução.
+Boa prática: o remetente não é o dono. A chave do dono fica em armazenamento a frio e só é usada para as funções do dono: `addSubmitter`, `removeSubmitter`, `pause`, `unpause` e `transferOwnership` (que o novo dono conclui com `acceptOwnership`). O remetente é uma chave quente com um saldo modesto que é recarregado periodicamente. O implantador é o dono e também está autorizado a enviar. Defina `INITIAL_SUBMITTER` antes de implantar para autorizar um remetente separado na mesma execução.
 
 <a id="other-chains"></a>
 
@@ -141,5 +141,5 @@ O `DCPAnchor.sol` **não é atualizável** por projeto: as ancoragens precisam s
 
 - A ancoragem é opcional no protocolo DCP, mas a política de um consumidor pode exigi-la. Se um contrato ficar inutilizável (remetente comprometido, indisponibilidade da cadeia), pare de enviar para ele. Os verificadores recorrem ao log de transparência ou à cadeia de auditoria simples só onde a sua própria política permitir isso expressamente; este repositório não implementa nenhum failover desse tipo. (O serviço de ancoragem não tem um modo `disabled`; os seus modos são `individual` e `batch`, e, de qualquer forma, ele não envia nada on-chain.)
 - Para trocar remetentes: `cast send <ADDR> "removeSubmitter(address)" <OLD> --rpc-url <alias> --account <owner keystore>`, e depois adicione o novo da mesma forma.
-- Para trocar o dono: `transferOwnership` não mexe em `authorizedSubmitters`, então o dono anterior (autorizado na implantação) ainda pode enviar. Depois da transferência, o novo dono o remove com `removeSubmitter`.
+- Para trocar o dono: o dono chama `transferOwnership(<NEW>)` e o novo dono chama `acceptOwnership()`; até lá nada muda, e `transferOwnership(0x0000000000000000000000000000000000000000)` o cancela. Aceitar remove o dono anterior de `authorizedSubmitters`, tenha ele sido autorizado na implantação ou com `addSubmitter`; o novo dono o adiciona de volta com `addSubmitter` se ele deve continuar enviando.
 - Para pausar todas as novas ancoragens em uma emergência: `cast send <ADDR> "pause()" --rpc-url <alias> --account <owner keystore>` (`unpause()` as retoma).

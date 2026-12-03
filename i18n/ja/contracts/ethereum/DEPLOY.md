@@ -110,7 +110,7 @@ forge script script/Deploy.s.sol \
 
 アンカーサービスはこのコントラクトにつながっていません。`ANCHOR_RPC_URL`、`ANCHOR_PRIVATE_KEY`、`ANCHOR_CONTRACT` を読まないので、ウォレットの鍵を渡さないでください。つながるまでは、上のテストネットでの確認のように、あなた自身のコードか `cast` からアンカーし、コマンドラインに生の鍵を書くのではなく、Foundry のキーストアの送信者アカウント（`--account`）を使ってください。
 
-ベストプラクティス：送信者は所有者ではありません。所有者の鍵はコールドストレージに置き、所有者の関数（`addSubmitter`、`removeSubmitter`、`pause`、`unpause`、`transferOwnership`）にだけ使います。送信者は、残高を控えめにして定期的に補充するホットな鍵です。デプロイヤーが所有者であり、送信も認可されています。同じ実行で別の送信者を認可するには、デプロイの前に `INITIAL_SUBMITTER` を設定してください。
+ベストプラクティス：送信者は所有者ではありません。所有者の鍵はコールドストレージに置き、所有者の関数（`addSubmitter`、`removeSubmitter`、`pause`、`unpause`、および新しい所有者が `acceptOwnership` で完了させる `transferOwnership`）にだけ使います。送信者は、残高を控えめにして定期的に補充するホットな鍵です。デプロイヤーが所有者であり、送信も認可されています。同じ実行で別の送信者を認可するには、デプロイの前に `INITIAL_SUBMITTER` を設定してください。
 
 <a id="other-chains"></a>
 
@@ -141,5 +141,5 @@ forge script script/Deploy.s.sol \
 
 - DCP のプロトコルでは、アンカリングは任意ですが、利用者のポリシーがそれを求めることがあります。コントラクトが使えなくなった場合（送信者の侵害、チェーンの障害）は、それへの送信をやめてください。検証者が透明性ログか通常の監査チェーンに切り替えるのは、自らのポリシーがそれを明示的に許す場合だけで、このリポジトリはそのようなフェイルオーバーを実装していません。（アンカーサービスに `disabled` モードはなく、モードは `individual` と `batch` で、いずれにせよオンチェーンには何も送信しません。）
 - 送信者を交代させるには：`cast send <ADDR> "removeSubmitter(address)" <OLD> --rpc-url <alias> --account <owner keystore>`、その後、同じ方法で新しい送信者を追加します。
-- 所有者を交代させるには：`transferOwnership` は `authorizedSubmitters` を変更しないため、以前の所有者（デプロイ時に認可されたもの）は引き続き送信できます。移転の後、新しい所有者が `removeSubmitter` でそれを削除します。
+- 所有者を交代させるには：所有者が `transferOwnership(<NEW>)` を呼び、新しい所有者が `acceptOwnership()` を呼びます。それまでは何も変わらず、`transferOwnership(0x0000000000000000000000000000000000000000)` で取り消します。受け入れると、以前の所有者は、デプロイ時に認可されたものでも `addSubmitter` で認可されたものでも、`authorizedSubmitters` から削除されます。送信を続けるべき場合は、新しい所有者が `addSubmitter` でそれを再び追加します。
 - 緊急時にすべての新しいアンカーを停止するには：`cast send <ADDR> "pause()" --rpc-url <alias> --account <owner keystore>`（`unpause()` で再開します）。
