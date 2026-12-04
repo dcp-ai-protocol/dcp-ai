@@ -200,9 +200,27 @@ const hasOwn = (o: object, key: string): boolean => Object.prototype.hasOwnPrope
 // A field set to undefined is absent on the wire (canonicalizeV2 omits it), so it is absent here too.
 const present = (o: Record<string, unknown>, key: string): boolean => o[key] !== undefined;
 
+// The members of a mandate, of an authority_scope entry and of sub_delegation, as
+// schemas/v2/delegation_mandate.schema.json closes them (checked by the parity test). The chain rules read only
+// these, so a constraint under any other name would bind no sub-mandate. @internal
+export const MANDATE_FIELDS: readonly string[] = [
+  'dcp_version', 'mandate_id', 'session_nonce', 'human_id', 'agent_id', 'authority_scope', 'valid_from',
+  'valid_until', 'revocable', 'timestamp', 'parent_mandate_id', 'delegation_depth', 'sub_delegation',
+  'minimum_security_tier', 'human_composite_sig', 'delegator_composite_sig',
+];
+/** authority_scope items: closed, with domain and actions_permitted required; limits is an open object. */
+export const SCOPE_FIELDS: readonly string[] = ['domain', 'actions_permitted', 'data_classes', 'limits'];
+/** sub_delegation: closed, both members required. */
+export const SUB_DELEGATION_FIELDS: readonly string[] = ['permitted', 'max_depth'];
+
+/** The members of `o` that `allowed` does not name; one set to undefined is absent. */
+const unknownMembers = (o: Record<string, unknown>, allowed: readonly string[]): string[] =>
+  Object.keys(o).filter((key) => !allowed.includes(key) && present(o, key));
+
 function isScopeEntry(e: unknown): e is AuthorityScopeEntry {
   return (
     isObject(e) &&
+    unknownMembers(e, SCOPE_FIELDS).length === 0 &&
     isNonEmptyString(e.domain) &&
     isStringArray(e.actions_permitted) &&
     (!present(e, 'data_classes') || isStringArray(e.data_classes)) &&
@@ -224,7 +242,7 @@ function canonicalEqual(a: unknown, b: unknown): boolean {
 
 /** Errors in one mandate's own fields, whatever its position in the chain. */
 function mandateShapeErrors(m: Record<string, unknown>): string[] {
-  const errors: string[] = [];
+  const errors = unknownMembers(m, MANDATE_FIELDS).map((key) => `unknown member "${key}"`);
   for (const field of ['mandate_id', 'human_id', 'agent_id']) {
     if (!isNonEmptyString(m[field])) errors.push(`missing or invalid ${field}`);
   }
@@ -245,7 +263,12 @@ function mandateShapeErrors(m: Record<string, unknown>): string[] {
       }
     }
   }
-  if (present(m, 'sub_delegation') && !isSubDelegation(m.sub_delegation)) errors.push('invalid sub_delegation');
+  if (present(m, 'sub_delegation')) {
+    if (!isSubDelegation(m.sub_delegation)) errors.push('invalid sub_delegation');
+    if (isObject(m.sub_delegation)) {
+      for (const key of unknownMembers(m.sub_delegation, SUB_DELEGATION_FIELDS)) errors.push(`sub_delegation has unknown member "${key}"`);
+    }
+  }
   if (present(m, 'minimum_security_tier') && !(typeof m.minimum_security_tier === 'string' && hasOwn(TIER_RANK, m.minimum_security_tier))) {
     errors.push('invalid minimum_security_tier');
   }

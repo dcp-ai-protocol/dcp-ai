@@ -20,7 +20,7 @@ import { canonicalizeV2 } from './canonicalize.js';
 import { sha256Hex } from './dual-hash.js';
 import { parseRfc3339 } from './session-nonce.js';
 import { isSchemaDateTime } from './schema-v2.js';
-import { verifyMandateChain } from './delegation.js';
+import { MANDATE_FIELDS, SCOPE_FIELDS, SUB_DELEGATION_FIELDS, verifyMandateChain } from './delegation.js';
 import { maxTier } from './security-tier.js';
 import {
   DEFAULT_VERIFIER_POLICY,
@@ -145,21 +145,14 @@ const CLASSICAL_ALGS: readonly string[] = ['ed25519'];
 const PQ_ALGS: readonly string[] = ['ml-dsa-65', 'slh-dsa-192f'];
 const TIERS: readonly unknown[] = ['routine', 'standard', 'elevated', 'maximum'];
 const REVOCATION_STATUSES: readonly unknown[] = ['revoked', 'not_revoked', 'unknown'];
-// The shape of schemas/v2/delegation_mandate.schema.json, checked by the parity test. @internal
-export const MANDATE_FIELDS: readonly string[] = [
-  'dcp_version', 'mandate_id', 'session_nonce', 'human_id', 'agent_id', 'authority_scope', 'valid_from',
-  'valid_until', 'revocable', 'timestamp', 'parent_mandate_id', 'delegation_depth', 'sub_delegation',
-  'minimum_security_tier', 'human_composite_sig', 'delegator_composite_sig',
-];
+// The shape of schemas/v2/delegation_mandate.schema.json, checked by the parity test: the members are the chain
+// verifier's (delegation.ts), the required members this function's. @internal
+export { MANDATE_FIELDS, SCOPE_FIELDS, SUB_DELEGATION_FIELDS };
 export const MANDATE_REQUIRED: readonly string[] = [
   'dcp_version', 'mandate_id', 'session_nonce', 'human_id', 'agent_id', 'authority_scope', 'valid_from',
   'valid_until', 'revocable', 'timestamp',
 ];
-/** authority_scope items: closed, with domain and actions_permitted required; limits is an open object. */
-export const SCOPE_FIELDS: readonly string[] = ['domain', 'actions_permitted', 'data_classes', 'limits'];
 export const SCOPE_REQUIRED: readonly string[] = ['domain', 'actions_permitted'];
-/** sub_delegation: closed, both members required. */
-export const SUB_DELEGATION_FIELDS: readonly string[] = ['permitted', 'max_depth'];
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 /** @internal */

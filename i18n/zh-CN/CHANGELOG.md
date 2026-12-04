@@ -134,6 +134,16 @@
 
 ### 安全
 
+- **DCP-09 授权书链：`authority_scope` 条目、授权书及其 `sub_delegation` 只有模式中的成员，`limits` 存放上限**（仅
+  `main` 上的源代码，不在任何已发布版本中；随各 SDK 的下一个次版本发布，版本号暂不变）。链验证器此前比较 `domain`、
+  `actions_permitted`、`data_classes` 和 `limits`，而忽略条目的任何其他成员（模式禁止这些成员），因此以其他名称写下的
+  约束对任何子授权书都没有约束力。授权书的顶层及其 `sub_delegation` 中也是如此，模式对它们同样是封闭的：已签名的根可以在
+  那里带有一个子授权书省略的成员。`verifyMandateChain`（TypeScript）、`verify_mandate_chain`（Python、Rust）和
+  `VerifyMandateChain`（Go）现在会拒绝在任何深度带有这种条目、授权书或 `sub_delegation` 的链；对于授权书或
+  `sub_delegation`，错误会指出该成员。DCP-09 §3.5.2 的一项带日期的澄清将其规定为要求，并说明 `limits` 中的数字是上限：
+  数字越大越收窄的约束写成一个不是数字的值，每个子授权书都原样重复该值。**接受范围变更：** 条目、授权书或
+  `sub_delegation` 中有模式之外成员的链不再通过验证；遵循模式的链不受影响。
+
 - **工作流：第三方 action 按提交固定、每个工作流和 ref 一次只进行一次发布运行，并且 crates.io 令牌不进入构建**（仅 CI；
   包和版本均无变化）。`actions/` 组织之外的每个 action 都按其原先指定的发布版本对应提交的完整 SHA 引用，并在注释中保留该
   版本，因此标签或分支被移动也不会改变任何东西。五个发布工作流按工作流和 ref 一次只运行一个（`concurrency`）：同一 ref

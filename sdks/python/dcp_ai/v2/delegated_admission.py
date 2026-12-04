@@ -46,7 +46,14 @@ from dcp_ai.v2.admission import (
 from dcp_ai.v2.canonicalize import canonicalize_v2
 from dcp_ai.v2.crypto_provider import derive_kid
 from dcp_ai.v2.crypto_registry import AlgorithmRegistry
-from dcp_ai.v2.delegation import _EPOCH, _is_int, verify_mandate_chain
+from dcp_ai.v2.delegation import (
+    _EPOCH,
+    MANDATE_FIELDS,
+    SCOPE_FIELDS,
+    SUB_DELEGATION_FIELDS,
+    _is_int,
+    verify_mandate_chain,
+)
 from dcp_ai.v2.security_tier import max_tier
 from dcp_ai.v2.session_nonce import rfc3339_epoch_ms
 from dcp_ai.v2.verify import (
@@ -68,21 +75,14 @@ _TIERS = ("routine", "standard", "elevated", "maximum")
 _REVOCATION_STATUSES = ("revoked", "not_revoked", "unknown")
 _MODES = ("classical_only", "pq_only", "hybrid_required", "hybrid_preferred")
 
-# The shape of schemas/v2/delegation_mandate.schema.json, checked by the parity test. Internal.
-MANDATE_FIELDS = (
-    "dcp_version", "mandate_id", "session_nonce", "human_id", "agent_id", "authority_scope", "valid_from",
-    "valid_until", "revocable", "timestamp", "parent_mandate_id", "delegation_depth", "sub_delegation",
-    "minimum_security_tier", "human_composite_sig", "delegator_composite_sig",
-)
+# The shape of schemas/v2/delegation_mandate.schema.json, checked by the parity test: the members
+# (MANDATE_FIELDS, SCOPE_FIELDS, SUB_DELEGATION_FIELDS) are the chain verifier's, the required members this
+# function's. Internal.
 MANDATE_REQUIRED = (
     "dcp_version", "mandate_id", "session_nonce", "human_id", "agent_id", "authority_scope", "valid_from",
     "valid_until", "revocable", "timestamp",
 )
-# authority_scope items: closed, with domain and actions_permitted required; limits is an open object.
-SCOPE_FIELDS = ("domain", "actions_permitted", "data_classes", "limits")
 SCOPE_REQUIRED = ("domain", "actions_permitted")
-# sub_delegation: closed, both members required.
-SUB_DELEGATION_FIELDS = ("permitted", "max_depth")
 
 # The members of schemas/v2/verifier_policy.schema.json, checked by the parity test. Internal.
 # Each is (type, minimum, min_items); type is "string", "boolean", "integer", "string_array", "mode" or

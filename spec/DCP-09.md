@@ -358,6 +358,23 @@ A verifier that accepts a mandate chain MUST take the ordered chain (root first)
 > an RFC 3339 instant, is not conformant on that point. The ten cases that version 1.0.0 of the external delegation
 > catalog kept informative are normative from its version 2.0.0.
 
+> **Clarification (01/12/2026, normative).** This states two more points of the rules above as requirements. It
+> changes no bytes, no signature format and no context.
+>
+> - **Members of an entry and of a mandate.** An `authority_scope` entry has only the members `domain`,
+>   `actions_permitted`, `data_classes` and `limits`, as the schema says. A mandate, too, has only the members the
+>   schema defines, and its `sub_delegation` only `permitted` and `max_depth`. A verifier MUST reject a chain with an
+>   entry, a mandate or a `sub_delegation` that has any other member, at any depth: rule 5 compares only the members
+>   of an entry and the other rules read only those of a mandate and of its `sub_delegation`, so a constraint under
+>   another name would bind no sub-mandate.
+> - **Numbers in `limits`.** A number in `limits` is an upper bound: a sub-mandate MAY lower it and MUST NOT raise it.
+>   A constraint that a larger number would narrow, such as a minimum number of approvals, MUST NOT be written as a
+>   number in `limits`: write it as a value that is not a number, which every sub-mandate repeats identically.
+>
+> Compatibility: the four chain verifiers of this repository reject an entry, a mandate or a `sub_delegation` with
+> another member from the versions that follow this clarification. The second point binds the issuer of a mandate; a
+> verifier cannot tell an upper bound from a lower one, and keeps comparing numbers as rule 5 says.
+
 Reference implementations: `verifyMandateChain` (TypeScript), `verify_mandate_chain` (Python and Rust) and `VerifyMandateChain` (Go). `tests/interop/v2/mandate_chain_vectors.json` holds chains every implementation MUST accept and chains it MUST reject, and all four SDK suites run it.
 
 Admitting a bundle together with the chain it acts under, with the operator's trust set and policy applied to the chain, is the opt-in delegated admission of the [admission profile §10](profiles/admission/README.md#10-delegated-admission-opt-in).

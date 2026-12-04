@@ -116,6 +116,19 @@ Published on 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/
 
 ### Security
 
+- **DCP-09 mandate chains: an `authority_scope` entry, a mandate and its `sub_delegation` have only the members of
+  the schema, and `limits` holds upper bounds** (source on `main`, not in a published version; it goes with the next
+  minor version of each SDK, no version bump yet). The chain verifiers compared `domain`, `actions_permitted`,
+  `data_classes` and `limits` and ignored any other member of an entry, which the schema forbids, so a constraint
+  written under another name bound no sub-mandate. The same held at the top level of a mandate and in its
+  `sub_delegation`, which the schema also closes: a signed root could carry a member there that a sub-mandate dropped.
+  `verifyMandateChain` (TypeScript), `verify_mandate_chain` (Python, Rust) and `VerifyMandateChain` (Go) now reject a
+  chain with such an entry, mandate or `sub_delegation` at any depth; for a mandate or a `sub_delegation`, the error
+  names the member. A dated clarification of DCP-09 §3.5.2 makes it a requirement, and states that a number in
+  `limits` is an upper bound: a constraint that a larger number would narrow is written as a value that is not a
+  number, which every sub-mandate repeats identically. **Acceptance change:** a chain with a member outside the schema
+  in an entry, a mandate or a `sub_delegation` no longer verifies; chains that follow the schema are not affected.
+
 - **Workflows: third-party actions pinned by commit, one publication run per workflow and ref at a time, and the
   crates.io token kept out of the build** (CI only; no package or version change). Every action outside the
   `actions/` organization is referenced by the full commit SHA of the release it named, with that release in a

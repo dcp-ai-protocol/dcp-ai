@@ -4,6 +4,7 @@ tier floor a verified chain feeds into the security tier."""
 
 from __future__ import annotations
 
+import copy
 import json
 from pathlib import Path
 
@@ -74,6 +75,37 @@ class TestMandateChainVectors:
             result = await verify_mandate_chain(registry, case["chain"], set(case.get("revoked_mandate_ids") or []), V["keys"], now=now)
             assert not result["valid"], case["name"]
             assert case["error_contains"] in "\n".join(result["errors"]).lower(), (case["name"], result["errors"])
+
+    @pytest.mark.asyncio
+    async def test_scope_entry_has_only_its_four_members(self, V, registry):
+        """An authority_scope entry has only its four members, at any depth (DCP-09 §3.5.2 rule 5)."""
+        chain = next(case["chain"] for case in V["must_accept"] if len(case["chain"]) > 1)
+        now = parse_rfc3339(V["verification_time"])
+        for depth in (0, len(chain) - 1):
+            mutated = copy.deepcopy(chain)
+            mutated[depth]["authority_scope"][0]["requires_human_approval"] = True
+            result = await verify_mandate_chain(registry, mutated, set(), V["keys"], now=now)
+            assert result["valid"] is False, depth
+            assert "authority_scope" in "\n".join(result["errors"]), (depth, result["errors"])
+
+    @pytest.mark.asyncio
+    async def test_mandate_and_sub_delegation_have_only_the_schema_members(self, V, registry):
+        """A mandate and its sub_delegation have only the schema members, at any depth (DCP-09 §3.5.2)."""
+        chain = next(case["chain"] for case in V["must_accept"] if len(case["chain"]) > 1)
+        now = parse_rfc3339(V["verification_time"])
+        for depth in (0, len(chain) - 1):
+            for path, member, value, error in (
+                ((), "conditions", {"min_approvals": 2}, f'mandate[{depth}]: unknown member "conditions"'),
+                (("sub_delegation",), "max_breadth", 1, f'mandate[{depth}]: sub_delegation has unknown member "max_breadth"'),
+            ):
+                mutated = copy.deepcopy(chain)
+                target = mutated[depth]
+                for key in path:
+                    target = target[key]
+                target[member] = value
+                result = await verify_mandate_chain(registry, mutated, set(), V["keys"], now=now)
+                assert result["valid"] is False, error
+                assert error in result["errors"], (error, result["errors"])
 
     def test_tier_floor(self, V):
         assert V["tier_floor"]["cases"]

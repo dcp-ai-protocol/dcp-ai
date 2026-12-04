@@ -118,6 +118,70 @@ fn mandate_chain_vectors() {
     }
 }
 
+/// An authority_scope entry has only its four members, at any depth (DCP-09 §3.5.2 rule 5).
+#[test]
+fn scope_entry_has_only_its_four_members() {
+    let v = load_vectors();
+    let keys: MandateChainKeys = serde_json::from_value(v["keys"].clone()).expect("keys");
+    let now = parse_rfc3339_millis(v["verification_time"].as_str().unwrap()).unwrap();
+    let chain = v["must_accept"]
+        .as_array()
+        .expect("must_accept")
+        .iter()
+        .map(|case| case["chain"].as_array().expect("chain"))
+        .find(|chain| chain.len() > 1)
+        .expect("a must_accept chain with more than one mandate");
+    for depth in [0, chain.len() - 1] {
+        let mut mutated = chain.clone();
+        mutated[depth]["authority_scope"][0]["requires_human_approval"] = json!(true);
+        let result = verify_mandate_chain(&mutated, &HashSet::new(), &keys, Some(now));
+        assert!(!result.valid, "depth {depth}");
+        assert!(
+            result.errors.join("\n").contains("authority_scope"),
+            "depth {depth}: {:?}",
+            result.errors
+        );
+    }
+}
+
+/// A mandate and its sub_delegation have only the schema members, at any depth (DCP-09 §3.5.2).
+#[test]
+fn mandate_and_sub_delegation_have_only_the_schema_members() {
+    let v = load_vectors();
+    let keys: MandateChainKeys = serde_json::from_value(v["keys"].clone()).expect("keys");
+    let now = parse_rfc3339_millis(v["verification_time"].as_str().unwrap()).unwrap();
+    let chain = v["must_accept"]
+        .as_array()
+        .expect("must_accept")
+        .iter()
+        .map(|case| case["chain"].as_array().expect("chain"))
+        .find(|chain| chain.len() > 1)
+        .expect("a must_accept chain with more than one mandate");
+    for depth in [0, chain.len() - 1] {
+        let mutations: [(fn(&mut Value), String); 2] = [
+            (
+                |m| m["conditions"] = json!({ "min_approvals": 2 }),
+                format!("mandate[{depth}]: unknown member \"conditions\""),
+            ),
+            (
+                |m| m["sub_delegation"]["max_breadth"] = json!(1),
+                format!("mandate[{depth}]: sub_delegation has unknown member \"max_breadth\""),
+            ),
+        ];
+        for (mutate, error) in mutations {
+            let mut mutated = chain.clone();
+            mutate(&mut mutated[depth]);
+            let result = verify_mandate_chain(&mutated, &HashSet::new(), &keys, Some(now));
+            assert!(!result.valid, "{error}");
+            assert!(
+                result.errors.contains(&error),
+                "{error}: {:?}",
+                result.errors
+            );
+        }
+    }
+}
+
 fn make_keys() -> (CompositeKeyInfo, CompositeKeyInfo) {
     let ed_kp = Ed25519Provider.generate_keypair().unwrap();
     let pq_kp = MlDsa65Provider.generate_keypair().unwrap();
