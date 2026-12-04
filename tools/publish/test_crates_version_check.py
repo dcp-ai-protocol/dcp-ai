@@ -270,22 +270,53 @@ print("200", end="")
 
     def test_workflow_requires_an_affirmative_absence_result(self):
         workflow = yaml.safe_load((ROOT / ".github/workflows/publish.yml").read_text())
-        job = workflow["jobs"]["publish-rust-sdk"]
-        self.assertEqual(job["defaults"]["run"]["working-directory"], "sdks/rust")
-        steps = job["steps"]
+        selected = ("github.event_name == 'release' || github.event.inputs.package == 'all'"
+                    " || github.event.inputs.package == 'sdk-rust'")
+        # verify-rust-sdk: the version check, then the package build, without any secret.
+        verify = workflow["jobs"]["verify-rust-sdk"]
+        self.assertEqual(verify["if"], selected)
+        self.assertNotIn("needs", verify)
+        self.assertEqual(verify["defaults"]["run"]["working-directory"], "sdks/rust")
+        self.assertEqual(verify["outputs"], {"skip": "${{ steps.check.outputs.skip }}"})
+        self.assertNotIn("secrets.", json.dumps(verify))
+        self.assertNotIn("env", verify)
+        steps = verify["steps"]
         check = next(step for step in steps if step.get("id") == "check")
         self.assertNotIn("working-directory", check)
         self.assertEqual(check["run"], 'python3 "$GITHUB_WORKSPACE/tools/publish/crates-version-check.py"')
         before, after = steps[:steps.index(check)], steps[steps.index(check) + 1:]
         self.assertTrue(any(s.get("uses") == "actions/setup-python@v5" and s["with"]["python-version"] == "3.12" for s in before))
-        self.assertNotIn("secrets.", json.dumps(before + [check]))
         self.assertNotIn("--registry", check["run"])
-        self.assertEqual(job.get("permissions", workflow["permissions"]), {"contents": "read"})
         self.assertEqual(len(after), 2)
         for step in after:
             self.assertEqual(step["if"], "steps.check.outputs.skip == 'false'")
-        self.assertEqual(after[-1]["run"], "cargo publish")
-        self.assertEqual(after[-1]["env"], {"CARGO_REGISTRY_TOKEN": "${{ secrets.CRATES_IO_TOKEN }}"})
+        toolchain = after[0]["uses"]
+        self.assertRegex(toolchain, r"^dtolnay/rust-toolchain@[0-9a-f]{40}$")
+        self.assertEqual(after[1], {"if": "steps.check.outputs.skip == 'false'", "run": "cargo package --locked"})
+        # publish-rust-sdk: only after verify-rust-sdk confirmed the absence, from a clean checkout, building nothing.
+        publish = workflow["jobs"]["publish-rust-sdk"]
+        self.assertEqual(publish["needs"], "verify-rust-sdk")
+        self.assertEqual(publish["if"], "needs.verify-rust-sdk.result == 'success'"
+                                        " && needs.verify-rust-sdk.outputs.skip == 'false' && (" + selected + ")")
+        self.assertEqual(publish["defaults"]["run"]["working-directory"], "sdks/rust")
+        self.assertNotIn("env", publish)
+        self.assertNotIn("outputs", publish)
+        upload = {"run": "cargo publish --locked --no-verify",
+                  "env": {"CARGO_REGISTRY_TOKEN": "${{ secrets.CRATES_IO_TOKEN }}"}}
+        self.assertEqual(publish["steps"], [{"uses": "actions/checkout@v4"}, {"uses": toolchain}, upload])
+        for job in (verify, publish):
+            self.assertEqual(job.get("permissions", workflow["permissions"]), {"contents": "read"})
+        # The upload is the only step, in any workflow, with the crates.io token; no job or workflow env holds it.
+        token = ("CARGO_REGISTRY_TOKEN", "CRATES_IO_TOKEN")
+        holders = []
+        for path in sorted((ROOT / ".github/workflows").glob("*.y*ml")):
+            doc = yaml.safe_load(path.read_text())
+            for job_id, job in doc["jobs"].items():
+                env = json.dumps([doc.get("env"), job.get("env")])
+                self.assertFalse(any(name in env for name in token), f"{path.name} {job_id}")
+                holders += [(path.name, job_id, s) for s in job.get("steps", [])
+                            if any(name in json.dumps(s) for name in token)]
+        self.assertEqual(holders, [("publish.yml", "publish-rust-sdk", upload)])
         ci = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text())
         changes = ci["jobs"]["changes"]["steps"]
         filters = yaml.safe_load(next(step["with"]["filters"] for step in changes if "filters" in step.get("with", {})))
