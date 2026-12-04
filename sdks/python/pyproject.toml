@@ -57,6 +57,10 @@ dev = [
     "langchain>=0.1.0",
     "langchain-core>=0.1.0",
     "openai>=1.0.0",
+    # ponytail: FastAPI's own telemetry calls opentelemetry._logs.get_logger() with positional
+    # arguments, which opentelemetry-api 1.46.0 refuses, so every request ends in a 500. Drop
+    # this cap once a FastAPI or opentelemetry-api release works with the other again.
+    "opentelemetry-api<1.46",
 ]
 
 
