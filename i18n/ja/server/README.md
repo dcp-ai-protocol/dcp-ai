@@ -258,11 +258,22 @@ curl -s -X POST http://localhost:3000/v2/keys/rotate \
   -d '{
     "old_kid": "<32 hex>",
     "new_key": { "kid": "<32 hex>", "alg": "ed25519", "public_key_b64": "...", "created_at": "...", "expires_at": null, "status": "active" },
-    "timestamp": "2026-03-01T00:00:00Z",
+    "timestamp": "<now, RFC 3339>",
     "proof_of_possession": { "alg": "ed25519", "kid": "<new kid>", "sig_b64": "..." },
     "authorization_sig": { "alg": "ed25519", "kid": "<old kid>", "sig_b64": "..." }
   }'
 ```
+
+ローテーションのレコードは `{old_kid, new_kid, timestamp}` に 2 つの鍵で署名するだけで、ほかには何も署名しません。
+ゲートウェイがレコードを受け取るのは、ポスト量子鍵を一度も登録していないエージェントについて、ある Ed25519 鍵から別の
+Ed25519 鍵へのローテーションで、`timestamp` が 5 分前以内（かつ 30 秒先以内）の場合だけです。ポスト量子鍵を登録したこと
+のあるエージェントには 409 が返り、当面ここではローテーションできません。新しい鍵は、`new_key` がそれらについて何と言っ
+ていても、ゲートウェイ自身が設定する `created_at`、`status: "active"`、古い鍵の `expires_at` で登録し、古い鍵はただちに
+引退させます。両方の鍵が受け入れられる猶予期間はありません。レスポンス：200
+`{ ok, old_kid, new_kid, agent_id, rotated_at }`、400（スキーマ、kid の不一致、正規の base64 でない鍵、または範囲外の
+`timestamp`）、403（検証に通らない署名、または失効済みか期限切れの古い鍵）、404（不明な `old_kid`）、409（ポスト量子鍵を
+持つエージェント、Ed25519 でない鍵、すでに登録済みか引退済みの新しい鍵、または `MAX_KEYS_PER_AGENT` への到達）、507（レ
+ジストリが満杯）。
 
 <a id="switching-the-verifier-mode-operator"></a>
 

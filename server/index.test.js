@@ -36,6 +36,17 @@ after(() => procs.forEach((p) => p.kill()));
 const post = (path, body, headers) => postTo(base, path, body, headers);
 // Registering a new agent_id needs the operator token; re-registering does not.
 const registerNew = (url, signed_passport) => postTo(url, "/v2/passport/register", { signed_passport }, asOperator);
+// An agent whose one key is Ed25519: its passport lists only that key, and only that key signs it. Only a policy that
+// takes a classical signature alone registers it, and only such an agent rotates a key with a rotation record.
+const classicalOnlyAgent = async (id, { expiresAt = null } = {}) => {
+  const agent = await newAgent(id);
+  const keys = { classical: agent.keys.classical };
+  const passport = {
+    ...agent.passport,
+    keys: agent.passport.keys.filter((key) => key.kid === agent.keys.classical.kid).map((key) => ({ ...key, expires_at: expiresAt })),
+  };
+  return { id, keys, passport, signedPassport: await signPassport(passport, keys) };
+};
 
 // Rotates an agent's Ed25519 key on `url` and returns the HTTP status.
 const ed25519Rotator = (url, agent) => {
@@ -246,12 +257,6 @@ test("an advisory that withdraws Ed25519 reaches audit/append, and every forced 
 });
 
 test("a signature with no post-quantum half is taken only where the mode takes one", async () => {
-  const classicalOnlyAgent = async (id) => {
-    const agent = await newAgent(id);
-    const keys = { classical: agent.keys.classical };
-    const passport = { ...agent.passport, keys: agent.passport.keys.filter((key) => key.kid === agent.keys.classical.kid) };
-    return { id, keys, signedPassport: await signPassport(passport, keys) };
-  };
   const event = (agent_id) => ({
     dcp_version: "2.0", audit_id: "audit:0001", session_nonce: "ab".repeat(32), prev_hash: "GENESIS", hash_alg: "sha256",
     timestamp: "2026-11-18T00:00:00Z", agent_id, human_id: "human:test-owner", intent_id: "intent:0001",
@@ -468,6 +473,13 @@ test("POST /v2/audit/append takes a schema-valid event signed by the registered 
 });
 
 test("POST /v2/audit/append: the context, the keys in force, the post-quantum key and each agent's count", async () => {
+  const provider = new Ed25519Provider();
+  const next = async () => ({ alg: "ed25519", ...(await provider.generateKeypair()) });
+  const rotate = async (at, from, to) => (await postTo(at, "/v2/keys/rotate", await createKeyRotation(registry, {
+    oldKid: from.kid, oldAlg: from.alg, oldSecretKeyB64: from.secretKeyB64,
+    newKid: to.kid, newAlg: to.alg, newSecretKeyB64: to.secretKeyB64, newPublicKeyB64: to.publicKeyB64,
+    timestamp: new Date().toISOString(), expiresAt: null,
+  }))).status;
   // Its own server: the shared one is close to the limits of its client.
   const { base: url, proc } = await startService(SERVER, { OPERATOR_TOKEN, REGISTRATIONS_PER_HOUR: "1000" });
   try {
@@ -497,48 +509,36 @@ test("POST /v2/audit/append: the context, the keys in force, the post-quantum ke
     const invalid = await append("agent:quebec-01", quebec.keys, { fields: unknown });
     assert.deepEqual([invalid.status, invalid.body.details.length], [400, 50]);
 
-    // A key that was rotated out no longer signs for its agent; the one that replaced it does.
-    const provider = new Ed25519Provider();
-    const rotate = async (from, to) => (await postTo(url, "/v2/keys/rotate", await createKeyRotation(registry, {
-      oldKid: from.kid, oldAlg: from.alg, oldSecretKeyB64: from.secretKeyB64,
-      newKid: to.kid, newAlg: "ed25519", newSecretKeyB64: to.secretKeyB64, newPublicKeyB64: to.publicKeyB64,
-      timestamp: new Date().toISOString(), expiresAt: null,
-    }))).status;
-    const next = async () => ({ alg: "ed25519", ...(await provider.generateKeypair()) });
-    const renewed = await next();
-    assert.equal(await rotate(quebec.keys.classical, renewed), 200);
-    assert.equal((await append("agent:quebec-01", quebec.keys)).status, 403);
-    assert.equal((await append("agent:quebec-01", { classical: renewed, pq: quebec.keys.pq })).body.chain_length, 3);
-
-    // An agent that registered a post-quantum key needs one for every event, also when the registry no longer
-    // has that key: whoever holds it alone rotates it into Ed25519 keys of their own until its entry is dropped.
-    let current = quebec.keys.pq;
-    for (let i = 0; i < 5; i++) {
-      const mine = await next();
-      assert.equal(await rotate(current, mine), 200);
-      current = mine;
-    }
-    assert.equal((await (await fetch(`${url}/v2/keys/${quebec.keys.pq.kid}`)).json()).key, null);
-    for (const classical of [current, renewed]) {
-      assert.equal((await append("agent:quebec-01", { classical })).status, 403);
-    }
+    // An agent that registered a post-quantum key takes no rotation record (409): nothing is rotated, and the agent
+    // still needs both of its keys for every event.
+    assert.equal(await rotate(url, quebec.keys.classical, await next()), 409);
+    assert.equal(await rotate(url, quebec.keys.pq, await next()), 409);
+    assert.equal((await append("agent:quebec-01", quebec.keys)).body.chain_length, 3);
+    assert.equal((await append("agent:quebec-01", { classical: quebec.keys.classical })).status, 403);
   } finally {
     proc.kill();
   }
 
   // An agent whose keys were classical from the start signs with one. Only a classical_only policy registers it.
-  const sierra = await newAgent("agent:sierra-01");
-  const classicalOnly = { classical: sierra.keys.classical };
-  const passport = { ...sierra.passport, keys: sierra.passport.keys.filter((key) => key.kid === sierra.keys.classical.kid) };
-  assert.equal((await registerNew(classical, await signPassport(passport, classicalOnly))).status, 201);
-  const audit_event = {
-    dcp_version: "2.0", audit_id: "audit:0001", session_nonce: "ab".repeat(32), prev_hash: "GENESIS", hash_alg: "sha256",
-    timestamp: "2026-11-18T00:00:00Z", agent_id: "agent:sierra-01", human_id: "human:test-owner", intent_id: "intent:0001",
-    intent_hash: `sha256:${"0".repeat(64)}`, policy_decision: "approved", outcome: "sent",
-    evidence: { tool: null, result_ref: null, evidence_hash: null }, pq_checkpoint_ref: null,
+  const sierra = await classicalOnlyAgent("agent:sierra-01");
+  assert.equal((await registerNew(classical, sierra.signedPassport)).status, 201);
+  let m = 0;
+  const appendAsSierra = async (keys) => {
+    const audit_event = {
+      dcp_version: "2.0", audit_id: `audit:${String(++m).padStart(4, "0")}`, session_nonce: "ab".repeat(32), prev_hash: "GENESIS",
+      hash_alg: "sha256", timestamp: "2026-11-18T00:00:00Z", agent_id: "agent:sierra-01", human_id: "human:test-owner",
+      intent_id: "intent:0001", intent_hash: `sha256:${"0".repeat(64)}`, policy_decision: "approved", outcome: "sent",
+      evidence: { tool: null, result_ref: null, evidence_hash: null }, pq_checkpoint_ref: null,
+    };
+    return postTo(classical, "/v2/audit/append", { audit_event, signature: await sign(DCP_CONTEXTS.AuditEvent, audit_event, keys) });
   };
-  const alone = await postTo(classical, "/v2/audit/append", { audit_event, signature: await sign(DCP_CONTEXTS.AuditEvent, audit_event, classicalOnly) });
+  const alone = await appendAsSierra(sierra.keys);
   assert.deepEqual([alone.status, alone.body.chain_length], [201, 1]);
+  // A key that was rotated out no longer signs for its agent; the one that replaced it does.
+  const renewed = await next();
+  assert.equal(await rotate(classical, sierra.keys.classical, renewed), 200);
+  assert.equal((await appendAsSierra(sierra.keys)).status, 403);
+  assert.equal((await appendAsSierra({ classical: renewed })).body.chain_length, 2);
 });
 
 test("an emergency revocation token is kept by a passport without one, and first set by the agent's keys", async () => {
@@ -598,9 +598,12 @@ test("one key in both composite slots is not a hybrid signature", async () => {
   assert.equal((await post("/v2/passport/register", { signed_passport: await signPassport(renewed, oneKey) })).status, 403);
 });
 
+// A rotation record is taken only from an agent with classical keys alone, so these tests register theirs where a
+// classical signature alone is taken.
 test("key rotation needs proof of possession by the new key and authorization by the old", async () => {
-  const bob = await newAgent("agent:bob-0001");
-  assert.equal((await registerNew(base, bob.signedPassport)).status, 201);
+  const bob = await classicalOnlyAgent("agent:bob-0001");
+  assert.equal((await registerNew(configured, bob.signedPassport)).status, 201);
+  const post = (path, body) => postTo(configured, path, body);
 
   const ed25519 = new Ed25519Provider();
   const next = await ed25519.generateKeypair();
@@ -621,8 +624,9 @@ test("key rotation needs proof of possession by the new key and authorization by
 });
 
 test("key rotation takes each signature only for the kid it signs for", async () => {
-  const oscar = await newAgent("agent:oscar-0001");
-  assert.equal((await registerNew(base, oscar.signedPassport)).status, 201);
+  const oscar = await classicalOnlyAgent("agent:oscar-0001");
+  assert.equal((await registerNew(configured, oscar.signedPassport)).status, 201);
+  const post = (path, body) => postTo(configured, path, body);
 
   const next = await new Ed25519Provider().generateKeypair();
   const rotation = await createKeyRotation(registry, {
@@ -638,9 +642,10 @@ test("key rotation takes each signature only for the kid it signs for", async ()
 });
 
 test("rotation keeps at most four retired keys per agent", async () => {
-  const lima = await newAgent("agent:lima-0001");
-  assert.equal((await registerNew(base, lima.signedPassport)).status, 201);
-  const registeredKeys = async () => (await (await fetch(`${base}/health`)).json()).registered_keys;
+  const lima = await classicalOnlyAgent("agent:lima-0001");
+  assert.equal((await registerNew(configured, lima.signedPassport)).status, 201);
+  const post = (path, body) => postTo(configured, path, body);
+  const registeredKeys = async () => (await (await fetch(`${configured}/health`)).json()).registered_keys;
   const before = await registeredKeys();
 
   const ed25519 = new Ed25519Provider();
@@ -660,25 +665,25 @@ test("rotation keeps at most four retired keys per agent", async () => {
 
   // Six rotations retired six keys; the two oldest are dropped instead of filling the registry.
   assert.equal(await registeredKeys(), before + 4);
-  assert.equal((await (await fetch(`${base}/v2/keys/${retired[5]}`)).json()).key.status, "revoked");
+  assert.equal((await (await fetch(`${configured}/v2/keys/${retired[5]}`)).json()).key.status, "revoked");
   // A dropped key still reads as revoked, and nobody can register it again as an active key.
-  const dropped = await (await fetch(`${base}/v2/keys/${retired[0]}`)).json();
+  const dropped = await (await fetch(`${configured}/v2/keys/${retired[0]}`)).json();
   assert.equal(dropped.revoked, true);
   assert.equal(dropped.agent_id, "agent:lima-0001");
   const reuse = await newAgent("agent:lima-reuse");
   reuse.passport.keys[0] = lima.passport.keys[0];
   const reused = await signPassport(reuse.passport, { classical: lima.keys.classical, pq: reuse.keys.pq });
-  assert.equal((await registerNew(base, reused)).status, 409);
+  assert.equal((await registerNew(configured, reused)).status, 409);
 });
 
 test("MAX_KEYS_PER_AGENT caps the keys an agent registers over its lifetime", async () => {
-  const { base: own, proc } = await startService(SERVER, { OPERATOR_TOKEN, MAX_KEYS_PER_AGENT: "8" });
+  const { base: own, proc } = await startService(SERVER, { VERIFIER_MODE: "classical_only", OPERATOR_TOKEN, MAX_KEYS_PER_AGENT: "8" });
   try {
-    const mike = await newAgent("agent:mike-life");
+    const mike = await classicalOnlyAgent("agent:mike-life");
     assert.equal((await registerNew(own, mike.signedPassport)).status, 201);
     const rotate = ed25519Rotator(own, mike);
-    // 2 registered keys + 6 rotations = 8 keys.
-    for (let i = 0; i < 6; i++) assert.equal(await rotate(), 200, `rotation ${i + 1}`);
+    // 1 registered key + 7 rotations = 8 keys.
+    for (let i = 0; i < 7; i++) assert.equal(await rotate(), 200, `rotation ${i + 1}`);
     assert.equal(await rotate(), 409);
   } finally {
     proc.kill();
@@ -686,19 +691,75 @@ test("MAX_KEYS_PER_AGENT caps the keys an agent registers over its lifetime", as
 });
 
 test("MAX_REGISTERED_KEYS caps the registry, and a rotation that retires a key still fits", async () => {
-  const { base: small, proc } = await startService(SERVER, { OPERATOR_TOKEN, MAX_REGISTERED_KEYS: "6" });
+  const { base: small, proc } = await startService(SERVER, { VERIFIER_MODE: "classical_only", OPERATOR_TOKEN, MAX_REGISTERED_KEYS: "5" });
   try {
-    const victor = await newAgent("agent:victor-01");
+    const victor = await classicalOnlyAgent("agent:victor-01");
     assert.equal((await registerNew(small, victor.signedPassport)).status, 201);
     const rotate = ed25519Rotator(small, victor);
-    // 2 active + 4 retired keys fill the registry.
+    // 1 active + 4 retired keys fill the registry.
     for (let i = 0; i < 4; i++) assert.equal(await rotate(), 200, `rotation ${i + 1}`);
-    assert.equal((await registerNew(small, (await newAgent("agent:whiskey-1")).signedPassport)).status, 507);
+    assert.equal((await registerNew(small, (await classicalOnlyAgent("agent:whiskey-1")).signedPassport)).status, 507);
     // The next rotation drops victor's oldest retired key before the cap check.
     assert.equal(await rotate(), 200);
   } finally {
     proc.kill();
   }
+});
+
+test("a rotation record: from a classical-only agent, classical to classical, fresh, and the new key's fields are the server's", async () => {
+  const rotation = (from, to, timestamp = new Date().toISOString()) => createKeyRotation(registry, {
+    oldKid: from.kid, oldAlg: from.alg, oldSecretKeyB64: from.secretKeyB64,
+    newKid: to.kid, newAlg: to.alg, newSecretKeyB64: to.secretKeyB64, newPublicKeyB64: to.publicKeyB64,
+    timestamp, expiresAt: null,
+  });
+  const rotate = async (record) => (await postTo(configured, "/v2/keys/rotate", record)).status;
+  const ed25519 = async () => ({ alg: "ed25519", ...(await new Ed25519Provider().generateKeypair()) });
+
+  // An agent that registered a post-quantum key takes no rotation record (409), also where a classical signature
+  // alone is taken, and also once that key has expired.
+  const hotel = await newAgent("agent:hotel-rot1");
+  assert.equal((await registerNew(configured, hotel.signedPassport)).status, 201);
+  assert.equal(await rotate(await rotation(hotel.keys.classical, await ed25519())), 409);
+  // Its post-quantum key expired: the agent still registered one.
+  const golf = await newAgent("agent:golf-rot01");
+  golf.passport.keys[1].expires_at = "2020-01-01T00:00:00Z";
+  assert.equal((await registerNew(configured, await signPassport(golf.passport, golf.keys))).status, 201);
+  assert.equal(await rotate(await rotation(golf.keys.classical, await ed25519())), 409);
+
+  // A classical-only agent whose key expires in an hour rotates into another classical key only, and only fresh.
+  const expiresAt = new Date(Date.now() + 3_600_000).toISOString().replace(/\.\d{3}Z$/, "Z");
+  const india = await classicalOnlyAgent("agent:india-rot1", { expiresAt });
+  assert.equal((await registerNew(configured, india.signedPassport)).status, 201);
+  const old = india.keys.classical;
+  const mlDsa = { alg: "ml-dsa-65", ...(await new MlDsa65Provider().generateKeypair()) };
+  assert.equal(await rotate(await rotation(old, mlDsa)), 409);
+  for (const minutes of [-10, 2]) {
+    const timestamp = new Date(Date.now() + minutes * 60_000).toISOString();
+    assert.equal(await rotate(await rotation(old, await ed25519(), timestamp)), 400, `${minutes} minutes`);
+  }
+  for (const timestamp of ["not-a-date", new Date().toISOString().replace("Z", "")]) {
+    assert.equal(await rotate(await rotation(old, await ed25519(), timestamp)), 400, timestamp);
+  }
+
+  // created_at, expires_at and status of new_key are not signed: changed after signing, they are not what the server
+  // registers. The new key is active from now and expires with the key it replaces.
+  const next = await ed25519();
+  const record = await rotation(old, next);
+  Object.assign(record.new_key, { created_at: "2020-01-01T00:00:00Z", expires_at: null, status: "revoked" });
+  assert.equal(await rotate(record), 200);
+  const { key } = await (await fetch(`${configured}/v2/keys/${next.kid}`)).json();
+  assert.deepEqual([key.status, key.expires_at], ["active", expiresAt]);
+  assert.ok(Math.abs(Date.now() - Date.parse(key.created_at)) < 60_000, key.created_at);
+  // It signs for its agent; the key it replaced no longer does.
+  const audit_event = {
+    dcp_version: "2.0", audit_id: "audit:0001", session_nonce: "ab".repeat(32), prev_hash: "GENESIS", hash_alg: "sha256",
+    timestamp: "2026-11-18T00:00:00Z", agent_id: india.id, human_id: "human:test-owner", intent_id: "intent:0001",
+    intent_hash: `sha256:${"0".repeat(64)}`, policy_decision: "approved", outcome: "sent",
+    evidence: { tool: null, result_ref: null, evidence_hash: null }, pq_checkpoint_ref: null,
+  };
+  const append = async (keys) => postTo(configured, "/v2/audit/append", { audit_event, signature: await sign(DCP_CONTEXTS.AuditEvent, audit_event, keys) });
+  assert.equal((await append(india.keys)).status, 403);
+  assert.equal((await append({ classical: next })).status, 201);
 });
 
 test("new registrations are rate limited per client", async () => {

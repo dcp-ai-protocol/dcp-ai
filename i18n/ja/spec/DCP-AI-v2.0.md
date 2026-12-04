@@ -733,7 +733,11 @@ V2 の検証者は V1 に無期限に対応しなければなりません（MUST
   その鍵から導出されている場合（§3.2）にだけ各鍵を受け入れ、レコードの `new_key` は、検証した鍵と kid、アルゴリズム、
   `public_key_b64` が同じ場合にだけ受け入れます（`tests/interop/v2/key_rotation_vectors.json`）。`@dcp-ai/sdk` 2.4.0、
   `dcp-ai` 2.11.0（PyPI）、Go v2.14.0、Rust `dcp-ai` 2.14.0 とそれより前のバージョンは、2 つの署名だけを確認します。
-  `new_key.created_at`、`new_key.expires_at`、`new_key.status` は署名されません。
+  `new_key.created_at`、`new_key.expires_at`、`new_key.status` は署名されません。リファレンスゲートウェイ
+  （`POST /v2/keys/rotate`）がローテーションのレコードを受け取るのは、耐量子の鍵を一度も登録していないエージェントについ
+  て、ある Ed25519 鍵から別の Ed25519 鍵へのローテーションで、タイムスタンプが 5 分前以内の場合だけです。これら 3 つの
+  フィールドはゲートウェイ自身が設定し、古い鍵はステップ 4 の猶予期間なしにただちに引退させます
+  （[server/README.md](../../../server/README.md)）。
 - **§11.3、緊急失効。** RPR のスキーマには `revocation_token` がありません。V2 のパスポートには省略可能な
   `emergency_revocation_token` があります。
 - **§12.1、消去。** 本文はソルトを削除することの暗号学的な効果を述べたものです。GDPR やその他の法律への準拠を

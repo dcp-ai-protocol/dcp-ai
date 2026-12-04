@@ -57,7 +57,7 @@ import Ajv from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
 import {
   DCP_CONTEXTS, DEFAULT_VERIFIER_POLICY, MultiPartyConfigError, createMultiPartyPolicyStore, createPrincipalTrustStore,
-  effectiveVerificationMode, evaluateMultiPartyAuthorization, resolveStrictV1Profile, verifyKeyRotation,
+  effectiveVerificationMode, evaluateMultiPartyAuthorization, parseRfc3339, resolveStrictV1Profile, verifyKeyRotation,
 } from "@dcp-ai/sdk";
 import {
   verifySignedBundle, isV2Bundle, verifyCompositeSig, v2Registry, isCanonicalB64, KEY_BYTES, SIG_BYTES,
@@ -75,6 +75,9 @@ const MAX_STORE_ENTRIES = 10_000; // per-store cap before eviction
 const MAX_ADVISORIES = 1_000;
 const MAX_REGISTERED_KEYS = Number(process.env.MAX_REGISTERED_KEYS) || 10_000; // full: 507, never evicted
 const MAX_RETIRED_KEYS_PER_AGENT = 4; // older rotated-out keys are dropped (kept as tombstones)
+// A rotation record's timestamp: at most 5 minutes old and 30 seconds ahead of this clock.
+const ROTATION_MAX_AGE_MS = 5 * 60_000;
+const ROTATION_MAX_AHEAD_MS = 30_000;
 // Over an agent's lifetime, so its tombstones stay bounded; daily rotation needs more.
 const MAX_KEYS_PER_AGENT = Number(process.env.MAX_KEYS_PER_AGENT) || 64;
 const REGISTRATIONS_PER_HOUR = Number(process.env.REGISTRATIONS_PER_HOUR) || 20; // per client
@@ -1112,6 +1115,18 @@ const server = http.createServer(async (req, res) => {
     if (!isActiveKey(oldEntry) || revokedAgents.has(oldEntry.agent_id)) {
       return send(res, 403, { error: `Key ${old_kid} is revoked or expired` });
     }
+    // A rotation record signs kids, not the new key's other fields. Until a record that covers more, it is taken only
+    // for an agent that never registered a post-quantum key, from one classical key to another, and only fresh.
+    if (pqAgents.has(oldEntry.agent_id)) {
+      return send(res, 409, { error: "Key rotation records are not accepted for an agent that has registered a post-quantum key" });
+    }
+    if (![oldEntry.key.alg, new_key.alg].every((alg) => DEFAULT_VERIFIER_POLICY.accepted_classical_algs.includes(alg))) {
+      return send(res, 409, { error: "A key rotation record replaces a classical key with a classical key" });
+    }
+    const signedAt = parseRfc3339(timestamp);
+    if (signedAt === undefined || signedAt < Date.now() - ROTATION_MAX_AGE_MS || signedAt > Date.now() + ROTATION_MAX_AHEAD_MS) {
+      return send(res, 400, { error: "timestamp must be an RFC 3339 time within the last 5 minutes and at most 30 seconds ahead" });
+    }
 
     // Verify new kid is deterministic
     const expectedKid = deriveKid(new_key.alg, new_key.public_key_b64);
@@ -1148,24 +1163,32 @@ const server = http.createServer(async (req, res) => {
       return send(res, 507, { error: "Key registry full" });
     }
 
-    // Register new key
+    // Register the new key with fields this server sets, not the record's unsigned ones: it is active from now, and
+    // expires when the old key would have (a rotation does not extend a key's lifetime).
+    const rotatedAt = new Date().toISOString();
     registerKey({
-      key: new_key,
+      key: {
+        kid: new_key.kid,
+        alg: new_key.alg,
+        public_key_b64: new_key.public_key_b64,
+        created_at: rotatedAt,
+        expires_at: oldEntry.key.expires_at ?? null,
+        status: "active",
+      },
       agent_id: oldEntry.agent_id,
-      registered_at: new Date().toISOString(),
+      registered_at: rotatedAt,
       rotated_from: old_kid,
     });
 
-    // Mark old key as rotated (not revoked — grace period applies)
-    const oldKey = oldEntry.key;
-    oldKey.status = "revoked";
+    // The old key is retired at once: this server keeps no grace window in which both keys are accepted.
+    oldEntry.key.status = "revoked";
 
     send(res, 200, {
       ok: true,
       old_kid,
       new_kid: new_key.kid,
       agent_id: oldEntry.agent_id,
-      rotated_at: new Date().toISOString(),
+      rotated_at: rotatedAt,
     }, "2.0");
     return;
   }
