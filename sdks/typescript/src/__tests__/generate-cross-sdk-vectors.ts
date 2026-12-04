@@ -185,6 +185,7 @@ async function signedBundleV2() {
     signerId: 'human-cross-sdk',
     keys: principalKeys,
     dualHash: true,
+    sessionExpiresAt: null, // no default expiry: the vector is verified later, and regenerating gives the same kind of bundle
   });
 }
 

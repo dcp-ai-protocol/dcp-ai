@@ -60,11 +60,14 @@ var defaultSessionDurations = map[string]int{
 }
 
 // GenerateSessionExpiry returns an ISO-8601 UTC timestamp duration seconds in the future.
-// If duration is zero, the per-tier default is used (defaulting to 4h when tier is unknown).
+// If duration is zero, the per-tier default is used: 4h without a tier, and the
+// elevated duration for an unknown tier name, never a longer one.
 func GenerateSessionExpiry(duration int, tier string) string {
 	if duration == 0 {
 		if d, ok := defaultSessionDurations[tier]; ok {
 			duration = d
+		} else if tier != "" {
+			duration = defaultSessionDurations["elevated"]
 		} else {
 			duration = 14400
 		}

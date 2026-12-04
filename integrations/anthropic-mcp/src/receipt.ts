@@ -247,6 +247,14 @@ export async function createReceiptIdentity(params: CreateIdentityParams): Promi
 }
 
 /**
+ * A receipt is verified later, offline, so it carries no session expiry. The SDK's next minor version after
+ * 2.5.0 gives a manifest without one the default expiry of its security tier unless `sessionExpiresAt` is null;
+ * earlier versions, such as the 2.2.0 this package's lock resolves, type the option as a string and add none,
+ * hence the cast.
+ */
+const NO_SESSION_EXPIRY = { sessionExpiresAt: null } as unknown as Pick<Parameters<typeof signBundleV2>[1], 'sessionExpiresAt'>;
+
+/**
  * Wrap an MCP tool handler so every call returns a signed receipt in `_meta.dcp_receipt`.
  *
  * Before the tool runs, the call is classified into an Intent and composite-signed, and the
@@ -371,7 +379,7 @@ export function withDcpReceipt<A, R>(
       .policyDecision(signedPolicy)
       .addAuditEntry(entry)
       .build();
-    const receipt = await signBundleV2(bundle, { registry, signerType: 'human', signerId: humanId, keys: identity.keys });
+    const receipt = await signBundleV2(bundle, { registry, signerType: 'human', signerId: humanId, keys: identity.keys, ...NO_SESSION_EXPIRY });
 
     const meta = isObject(base._meta) ? base._meta : {};
     return { ...base, _meta: { ...meta, dcp_receipt: receipt } } as WithDcpReceipt<R>;

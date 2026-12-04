@@ -138,6 +138,30 @@
 
 ### セキュリティ
 
+- **SDK の bundle 署名関数：セッションは既定で、bundle のセキュリティ階層の既定の期間が過ぎると期限切れになります**
+  （`main` のソースのみで、公開済みのどのバージョンにも含まれません。各 SDK の次のマイナーバージョンに含まれ、バージョン
+  番号はまだ変わりません）。V2 の bundle 署名関数は、呼び出し側が渡したときにしか `session_expires_at` を書かなかった
+  ため、既定値で署名された bundle のセッションには終わりがありませんでした。
+  `signBundleV2` と `signBundleV2ClassicalOnly`（TypeScript）、`sign_bundle_v2` と `sign_bundle_v2_classical_only`
+  （Python）、`SignBundleV2`（Go）、`sign_bundle_v2`（Rust）、`signBundle` と `wasm_sign_bundle` エクスポート（WASM）は、
+  `session_expires_at` のないマニフェストに、署名時刻に既定の期間を加えた値を与えるようになりました。この期間は、検証者
+  と同じように意図とポリシー決定から計算したセキュリティ階層（パスポートの `risk_tier` ではありません。DCP-09 のチェー
+  ンによる階層の下限は数えません）のもので、routine は 86400 s、standard は 14400 s、elevated は 3600 s、maximum は
+  900 s です。`session_issued_at` は署名時刻です。マニフェストにある有効期限や署名関数に渡された有効期限は、これまでど
+  おり保持されます。マニフェストのセッションのフィールドが空または null の場合は、Go ですでにそうだったように、すべての
+  SDK で存在しないものとして扱われます。有効期限なしで署名するには、`sessionExpiresAt: null`（TypeScript と WASM）、
+  `session_expires_at=None`（Python、これまでどおり）、`v2.WithoutSessionExpiry()`（Go、新しい可変長引数のオプション。
+  そのため、旧 `SignBundleV2` の型を持つ関数値はもう一致しません）、`sign_bundle_v2_without_session_expiry`（Rust）、
+  または `wasm_sign_bundle_without_session_expiry`（WASM）を使います。
+  `dcp sign-bundle --composite` は既定の有効期限で署名し、`--no-session-expiry` を受け付けます。既定の期間は 900 s を
+  下回らないため、`strict-v1`（最大 300 s）のもとでは、実装
+  者ガイドに今回記したとおり、署名者は引き続き 300 s 以下の有効期限を渡します。リポジトリの例、ベクターの生成スクリプト、
+  MCP のレシート（後からオフラインで検証されるもの）、相互運用性マトリクスのエージェントは、これまでどおり有効期限なし
+  で署名します。**動作の変更：** すでに発行された bundle はこれまでどおり検証されます。既定値で署名された bundle は期限
+  切れになるようになり、検証者はその階層の期間が過ぎるとそれを拒否します。`generate_session_expiry`（Python と Rust）と
+  `GenerateSessionExpiry`（Go）は、未知の階層名に、14400 s ではなく elevated の期間（3600 s）を与えるようになりました。
+  TypeScript はすでにそうしていました。
+
 - **リリース検証：ブラウザーのレーンは、公開済みの `@dcp-ai/wasm` をそのバージョンの公開 API と比較します**（CI のみ。
   パッケージやバージョンの変更はありません）。`tools/release-validation` は公開済みパッケージのエクスポートをチェックアウト
   の `browser/expected-api.json` と比較していたため、ソースに新しいエクスポートが加わると、それをまだ持たないバージョンの

@@ -134,6 +134,24 @@
 
 ### 安全
 
+- **SDK bundle 签名函数：会话默认在 bundle 安全层级的默认时长过后到期**（仅 `main` 上的源代码，不在任何已发布版本中；
+  随各 SDK 的下一个次版本发布，版本号暂不变）。V2 bundle 签名函数此前只在调用方给出 `session_expires_at` 时才写入它，
+  因此用默认设置签名的 bundle 的会话没有终点。
+  `signBundleV2` 和 `signBundleV2ClassicalOnly`（TypeScript）、`sign_bundle_v2` 和 `sign_bundle_v2_classical_only`
+  （Python）、`SignBundleV2`（Go）、`sign_bundle_v2`（Rust）以及 `signBundle` 和 `wasm_sign_bundle` 导出（WASM）现在
+  会给没有 `session_expires_at` 的清单设定签名时刻加上安全层级默认时长的值，该层级与验证方一样根据意图和策略决定计算
+  （而不是护照的 `risk_tier`；不计入 DCP-09 链的层级下限）：routine 为 86400 s，standard 为 14400 s，elevated 为
+  3600 s，maximum 为 900 s；`session_issued_at` 为签名时刻。清单中已有的或传给签名函数的到期时间与以前一样保留；清单
+  中为空或为 null 的会话字段在所有 SDK 中都视为不存在，Go 中原本就是如此。要在没有到期时间的情况下签名：
+  `sessionExpiresAt: null`（TypeScript 和 WASM）、`session_expires_at=None`（Python，与以前相同）、
+  `v2.WithoutSessionExpiry()`（Go，一个新的可变参数选项，因此旧 `SignBundleV2` 类型的函数值不再匹配）、
+  `sign_bundle_v2_without_session_expiry`（Rust）或 `wasm_sign_bundle_without_session_expiry`（WASM）。
+  `dcp sign-bundle --composite` 按默认到期时间签名，并接受 `--no-session-expiry`。默认时长从不低于 900 s，因此在
+  `strict-v1`（最多 300 s）下，签名方仍要传入 300 s 或更短的到期时间，实现者指南现在也写明了这一点。仓库中的示例、
+  向量生成器、MCP 回执（之后离线验证）和互操作矩阵代理与以前一样不带到期时间签名。**行为变更：** 已签发的 bundle 照旧通过验证；用默认设置签名的 bundle 现在会到期，验证方会在其层级
+  的时长过后拒绝它。`generate_session_expiry`（Python 和 Rust）和 `GenerateSessionExpiry`（Go）现在给未知的层级名称
+  赋予 elevated 的时长（3600 s），而不是 14400 s，与 TypeScript 已有的做法一致。
+
 - **发布验证：浏览器通道将已发布的 `@dcp-ai/wasm` 与其版本的公开 API 比较**（仅 CI；包和版本均无变化）。
   `tools/release-validation` 曾将已发布包的导出与检出代码中的 `browser/expected-api.json` 比较，因此源代码中新增的导出会
   使尚未包含它的版本的验证失败。已发布版本的公开 API 现在固定在 `manifest.json`（`packages.npm-wasm.api`）中，工具包的

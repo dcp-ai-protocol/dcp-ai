@@ -317,6 +317,8 @@ result = await verify_signed_bundle_v2(signed, registry)  # DEFAULT_VERIFIER_POL
 # {"verified": bool, "errors": [...], "warnings": [...], "details": {...}}
 ```
 
+**セッションの有効期限（次のマイナーバージョン）。** `session_expires_at` がなければ、`sign_bundle_v2` と `sign_bundle_v2_classical_only` は、`session_expires_at` のないマニフェストに、署名時刻にバンドルのセキュリティティアの既定の期間を加えた値を与えます。ティアは検証器が意図とポリシー判断から計算するとおりで、routine は 86400 s、standard は 14400 s、elevated は 3600 s、maximum は 900 s です（`session_issued_at` は署名時刻）。マニフェストにすでにある有効期限は保持されます。`session_expires_at="<RFC 3339>"` は別の有効期限を設定し、`session_expires_at=None` は、これまで `None` を渡したときと同じく、有効期限なしで署名します。そのため、自身の既定値の `None` をそのまま渡すラッパーも有効期限なしで署名します。最大 300 s までしか許さない `strict-v1` のもとでは、有効期限を明示的に渡してください。
+
 検証器は各アーティファクト自身の複合署名も確認します（RPR はプリンシパルの `binding_keys` で、それ以外はパスポートの鍵で）。また、どのポリシーモードでも、存在するが無効な PQ 署名は拒否します。モードはポリシーのモードとセキュリティティアのモードのうち厳しいほうで（仕様 §14.3）、`details["resolved_tier"]` がティアを報告します。
 
 <a id="admission-trusted-principals-and-strict-v1"></a>

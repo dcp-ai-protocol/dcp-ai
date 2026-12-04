@@ -627,7 +627,7 @@ if (version === '2.0') {
 | v1.0 命令 | v2.0 命令 | 说明 |
 |-------------|-------------|-------|
 | `dcp keygen [out_dir]` | `dcp keygen --hybrid [out_dir]` | 生成两种类型的密钥 |
-| `dcp sign-bundle` | `dcp sign-bundle --composite <bundle_v2.json> <ed25519_sk> <ml_dsa_65_sk> [out]` | 通过 `@dcp-ai/sdk` 进行复合签名 |
+| `dcp sign-bundle` | `dcp sign-bundle --composite <bundle_v2.json> <ed25519_sk> <ml_dsa_65_sk> [out] [--no-session-expiry]` | 通过 `@dcp-ai/sdk` 进行复合签名；除非使用 `--no-session-expiry`，否则没有 `session_expires_at` 的清单会得到该 bundle 安全等级的默认过期时间 |
 | `dcp verify-bundle` | `dcp verify-bundle [--policy <mode>] <signed.json> [public_key.txt]` | 完整的 V2 验证；`<mode>` 为 `classical_only`、`hybrid_preferred`、`hybrid_required` 或 `pq_only`；密钥用于固定经典签名者 |
 | N/A | `dcp kid <public_key_file> --alg <algorithm>` | 计算 kid |
 | N/A | `dcp recovery-setup --threshold <M> --shares <N> [out]` | M-of-N 社交恢复 |

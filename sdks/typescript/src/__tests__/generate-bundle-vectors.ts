@@ -289,7 +289,8 @@ async function main() {
       { session_issued_at: '2026-10-21T00:00:00Z', session_expires_at: '2099-12-31T23:59:59+05:00' },
       variant.manifest,
     );
-    const signer = { registry, signerType: 'human' as const, signerId: rpr.human_id };
+    // No default expiry (sessionExpiresAt: null): an expiry is in the manifest only where a vector puts one, so regenerating gives the same vectors.
+    const signer = { registry, signerType: 'human' as const, signerId: rpr.human_id, sessionExpiresAt: null };
     const bundleKeys = variant.bundleKeys ?? principalKeys;
     const signedBundle = variant.classicalOnly
       ? await signBundleV2ClassicalOnly(bundle, { ...signer, key: bundleKeys.classical })
@@ -328,6 +329,7 @@ async function main() {
     signerType: 'organization',
     signerId: rpr.human_id,
     keys: agent,
+    sessionExpiresAt: null,
   });
 
   const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';

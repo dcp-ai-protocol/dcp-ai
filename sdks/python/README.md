@@ -290,6 +290,8 @@ result = await verify_signed_bundle_v2(signed, registry)  # DEFAULT_VERIFIER_POL
 # {"verified": bool, "errors": [...], "warnings": [...], "details": {...}}
 ```
 
+**Session expiry (next minor version).** Without `session_expires_at`, `sign_bundle_v2` and `sign_bundle_v2_classical_only` give a manifest that has no `session_expires_at` the signing time plus the default duration of the bundle's security tier, as the verifier computes it from the intent and the policy decision: 86400 s routine, 14400 s standard, 3600 s elevated, 900 s maximum (`session_issued_at` is the signing time). An expiry already in the manifest is kept; `session_expires_at="<RFC 3339>"` sets another; `session_expires_at=None` signs without one, as passing `None` did before, so a wrapper that passes on its own `None` default signs without one too. Under `strict-v1`, which allows at most 300 s, pass the expiry explicitly.
+
 The verifier also checks each artifact's own composite signature (the RPR against the principal's `binding_keys`, the rest against the passport keys) and, in every policy mode, rejects a PQ signature that is present but invalid. The mode is the stricter of the policy mode and the security tier's mode (spec §14.3), and `details["resolved_tier"]` reports the tier.
 
 <a id="admission-trusted-principals-and-strict-v1-unreleased"></a>

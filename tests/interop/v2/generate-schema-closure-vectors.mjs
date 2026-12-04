@@ -106,7 +106,8 @@ async function build({ keyEntry, intentPayload, auditEntry, evidence, manifest }
     .build();
   Object.assign(bundle.manifest, { session_issued_at: '2026-10-21T00:00:00Z', session_expires_at: '2099-12-31T23:59:59Z' });
   if (manifest) bundle.manifest.x_ext = manifest;
-  const signed = await signBundleV2(bundle, { registry, signerType: 'human', signerId: rpr.human_id, keys: KEYS });
+  // No default expiry (sessionExpiresAt: null): regenerating gives the same vectors.
+  const signed = await signBundleV2(bundle, { registry, signerType: 'human', signerId: rpr.human_id, keys: KEYS, sessionExpiresAt: null });
   signed.signature.created_at = '2026-10-21T12:03:00Z'; // outside the signed manifest; fixed
   return signed;
 }

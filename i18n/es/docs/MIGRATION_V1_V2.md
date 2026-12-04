@@ -638,7 +638,7 @@ Los sobres V1 y V2 completos están en el [paso 7](#step-7-construct-bundle-mani
 | Comando v1.0 | Comando v2.0 | Notas |
 |-------------|-------------|-------|
 | `dcp keygen [out_dir]` | `dcp keygen --hybrid [out_dir]` | Genera ambos tipos de claves |
-| `dcp sign-bundle` | `dcp sign-bundle --composite <bundle_v2.json> <ed25519_sk> <ml_dsa_65_sk> [out]` | Firma compuesta mediante `@dcp-ai/sdk` |
+| `dcp sign-bundle` | `dcp sign-bundle --composite <bundle_v2.json> <ed25519_sk> <ml_dsa_65_sk> [out] [--no-session-expiry]` | Firma compuesta mediante `@dcp-ai/sdk`; un manifiesto sin `session_expires_at` recibe la caducidad por defecto del nivel de seguridad del bundle, salvo con `--no-session-expiry` |
 | `dcp verify-bundle` | `dcp verify-bundle [--policy <mode>] <signed.json> [public_key.txt]` | Verificación V2 completa; `<mode>` es `classical_only`, `hybrid_preferred`, `hybrid_required` o `pq_only`; la clave fija el firmante clásico |
 | N/A | `dcp kid <public_key_file> --alg <algorithm>` | Calcula el kid |
 | N/A | `dcp recovery-setup --threshold <M> --shares <N> [out]` | Recuperación social M de N |

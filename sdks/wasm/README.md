@@ -232,7 +232,7 @@ Verification does not grant principal trust, admission or action authorization. 
 | Method | Returns | Description |
 |--------|---------|-------------|
 | `buildBundle(opts)` | `CitizenshipBundleV2` | Build a V2 bundle with manifest from artifacts signed with `signPayload`; `sessionNonce` defaults to the RPR's `session_nonce` |
-| `signBundle(bundle, classicalSk, classicalKid, pqSk, pqKid)` | `SignedBundleV2` | Sign a bundle with composite signature; `signer.id` is the RPR's `human_id`, and a manifest with `session_expires_at` and no `session_issued_at` gets `session_issued_at` set to the signing time |
+| `signBundle(bundle, classicalSk, classicalKid, pqSk, pqKid, options?)` | `SignedBundleV2` | Sign a bundle with composite signature; `signer.id` is the RPR's `human_id`, and a manifest with `session_expires_at` and no `session_issued_at` gets `session_issued_at` set to the signing time. Next minor version: a manifest without `session_expires_at` gets the signing time plus the default duration of the bundle's security tier, as the verifier computes it (86400 s routine, 14400 s standard, 3600 s elevated, 900 s maximum); an expiry already in the manifest is kept; `options.sessionExpiresAt` sets another, and `null` signs without one (`wasm_sign_bundle_without_session_expiry`); the raw `wasm_sign_bundle` export follows the same default. Under `strict-v1` (at most 300 s) pass the expiry. The bundle passed in is not changed |
 
 ### Proof of Possession
 

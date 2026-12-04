@@ -31,9 +31,12 @@ const isoSeconds = (date) => date.toISOString().replace(/\.\d{3}Z$/, "Z");
 
 /**
  * `sessionExpiresAt` and `intendedVerifier`, when given, go into the signed manifest (the signer
- * then stamps session_issued_at): a bundle for an audience-bound, short session.
+ * then stamps session_issued_at): a bundle for an audience-bound, short session. Without
+ * `sessionExpiresAt` the bundle has no expiry (`sessionExpiresAt: null` to the signer, not its
+ * default by security tier): the conformance suite and the server tests keep these bundles longer
+ * than the shortest default session.
  */
-export async function buildV2Examples({ sessionExpiresAt, intendedVerifier } = {}) {
+export async function buildV2Examples({ sessionExpiresAt = null, intendedVerifier } = {}) {
   const registry = new AlgorithmRegistry();
   const ed25519 = new Ed25519Provider();
   const mlDsa65 = new MlDsa65Provider();

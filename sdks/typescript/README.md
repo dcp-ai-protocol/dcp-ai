@@ -187,6 +187,8 @@ const result = await verifySignedBundleV2(signedBundle, registry);
 console.log(result.verified, result.errors); // true []
 ```
 
+**Session expiry (next minor version).** Without `sessionExpiresAt`, `signBundleV2` and `signBundleV2ClassicalOnly` give a manifest that has no `session_expires_at` the signing time plus the default duration of the bundle's security tier, as the verifier computes it from the intent and the policy decision: 86400 s routine, 14400 s standard, 3600 s elevated, 900 s maximum (`session_issued_at` is the signing time). An expiry already in the manifest is kept; `sessionExpiresAt: '<RFC 3339>'` sets another; `sessionExpiresAt: null` signs without one. Under `strict-v1`, which allows at most 300 s, pass the expiry explicitly.
+
 ## API Reference
 
 ### Core Crypto (V1)
@@ -235,8 +237,8 @@ console.log(result.verified, result.errors); // true []
 | `BundleBuilder` | V1 | Fluent builder for V1 Citizenship Bundles |
 | `BundleBuilderV2` | V2 | Fluent builder for V2 bundles with security tiers and dual hashing |
 | `signBundle(bundle, options)` | V1 | Signs a V1 bundle with Ed25519 |
-| `signBundleV2(bundle, options)` | V2 | Signs a V2 bundle with composite signatures |
-| `signBundleV2ClassicalOnly(bundle, options)` | V2 | Signs a V2 bundle with classical-only signatures |
+| `signBundleV2(bundle, options)` | V2 | Signs a V2 bundle with composite signatures; by default the session expires after the security tier's default duration (`sessionExpiresAt: null` for none) |
+| `signBundleV2ClassicalOnly(bundle, options)` | V2 | Signs a V2 bundle with classical-only signatures; the same default expiry and `sessionExpiresAt` option |
 | `verifySignedBundle(signedBundle, publicKeyB64)` | V1 | Verifies a V1 signed bundle |
 | `verifySignedBundleV2(signedBundle, registry, policy?)` | V2 | Verifies a V2 signed bundle (composite or classical) against the stricter of the policy mode and the security tier's mode; reports `resolved_tier` |
 

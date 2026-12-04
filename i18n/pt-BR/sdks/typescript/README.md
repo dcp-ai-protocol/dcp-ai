@@ -198,6 +198,8 @@ const result = await verifySignedBundleV2(signedBundle, registry);
 console.log(result.verified, result.errors); // true []
 ```
 
+**Expiração da sessão (próxima versão menor).** Sem `sessionExpiresAt`, `signBundleV2` e `signBundleV2ClassicalOnly` dão a um manifesto que não tem `session_expires_at` o instante da assinatura mais a duração padrão do nível de segurança do bundle, tal como o verificador o calcula a partir da intenção e da decisão de política: 86400 s routine, 14400 s standard, 3600 s elevated, 900 s maximum (`session_issued_at` é o instante da assinatura). Uma expiração que já esteja no manifesto é mantida; `sessionExpiresAt: '<RFC 3339>'` define outra; `sessionExpiresAt: null` assina sem ela. Sob o `strict-v1`, que permite no máximo 300 s, passe a expiração explicitamente.
+
 <a id="api-reference"></a>
 
 ## Referência da API
@@ -258,8 +260,8 @@ console.log(result.verified, result.errors); // true []
 | `BundleBuilder` | V1 | Construtor fluente de Citizenship Bundles V1 |
 | `BundleBuilderV2` | V2 | Construtor fluente de bundles V2 com níveis de segurança e hash duplo |
 | `signBundle(bundle, options)` | V1 | Assina um bundle V1 com Ed25519 |
-| `signBundleV2(bundle, options)` | V2 | Assina um bundle V2 com assinaturas compostas |
-| `signBundleV2ClassicalOnly(bundle, options)` | V2 | Assina um bundle V2 somente com assinaturas clássicas |
+| `signBundleV2(bundle, options)` | V2 | Assina um bundle V2 com assinaturas compostas; por padrão, a sessão expira após a duração padrão do nível de segurança (`sessionExpiresAt: null` para nenhuma expiração) |
+| `signBundleV2ClassicalOnly(bundle, options)` | V2 | Assina um bundle V2 somente com assinaturas clássicas; com a mesma expiração padrão e a mesma opção `sessionExpiresAt` |
 | `verifySignedBundle(signedBundle, publicKeyB64)` | V1 | Verifica um bundle V1 assinado |
 | `verifySignedBundleV2(signedBundle, registry, policy?)` | V2 | Verifica um bundle V2 assinado (composto ou clássico) pelo mais estrito entre o modo da política e o modo do nível de segurança; informa `resolved_tier` |
 

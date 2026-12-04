@@ -186,7 +186,9 @@ Usage:
     dcp keygen --hybrid [out_dir]                         Generate Ed25519 + ML-DSA-65 keypair
     dcp keygen --algorithm <alg> [out_dir]                Generate keypair for specific algorithm
     dcp kid <public_key_file> --alg <algorithm>           Compute deterministic kid
-    dcp sign-bundle --composite <bundle.json> <ed_sk> <pq_sk> [out]  Composite sign
+    dcp sign-bundle --composite <bundle.json> <ed_sk> <pq_sk> [out] [--no-session-expiry]
+        Composite sign; a manifest without session_expires_at gets the default
+        expiry of the bundle's security tier unless --no-session-expiry
     dcp verify-bundle --policy <mode> <signed.json>       Verify with policy
     dcp admit-bundle <signed.json> --trust <trust.json> [--profile <profile.json>]
         [--revocation <snapshot.json>] [--now <RFC 3339>]  Admission (spec/profiles/admission)
@@ -405,15 +407,18 @@ if (cmd === "sign-bundle") {
   const isComposite = args.includes("--composite");
 
   if (isComposite) {
-    // V2 composite sign: dcp sign-bundle --composite <bundle.json> <ed_sk> <pq_sk> [out]
-    const filteredArgs = args.filter(a => a !== "--composite");
+    // V2 composite sign: dcp sign-bundle --composite <bundle.json> <ed_sk> <pq_sk> [out] [--no-session-expiry]
+    // As in the SDK, a manifest without session_expires_at gets the default expiry of the bundle's security
+    // tier; --no-session-expiry signs it without one. An expiry already in the manifest is kept either way.
+    const noSessionExpiry = args.includes("--no-session-expiry");
+    const filteredArgs = args.filter(a => a !== "--composite" && a !== "--no-session-expiry");
     const bundlePath = filteredArgs[1];
     const edSecretPath = filteredArgs[2];
     const pqSecretPath = filteredArgs[3];
     const outPath = filteredArgs[4] || "citizenship_bundle_v2.signed.json";
 
     if (!bundlePath || !edSecretPath || !pqSecretPath) {
-      console.error("Usage: dcp sign-bundle --composite <bundle.json> <ed25519_sk> <mldsa_sk> [out]");
+      console.error("Usage: dcp sign-bundle --composite <bundle.json> <ed25519_sk> <mldsa_sk> [out] [--no-session-expiry]");
       process.exit(2);
     }
 
@@ -443,6 +448,7 @@ if (cmd === "sign-bundle") {
       signerType: "human",
       signerId: bundle.responsible_principal_record?.payload?.human_id || "cli-signer",
       keys,
+      ...(noSessionExpiry ? { sessionExpiresAt: null } : {}),
     });
 
     writeConfined(outPath, JSON.stringify(signedBundle, null, 2));

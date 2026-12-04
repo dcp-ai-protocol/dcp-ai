@@ -627,7 +627,7 @@ V1 と V2 の完全なエンベロープは[ステップ 7](#step-7-construct-bu
 | v1.0 のコマンド | v2.0 のコマンド | 注記 |
 |-------------|-------------|-------|
 | `dcp keygen [out_dir]` | `dcp keygen --hybrid [out_dir]` | 両方の種類の鍵を生成する |
-| `dcp sign-bundle` | `dcp sign-bundle --composite <bundle_v2.json> <ed25519_sk> <ml_dsa_65_sk> [out]` | `@dcp-ai/sdk` による複合署名 |
+| `dcp sign-bundle` | `dcp sign-bundle --composite <bundle_v2.json> <ed25519_sk> <ml_dsa_65_sk> [out] [--no-session-expiry]` | `@dcp-ai/sdk` による複合署名。`--no-session-expiry` を付けない限り、`session_expires_at` のないマニフェストにはバンドルのセキュリティティアの既定の有効期限が付く |
 | `dcp verify-bundle` | `dcp verify-bundle [--policy <mode>] <signed.json> [public_key.txt]` | V2 の完全な検証。`<mode>` は `classical_only`、`hybrid_preferred`、`hybrid_required`、`pq_only` のいずれか。鍵はクラシカルな署名者を固定する |
 | N/A | `dcp kid <public_key_file> --alg <algorithm>` | kid を計算する |
 | N/A | `dcp recovery-setup --threshold <M> --shares <N> [out]` | M-of-N のソーシャルリカバリー |

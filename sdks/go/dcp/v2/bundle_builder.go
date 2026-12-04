@@ -102,24 +102,60 @@ func BuildBundleV2(input BundleBuildInput) (*CitizenshipBundleV2, error) {
 	return bundle, nil
 }
 
-// SignBundleV2 signs a CitizenshipBundleV2 using composite signatures (Ed25519 + PQ).
-// Returns a SignedBundleV2 with bundle-level signature. The signer is the bundle's
-// responsible principal: signer.type "human" and signer.id the RPR's human_id.
-// When the manifest has a SessionExpiresAt and no SessionIssuedAt, the signed
-// manifest gets the signing time as its SessionIssuedAt (VERIFICATION.md V2-4);
-// bundle itself is not changed.
+// SignBundleV2Option changes how SignBundleV2 signs a bundle.
+type SignBundleV2Option func(*signBundleV2Config)
+
+type signBundleV2Config struct {
+	withoutSessionExpiry bool
+}
+
+// WithoutSessionExpiry makes SignBundleV2 sign a manifest without
+// SessionExpiresAt as it is, with no default expiry (and no SessionIssuedAt
+// added). A SessionExpiresAt already in the manifest is kept.
+func WithoutSessionExpiry() SignBundleV2Option {
+	return func(c *signBundleV2Config) { c.withoutSessionExpiry = true }
+}
+
+// SignBundleV2 signs a CitizenshipBundleV2 using composite signatures (Ed25519 + PQ),
+// or classical-only ones when pqKey is nil. Returns a SignedBundleV2 with
+// bundle-level signature. The signer is the bundle's responsible principal:
+// signer.type "human" and signer.id the RPR's human_id.
+//
+// By default the session expires: a manifest without SessionExpiresAt gets the
+// signing time plus the default duration of the bundle's security tier, the tier
+// a verifier computes from the intent and the policy decision (routine 86400 s,
+// standard 14400 s, elevated 3600 s, maximum 900 s; a missing payload counts as
+// an empty one, which fails closed to elevated). A SessionExpiresAt set in the
+// manifest before the call is kept; WithoutSessionExpiry signs without a default
+// one. When the manifest then has a SessionExpiresAt and no SessionIssuedAt, the
+// signed manifest gets the signing time as its SessionIssuedAt (VERIFICATION.md
+// V2-4). The session window is written into the signed copy; bundle itself is
+// not changed.
 func SignBundleV2(
 	registry *AlgorithmRegistry,
 	bundle *CitizenshipBundleV2,
 	classicalKey CompositeKeyInfo,
 	pqKey *CompositeKeyInfo,
+	opts ...SignBundleV2Option,
 ) (*SignedBundleV2, error) {
+	var cfg signBundleV2Config
+	for _, opt := range opts {
+		opt(&cfg)
+	}
 	signerID := principalID(bundle.ResponsiblePrincipalRecord)
 	if signerID == "" {
 		return nil, errors.New("responsible_principal_record has no human_id to name as the bundle signer")
 	}
-	now := time.Now().UTC().Format(time.RFC3339)
+	signingTime := time.Now().UTC()
+	now := signingTime.Format(time.RFC3339)
 	manifest := bundle.Manifest
+	if manifest.SessionExpiresAt == "" && !cfg.withoutSessionExpiry {
+		tier := ComputeSecurityTier(SecurityTierInputFromPayloads(
+			payloadMap(bundle.Intent), payloadMap(bundle.PolicyDecision),
+		)).Tier
+		expiry := signingTime.Add(time.Duration(defaultSessionDurations[tier]) * time.Second)
+		manifest.SessionExpiresAt = expiry.Format(time.RFC3339)
+	}
 	if manifest.SessionExpiresAt != "" && manifest.SessionIssuedAt == "" {
 		manifest.SessionIssuedAt = now
 	}
@@ -163,6 +199,20 @@ func SignBundleV2(
 	}
 	signed.Bundle.Manifest = manifest
 	return signed, nil
+}
+
+// payloadMap is a signed payload as the verifier reads it: a decoded JSON
+// object, whether the payload is a map or a struct; an empty one when it is not
+// an object.
+func payloadMap(sp SignedPayload) map[string]interface{} {
+	m := map[string]interface{}{}
+	if raw, err := json.Marshal(sp.Payload); err == nil {
+		_ = json.Unmarshal(raw, &m)
+	}
+	if m == nil {
+		return map[string]interface{}{}
+	}
+	return m
 }
 
 // principalID is the human_id of an RPR, whether its payload is a map or a struct.

@@ -118,7 +118,9 @@ intent and policy decision, the intent's whole trail, and the manifest: `session
 `signer {type: "human", id: human_id, kids: [human classical kid, human pq kid]}`,
 `manifest_hash`, `composite_sig` by the **human** keys under the `Bundle` context. Use the SDK's
 bundle builder and signer. The Go and Rust builders also write `audit_merkle_root_secondary`.
-The optional arguments go into the manifest before it is signed, exactly as given.
+The optional arguments go into the manifest before it is signed, exactly as given: without
+`session_expires_at` the manifest has none, so the agents sign without the SDKs' default expiry by
+security tier.
 
 ### `verify` `{signed_bundle, mode}` → `{valid, errors}`
 

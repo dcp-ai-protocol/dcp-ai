@@ -161,6 +161,7 @@ export interface BundleManifest {
    * sets it to the signing time when the manifest has session_expires_at and no session_issued_at.
    */
   session_issued_at?: string;
+  /** When the session ends. `signBundle` gives a manifest without one the tier's default (see {@link SignBundleOptions}). */
   session_expires_at?: string;
   intended_verifier?: string;
 }
@@ -196,6 +197,17 @@ export interface BuildBundleOptions {
   auditEntries: unknown[];
   /** Defaults to the RPR payload's `session_nonce`; every artifact and audit entry must carry it. */
   sessionNonce?: string;
+}
+
+export interface SignBundleOptions {
+  /**
+   * The session expiry signed into the manifest (`session_expires_at`, RFC 3339).
+   * Omitted: a manifest without one gets the signing time plus the default duration
+   * of the bundle's security tier (routine 86400 s, standard 14400 s, elevated 3600 s,
+   * maximum 900 s); a manifest that has one keeps it. A string: that expiry. `null`:
+   * no default expiry, the manifest keeps what it has.
+   */
+  sessionExpiresAt?: string | null;
 }
 
 // ── DCP-05: Agent Lifecycle ──

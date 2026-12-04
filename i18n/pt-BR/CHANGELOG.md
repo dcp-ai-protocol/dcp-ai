@@ -139,6 +139,30 @@ Publicado em 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 e `@dcp-ai/cl
 
 ### Segurança
 
+- **Assinadores de bundles dos SDKs: uma sessão expira por padrão, após a duração padrão do nível de segurança do
+  bundle** (código-fonte na `main`, não está em nenhuma versão publicada; vai com a próxima versão menor de cada SDK,
+  sem mudança de versão por enquanto). Os assinadores de bundles V2 só escreviam `session_expires_at` quando quem
+  chamava fornecia um, então um bundle assinado com os valores padrão tinha uma sessão sem fim.
+  `signBundleV2` e `signBundleV2ClassicalOnly` (TypeScript), `sign_bundle_v2` e `sign_bundle_v2_classical_only`
+  (Python), `SignBundleV2` (Go), `sign_bundle_v2` (Rust), e `signBundle` e o export `wasm_sign_bundle` (WASM) agora
+  dão a um manifesto sem `session_expires_at` o instante da assinatura mais a duração padrão do nível de segurança
+  calculado a partir da intenção e da decisão de política, como faz um verificador (não o `risk_tier` do passaporte;
+  o piso de nível de uma cadeia do DCP-09 não é considerado): 86400 s routine, 14400 s standard, 3600 s elevated,
+  900 s maximum; `session_issued_at` é o instante da assinatura. Uma expiração que esteja no manifesto ou que seja
+  dada ao assinador é mantida, como antes; um campo de sessão vazio ou nulo no manifesto conta como ausente em todos
+  os SDKs, como já acontecia no Go. Para assinar sem ela: `sessionExpiresAt: null` (TypeScript e WASM),
+  `session_expires_at=None` (Python, como antes), `v2.WithoutSessionExpiry()` (Go, uma nova opção variádica, então
+  um valor de função do tipo do antigo `SignBundleV2` não corresponde mais), `sign_bundle_v2_without_session_expiry`
+  (Rust) ou `wasm_sign_bundle_without_session_expiry` (WASM).
+  `dcp sign-bundle --composite` assina com a expiração padrão e aceita `--no-session-expiry`. A duração padrão nunca
+  fica abaixo de 900 s, então sob o `strict-v1` (no máximo 300 s) o signatário continua passando uma expiração de 300 s
+  ou menos, como o guia do implementador agora diz. Os exemplos do repositório, os geradores de vetores, os recibos MCP
+  (verificados depois, offline) e os agentes da matriz de interoperabilidade assinam sem ela, como antes. **Mudança de
+  comportamento:** os bundles já emitidos verificam como antes; um bundle assinado com os valores padrão agora expira, e
+  um verificador o rejeita depois da duração do seu nível. `generate_session_expiry` (Python e Rust) e
+  `GenerateSessionExpiry` (Go) agora dão a um nome de nível desconhecido a duração de elevated (3600 s) em vez de
+  14400 s, como o TypeScript já fazia.
+
 - **Validação de publicações: o lane do navegador compara o `@dcp-ai/wasm` publicado com a API pública da sua
   versão** (somente CI; nenhuma mudança de pacote nem de versão). `tools/release-validation` comparava os exports do
   pacote publicado com o `browser/expected-api.json` do checkout, então um export novo nas fontes fazia falhar a

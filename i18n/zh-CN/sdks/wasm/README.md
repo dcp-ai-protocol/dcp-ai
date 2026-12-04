@@ -255,7 +255,7 @@ console.log(result.verified, result.classical_valid, result.pq_valid); // true t
 | 方法 | 返回值 | 描述 |
 |--------|---------|-------------|
 | `buildBundle(opts)` | `CitizenshipBundleV2` | 从使用 `signPayload` 签名的工件构建带清单的 V2 bundle；`sessionNonce` 默认取 RPR 的 `session_nonce` |
-| `signBundle(bundle, classicalSk, classicalKid, pqSk, pqKid)` | `SignedBundleV2` | 使用复合签名签署 bundle；`signer.id` 为 RPR 的 `human_id`。若清单有 `session_expires_at` 而没有 `session_issued_at`，则将 `session_issued_at` 设为签名时刻 |
+| `signBundle(bundle, classicalSk, classicalKid, pqSk, pqKid, options?)` | `SignedBundleV2` | 使用复合签名签署 bundle；`signer.id` 为 RPR 的 `human_id`。若清单有 `session_expires_at` 而没有 `session_issued_at`，则将 `session_issued_at` 设为签名时刻。下一个次版本：没有 `session_expires_at` 的清单会得到签名时刻加上该 bundle 安全等级默认时长的值（等级即验证器计算出的等级：routine 为 86400 s，standard 为 14400 s，elevated 为 3600 s，maximum 为 900 s）；清单中已有的过期时间保持不变；`options.sessionExpiresAt` 设定另一个过期时间，`null` 则不带过期时间签名（`wasm_sign_bundle_without_session_expiry`）；原始导出 `wasm_sign_bundle` 也遵循同样的默认值。在 `strict-v1`（最多 300 s）下请传入过期时间。传入的 bundle 不会被修改 |
 
 <a id="proof-of-possession"></a>
 

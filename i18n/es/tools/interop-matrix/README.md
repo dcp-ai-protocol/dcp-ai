@@ -127,7 +127,9 @@ la intención y la decisión de política firmados, el registro completo de la i
 `signer {type: "human", id: human_id, kids: [human classical kid, human pq kid]}`,
 `manifest_hash`, `composite_sig` de las claves **humanas** bajo el contexto `Bundle`. Usa el
 constructor y el firmante de bundles del SDK. Los constructores de Go y Rust también escriben `audit_merkle_root_secondary`.
-Los argumentos opcionales entran en el manifiesto antes de firmarlo, exactamente como se dan.
+Los argumentos opcionales entran en el manifiesto antes de firmarlo, exactamente como se dan: sin
+`session_expires_at` el manifiesto no tiene caducidad, así que los agentes firman sin la caducidad
+predeterminada por nivel de seguridad de los SDK.
 
 ### `verify` `{signed_bundle, mode}` → `{valid, errors}`
 

@@ -726,7 +726,7 @@ const bundle = new BundleBuilderV2(sessionNonce)
 
 ### `signBundleV2(bundle, options)`
 
-マニフェストに対する複合（ハイブリッド）署名で V2 のバンドルに署名します。
+マニフェストに対する複合（ハイブリッド）署名で V2 のバンドルに署名します。マニフェストは署名の前にその場で変更されます。
 
 ```typescript
 async function signBundleV2(
@@ -740,14 +740,31 @@ interface SignBundleV2Options {
   signerId: string;
   keys: CompositeKeyPair;
   dualHash?: boolean;
-  sessionExpiresAt?: string;
+  sessionExpiresAt?: string | null;
   intendedVerifier?: string;
 }
 ```
 
+既定ではセッションに有効期限が付きます（各 SDK の次のマイナーバージョンから。それより前のバージョンは、渡されない限り有効期限を付けません）。`session_expires_at` のないマニフェストには、署名時刻にバンドルのセキュリティティアの既定の期間を加えた値が設定されます。このティアは、検証器が意図とポリシー判断から計算するものです（`computeSecurityTier`。パスポートの `risk_tier` ではありません）：
+
+| ティア | 既定のセッション |
+|------|-----------------|
+| `routine` | 86400 s（24 h） |
+| `standard` | 14400 s（4 h） |
+| `elevated` | 3600 s（1 h） |
+| `maximum` | 900 s（15 min） |
+
+| `sessionExpiresAt` | 効果 |
+|--------------------|--------|
+| 省略 | マニフェストに `session_expires_at` がなければティアの既定の有効期限。マニフェストにすでにあるものは保持される |
+| 文字列 | その有効期限（RFC 3339） |
+| `null` | 既定の有効期限を付けない。マニフェストは持っているものをそのまま保つ |
+
+`session_expires_at` を持つマニフェストには、署名時刻である `session_issued_at` も設定されます（すでにある場合を除きます）。最も短い既定の期間は 900 s で、strict-v1 が許す 300 s より長いため、strict-v1 のもとでは 300 s 以下の有効期限を渡してください（[アドミッション：信頼済みのプリンシパルと strict-v1](#admission-trusted-principals-and-strict-v1) を参照）。ほかの SDK も同じです。Python は `sign_bundle_v2(..., session_expires_at=None)` で有効期限なしに署名します。Go は `v2.SignBundleV2(reg, bundle, classical, pq, v2.WithoutSessionExpiry())`、Rust は `sign_bundle_v2_without_session_expiry(bundle, &classical, &pq)`、WASM は `signBundle(..., { sessionExpiresAt: null })` です。
+
 ### `signBundleV2ClassicalOnly(bundle, options)`
 
-クラシカルのみの署名で V2 のバンドルに署名します（移行モード）。
+クラシカルのみの署名で V2 のバンドルに署名します（移行モード）。セッションウィンドウは `signBundleV2` と同じように設定されます。既定ではティアの有効期限、`sessionExpiresAt` を渡せば別の有効期限、`sessionExpiresAt: null` なら有効期限なしです。
 
 ```typescript
 async function signBundleV2ClassicalOnly(
@@ -760,6 +777,7 @@ interface SignBundleV2ClassicalOnlyOptions {
   signerType: SignerType;
   signerId: string;
   key: CompositeKeyInfo;
+  sessionExpiresAt?: string | null;
 }
 ```
 

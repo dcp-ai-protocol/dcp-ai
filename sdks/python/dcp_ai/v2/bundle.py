@@ -9,8 +9,8 @@ composite signature covers canonical(manifest) only, under the
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from typing import Any
+from datetime import datetime, timedelta, timezone
+from typing import Any, Final
 
 from dcp_ai.v2.canonicalize import canonicalize_v2
 from dcp_ai.v2.composite_ops import CompositeKeyInfo, classical_only_sign, composite_sign
@@ -18,7 +18,8 @@ from dcp_ai.v2.crypto_registry import AlgorithmRegistry
 from dcp_ai.v2.domain_separation import DCP_CONTEXTS
 from dcp_ai.v2.dual_hash import dual_hash_canonical, dual_merkle_root
 from dcp_ai.v2.pq_checkpoint import audit_events_merkle_root
-from dcp_ai.v2.session_nonce import verify_session_binding
+from dcp_ai.v2.security_tier import compute_security_tier
+from dcp_ai.v2.session_nonce import _DEFAULT_SESSION_DURATIONS, verify_session_binding
 from dcp_ai.v2.signed_payload import prepare_payload
 
 
@@ -137,17 +138,60 @@ class BundleBuilderV2:
         return bundle
 
 
-def _now_iso() -> str:
+def _iso(moment: datetime) -> str:
     """UTC timestamp shaped like JavaScript's Date.toISOString()."""
-    return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+    return moment.isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
-def _stamp_session_start(bundle: dict[str, Any]) -> None:
-    """A manifest with an expiry gets the signed session start a verifier's maximum
-    session duration is measured from (spec/VERIFICATION.md V2-4), unless it has one."""
+def _now_iso() -> str:
+    return _iso(datetime.now(timezone.utc))
+
+
+class _TierDefault:
+    """The type of the default of ``session_expires_at``: the security tier's expiry."""
+
+    def __repr__(self) -> str:
+        return "<the security tier's default expiry>"
+
+
+_TIER_DEFAULT: Final = _TierDefault()
+
+
+def _payload(bundle: dict[str, Any], artifact: str) -> Any:
+    signed = bundle.get(artifact)
+    payload = signed.get("payload") if isinstance(signed, dict) else None
+    return payload if payload is not None else {}
+
+
+def _set_session_window(bundle: dict[str, Any], session_expires_at: str | None | _TierDefault) -> None:
+    """The session window written into the manifest before it is signed.
+
+    A non-empty string replaces the manifest's expiry. The default (or an empty
+    string) gives a manifest without one the signing time plus the default duration
+    of the security tier the verifier computes from the intent and the policy
+    decision (a missing artifact counts as an empty one, which fails closed to
+    elevated). None adds nothing. A manifest with an expiry then gets the signed
+    session start a verifier's maximum session duration is measured from
+    (spec/VERIFICATION.md V2-4), unless it has one. An empty (or None) session field
+    in the manifest counts as absent and is removed, as in Go. Any other type of
+    ``session_expires_at`` is a TypeError, not the default.
+    """
+    if not (session_expires_at is None or session_expires_at is _TIER_DEFAULT or isinstance(session_expires_at, str)):
+        raise TypeError(
+            f"session_expires_at must be an RFC 3339 string or None, not {type(session_expires_at).__name__}"
+        )
+    now = datetime.now(timezone.utc)
     manifest = bundle["manifest"]
+    for field in ("session_expires_at", "session_issued_at"):
+        if field in manifest and manifest[field] in ("", None):
+            del manifest[field]
+    if isinstance(session_expires_at, str) and session_expires_at:
+        manifest["session_expires_at"] = session_expires_at
+    elif session_expires_at is not None and not manifest.get("session_expires_at"):
+        tier = compute_security_tier(_payload(bundle, "intent"), _payload(bundle, "policy_decision"))
+        manifest["session_expires_at"] = _iso(now + timedelta(seconds=_DEFAULT_SESSION_DURATIONS[tier]))
     if manifest.get("session_expires_at") and manifest.get("session_issued_at") is None:
-        manifest["session_issued_at"] = _now_iso()
+        manifest["session_issued_at"] = _iso(now)
 
 
 def _require_principal_signer(bundle: dict[str, Any], signer_id: str) -> None:
@@ -170,19 +214,23 @@ async def sign_bundle_v2(
     pq_key: CompositeKeyInfo,
     *,
     dual_hash: bool = False,
-    session_expires_at: str | None = None,
+    session_expires_at: str | None | _TierDefault = _TIER_DEFAULT,
     intended_verifier: str | None = None,
 ) -> dict[str, Any]:
     """Composite-sign the manifest of a V2 bundle. Returns {"bundle", "signature"}.
 
-    session_expires_at and intended_verifier are written into the manifest
-    before signing, as in the TypeScript signBundleV2. A manifest with
-    session_expires_at also gets session_issued_at (now) unless it already has one.
+    The session window and intended_verifier are written into the manifest before
+    signing, as in the TypeScript signBundleV2. By default the session expires: a
+    manifest without session_expires_at gets the signing time plus the default
+    duration of the bundle's security tier, the tier a verifier computes from the
+    intent and the policy decision (routine 86400 s, standard 14400 s, elevated
+    3600 s, maximum 900 s); a manifest that has one keeps it. A string
+    session_expires_at sets that expiry; session_expires_at=None signs without a
+    default one (the manifest keeps what it has). A manifest with session_expires_at
+    also gets session_issued_at (now) unless it already has one.
     """
     _require_principal_signer(bundle, signer_id)
-    if session_expires_at:
-        bundle["manifest"]["session_expires_at"] = session_expires_at
-    _stamp_session_start(bundle)
+    _set_session_window(bundle, session_expires_at)
     if intended_verifier:
         bundle["manifest"]["intended_verifier"] = intended_verifier
 
@@ -208,13 +256,17 @@ async def sign_bundle_v2_classical_only(
     signer_type: str,
     signer_id: str,
     key: CompositeKeyInfo,
+    *,
+    session_expires_at: str | None | _TierDefault = _TIER_DEFAULT,
 ) -> dict[str, Any]:
     """Sign a V2 bundle with a classical-only composite signature (transition mode).
 
+    The session window is set as in sign_bundle_v2: by default the security tier's
+    expiry; a string session_expires_at, that expiry; session_expires_at=None, none.
     A manifest with session_expires_at gets session_issued_at (now) unless it already has one.
     """
     _require_principal_signer(bundle, signer_id)
-    _stamp_session_start(bundle)
+    _set_session_window(bundle, session_expires_at)
     manifest_bytes, manifest_hash = prepare_payload(bundle["manifest"])
     composite = await classical_only_sign(registry, DCP_CONTEXTS["Bundle"], manifest_bytes, key)
     return {
