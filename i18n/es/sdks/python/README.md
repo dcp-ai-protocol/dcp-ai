@@ -319,6 +319,8 @@ result = await verify_signed_bundle_v2(signed, registry)  # DEFAULT_VERIFIER_POL
 # {"verified": bool, "errors": [...], "warnings": [...], "details": {...}}
 ```
 
+**Caducidad de la sesión (siguiente versión menor).** Sin `session_expires_at`, `sign_bundle_v2` y `sign_bundle_v2_classical_only` dan a un manifiesto que no tiene `session_expires_at` el momento de la firma más la duración predeterminada del nivel de seguridad del bundle, tal como lo calcula el verificador a partir de la intención y de la decisión de política: 86400 s routine, 14400 s standard, 3600 s elevated, 900 s maximum (`session_issued_at` es el momento de la firma). Una caducidad que ya esté en el manifiesto se conserva; `session_expires_at="<RFC 3339>"` fija otra; `session_expires_at=None` firma sin ella, como ya ocurría al pasar `None`, así que un wrapper que transmite su propio `None` por defecto también firma sin ella. Con `strict-v1`, que permite 300 s como máximo, pasa la caducidad de forma explícita.
+
 El verificador también comprueba la firma compuesta propia de cada artefacto (el RPR con las `binding_keys` del principal y el resto con las claves del pasaporte) y, en todos los modos de política, rechaza una firma PQ presente pero no válida. El modo es el más estricto entre el modo de la política y el del nivel de seguridad (spec §14.3), y `details["resolved_tier"]` informa del nivel.
 
 <a id="admission-trusted-principals-and-strict-v1"></a>

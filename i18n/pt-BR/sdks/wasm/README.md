@@ -257,7 +257,7 @@ A verificação não concede confiança no principal, admissão ou autorização
 | Método | Retorno | Descrição |
 |--------|---------|-------------|
 | `buildBundle(opts)` | `CitizenshipBundleV2` | Constrói um bundle V2 com manifesto a partir de artefatos assinados com `signPayload`; `sessionNonce` usa por padrão o `session_nonce` do RPR |
-| `signBundle(bundle, classicalSk, classicalKid, pqSk, pqKid)` | `SignedBundleV2` | Assina um bundle com assinatura composta; `signer.id` é o `human_id` do RPR. Um manifesto com `session_expires_at` e sem `session_issued_at` recebe em `session_issued_at` o instante da assinatura |
+| `signBundle(bundle, classicalSk, classicalKid, pqSk, pqKid, options?)` | `SignedBundleV2` | Assina um bundle com assinatura composta; `signer.id` é o `human_id` do RPR. Um manifesto com `session_expires_at` e sem `session_issued_at` recebe em `session_issued_at` o instante da assinatura. Próxima versão menor: um manifesto sem `session_expires_at` recebe o instante da assinatura mais a duração padrão do nível de segurança do bundle, tal como o verificador o calcula (86400 s routine, 14400 s standard, 3600 s elevated, 900 s maximum); uma expiração que já esteja no manifesto é mantida; `options.sessionExpiresAt` define outra, e `null` assina sem ela (`wasm_sign_bundle_without_session_expiry`); o export cru `wasm_sign_bundle` segue a mesma expiração padrão. Sob o `strict-v1` (no máximo 300 s), passe a expiração. O bundle recebido não é alterado |
 
 <a id="proof-of-possession"></a>
 

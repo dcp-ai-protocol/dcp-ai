@@ -76,6 +76,19 @@ fn session_binding_matches_when_equal_mismatches_otherwise() {
 }
 
 #[test]
+fn session_expiry_unknown_tier_fails_closed() {
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_millis() as i64;
+    for tier in ["bogus", "constructor", "__proto__"] {
+        let at = dcp_ai::v2::session_nonce::parse_rfc3339_millis(&generate_session_expiry(None, Some(tier))).unwrap();
+        let seconds = (at - now) / 1000;
+        assert!((3590..=3600).contains(&seconds), "{tier}: {seconds} s");
+    }
+}
+
+#[test]
 fn session_expiry_past_is_expired() {
     let past = generate_session_expiry(Some(-1), None);
     assert!(is_session_expired(&past));

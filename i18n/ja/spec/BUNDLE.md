@@ -76,7 +76,7 @@ dcp keygen [out_dir]
 **V2 のバンドル**（`bundle.dcp_bundle_version: "2.0"`）は `schemas/v2/signed_bundle.schema.json` を使います。すべてのアーティファクトは `SignedPayload` で、Ed25519 + ML-DSA-65 の複合署名がバンドルの `manifest` を覆います。[VERIFICATION.md](../../../spec/VERIFICATION.md) の V2 のチェックリストを参照してください。
 
 ```bash
-dcp sign-bundle --composite <bundle_v2.json> <ed25519_secret_key.txt> <ml_dsa_65_secret_key.txt> [out.json]
+dcp sign-bundle --composite <bundle_v2.json> <ed25519_secret_key.txt> <ml_dsa_65_secret_key.txt> [out.json] [--no-session-expiry]
 dcp verify-bundle [--policy <mode>] <signed_bundle_v2.json> [public_key.txt]   # key pins the classical signer
 ```
 

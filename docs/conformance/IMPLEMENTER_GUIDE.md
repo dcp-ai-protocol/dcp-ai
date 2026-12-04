@@ -25,7 +25,10 @@ A deployment that accepts bundles from agents should start from the admission pr
 [`strict-v1`](../../spec/profiles/admission/README.md), which requires a session window of at most 300 seconds, an
 `intended_verifier` equal to the verifier's `verifier_id`, a trusted principal and a fresh revocation answer, and depart
 from it (a policy of its own, outside the profile) only where the deployment documents why; the signer then passes
-`session_expires_at` and `intended_verifier` explicitly.
+`session_expires_at` and `intended_verifier` explicitly. Without an explicit expiry, the SDK bundle signers give the
+session the default duration of the bundle's security tier (86400 s routine, 14400 s standard, 3600 s elevated, 900 s
+maximum), which never goes below 900 seconds: a bundle signed with that default fails `strict-v1`, so under it the
+signer passes an expiry of 300 seconds or less.
 Outside a profile, a verifier policy
 with `require_audience_binding` must name its `verifier_id`; the SDK verifiers treat one without it as a configuration
 error. Verification is evidence, not authorization: a verified bundle can record a `block` decision, and the Express,

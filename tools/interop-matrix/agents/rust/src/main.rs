@@ -10,7 +10,7 @@ use dcp_ai::v2::admission::{
     admit_signed_bundle_v2, resolve_strict_v1_profile, AdmitOptions, PrincipalTrustStore,
     StrictV1Profile,
 };
-use dcp_ai::v2::bundle::{build_bundle_v2, sign_bundle_v2};
+use dcp_ai::v2::bundle::{build_bundle_v2, sign_bundle_v2_without_session_expiry};
 use dcp_ai::v2::canonicalize::canonicalize_v2;
 use dcp_ai::v2::composite_ops::{composite_sign, CompositeKeyInfo};
 use dcp_ai::v2::crypto_provider::CryptoProvider;
@@ -264,7 +264,9 @@ fn bundle(s: &State, args: &Value) -> Res {
             bundle["manifest"][field] = value.clone();
         }
     }
-    let signed = sign_bundle_v2(bundle, &s.human.classical, &s.human.pq)?;
+    // The arguments go into the manifest exactly as given: without session_expires_at, no expiry,
+    // not the SDK's default by security tier.
+    let signed = sign_bundle_v2_without_session_expiry(bundle, &s.human.classical, &s.human.pq)?;
     Ok(json!({"signed_bundle": signed}))
 }
 

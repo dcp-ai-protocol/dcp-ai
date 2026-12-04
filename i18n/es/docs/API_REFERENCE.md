@@ -727,7 +727,7 @@ El constructor:
 
 ### `signBundleV2(bundle, options)`
 
-Firma un bundle V2 con una firma compuesta (híbrida) sobre el manifiesto.
+Firma un bundle V2 con una firma compuesta (híbrida) sobre el manifiesto. El manifiesto se modifica en el mismo objeto antes de firmarse.
 
 ```typescript
 async function signBundleV2(
@@ -741,14 +741,31 @@ interface SignBundleV2Options {
   signerId: string;
   keys: CompositeKeyPair;
   dualHash?: boolean;
-  sessionExpiresAt?: string;
+  sessionExpiresAt?: string | null;
   intendedVerifier?: string;
 }
 ```
 
+De forma predeterminada, la sesión caduca (a partir de la siguiente versión menor de cada SDK; las versiones anteriores no añaden ninguna caducidad salvo que se les dé una). Un manifiesto sin `session_expires_at` recibe el momento de la firma más la duración predeterminada del nivel de seguridad del bundle, el nivel que un verificador calcula a partir de la intención y de la decisión de política (`computeSecurityTier`, no el `risk_tier` del pasaporte):
+
+| Nivel | Sesión predeterminada |
+|------|-----------------|
+| `routine` | 86400 s (24 h) |
+| `standard` | 14400 s (4 h) |
+| `elevated` | 3600 s (1 h) |
+| `maximum` | 900 s (15 min) |
+
+| `sessionExpiresAt` | Efecto |
+|--------------------|--------|
+| omitido | la caducidad predeterminada del nivel cuando el manifiesto no tiene `session_expires_at`; si el manifiesto ya tiene una, se conserva |
+| una cadena | esa caducidad (RFC 3339) |
+| `null` | ninguna caducidad predeterminada: el manifiesto conserva lo que tenga |
+
+Un manifiesto con `session_expires_at` recibe también `session_issued_at`, el momento de la firma, salvo que ya lo tenga. La duración predeterminada más corta es de 900 s, más larga que los 300 s que permite strict-v1: con strict-v1, pasa una caducidad de 300 s o menos (véase [Admisión: principales de confianza y strict-v1](#admission-trusted-principals-and-strict-v1)). Los demás SDK hacen lo mismo: en Python, `sign_bundle_v2(..., session_expires_at=None)` para firmar sin ella; en Go, `v2.SignBundleV2(reg, bundle, classical, pq, v2.WithoutSessionExpiry())`; en Rust, `sign_bundle_v2_without_session_expiry(bundle, &classical, &pq)`; en WASM, `signBundle(..., { sessionExpiresAt: null })`.
+
 ### `signBundleV2ClassicalOnly(bundle, options)`
 
-Firma un bundle V2 con una firma solo clásica (modo de transición).
+Firma un bundle V2 con una firma solo clásica (modo de transición). La ventana de sesión se fija como en `signBundleV2`: de forma predeterminada, la caducidad del nivel; con `sessionExpiresAt`, otra; con `sessionExpiresAt: null`, ninguna.
 
 ```typescript
 async function signBundleV2ClassicalOnly(
@@ -761,6 +778,7 @@ interface SignBundleV2ClassicalOnlyOptions {
   signerType: SignerType;
   signerId: string;
   key: CompositeKeyInfo;
+  sessionExpiresAt?: string | null;
 }
 ```
 

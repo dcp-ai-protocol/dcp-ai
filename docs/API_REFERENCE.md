@@ -706,7 +706,7 @@ The builder:
 
 ### `signBundleV2(bundle, options)`
 
-Sign a V2 bundle with a composite (hybrid) signature over the manifest.
+Sign a V2 bundle with a composite (hybrid) signature over the manifest. The manifest is changed in place before it is signed.
 
 ```typescript
 async function signBundleV2(
@@ -720,14 +720,31 @@ interface SignBundleV2Options {
   signerId: string;
   keys: CompositeKeyPair;
   dualHash?: boolean;
-  sessionExpiresAt?: string;
+  sessionExpiresAt?: string | null;
   intendedVerifier?: string;
 }
 ```
 
+By default the session expires (from the next minor version of each SDK; earlier versions add no expiry unless given one). A manifest without `session_expires_at` gets the signing time plus the default duration of the bundle's security tier, the tier a verifier computes from the intent and the policy decision (`computeSecurityTier`, not the passport's `risk_tier`):
+
+| Tier | Default session |
+|------|-----------------|
+| `routine` | 86400 s (24 h) |
+| `standard` | 14400 s (4 h) |
+| `elevated` | 3600 s (1 h) |
+| `maximum` | 900 s (15 min) |
+
+| `sessionExpiresAt` | Effect |
+|--------------------|--------|
+| omitted | the tier's default when the manifest has no `session_expires_at`; one already in the manifest is kept |
+| a string | that expiry (RFC 3339) |
+| `null` | no default expiry: the manifest keeps what it has |
+
+A manifest with `session_expires_at` also gets `session_issued_at`, the signing time, unless it has one. The shortest default is 900 s, longer than the 300 s strict-v1 allows: under strict-v1 pass an expiry of 300 s or less (see [Admission: trusted principals and strict-v1](#admission-trusted-principals-and-strict-v1)). The other SDKs do the same: Python `sign_bundle_v2(..., session_expires_at=None)` to sign without one; Go `v2.SignBundleV2(reg, bundle, classical, pq, v2.WithoutSessionExpiry())`; Rust `sign_bundle_v2_without_session_expiry(bundle, &classical, &pq)`; WASM `signBundle(..., { sessionExpiresAt: null })`.
+
 ### `signBundleV2ClassicalOnly(bundle, options)`
 
-Sign a V2 bundle with a classical-only signature (transition mode).
+Sign a V2 bundle with a classical-only signature (transition mode). The session window is set as in `signBundleV2`: by default the tier's expiry; `sessionExpiresAt` another one; `sessionExpiresAt: null` none.
 
 ```typescript
 async function signBundleV2ClassicalOnly(
@@ -740,6 +757,7 @@ interface SignBundleV2ClassicalOnlyOptions {
   signerType: SignerType;
   signerId: string;
   key: CompositeKeyInfo;
+  sessionExpiresAt?: string | null;
 }
 ```
 

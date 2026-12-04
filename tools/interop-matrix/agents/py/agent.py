@@ -167,9 +167,11 @@ async def bundle(intent_id, session_issued_at=None, session_expires_at=None, int
     if session_issued_at:
         built["manifest"]["session_issued_at"] = session_issued_at
     classical, pq = state["human"]
+    # The arguments go into the manifest exactly as given: without session_expires_at, None (no expiry),
+    # not the SDK's default by security tier.
     signed_bundle = await sign_bundle_v2(
         built, registry, "human", state["human_id"], classical, pq,
-        session_expires_at=session_expires_at, intended_verifier=intended_verifier,
+        session_expires_at=session_expires_at or None, intended_verifier=intended_verifier,
     )
     return {"signed_bundle": signed_bundle}
 

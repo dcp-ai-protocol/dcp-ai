@@ -75,7 +75,7 @@ dcp keygen [out_dir]
 **V2 bundle**（`bundle.dcp_bundle_version: "2.0"`）使用 `schemas/v2/signed_bundle.schema.json`：每个工件都是 `SignedPayload`，Ed25519 + ML-DSA-65 复合签名覆盖 bundle 的 `manifest`。见 [VERIFICATION.md](../../../spec/VERIFICATION.md) 中的 V2 清单。
 
 ```bash
-dcp sign-bundle --composite <bundle_v2.json> <ed25519_secret_key.txt> <ml_dsa_65_secret_key.txt> [out.json]
+dcp sign-bundle --composite <bundle_v2.json> <ed25519_secret_key.txt> <ml_dsa_65_secret_key.txt> [out.json] [--no-session-expiry]
 dcp verify-bundle [--policy <mode>] <signed_bundle_v2.json> [public_key.txt]   # key pins the classical signer
 ```
 

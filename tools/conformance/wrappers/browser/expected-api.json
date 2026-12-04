@@ -81,6 +81,7 @@
   "wasm_prepare_payload",
   "wasm_sha3_256",
   "wasm_sign_bundle",
+  "wasm_sign_bundle_without_session_expiry",
   "wasm_sign_payload",
   "wasm_verify_registration_pop",
   "wasm_verify_session_binding",

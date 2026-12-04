@@ -319,6 +319,8 @@ result = await verify_signed_bundle_v2(signed, registry)  # DEFAULT_VERIFIER_POL
 # {"verified": bool, "errors": [...], "warnings": [...], "details": {...}}
 ```
 
+**Expiração da sessão (próxima versão menor).** Sem `session_expires_at`, `sign_bundle_v2` e `sign_bundle_v2_classical_only` dão a um manifesto que não tem `session_expires_at` o instante da assinatura mais a duração padrão do nível de segurança do bundle, tal como o verificador o calcula a partir da intenção e da decisão de política: 86400 s routine, 14400 s standard, 3600 s elevated, 900 s maximum (`session_issued_at` é o instante da assinatura). Uma expiração que já esteja no manifesto é mantida; `session_expires_at="<RFC 3339>"` define outra; `session_expires_at=None` assina sem ela, como já acontecia ao passar `None`, então um wrapper que repassa o seu próprio `None` padrão também assina sem ela. Sob o `strict-v1`, que permite no máximo 300 s, passe a expiração explicitamente.
+
 O verificador também confere a assinatura composta de cada artefato (o RPR com as `binding_keys` do principal e o restante com as chaves do passaporte) e, em todos os modos de política, rejeita uma assinatura PQ presente mas inválida. O modo é o mais estrito entre o modo da política e o do nível de segurança (spec §14.3), e `details["resolved_tier"]` informa o nível.
 
 <a id="admission-trusted-principals-and-strict-v1"></a>

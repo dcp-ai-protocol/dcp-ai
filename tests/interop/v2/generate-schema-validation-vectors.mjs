@@ -132,7 +132,8 @@ async function build(p) {
   bundle.pq_checkpoints = [{ ...body, composite_sig: cs }];
   Object.assign(bundle.manifest, { pq_checkpoints: [CHECKPOINT_ID] }, p.manifest);
   for (const [key, v] of Object.entries(bundle.manifest)) if (v === undefined) delete bundle.manifest[key];
-  const signed = await signBundleV2(bundle, { registry, signerType: 'human', signerId: p.rpr.human_id, keys: KEYS });
+  // No default expiry (sessionExpiresAt: null): regenerating gives the same vectors.
+  const signed = await signBundleV2(bundle, { registry, signerType: 'human', signerId: p.rpr.human_id, keys: KEYS, sessionExpiresAt: null });
   signed.signature.created_at = '2026-10-21T12:03:00Z'; // outside the signed manifest; fixed
   if (p.manifestAfterSigning) {
     // signBundleV2 fills a nullish session_issued_at with the current time (??=): set such a value afterwards and sign

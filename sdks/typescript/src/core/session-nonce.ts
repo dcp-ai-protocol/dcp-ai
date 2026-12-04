@@ -7,6 +7,7 @@
  */
 
 import { randomBytes } from 'crypto';
+import type { SecurityTier } from '../types/v2.js';
 
 const SESSION_NONCE_BYTES = 32;
 const SESSION_NONCE_HEX_LEN = 64;
@@ -65,6 +66,15 @@ const DEFAULT_SESSION_DURATIONS: Record<string, number> = {
   elevated: 3600,
   maximum: 900,
 };
+
+/**
+ * The default session duration of a security tier, in seconds: routine 86400,
+ * standard 14400, elevated 3600, maximum 900. The bundle signers give a
+ * manifest without an expiry this much from the signing time.
+ */
+export function defaultSessionDurationSeconds(tier: SecurityTier): number {
+  return DEFAULT_SESSION_DURATIONS[tier];
+}
 
 /**
  * Generate an ISO 8601 session expiry timestamp.

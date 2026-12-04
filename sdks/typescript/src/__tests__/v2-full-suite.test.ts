@@ -1007,6 +1007,8 @@ describe('Unit: Security Tier Enforcement', () => {
     riskScore?: number;
     riskTier?: AgentPassportV2['risk_tier'];
     hybrid?: boolean;
+    manifest?: Partial<SignedBundleV2['bundle']['manifest']>;
+    sessionExpiresAt?: string | null;
   }): Promise<SignedBundleV2> {
     const sn = generateSessionNonce();
     const passport: AgentPassportV2 = { ...makePassport(sn), risk_tier: opts.riskTier ?? 'low' };
@@ -1028,8 +1030,12 @@ describe('Unit: Security Tier Enforcement', () => {
       .policyDecision(await signPayload(pd, DCP_CONTEXTS.PolicyDecision, keys))
       .addAuditEntries(buildAuditChain(sn, passport.agent_id, intent, 1))
       .build();
+    Object.assign(bundle.manifest, opts.manifest);
 
-    const signer = { registry, signerType: 'human' as const, signerId: 'human-test' };
+    const signer = {
+      registry, signerType: 'human' as const, signerId: 'human-test',
+      ...('sessionExpiresAt' in opts ? { sessionExpiresAt: opts.sessionExpiresAt } : {}),
+    };
     return opts.hybrid
       ? signBundleV2(bundle, { ...signer, keys: rprKeys })
       : signBundleV2ClassicalOnly(bundle, { ...signer, key: rprKeys.classical });
@@ -1122,6 +1128,77 @@ describe('Unit: Security Tier Enforcement', () => {
     const result = await verifySignedBundleV2(signed, registry);
     expect(result.details?.verification_mode).toBe('classical_only');
     expect(result.verified).toBe(false);
+  });
+
+  // The signers' default session expiry: the signing time plus the duration of the tier the
+  // verifier computes from the intent and the policy decision, never from the passport's risk_tier.
+  const TIER_CASES: [string, Partial<IntentV2>, number, number][] = [
+    ['routine', {}, 100, 86_400],
+    ['standard', { estimated_impact: 'medium' }, 0, 14_400],
+    ['elevated', { data_classes: ['pii'] }, 0, 3_600],
+    ['maximum', {}, 850, 900],
+  ];
+
+  it.each(TIER_CASES)('gives the %s tier its default expiry, which require_session_expiry accepts', async (tier, intent, riskScore, seconds) => {
+    for (const hybrid of [true, false]) {
+      const before = Date.now();
+      const signed = await buildTierBundle({ intent, riskScore, riskTier: 'high', hybrid });
+      const after = Date.now();
+      const { session_issued_at: issued, session_expires_at: expires } = signed.bundle.manifest;
+      expect(expires, `hybrid ${hybrid}`).toBeTypeOf('string');
+      expect(Date.parse(expires!) - Date.parse(issued!)).toBe(seconds * 1000);
+      expect(Date.parse(issued!)).toBeGreaterThanOrEqual(before);
+      expect(Date.parse(issued!)).toBeLessThanOrEqual(after);
+      const mode: VerificationMode = hybrid ? 'hybrid_required' : 'classical_only';
+      const policy: VerifierPolicy = {
+        ...DEFAULT_VERIFIER_POLICY, default_mode: mode, risk_overrides: { low: mode, medium: mode, high: mode }, require_session_expiry: true,
+      };
+      const result = await verifySignedBundleV2(signed, registry, policy);
+      expect(result.details?.resolved_tier).toBe(tier);
+      // Above routine the tier asks for a PQ signature, which a classical-only bundle lacks.
+      if (hybrid || tier === 'routine') expect(result.errors).toEqual([]);
+    }
+  });
+
+  it('keeps an expiry from the manifest or the options, and adds the default only without one', async () => {
+    const own = '2099-01-01T00:00:00.000Z';
+    for (const hybrid of [true, false]) {
+      const inManifest = await buildTierBundle({ hybrid, manifest: { session_expires_at: own } });
+      expect(inManifest.bundle.manifest.session_expires_at).toBe(own);
+      const given = await buildTierBundle({ hybrid, manifest: { session_expires_at: own }, sessionExpiresAt: '2098-01-01T00:00:00.000Z' });
+      expect(given.bundle.manifest.session_expires_at).toBe('2098-01-01T00:00:00.000Z');
+      const issued = '2026-10-21T00:00:00.000Z';
+      const keptStart = await buildTierBundle({ hybrid, manifest: { session_issued_at: issued } });
+      expect(keptStart.bundle.manifest.session_issued_at).toBe(issued);
+      expect(keptStart.bundle.manifest.session_expires_at, `hybrid ${hybrid}`).toBeTypeOf('string');
+    }
+  });
+
+  it('signs without a default expiry with sessionExpiresAt: null', async () => {
+    for (const hybrid of [true, false]) {
+      const withDefault = await buildTierBundle({ hybrid });
+      expect(withDefault.bundle.manifest.session_expires_at, `hybrid ${hybrid}`).toBeTypeOf('string');
+      const none = await buildTierBundle({ hybrid, sessionExpiresAt: null });
+      expect(none.bundle.manifest).not.toHaveProperty('session_expires_at');
+      expect(none.bundle.manifest).not.toHaveProperty('session_issued_at');
+      const result = await verifySignedBundleV2(none, registry, { ...DEFAULT_VERIFIER_POLICY, require_session_expiry: true });
+      expect(result.errors).toContain('Policy requires session_expires_at but manifest does not include it');
+      // null adds nothing, and takes nothing away either.
+      const own = await buildTierBundle({ hybrid, sessionExpiresAt: null, manifest: { session_expires_at: '2099-01-01T00:00:00.000Z' } });
+      expect(own.bundle.manifest.session_expires_at).toBe('2099-01-01T00:00:00.000Z');
+    }
+  });
+
+  it('counts an empty session field as absent, as Go does', async () => {
+    for (const hybrid of [true, false]) {
+      const manifest = { session_expires_at: '', session_issued_at: '' };
+      const filled = (await buildTierBundle({ hybrid, manifest: { ...manifest } })).bundle.manifest;
+      expect(filled.session_expires_at, `hybrid ${hybrid}`).toMatch(/^\d{4}-/);
+      expect(filled.session_issued_at, `hybrid ${hybrid}`).toMatch(/^\d{4}-/);
+      const none = (await buildTierBundle({ hybrid, manifest: { ...manifest }, sessionExpiresAt: null })).bundle.manifest;
+      expect(none).not.toHaveProperty('session_expires_at');
+      expect(none).not.toHaveProperty('session_issued_at');
+    }
   });
 });
 

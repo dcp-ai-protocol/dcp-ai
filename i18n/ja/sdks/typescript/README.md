@@ -198,6 +198,8 @@ const result = await verifySignedBundleV2(signedBundle, registry);
 console.log(result.verified, result.errors); // true []
 ```
 
+**セッションの有効期限（次のマイナーバージョン）。** `sessionExpiresAt` がなければ、`signBundleV2` と `signBundleV2ClassicalOnly` は、`session_expires_at` のないマニフェストに、署名時刻にバンドルのセキュリティティアの既定の期間を加えた値を与えます。ティアは検証器が意図とポリシー判断から計算するとおりで、routine は 86400 s、standard は 14400 s、elevated は 3600 s、maximum は 900 s です（`session_issued_at` は署名時刻）。マニフェストにすでにある有効期限は保持されます。`sessionExpiresAt: '<RFC 3339>'` は別の有効期限を設定し、`sessionExpiresAt: null` は有効期限なしで署名します。最大 300 s までしか許さない `strict-v1` のもとでは、有効期限を明示的に渡してください。
+
 <a id="api-reference"></a>
 
 ## API リファレンス
@@ -258,8 +260,8 @@ console.log(result.verified, result.errors); // true []
 | `BundleBuilder` | V1 | V1 の Citizenship Bundle 用のフルエントなビルダー |
 | `BundleBuilderV2` | V2 | セキュリティティアと二重ハッシュを備えた V2 バンドル用のフルエントなビルダー |
 | `signBundle(bundle, options)` | V1 | V1 バンドルに Ed25519 で署名する |
-| `signBundleV2(bundle, options)` | V2 | V2 バンドルに複合署名で署名する |
-| `signBundleV2ClassicalOnly(bundle, options)` | V2 | V2 バンドルにクラシカルな署名のみで署名する |
+| `signBundleV2(bundle, options)` | V2 | V2 バンドルに複合署名で署名する。既定では、セッションはセキュリティティアの既定の期間が過ぎると期限切れになる（有効期限なしにするには `sessionExpiresAt: null`） |
+| `signBundleV2ClassicalOnly(bundle, options)` | V2 | V2 バンドルにクラシカルな署名のみで署名する。既定の有効期限と `sessionExpiresAt` オプションは同じ |
 | `verifySignedBundle(signedBundle, publicKeyB64)` | V1 | 署名済みの V1 バンドルを検証する |
 | `verifySignedBundleV2(signedBundle, registry, policy?)` | V2 | 署名済みの V2 バンドル（複合またはクラシカル）を、ポリシーのモードとセキュリティティアのモードのうち厳しいほうで検証し、`resolved_tier` を報告する |
 

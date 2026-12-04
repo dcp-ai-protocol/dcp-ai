@@ -196,7 +196,8 @@ async function build(v: Variant): Promise<SignedBundleV2> {
     v.manifest,
   );
   for (const [k, value] of Object.entries(bundle.manifest)) if (value === undefined) delete (bundle.manifest as unknown as Record<string, unknown>)[k];
-  const signer = { registry, signerType: 'organization' as const, signerId: humanId };
+  // No default expiry (sessionExpiresAt: null): an expiry is in the manifest only where a vector puts one, so regenerating gives the same vectors.
+  const signer = { registry, signerType: 'organization' as const, signerId: humanId, sessionExpiresAt: null };
   const signed = co
     ? await signBundleV2ClassicalOnly(bundle, { ...signer, key: v.principalKeys.classical })
     : await signBundleV2(bundle, { ...signer, keys: v.principalKeys });

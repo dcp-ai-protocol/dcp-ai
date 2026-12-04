@@ -116,6 +116,28 @@ Published on 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/
 
 ### Security
 
+- **SDK bundle signers: a session expires by default, after the default duration of the bundle's security tier**
+  (source on `main`, not in a published version; it goes with the next minor version of each SDK, no version bump
+  yet). The V2 bundle signers wrote `session_expires_at` only when the caller gave one, so a bundle signed with the
+  defaults had a session without an end.
+  `signBundleV2` and `signBundleV2ClassicalOnly` (TypeScript), `sign_bundle_v2` and `sign_bundle_v2_classical_only`
+  (Python), `SignBundleV2` (Go), `sign_bundle_v2` (Rust), and `signBundle` and the `wasm_sign_bundle` export (WASM)
+  now give a manifest without `session_expires_at` the signing time plus the default duration of the security tier
+  computed from the intent and the policy decision, as a verifier does (not the passport's `risk_tier`; a DCP-09
+  chain's tier floor is not counted): 86400 s routine, 14400 s standard, 3600 s elevated, 900 s maximum;
+  `session_issued_at` is the signing time. An expiry in the manifest or given to the signer is kept as before; an
+  empty or null session field in the manifest counts as absent in every SDK, as it already did in Go. To sign without
+  one: `sessionExpiresAt: null` (TypeScript and WASM), `session_expires_at=None` (Python, as before),
+  `v2.WithoutSessionExpiry()` (Go, a new variadic option, so a function value of the old `SignBundleV2` type no longer
+  matches), `sign_bundle_v2_without_session_expiry` (Rust) or `wasm_sign_bundle_without_session_expiry` (WASM).
+  `dcp sign-bundle --composite` signs with the default and takes `--no-session-expiry`. The default never goes below
+  900 s, so under `strict-v1` (at most 300 s) the signer still passes an expiry of 300 s or less, as the implementer
+  guide now says. The repository's examples, vector generators, MCP receipts (verified later, offline) and
+  interop-matrix agents sign without one, as before. **Behaviour change:** bundles already issued verify as before; a
+  bundle signed with the defaults now expires, and a verifier rejects it after its tier's duration.
+  `generate_session_expiry` (Python and Rust) and `GenerateSessionExpiry` (Go) now give an unknown tier name the
+  elevated duration (3600 s) instead of 14400 s, as TypeScript already did.
+
 - **Release validation: the browser lane compares the published `@dcp-ai/wasm` with the public API of its version**
   (CI only; no package or version change). `tools/release-validation` compared the exports of the published package
   with the checkout's `browser/expected-api.json`, so a new export in the sources failed the validation of a version

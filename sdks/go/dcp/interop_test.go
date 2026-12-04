@@ -1281,9 +1281,9 @@ func TestBuildSignVerifyBundleV2(t *testing.T) {
 		t.Fatal(err)
 	}
 	var lastSigned []byte
-	verifyWith := func(bundle *v2.CitizenshipBundleV2, policy v2.VerifierPolicy) *v2.V2VerificationResult {
+	verifyWith := func(bundle *v2.CitizenshipBundleV2, policy v2.VerifierPolicy, opts ...v2.SignBundleV2Option) *v2.V2VerificationResult {
 		t.Helper()
-		signed, err := v2.SignBundleV2(reg, bundle, principal.classical, &principal.pq)
+		signed, err := v2.SignBundleV2(reg, bundle, principal.classical, &principal.pq, opts...)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -1371,22 +1371,24 @@ func TestBuildSignVerifyBundleV2(t *testing.T) {
 		bundle        *v2.CitizenshipBundleV2
 		edit          func(p *v2.VerifierPolicy)
 		errorContains string // "" when the bundle must verify
+		signOpts      []v2.SignBundleV2Option
 	}{
-		{"expiry required and present", &bound, func(p *v2.VerifierPolicy) { p.RequireSessionExpiry = true }, ""},
+		{"expiry required and present", &bound, func(p *v2.VerifierPolicy) { p.RequireSessionExpiry = true }, "", nil},
+		{"expiry required and the signer's default", bundle, func(p *v2.VerifierPolicy) { p.RequireSessionExpiry = true }, "", nil},
 		{"expiry required and absent", bundle, func(p *v2.VerifierPolicy) { p.RequireSessionExpiry = true },
-			"Policy requires session_expires_at but manifest does not include it"},
+			"Policy requires session_expires_at but manifest does not include it", []v2.SignBundleV2Option{v2.WithoutSessionExpiry()}},
 		{"audience required without a verifier id is a configuration error", &bound, func(p *v2.VerifierPolicy) { p.RequireAudienceBinding = true },
-			"Verifier policy sets RequireAudienceBinding without VerifierID"},
+			"Verifier policy sets RequireAudienceBinding without VerifierID", nil},
 		{"audience required and absent", bundle, func(p *v2.VerifierPolicy) { p.RequireAudienceBinding, p.VerifierID = true, "verifier:acme" },
-			"Policy requires audience binding but manifest does not include intended_verifier"},
-		{"audience is this verifier", &bound, func(p *v2.VerifierPolicy) { p.RequireAudienceBinding, p.VerifierID = true, "verifier:acme" }, ""},
+			"Policy requires audience binding but manifest does not include intended_verifier", nil},
+		{"audience is this verifier", &bound, func(p *v2.VerifierPolicy) { p.RequireAudienceBinding, p.VerifierID = true, "verifier:acme" }, "", nil},
 		{"audience is another verifier", &bound, func(p *v2.VerifierPolicy) { p.RequireAudienceBinding, p.VerifierID = true, "verifier:other" },
-			`Bundle intended for verifier "verifier:acme", not "verifier:other"`},
-		{"verifier id alone binds nothing", bundle, func(p *v2.VerifierPolicy) { p.VerifierID = "verifier:other" }, ""},
+			`Bundle intended for verifier "verifier:acme", not "verifier:other"`, nil},
+		{"verifier id alone binds nothing", bundle, func(p *v2.VerifierPolicy) { p.VerifierID = "verifier:other" }, "", nil},
 	} {
 		policy := v2.DefaultVerifierPolicy()
 		c.edit(&policy)
-		r := verifyWith(c.bundle, policy)
+		r := verifyWith(c.bundle, policy, c.signOpts...)
 		switch {
 		case c.errorContains == "" && !r.Verified:
 			t.Errorf("%s: must verify: %v", c.name, r.Errors)

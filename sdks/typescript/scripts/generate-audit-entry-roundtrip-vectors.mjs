@@ -156,7 +156,8 @@ const bundle = new BundleBuilderV2(nonce)
   .addAuditEntries([audit1, audit2])
   .build();
 Object.assign(bundle.manifest, { session_issued_at: '2026-10-21T00:00:00Z', session_expires_at: '2099-12-31T23:59:59+05:00' });
-const signedBundle = await signBundleV2(bundle, { registry, signerType: 'human', signerId: rpr.human_id, keys: principal });
+// No default expiry (sessionExpiresAt: null): regenerating gives the same vectors.
+const signedBundle = await signBundleV2(bundle, { registry, signerType: 'human', signerId: rpr.human_id, keys: principal, sessionExpiresAt: null });
 // created_at is outside the signed manifest; fixed so that only the ML-DSA-65 signature bytes differ between runs.
 signedBundle.signature.created_at = '2026-10-21T12:03:00Z';
 

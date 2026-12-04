@@ -141,8 +141,9 @@ async function bundleFor(plan) {
   if (root === 'ok') manifest.audit_merkle_root_secondary = `sha3-256:${merkle('sha3-256', entries)}`;
   else if (root !== 'absent') manifest.audit_merkle_root_secondary = root.value;
   const bundle = { dcp_bundle_version: '2.0', manifest, ...structuredClone(artifacts), audit_entries: entries };
+  // No default expiry (sessionExpiresAt: null): regenerating gives the same vectors.
   const signed = await signBundleV2(bundle, {
-    registry, signerType: 'human', signerId: rpr.human_id, keys: principal, dualHash: plan.dual ?? false,
+    registry, signerType: 'human', signerId: rpr.human_id, keys: principal, dualHash: plan.dual ?? false, sessionExpiresAt: null,
   });
   signed.signature.created_at = '2026-10-21T12:30:00Z';
   return { audit_entries: signed.bundle.audit_entries, manifest: signed.bundle.manifest, signature: signed.signature };

@@ -139,6 +139,30 @@ Publicado el 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 y `@dcp-ai/cl
 
 ### Seguridad
 
+- **Firmantes de bundles de los SDK: una sesión caduca por defecto, tras la duración predeterminada del nivel de
+  seguridad del bundle** (código fuente en `main`, no está en ninguna versión publicada; va con la siguiente versión
+  menor de cada SDK, sin cambio de versión todavía). Los firmantes de bundles V2 escribían `session_expires_at` solo
+  cuando quien llamaba daba uno, así que un bundle firmado con los valores predeterminados tenía una sesión sin fin.
+  `signBundleV2` y `signBundleV2ClassicalOnly` (TypeScript), `sign_bundle_v2` y `sign_bundle_v2_classical_only`
+  (Python), `SignBundleV2` (Go), `sign_bundle_v2` (Rust), y `signBundle` y la exportación `wasm_sign_bundle` (WASM)
+  dan ahora a un manifiesto sin `session_expires_at` el momento de la firma más la duración predeterminada del nivel
+  de seguridad calculado a partir de la intención y de la decisión de política, como hace un verificador (no el
+  `risk_tier` del pasaporte; el nivel mínimo de una cadena DCP-09 no se tiene en cuenta): 86400 s routine, 14400 s
+  standard, 3600 s elevated, 900 s maximum; `session_issued_at` es el momento de la firma. Una caducidad que esté en
+  el manifiesto o que se dé al firmante se conserva, como antes; un campo de sesión vacío o nulo en el manifiesto
+  cuenta como ausente en todos los SDK, como ya ocurría en Go. Para firmar sin ella: `sessionExpiresAt: null`
+  (TypeScript y WASM), `session_expires_at=None` (Python, como antes), `v2.WithoutSessionExpiry()` (Go, una nueva
+  opción variádica, así que un valor de función con el tipo del antiguo `SignBundleV2` ya no coincide),
+  `sign_bundle_v2_without_session_expiry` (Rust) o `wasm_sign_bundle_without_session_expiry` (WASM).
+  `dcp sign-bundle --composite` firma con la caducidad predeterminada y admite `--no-session-expiry`. La duración
+  predeterminada nunca baja de 900 s, así que con `strict-v1` (300 s como máximo) el firmante sigue pasando una
+  caducidad de 300 s o menos, como dice ahora la guía del implementador. Los ejemplos del repositorio, los generadores
+  de vectores, los recibos MCP (que se verifican más tarde, sin conexión) y los agentes de la matriz de
+  interoperabilidad firman sin ella, como antes. **Cambio de comportamiento:** los bundles ya emitidos verifican como
+  antes; un bundle firmado con los valores predeterminados caduca ahora, y un verificador lo rechaza pasada la duración
+  de su nivel. `generate_session_expiry` (Python y Rust) y `GenerateSessionExpiry` (Go) dan ahora a un nombre de nivel
+  desconocido la duración de elevated (3600 s) en lugar de 14400 s, como ya hacía TypeScript.
+
 - **Validación de publicaciones: el lane del navegador compara el `@dcp-ai/wasm` publicado con la API pública de su
   versión** (solo CI; ningún cambio de paquete ni de versión). `tools/release-validation` comparaba los exports del
   paquete publicado con el `browser/expected-api.json` del checkout, así que un export nuevo en las fuentes hacía

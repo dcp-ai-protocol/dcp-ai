@@ -316,6 +316,8 @@ result = await verify_signed_bundle_v2(signed, registry)  # DEFAULT_VERIFIER_POL
 # {"verified": bool, "errors": [...], "warnings": [...], "details": {...}}
 ```
 
+**会话过期（下一个次版本）。** 未传入 `session_expires_at` 时，`sign_bundle_v2` 和 `sign_bundle_v2_classical_only` 会给没有 `session_expires_at` 的清单设定签名时刻加上该 bundle 安全等级默认时长的值，等级即验证器根据意图和策略决定计算出的等级：routine 为 86400 s，standard 为 14400 s，elevated 为 3600 s，maximum 为 900 s（`session_issued_at` 为签名时刻）。清单中已有的过期时间保持不变；`session_expires_at="<RFC 3339>"` 设定另一个过期时间；`session_expires_at=None` 则不带过期时间签名，与以前传入 `None` 时相同，因此把自身默认值 `None` 原样传下去的包装器也会不带过期时间签名。`strict-v1` 最多允许 300 s，在其下请显式传入过期时间。
+
 验证器还会检查每个构件自身的复合签名（RPR 用委托人的 `binding_keys`，其余用护照密钥），并在所有策略模式下拒绝存在但无效的 PQ 签名。模式取策略模式与安全等级模式中较严格者（规范 §14.3），`details["resolved_tier"]` 报告该等级。
 
 <a id="admission-trusted-principals-and-strict-v1"></a>

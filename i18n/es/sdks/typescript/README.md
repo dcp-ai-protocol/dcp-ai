@@ -198,6 +198,8 @@ const result = await verifySignedBundleV2(signedBundle, registry);
 console.log(result.verified, result.errors); // true []
 ```
 
+**Caducidad de la sesión (siguiente versión menor).** Sin `sessionExpiresAt`, `signBundleV2` y `signBundleV2ClassicalOnly` dan a un manifiesto que no tiene `session_expires_at` el momento de la firma más la duración predeterminada del nivel de seguridad del bundle, tal como lo calcula el verificador a partir de la intención y de la decisión de política: 86400 s routine, 14400 s standard, 3600 s elevated, 900 s maximum (`session_issued_at` es el momento de la firma). Una caducidad que ya esté en el manifiesto se conserva; `sessionExpiresAt: '<RFC 3339>'` fija otra; `sessionExpiresAt: null` firma sin ella. Con `strict-v1`, que permite 300 s como máximo, pasa la caducidad de forma explícita.
+
 <a id="api-reference"></a>
 
 ## Referencia de la API
@@ -258,8 +260,8 @@ console.log(result.verified, result.errors); // true []
 | `BundleBuilder` | V1 | Constructor fluido de Citizenship Bundles V1 |
 | `BundleBuilderV2` | V2 | Constructor fluido de bundles V2 con niveles de seguridad y doble hash |
 | `signBundle(bundle, options)` | V1 | Firma un bundle V1 con Ed25519 |
-| `signBundleV2(bundle, options)` | V2 | Firma un bundle V2 con firmas compuestas |
-| `signBundleV2ClassicalOnly(bundle, options)` | V2 | Firma un bundle V2 solo con firmas clásicas |
+| `signBundleV2(bundle, options)` | V2 | Firma un bundle V2 con firmas compuestas; de forma predeterminada, la sesión caduca tras la duración predeterminada del nivel de seguridad (`sessionExpiresAt: null` para que no caduque) |
+| `signBundleV2ClassicalOnly(bundle, options)` | V2 | Firma un bundle V2 solo con firmas clásicas; con la misma caducidad predeterminada y la misma opción `sessionExpiresAt` |
 | `verifySignedBundle(signedBundle, publicKeyB64)` | V1 | Verifica un bundle V1 firmado |
 | `verifySignedBundleV2(signedBundle, registry, policy?)` | V2 | Verifica un bundle V2 firmado (compuesto o clásico) según el más estricto entre el modo de la política y el modo del nivel de seguridad; informa de `resolved_tier` |
 

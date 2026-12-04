@@ -6,6 +6,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildV2Examples } from "../scripts/generate-v2-examples.js";
 
 const CLI = fileURLToPath(new URL("./dcp.js", import.meta.url));
 const run = (cwd, ...args) => spawnSync(process.execPath, [CLI, ...args], { cwd, encoding: "utf8" });
@@ -226,4 +227,28 @@ test("plain http endpoints are refused unless they are on this machine", () => {
   const odd = run(work, "capabilities", "http://127.999.0.1");
   assert.equal(odd.status, 2);
   assert.match(odd.stderr, /invalid endpoint URL/);
+});
+
+test("sign-bundle --composite gives the session the default expiry of its tier, unless --no-session-expiry", async () => {
+  const { work } = sandbox();
+  const keygen = run(work, "keygen", "--hybrid", "keys");
+  assert.equal(keygen.status, 0, keygen.stdout + keygen.stderr);
+  // An unsigned V2 bundle without an expiry; its intent is of the standard tier (14400 s).
+  const { signedBundle } = await buildV2Examples();
+  assert.equal("session_expires_at" in signedBundle.bundle.manifest, false);
+  fs.writeFileSync(path.join(work, "b.json"), JSON.stringify(signedBundle.bundle));
+  const sign = (...rest) =>
+    run(work, "sign-bundle", "--composite", "b.json", "keys/ed25519_secret_key.txt", "keys/ml_dsa_65_secret_key.txt", ...rest);
+  const manifestOf = (file) => JSON.parse(fs.readFileSync(path.join(work, file), "utf8")).bundle.manifest;
+
+  const byDefault = sign("expiring.json");
+  assert.equal(byDefault.status, 0, byDefault.stdout + byDefault.stderr);
+  const { session_issued_at: issued, session_expires_at: expires } = manifestOf("expiring.json");
+  assert.equal(Date.parse(expires) - Date.parse(issued), 14_400_000);
+
+  const unexpiring = sign("--no-session-expiry", "unexpiring.json");
+  assert.equal(unexpiring.status, 0, unexpiring.stdout + unexpiring.stderr);
+  const manifest = manifestOf("unexpiring.json");
+  assert.equal("session_expires_at" in manifest, false);
+  assert.equal("session_issued_at" in manifest, false);
 });

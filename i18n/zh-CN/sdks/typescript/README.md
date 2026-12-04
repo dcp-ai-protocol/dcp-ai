@@ -198,6 +198,8 @@ const result = await verifySignedBundleV2(signedBundle, registry);
 console.log(result.verified, result.errors); // true []
 ```
 
+**会话过期（下一个次版本）。** 未传入 `sessionExpiresAt` 时，`signBundleV2` 和 `signBundleV2ClassicalOnly` 会给没有 `session_expires_at` 的清单设定签名时刻加上该 bundle 安全等级默认时长的值，等级即验证器根据意图和策略决定计算出的等级：routine 为 86400 s，standard 为 14400 s，elevated 为 3600 s，maximum 为 900 s（`session_issued_at` 为签名时刻）。清单中已有的过期时间保持不变；`sessionExpiresAt: '<RFC 3339>'` 设定另一个过期时间；`sessionExpiresAt: null` 则不带过期时间签名。`strict-v1` 最多允许 300 s，在其下请显式传入过期时间。
+
 <a id="api-reference"></a>
 
 ## API 参考
@@ -258,8 +260,8 @@ console.log(result.verified, result.errors); // true []
 | `BundleBuilder` | V1 | V1 Citizenship Bundle 的链式构建器 |
 | `BundleBuilderV2` | V2 | 带安全等级和双哈希的 V2 bundle 链式构建器 |
 | `signBundle(bundle, options)` | V1 | 用 Ed25519 签署 V1 bundle |
-| `signBundleV2(bundle, options)` | V2 | 用复合签名签署 V2 bundle |
-| `signBundleV2ClassicalOnly(bundle, options)` | V2 | 仅用经典签名签署 V2 bundle |
+| `signBundleV2(bundle, options)` | V2 | 用复合签名签署 V2 bundle；默认情况下，会话在安全等级的默认时长过后过期（`sessionExpiresAt: null` 表示不过期） |
+| `signBundleV2ClassicalOnly(bundle, options)` | V2 | 仅用经典签名签署 V2 bundle；默认过期时间和 `sessionExpiresAt` 选项相同 |
 | `verifySignedBundle(signedBundle, publicKeyB64)` | V1 | 验证已签名的 V1 bundle |
 | `verifySignedBundleV2(signedBundle, registry, policy?)` | V2 | 按策略模式与安全等级模式中较严格者验证已签名的 V2 bundle（复合或经典）；报告 `resolved_tier` |
 

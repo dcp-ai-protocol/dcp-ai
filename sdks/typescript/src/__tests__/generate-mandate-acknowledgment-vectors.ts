@@ -128,7 +128,8 @@ async function buildBundle(agentId: string, principalKeys: CompositeKeyPair, age
     .addAuditEntries([audit])
     .build();
   Object.assign(bundle.manifest, { session_issued_at: iso(ISSUED), session_expires_at: iso(ISSUED + 300_000), intended_verifier: VERIFIER_ID });
-  return signBundleV2(bundle, { registry, signerType: 'organization', signerId: PRINCIPAL, keys: principalKeys });
+  // No default expiry: regenerating gives the same vectors.
+  return signBundleV2(bundle, { registry, signerType: 'organization', signerId: PRINCIPAL, keys: principalKeys, sessionExpiresAt: null });
 }
 
 const providerOf = (alg: string) => (alg === 'ed25519' ? ed25519 : alg === 'ml-dsa-65' ? mlDsa65 : slhDsa);

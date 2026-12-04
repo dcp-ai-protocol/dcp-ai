@@ -84,8 +84,14 @@ async def build_signed_bundle(
     agent_keys: tuple[CompositeKeyInfo, CompositeKeyInfo],
     principal_keys: tuple[CompositeKeyInfo, CompositeKeyInfo],
     risk_tier: str = "high",
+    *,
+    intent_overrides: dict[str, Any] | None = None,
+    risk_score: int = 120,
 ) -> dict[str, Any]:
-    """Same artifacts as the TS generator: principal signs RPR and bundle, agent the rest."""
+    """Same artifacts as the TS generator: principal signs RPR and bundle, agent the rest.
+
+    The bundle has no session expiry. intent_overrides and risk_score change the
+    intent and the policy decision, and with them the security tier (routine by default)."""
     nonce = generate_session_nonce()
     agent_id = "agent-cross-sdk-py"
     rpr = {
@@ -125,13 +131,14 @@ async def build_signed_bundle(
         "data_classes": ["none"],
         "estimated_impact": "low",
         "requires_consent": False,
+        **(intent_overrides or {}),
     }
     policy = {
         "dcp_version": "2.0",
         "intent_id": intent["intent_id"],
         "session_nonce": nonce,
         "decision": "approve",
-        "risk_score": 120,
+        "risk_score": risk_score,
         "reasons": ["low risk action"],
         "required_confirmation": None,
         "applied_policy_hash": "sha256:" + "0" * 64,
@@ -171,8 +178,10 @@ async def build_signed_bundle(
         .enable_dual_hash()
         .build()
     )
+    # No expiry (session_expires_at=None, not the tier's default): the vector is verified later, and
+    # regenerating it gives the same kind of bundle.
     return await sign_bundle_v2(
-        bundle, registry, "human", "human-cross-sdk", *principal_keys, dual_hash=True
+        bundle, registry, "human", "human-cross-sdk", *principal_keys, dual_hash=True, session_expires_at=None
     )
 
 

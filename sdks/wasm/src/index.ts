@@ -17,6 +17,7 @@ import type {
   CitizenshipBundleV2,
   SignedBundleV2,
   BuildBundleOptions,
+  SignBundleOptions,
   ExperimentalCandidateIngressResult,
   ExperimentalCandidateRejectClass,
   ExperimentalWasmCandidateExtraction,
@@ -464,16 +465,29 @@ export class DcpWasm {
     );
   }
 
+  /**
+   * Composite-sign the manifest. By default the session expires: a manifest without
+   * `session_expires_at` gets the signing time plus the default duration of the
+   * bundle's security tier, and `session_issued_at` the signing time.
+   * `options.sessionExpiresAt` sets another expiry; `null` signs without a default
+   * one (see {@link SignBundleOptions}). The bundle passed in is not changed.
+   */
   signBundle(
     bundle: CitizenshipBundleV2,
     classicalSkB64: string,
     classicalKid: string,
     pqSkB64: string,
     pqKid: string,
+    options: SignBundleOptions = {},
   ): SignedBundleV2 {
+    const { sessionExpiresAt } = options;
+    const toSign = sessionExpiresAt
+      ? { ...bundle, manifest: { ...bundle.manifest, session_expires_at: sessionExpiresAt } }
+      : bundle;
+    const sign = sessionExpiresAt === null ? wasm().wasm_sign_bundle_without_session_expiry : wasm().wasm_sign_bundle;
     return parseOrThrow(
-      wasm().wasm_sign_bundle(
-        JSON.stringify(bundle),
+      sign(
+        JSON.stringify(toSign),
         classicalSkB64, classicalKid,
         pqSkB64, pqKid,
       ),
