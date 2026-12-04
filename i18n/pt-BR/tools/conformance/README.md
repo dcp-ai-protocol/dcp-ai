@@ -4,7 +4,7 @@
 
 # Kit de conformidade do DCP-AI
 
-> Tradução informativa da [versão em inglês](../../../../tools/conformance/README.md), atualizada em 08/11/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
+> Tradução informativa da [versão em inglês](../../../../tools/conformance/README.md), atualizada em 04/12/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
 
 `tools/conformance.js` executa as suítes declaradas em [`catalog.json`](../../../../tools/conformance/catalog.json) contra os fixtures e
 vetores do repositório. O catálogo é versionado (`kit_version`) e fixa, para cada suíte, os IDs exatos dos
@@ -256,7 +256,8 @@ DCP_BROWSER_ROOT=sdks/wasm DCP_EXTERNAL_REQUIRE_BROWSER=1 node --test tools/conf
     qualquer wrapper.
 - **O que faz uma execução falhar** (exit 1, sem resposta):
   - a página informa uma falha de inicialização, ou `done` junto com um erro;
-  - seus exports diferem de `browser/expected-api.json`, que é derivado das fontes;
+  - seus exports diferem de `browser/expected-api.json`, que é derivado das fontes, ou do arquivo passado com
+    `--expected-api`;
   - um artefato que a página baixou difere dos bytes servidos;
   - o relógio não foi restaurado;
   - o resultado não é desta execução, ou chega duas vezes;
@@ -266,7 +267,9 @@ DCP_BROWSER_ROOT=sdks/wasm DCP_EXTERNAL_REQUIRE_BROWSER=1 node --test tools/conf
   - a limpeza fica incompleta: o Chrome da execução não terminou, seu grupo de processos não se esvaziou após SIGKILL
     ou seu perfil temporário não foi removido. Vale também quando todo o resto passou.
 
-  `--manifest <SHA256SUMS>` também fixa os artefatos servidos a uma lista de hashes.
+  `--manifest <SHA256SUMS>` também fixa os artefatos servidos a uma lista de hashes. `--expected-api <file>`
+  substitui `browser/expected-api.json` para uma compilação que não é a do checkout: a validação de publicações passa
+  a API da versão publicada que ela verifica.
 - **Tempo:** `verifyBundle` lê `Date.now`. A página o fixa no `verification_time` do caso durante essa única chamada, e
   depois o restaura, também quando a chamada lança um erro. Um bundle que a página não consegue analisar recebe
   `rejected`/`parse` sem a chamada, e a página o identifica.

@@ -4,7 +4,7 @@
 
 # Validación de publicaciones
 
-> Traducción informativa de [la versión en inglés](../../../../tools/release-validation/README.md), actualizada el 30/11/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
+> Traducción informativa de [la versión en inglés](../../../../tools/release-validation/README.md), actualizada el 04/12/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
 
 Instala los paquetes DCP publicados desde sus registros oficiales en consumidores temporales, comprueba
 su identidad y su origen, y ejecuta el kit externo de conformidad que ya existe
@@ -111,7 +111,11 @@ Un solo consumidor (`consumers/npm`) con los tres paquetes en versiones exactas 
   herramienta escribe a partir del árbol instalado. Cada celda y las secciones directas deben venir con
   el registro de navegador que el propio wrapper escribe de esa ejecución: nuevo, con el identificador
   de la ejecución, dentro del intervalo observado, sirviendo los archivos instalados, con un navegador
-  que respondió, terminó y cuyo perfil se eliminó.
+  que respondió, terminó y cuyo perfil se eliminó. Los exports se comparan con la API pública de la
+  versión publicada, fijada en `manifest.json` (`packages.npm-wasm.api`), no con el
+  `browser/expected-api.json` del checkout: un export nuevo en las fuentes no hace fallar la validación
+  de una versión que todavía no lo tiene, y la publicación que cambie la API actualiza esa fijación
+  junto con la versión.
 
 ### Python (`pypi-wheel`, `pypi-sdist`)
 

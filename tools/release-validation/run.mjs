@@ -178,7 +178,7 @@ async function main(args) {
     if (inst.status !== 'pass') continue;
     const inBrowser = lane === 'npm-wasm-browser';
     if (inBrowser) {
-      try { ctx.browser = prepareBrowser({ run, npm: inst, tools: opts.tools }); }
+      try { ctx.browser = prepareBrowser({ run, npm: inst, tools: opts.tools, api: manifest.packages['npm-wasm'].api }); }
       catch (e) {
         lanes[lane] = { status: 'error', class: e.cls ?? 'infra', reasons: e.reasons ?? [e.message], install: group };
         console.log(`${lane}: error ${lanes[lane].class}: ${lanes[lane].reasons.join('; ')}`);
