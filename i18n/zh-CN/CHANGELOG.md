@@ -134,6 +134,12 @@
 
 ### 安全
 
+- **发布验证：浏览器通道将已发布的 `@dcp-ai/wasm` 与其版本的公开 API 比较**（仅 CI；包和版本均无变化）。
+  `tools/release-validation` 曾将已发布包的导出与检出代码中的 `browser/expected-api.json` 比较，因此源代码中新增的导出会
+  使尚未包含它的版本的验证失败。已发布版本的公开 API 现在固定在 `manifest.json`（`packages.npm-wasm.api`）中，工具包的
+  `wasm-browser.mjs` 通过 `--expected-api <file>` 接收它；不带该选项时，它仍与 `browser/expected-api.json` 比较，CI 对检出
+  代码的构建就是这样做的。改变 API 的发布会随版本一起更新这一固定值。
+
 - **DCP-09 授权书链：`authority_scope` 条目、授权书及其 `sub_delegation` 只有模式中的成员，`limits` 存放上限**（仅
   `main` 上的源代码，不在任何已发布版本中；随各 SDK 的下一个次版本发布，版本号暂不变）。链验证器此前比较 `domain`、
   `actions_permitted`、`data_classes` 和 `limits`，而忽略条目的任何其他成员（模式禁止这些成员），因此以其他名称写下的

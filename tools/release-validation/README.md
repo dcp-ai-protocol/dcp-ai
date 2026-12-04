@@ -122,7 +122,11 @@ compiled from (`dcp-ai` 2.14.0). The report records both identities and never ex
   Chrome with a temporary profile. The files it serves are pinned to a `SHA256SUMS` the tool writes from
   the installed tree. Every cell and the direct sections must come with the wrapper's own browser
   record of that run: new, with the run's id, inside the observed interval, serving the installed
-  files, with a browser that answered, exited and whose profile was removed.
+  files, with a browser that answered, exited and whose profile was removed. The exports are compared
+  with the public API of the published version, pinned in `manifest.json` (`packages.npm-wasm.api`),
+  not with the checkout's `browser/expected-api.json`: a new export in the sources does not fail the
+  validation of a version that does not have it yet, and a release that changes the API updates the
+  pin with the version.
 
 ### Python (`pypi-wheel`, `pypi-sdist`)
 

@@ -237,6 +237,29 @@ test("a stale artifact fails: an export missing from the build, a manifest that 
   }
 });
 
+test("--expected-api replaces browser/expected-api.json: a build without an export passes against an API without it, and only then", { timeout: 240000 }, (t) => {
+  if (!available(t)) return;
+  const api = JSON.parse(fs.readFileSync(path.join(HERE, "wrappers", "browser", "expected-api.json"), "utf8"));
+  const file = path.join(TMP, `expected-api-${++n}.json`);
+  fs.writeFileSync(file, JSON.stringify({ ...api, raw: api.raw.filter((x) => x !== "wasm_canonicalize_v2_result") }));
+  // As for a published version that does not have an export of the sources yet (SMALL does not canonicalize).
+  const older = path.join(TMP, `older-${++n}`);
+  fs.cpSync(path.join(ROOT, "dist"), path.join(older, "dist"), { recursive: true });
+  fs.cpSync(path.join(ROOT, "pkg"), path.join(older, "pkg"), { recursive: true });
+  const glue = path.join(older, "pkg", "dcp_ai.js");
+  fs.writeFileSync(glue, fs.readFileSync(glue, "utf8").replace("export function wasm_canonicalize_v2_result(", "function wasm_canonicalize_v2_result("));
+  const ok = wrap(SMALL(), { root: older, args: ["--expected-api", file] });
+  assert.equal(ok.code, 0, ok.stderr);
+  assert.equal(ok.record.outcome, "responded");
+  cleanRun(ok.record);
+  // The checkout's build has the export: against the same file, the run fails and names the file.
+  const r = wrap(SMALL(), { args: ["--expected-api", file] });
+  assert.equal(r.code, 1);
+  assert.match(r.record.failure, /the raw exports differ from /);
+  assert.ok(r.record.failure.includes(file), "the failure names the file");
+  cleanRun(r.record);
+});
+
 test("a requested --browser-report that cannot be written fails the run", { timeout: 120000 }, (t) => {
   if (!available(t)) return;
   const r = spawnSync(process.execPath, [WRAPPER, "--root", ROOT, "--browser-report", path.join(TMP, "no-such-dir", "record.json")], { input: JSON.stringify(SMALL()), timeout: 120000 });

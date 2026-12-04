@@ -228,7 +228,8 @@ DCP_BROWSER_ROOT=sdks/wasm DCP_EXTERNAL_REQUIRE_BROWSER=1 node --test tools/conf
     cases its hex leaves. It posts the results once, and the runner judges them as for any wrapper.
 - **What fails a run** (exit 1, no response):
   - the page reports an initialization failure, or `done` together with an error;
-  - its exports differ from `browser/expected-api.json`, which is derived from the sources;
+  - its exports differ from `browser/expected-api.json`, which is derived from the sources, or from the file given
+    with `--expected-api`;
   - an artifact the page fetched differs from the bytes served;
   - the clock was not restored;
   - the result is not this run's, or arrives twice;
@@ -238,7 +239,9 @@ DCP_BROWSER_ROOT=sdks/wasm DCP_EXTERNAL_REQUIRE_BROWSER=1 node --test tools/conf
   - the cleanup is incomplete: this run's Chrome did not exit, its process group did not drain after SIGKILL, or its
     temporary profile was not removed. This holds even when everything else passed.
 
-  `--manifest <SHA256SUMS>` also pins the served artifacts to a list of hashes.
+  `--manifest <SHA256SUMS>` also pins the served artifacts to a list of hashes. `--expected-api <file>` replaces
+  `browser/expected-api.json` for a build that is not the checkout's: the release validation passes the API of the
+  published version it checks.
 - **Time:** `verifyBundle` reads `Date.now`. The page sets it to the case's `verification_time` during the one call,
   and restores it afterwards, also when the call throws. A bundle the page cannot parse is answered
   `rejected`/`parse` without the call, and the page names it.

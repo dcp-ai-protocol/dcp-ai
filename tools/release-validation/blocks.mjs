@@ -84,10 +84,12 @@ export async function runCliNegative(ctx) {
 
 /**
  * What the browser lane needs before any run: a Chrome that exists (given with --chrome, or the usual one of
- * the platform; never installed or changed), and a SHA256SUMS of the installed files the wrapper serves, which
- * pins every run to the installed package. No Chrome is an infrastructure error.
+ * the platform; never installed or changed), a SHA256SUMS of the installed files the wrapper serves, which
+ * pins every run to the installed package, and the public API of the published version (`api`, from the
+ * manifest), which the wrapper compares the exports with instead of the checkout's expected-api.json. No
+ * Chrome is an infrastructure error.
  */
-export function prepareBrowser({ run, npm, tools }) {
+export function prepareBrowser({ run, npm, tools, api }) {
   const candidates = tools.chrome !== undefined ? [path.resolve(tools.chrome)]
     : [...(process.platform === 'darwin' ? ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'] : []),
       ...isolatedEnv('/').PATH.split(':').flatMap((d) => ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser'].map((n) => path.join(d, n)))];
@@ -101,12 +103,14 @@ export function prepareBrowser({ run, npm, tools }) {
   fs.mkdirSync(dir, { recursive: true });
   const manifest = path.join(dir, 'SHA256SUMS');
   fs.writeFileSync(manifest, SERVED.map((rel) => `${served[rel]}  ./${rel}\n`).join(''));
-  return { chrome, root, served, manifest, dir };
+  const expectedApi = path.join(dir, 'expected-api.json');
+  fs.writeFileSync(expectedApi, JSON.stringify({ module: api.module, prototype: api.prototype, raw: api.raw }, null, 1) + '\n');
+  return { chrome, root, served, manifest, expectedApi, dir };
 }
 
 /** The wrapper's argv for one run; `record` is the browser record that run must write, a path not used before. */
 export const browserArgv = (b, record, chrome = b.chrome) => [process.execPath, path.join(WRAPPERS, 'wasm-browser.mjs'), ...browserOptions(b, record, chrome)];
-const browserOptions = (b, record, chrome = b.chrome) => ['--root', b.root, '--chrome', chrome, '--manifest', b.manifest, '--browser-report', record];
+const browserOptions = (b, record, chrome = b.chrome) => ['--root', b.root, '--chrome', chrome, '--manifest', b.manifest, '--expected-api', b.expectedApi, '--browser-report', record];
 export const browserExpect = (b, chrome = b.chrome) => ({ root: b.root, manifest: b.manifest, chrome, served: b.served });
 
 /** The browser record of a catalog cell, against the runner's report of the same run. Returns the problems. */

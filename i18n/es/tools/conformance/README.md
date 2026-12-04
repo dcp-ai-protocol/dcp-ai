@@ -4,7 +4,7 @@
 
 # Kit de conformidad de DCP-AI
 
-> Traducción informativa de [la versión en inglés](../../../../tools/conformance/README.md), actualizada el 08/11/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
+> Traducción informativa de [la versión en inglés](../../../../tools/conformance/README.md), actualizada el 04/12/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
 
 `tools/conformance.js` ejecuta las suites declaradas en [`catalog.json`](../../../../tools/conformance/catalog.json) contra los fixtures y
 vectores del repositorio. El catálogo está versionado (`kit_version`) y fija, para cada suite, los IDs exactos
@@ -257,7 +257,8 @@ DCP_BROWSER_ROOT=sdks/wasm DCP_EXTERNAL_REQUIRE_BROWSER=1 node --test tools/conf
     cualquier wrapper.
 - **Qué hace fallar una corrida** (exit 1, sin respuesta):
   - la página informa de un fallo de inicialización, o de `done` junto con un error;
-  - sus exports difieren de `browser/expected-api.json`, que se deriva de las fuentes;
+  - sus exports difieren de `browser/expected-api.json`, que se deriva de las fuentes, o del archivo que se pase con
+    `--expected-api`;
   - un artefacto que la página descargó difiere de los bytes servidos;
   - el reloj no se restauró;
   - el resultado no es de esta corrida, o llega dos veces;
@@ -267,7 +268,9 @@ DCP_BROWSER_ROOT=sdks/wasm DCP_EXTERNAL_REQUIRE_BROWSER=1 node --test tools/conf
   - la limpieza queda incompleta: el Chrome de la corrida no terminó, su grupo de procesos no se vació tras SIGKILL o
     su perfil temporal no se borró. Vale también cuando todo lo demás pasó.
 
-  `--manifest <SHA256SUMS>` fija además los artefactos servidos a una lista de hashes.
+  `--manifest <SHA256SUMS>` fija además los artefactos servidos a una lista de hashes. `--expected-api <file>`
+  sustituye a `browser/expected-api.json` para una compilación que no es la del checkout: la validación de
+  publicaciones pasa la API de la versión publicada que comprueba.
 - **Tiempo:** `verifyBundle` lee `Date.now`. La página lo fija al `verification_time` del caso durante esa única
   llamada, y después lo restaura, también cuando la llamada lanza un error. Un bundle que la página no puede parsear
   se responde `rejected`/`parse` sin la llamada, y la página lo nombra.

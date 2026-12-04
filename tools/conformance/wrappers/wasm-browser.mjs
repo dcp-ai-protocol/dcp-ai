@@ -5,6 +5,7 @@
 //
 //   node tools/conformance/wrappers/wasm-browser.mjs [--root <dir with dist/ and pkg/>] [--chrome <executable>]
 //     [--manual --url-file <file>] [--deadline-ms <n>] [--browser-report <file>] [--manifest <SHA256SUMS>]
+//     [--expected-api <file>]
 //
 // The request is validated here (a malformed one exits 2 before any browser starts). The page and the artifacts are
 // served from memory by a loopback server (127.0.0.1, an ephemeral port, every path under a random per-run token, an
@@ -19,7 +20,9 @@
 // the served bytes, the clock shim was not restored, the result's run_id or nonce differ, a second result arrives, a
 // request under the token is outside the allowlist, a Host, Origin, method or size check fails, Chrome exits first, the
 // deadline passes, or the cleanup is incomplete (Chrome's exit not observed, its process group not drained, the temporary
-// profile not removed). --manifest additionally pins the served artifacts to a SHA256SUMS file.
+// profile not removed). --manifest additionally pins the served artifacts to a SHA256SUMS file. --expected-api replaces
+// browser/expected-api.json, for a build that is not the checkout's: tools/release-validation passes the API of the
+// published version it checks.
 //
 // DCP_CONFORMANCE_WRAPPER_FAULT is for the self-tests only; a faulted response says so in implementation.runtime.
 import fs from "fs";
@@ -49,7 +52,7 @@ function usage(message) {
 }
 
 // ── Arguments ──
-const opts = { root: path.join(REPO, "sdks", "wasm"), chrome: null, manual: false, urlFile: null, deadlineMs: null, browserReport: null, manifest: null };
+const opts = { root: path.join(REPO, "sdks", "wasm"), chrome: null, manual: false, urlFile: null, deadlineMs: null, browserReport: null, manifest: null, expectedApi: path.join(PAGE_DIR, "expected-api.json") };
 {
   const a = process.argv.slice(2);
   const value = (i, name) => (i + 1 < a.length && !a[i + 1].startsWith("--") ? a[i + 1] : usage(`${name} needs a value`));
@@ -60,6 +63,7 @@ const opts = { root: path.join(REPO, "sdks", "wasm"), chrome: null, manual: fals
     else if (a[i] === "--url-file") opts.urlFile = path.resolve(value(i++, a[i]));
     else if (a[i] === "--browser-report") opts.browserReport = path.resolve(value(i++, a[i]));
     else if (a[i] === "--manifest") opts.manifest = path.resolve(value(i++, a[i]));
+    else if (a[i] === "--expected-api") opts.expectedApi = path.resolve(value(i++, a[i]));
     else if (a[i] === "--deadline-ms") {
       const n = Number(value(i++, a[i]));
       if (!Number.isSafeInteger(n) || n < 1000 || n > 3_600_000) usage("--deadline-ms must be an integer from 1000 to 3600000");
@@ -224,7 +228,7 @@ for (const f of ["index.js", "experimental-candidate-verify.js", "experimental-c
 }
 addAsset("pkg/dcp_ai.js", path.join(opts.root, "pkg", "dcp_ai.js"));
 addAsset("pkg/dcp_ai_bg.wasm", path.join(opts.root, "pkg", "dcp_ai_bg.wasm"));
-const EXPECTED_API = JSON.parse(fs.readFileSync(path.join(PAGE_DIR, "expected-api.json"), "utf8"));
+const EXPECTED_API = JSON.parse(fs.readFileSync(opts.expectedApi, "utf8"));
 
 if (opts.manifest) {
   const pinned = new Map();
@@ -457,7 +461,7 @@ function checkResult(r) {
   const env = r.environment;
   if (!isObj(env) || typeof env.user_agent !== "string" || env.node_absent !== true || env.secure_context !== true) return "the page's environment is not a browser page (node_absent, secure_context, user_agent)";
   for (const k of ["module", "prototype", "raw"]) {
-    if (!Array.isArray(r.api?.[k]) || JSON.stringify(r.api[k]) !== JSON.stringify(EXPECTED_API[k])) return `the ${k} exports differ from browser/expected-api.json: ${JSON.stringify(r.api?.[k])}`;
+    if (!Array.isArray(r.api?.[k]) || JSON.stringify(r.api[k]) !== JSON.stringify(EXPECTED_API[k])) return `the ${k} exports differ from ${opts.expectedApi}: ${JSON.stringify(r.api?.[k])}`;
   }
   for (const rel of PAGE_ASSETS) {
     if (r.received_sha256?.[rel] !== record.served_sha256[rel]) return `${rel}: the page received ${r.received_sha256?.[rel]}, the server sent ${record.served_sha256[rel]}`;
