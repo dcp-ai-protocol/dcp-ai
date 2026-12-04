@@ -400,6 +400,25 @@ Un verificador que acepta una cadena de mandatos debe (MUST) recibir la cadena o
 > caducado o tenga un `expires_at` que no sea un instante RFC 3339, no es conforme en ese punto. Los diez casos que la
 > versión 1.0.0 del catálogo externo de delegación mantenía informativos son normativos desde su versión 2.0.0.
 
+> **Aclaración (01/12/2026, normativa).** Fija, como requisitos, dos puntos más de las reglas anteriores. No cambia
+> ningún byte, ningún formato de firma ni ningún contexto.
+>
+> - **Miembros de una entrada y de un mandato.** Una entrada de `authority_scope` solo tiene los miembros `domain`,
+>   `actions_permitted`, `data_classes` y `limits`, como dice el esquema. También un mandato solo tiene los miembros que
+>   define el esquema, y su `sub_delegation`, solo `permitted` y `max_depth`. Un verificador debe (MUST) rechazar una
+>   cadena con una entrada, un mandato o un `sub_delegation` que tenga cualquier otro miembro, a cualquier profundidad:
+>   la regla 5 solo compara los miembros de una entrada y las demás reglas solo leen los de un mandato y los de su
+>   `sub_delegation`, así que una restricción con otro nombre no obligaría a ningún submandato.
+> - **Números en `limits`.** Un número en `limits` es un límite superior: un submandato puede (MAY) bajarlo y no debe
+>   (MUST NOT) subirlo. Una restricción que un número mayor haría más estricta, como un número mínimo de aprobaciones,
+>   no debe (MUST NOT) escribirse como un número en `limits`: escríbase como un valor que no sea un número, que todo
+>   submandato repite de forma idéntica.
+>
+> Compatibilidad: los cuatro verificadores de cadenas de este repositorio rechazan una entrada, un mandato o un
+> `sub_delegation` con otro miembro desde las versiones que siguen a esta aclaración. El segundo punto obliga al emisor
+> de un mandato; un verificador no puede distinguir un límite superior de uno inferior, y sigue comparando los números
+> como dice la regla 5.
+
 Implementaciones de referencia: `verifyMandateChain` (TypeScript), `verify_mandate_chain` (Python y Rust) y `VerifyMandateChain` (Go). `tests/interop/v2/mandate_chain_vectors.json` contiene cadenas que toda implementación debe (MUST) aceptar y cadenas que debe (MUST) rechazar, y las cuatro suites de los SDK lo ejecutan.
 
 Admitir un bundle junto con la cadena bajo la que actúa, aplicando a la cadena el conjunto de confianza y la política del operador, es la admisión delegada opt-in del [perfil de admisión §10](../../../spec/profiles/admission/README.md#10-delegated-admission-opt-in).

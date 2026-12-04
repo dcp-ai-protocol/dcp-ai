@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"math"
 	"reflect"
+	"slices"
 	"time"
 )
 
@@ -378,6 +379,20 @@ func asStringList(v interface{}) ([]string, bool) {
 	return nil, false
 }
 
+// unknownMembers lists, sorted, the members of m that allowed does not name. The member lists are those of
+// schemas/v2/delegation_mandate.schema.json (mandateFields, scopeFields and subDelegationFields, checked by the
+// parity test): the chain rules read only these, so a constraint under any other name would bind no sub-mandate.
+func unknownMembers(m map[string]interface{}, allowed []string) []string {
+	var out []string
+	for key := range m {
+		if !slices.Contains(allowed, key) {
+			out = append(out, key)
+		}
+	}
+	slices.Sort(out)
+	return out
+}
+
 // scopeEntry is one validated authority_scope item.
 type scopeEntry struct {
 	domain         string
@@ -409,6 +424,9 @@ func parseScope(v interface{}) ([]scopeEntry, bool) {
 	for _, item := range items {
 		m, ok := item.(map[string]interface{})
 		if !ok || !isNonEmptyString(m["domain"]) {
+			return nil, false
+		}
+		if len(unknownMembers(m, scopeFields)) > 0 {
 			return nil, false
 		}
 		e := scopeEntry{domain: m["domain"].(string)}
@@ -458,6 +476,9 @@ func canonicalEqual(a, b interface{}) bool {
 // mandateShapeErrors lists the errors in one mandate's own fields, whatever its position in the chain.
 func mandateShapeErrors(m map[string]interface{}) []string {
 	var errors []string
+	for _, key := range unknownMembers(m, mandateFields) {
+		errors = append(errors, fmt.Sprintf("unknown member %q", key))
+	}
 	for _, field := range []string{"mandate_id", "human_id", "agent_id"} {
 		if !isNonEmptyString(m[field]) {
 			errors = append(errors, "missing or invalid "+field)
@@ -488,6 +509,11 @@ func mandateShapeErrors(m map[string]interface{}) []string {
 	if raw, present := m["sub_delegation"]; present {
 		if _, ok := subDelegationPolicy(raw); !ok {
 			errors = append(errors, "invalid sub_delegation")
+		}
+		if sd, ok := raw.(map[string]interface{}); ok {
+			for _, key := range unknownMembers(sd, subDelegationFields) {
+				errors = append(errors, fmt.Sprintf("sub_delegation has unknown member %q", key))
+			}
 		}
 	}
 	if raw, present := m["minimum_security_tier"]; present {

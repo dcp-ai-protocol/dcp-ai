@@ -3,9 +3,11 @@ package dcp
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -107,6 +109,83 @@ func TestMandateChainVectors(t *testing.T) {
 			}
 		})
 	}
+	// An authority_scope entry has only its four members, at any depth (DCP-09 §3.5.2 rule 5).
+	t.Run("scope_entry_members", func(t *testing.T) {
+		var chain []map[string]interface{}
+		for _, c := range vecs.MustAccept {
+			if len(c.Chain) > 1 {
+				chain = c.Chain
+				break
+			}
+		}
+		if chain == nil {
+			t.Fatal("no must_accept chain with more than one mandate")
+		}
+		raw, err := json.Marshal(chain)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, depth := range []int{0, len(chain) - 1} {
+			var mutated []map[string]interface{}
+			if err := json.Unmarshal(raw, &mutated); err != nil {
+				t.Fatal(err)
+			}
+			mutated[depth]["authority_scope"].([]interface{})[0].(map[string]interface{})["requires_human_approval"] = true
+			r := v2.VerifyMandateChain(reg, mutated, map[string]bool{}, vecs.Keys, instant(vecs.VerificationTime))
+			if r.Valid {
+				t.Fatalf("depth %d: must be rejected", depth)
+			}
+			if !strings.Contains(strings.Join(r.Errors, "\n"), "authority_scope") {
+				t.Fatalf("depth %d: no error mentions authority_scope: %v", depth, r.Errors)
+			}
+		}
+	})
+	// A mandate and its sub_delegation have only the schema members, at any depth (DCP-09 §3.5.2).
+	t.Run("mandate_and_sub_delegation_members", func(t *testing.T) {
+		var chain []map[string]interface{}
+		for _, c := range vecs.MustAccept {
+			if len(c.Chain) > 1 {
+				chain = c.Chain
+				break
+			}
+		}
+		if chain == nil {
+			t.Fatal("no must_accept chain with more than one mandate")
+		}
+		raw, err := json.Marshal(chain)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, depth := range []int{0, len(chain) - 1} {
+			mutations := []struct {
+				mutate func(m map[string]interface{})
+				error  string
+			}{
+				{
+					func(m map[string]interface{}) { m["conditions"] = map[string]interface{}{"min_approvals": 2} },
+					fmt.Sprintf(`mandate[%d]: unknown member "conditions"`, depth),
+				},
+				{
+					func(m map[string]interface{}) { m["sub_delegation"].(map[string]interface{})["max_breadth"] = 1 },
+					fmt.Sprintf(`mandate[%d]: sub_delegation has unknown member "max_breadth"`, depth),
+				},
+			}
+			for _, mu := range mutations {
+				var mutated []map[string]interface{}
+				if err := json.Unmarshal(raw, &mutated); err != nil {
+					t.Fatal(err)
+				}
+				mu.mutate(mutated[depth])
+				r := v2.VerifyMandateChain(reg, mutated, map[string]bool{}, vecs.Keys, instant(vecs.VerificationTime))
+				if r.Valid {
+					t.Fatalf("%s: must be rejected", mu.error)
+				}
+				if !slices.Contains(r.Errors, mu.error) {
+					t.Fatalf("no error %q: %v", mu.error, r.Errors)
+				}
+			}
+		}
+	})
 	if len(vecs.TierFloor.Cases) == 0 {
 		t.Fatal("no tier_floor cases")
 	}

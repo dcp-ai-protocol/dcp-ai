@@ -94,6 +94,44 @@ describe('mandate chain vectors (mandate_chain_vectors.json)', () => {
     }
   });
 
+  it('an authority_scope entry has only its four members, at any depth (DCP-09 §3.5.2 rule 5)', async () => {
+    const { chain } = V.must_accept.find((c: { chain: unknown[] }) => c.chain.length > 1);
+    const now = parseRfc3339(V.verification_time)!;
+    for (const depth of [0, chain.length - 1]) {
+      const mutated = structuredClone(chain);
+      mutated[depth].authority_scope[0].requires_human_approval = true;
+      const result = await verifyMandateChain(registry, mutated, new Set(), V.keys, now);
+      expect(result.valid, `depth ${depth}`).toBe(false);
+      expect(result.errors.join('\n'), `depth ${depth}`).toContain('authority_scope');
+    }
+  });
+
+  it('a mandate and its sub_delegation have only the schema members, at any depth (DCP-09 §3.5.2)', async () => {
+    const { chain } = V.must_accept.find((c: { chain: unknown[] }) => c.chain.length > 1);
+    const now = parseRfc3339(V.verification_time)!;
+    for (const depth of [0, chain.length - 1]) {
+      const mutations: Array<[(m: any) => void, string]> = [
+        [(m) => (m.conditions = { min_approvals: 2 }), `mandate[${depth}]: unknown member "conditions"`],
+        [(m) => (m.conditions = null), `mandate[${depth}]: unknown member "conditions"`],
+        [(m) => (m.sub_delegation.max_breadth = 1), `mandate[${depth}]: sub_delegation has unknown member "max_breadth"`],
+      ];
+      for (const [mutate, error] of mutations) {
+        const mutated = structuredClone(chain);
+        mutate(mutated[depth]);
+        const result = await verifyMandateChain(registry, mutated, new Set(), V.keys, now);
+        expect(result.valid, error).toBe(false);
+        expect(result.errors, error).toContain(error);
+      }
+      // A member set to undefined is absent on the wire (canonicalizeV2 omits it), so the chain still verifies.
+      const absent = structuredClone(chain);
+      absent[depth].conditions = undefined;
+      absent[depth].sub_delegation.max_breadth = undefined;
+      const result = await verifyMandateChain(registry, absent, new Set(), V.keys, now);
+      expect(result.errors, `depth ${depth}`).toEqual([]);
+      expect(result.valid, `depth ${depth}`).toBe(true);
+    }
+  });
+
   it('the tier floor cases resolve as expected', () => {
     expect(V.tier_floor.cases.length).toBeGreaterThan(0);
     for (const c of V.tier_floor.cases) {
