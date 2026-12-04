@@ -652,7 +652,10 @@ V2 verifiers MUST support V1 indefinitely. Migration is gradual.
   record's `new_key` only when it is the key verified: same kid, algorithm and `public_key_b64`
   (`tests/interop/v2/key_rotation_vectors.json`). `@dcp-ai/sdk` 2.4.0, `dcp-ai` 2.11.0 (PyPI), Go v2.14.0, Rust
   `dcp-ai` 2.14.0 and earlier versions check the two signatures only. `new_key.created_at`, `new_key.expires_at` and
-  `new_key.status` are not signed.
+  `new_key.status` are not signed. The reference gateway (`POST /v2/keys/rotate`) takes a rotation record only for an
+  agent that has never registered a post-quantum key, from one Ed25519 key to another, with a timestamp at most 5
+  minutes old; it sets those three fields itself, and retires the old key at once, without the grace window of step 4
+  ([server/README.md](../server/README.md)).
 - **§11.3, emergency revocation.** The RPR schemas have no `revocation_token`; the V2 passport has an optional
   `emergency_revocation_token`.
 - **§12.1, erasure.** The text describes the cryptographic effect of deleting the salt. It is not an assessment of

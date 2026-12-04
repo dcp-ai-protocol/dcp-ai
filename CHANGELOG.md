@@ -116,6 +116,18 @@ Published on 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/
 
 ### Security
 
+- **Reference gateway: key rotation records only for classical-only agents, with the new key's fields set by the
+  gateway** (source on `main`, not in a published version; no version bump). A rotation record signs
+  `{old_kid, new_kid, timestamp}` with the old and the new key, and nothing else, and `POST /v2/keys/rotate` took one
+  for any agent and kept the record's unsigned `new_key.created_at`, `expires_at` and `status`. The gateway now takes
+  a rotation record only for an agent that has never registered a post-quantum key, from one Ed25519 key to another,
+  with a `timestamp` at most 5 minutes old and 30 seconds ahead. It registers the new key with a `created_at` it sets
+  itself, `status: "active"` and the old key's `expires_at`. It retires the old key at once, as before; its comment
+  promised a grace window it never kept, and the specification's notes now say so. **Behaviour change:** an agent that
+  has registered a post-quantum key gets 409 and has no key rotation on the gateway for now; a rotation to a key that is
+  not Ed25519 gets 409; a record whose `timestamp` is not RFC 3339, older than 5 minutes or more than 30 seconds ahead
+  gets 400; a rotation no longer sets or extends a key's expiry (the record's `expires_at` is ignored).
+
 - **SDKs and integrations: audience binding needs `verifier_id`, and the recorded decision is exposed without
   admission** (source on `main`, not in a published version; it goes with the next minor version of each SDK and
   integration, no version bump yet). A verifier policy with `require_audience_binding` and no `verifier_id` accepted a

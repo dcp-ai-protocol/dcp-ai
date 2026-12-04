@@ -263,11 +263,22 @@ curl -s -X POST http://localhost:3000/v2/keys/rotate \
   -d '{
     "old_kid": "<32 hex>",
     "new_key": { "kid": "<32 hex>", "alg": "ed25519", "public_key_b64": "...", "created_at": "...", "expires_at": null, "status": "active" },
-    "timestamp": "2026-03-01T00:00:00Z",
+    "timestamp": "<now, RFC 3339>",
     "proof_of_possession": { "alg": "ed25519", "kid": "<new kid>", "sig_b64": "..." },
     "authorization_sig": { "alg": "ed25519", "kid": "<old kid>", "sig_b64": "..." }
   }'
 ```
+
+Um registro de rotação assina `{old_kid, new_kid, timestamp}` com as duas chaves, e nada mais. O gateway só aceita um
+para um agente que nunca registrou uma chave pós-quântica, de uma chave Ed25519 para outra, com um `timestamp` de no
+máximo 5 minutos atrás (e no máximo 30 segundos à frente): um agente que registrou uma chave pós-quântica recebe 409 e,
+por enquanto, não tem rotação aqui. Ele registra a chave nova com um `created_at` que ele mesmo define,
+`status: "active"` e o `expires_at` da chave antiga, seja o que for que `new_key` diga sobre eles, e aposenta a chave
+antiga de imediato: não há janela de carência em que as duas chaves sejam aceitas. Respostas: 200
+`{ ok, old_kid, new_kid, agent_id, rotated_at }`, 400 (schema, divergência de kid, chaves que não são base64 canônico,
+ou um `timestamp` fora do intervalo), 403 (uma assinatura que não passa na verificação, ou uma chave antiga revogada ou
+expirada), 404 (`old_kid` desconhecido), 409 (um agente com uma chave pós-quântica, uma chave que não é Ed25519, uma
+chave nova já registrada ou aposentada, ou `MAX_KEYS_PER_AGENT` atingido), 507 (registro cheio).
 
 <a id="switching-the-verifier-mode-operator"></a>
 

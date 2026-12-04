@@ -139,6 +139,20 @@ Publicado el 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 y `@dcp-ai/cl
 
 ### Seguridad
 
+- **Pasarela de referencia: registros de rotación de claves únicamente para agentes solo clásicos, con los campos de la
+  clave nueva fijados por la pasarela** (código fuente en `main`, no está en ninguna versión publicada; sin cambio de
+  versión). Un registro de rotación firma `{old_kid, new_kid, timestamp}` con la clave antigua y con la nueva, y nada
+  más, y `POST /v2/keys/rotate` aceptaba uno para cualquier agente y conservaba los `new_key.created_at`, `expires_at` y
+  `status` del registro, que no están firmados. Ahora la pasarela acepta un registro de rotación solo para un agente que
+  nunca ha registrado una clave poscuántica, de una clave Ed25519 a otra, con un `timestamp` de como mucho 5 minutos de
+  antigüedad y 30 segundos de adelanto. Registra la clave nueva con un `created_at` que fija ella misma,
+  `status: "active"` y el `expires_at` de la clave antigua. Retira la clave antigua de inmediato, como antes; su
+  comentario prometía una ventana de gracia que nunca respetó, y las notas de la especificación ahora lo dicen.
+  **Cambio de comportamiento:** un agente que ha registrado una clave poscuántica recibe 409 y, por ahora, no tiene
+  rotación de claves en la pasarela; una rotación a una clave que no es Ed25519 recibe 409; un registro cuyo `timestamp`
+  no es RFC 3339, tiene más de 5 minutos de antigüedad o más de 30 segundos de adelanto recibe 400; una rotación ya no
+  fija ni amplía la caducidad de una clave (se ignora el `expires_at` del registro).
+
 - **SDK e integraciones: la vinculación de audiencia necesita `verifier_id`, y la decisión registrada se expone sin
   admisión** (código fuente en `main`, no está en ninguna versión publicada; va con la siguiente versión menor de cada
   SDK y de cada integración, sin cambio de versión todavía). Una política del verificador con `require_audience_binding`

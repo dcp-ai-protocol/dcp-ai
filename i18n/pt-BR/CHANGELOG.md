@@ -139,6 +139,20 @@ Publicado em 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 e `@dcp-ai/cl
 
 ### Segurança
 
+- **Gateway de referência: registros de rotação de chaves só para agentes somente clássicos, com os campos da chave nova
+  definidos pelo gateway** (código-fonte na `main`, não está em nenhuma versão publicada; sem mudança de versão). Um
+  registro de rotação assina `{old_kid, new_kid, timestamp}` com a chave antiga e com a nova, e nada mais, e
+  `POST /v2/keys/rotate` aceitava um para qualquer agente e mantinha os `new_key.created_at`, `expires_at` e `status` do
+  registro, que não são assinados. Agora o gateway só aceita um registro de rotação para um agente que nunca registrou
+  uma chave pós-quântica, de uma chave Ed25519 para outra, com um `timestamp` de no máximo 5 minutos atrás e 30 segundos
+  à frente. Ele registra a chave nova com um `created_at` que ele mesmo define, `status: "active"` e o `expires_at` da
+  chave antiga. Aposenta a chave antiga de imediato, como antes; o seu comentário prometia uma janela de carência que
+  nunca cumpriu, e as notas da especificação agora dizem isso. **Mudança de comportamento:** um agente que registrou uma
+  chave pós-quântica recebe 409 e, por enquanto, não tem rotação de chaves no gateway; uma rotação para uma chave que
+  não é Ed25519 recebe 409; um registro cujo `timestamp` não é RFC 3339, tem mais de 5 minutos ou está mais de 30
+  segundos à frente recebe 400; uma rotação não define nem estende mais a expiração de uma chave (o `expires_at` do
+  registro é ignorado).
+
 - **SDKs e integrações: a vinculação de audiência precisa de `verifier_id`, e a decisão registrada é exposta sem
   admissão** (código-fonte na `main`, não está em nenhuma versão publicada; vai com a próxima versão menor de cada SDK e
   de cada integração, sem mudança de versão por enquanto). Uma política do verificador com `require_audience_binding` e

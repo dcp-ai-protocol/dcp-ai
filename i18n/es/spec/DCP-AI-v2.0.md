@@ -734,7 +734,10 @@ Los verificadores V2 deben (MUST) admitir V1 indefinidamente. La migración es g
   ella (§3.2), y el `new_key` del registro solo si es la clave verificada: mismo kid, mismo algoritmo y mismo
   `public_key_b64` (`tests/interop/v2/key_rotation_vectors.json`). `@dcp-ai/sdk` 2.4.0, `dcp-ai` 2.11.0 (PyPI), Go
   v2.14.0, Rust `dcp-ai` 2.14.0 y las versiones anteriores solo comprueban las dos firmas. `new_key.created_at`,
-  `new_key.expires_at` y `new_key.status` no están firmados.
+  `new_key.expires_at` y `new_key.status` no están firmados. La pasarela de referencia (`POST /v2/keys/rotate`) solo
+  acepta un registro de rotación para un agente que nunca ha registrado una clave poscuántica, de una clave Ed25519 a
+  otra, con una marca de tiempo de como mucho 5 minutos de antigüedad; fija ella misma esos tres campos y retira la
+  clave antigua de inmediato, sin la ventana de gracia del paso 4 ([server/README.md](../../../server/README.md)).
 - **§11.3, revocación de emergencia.** Los esquemas del RPR no tienen `revocation_token`; el pasaporte V2 tiene un
   `emergency_revocation_token` opcional.
 - **§12.1, supresión.** El texto describe el efecto criptográfico de borrar la sal. No es una evaluación del
