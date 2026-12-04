@@ -116,6 +116,17 @@ Published on 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/
 
 ### Security
 
+- **Workflows: third-party actions pinned by commit, one publication run per workflow and ref at a time, and the
+  crates.io token kept out of the build** (CI only; no package or version change). Every action outside the
+  `actions/` organization is referenced by the full commit SHA of the release it named, with that release in a
+  comment, so a moved tag or branch changes nothing. The five publication workflows run one at a time per workflow
+  and ref (`concurrency`): a second run for the same ref waits and the run in progress is never cancelled; a release
+  runs on its own tag, so two releases do not wait for each other. The Rust publication checks the version and
+  verifies the package with `cargo package --locked` in a job without the registry token, and publishes in another
+  job, from a clean checkout of the same commit, with `cargo publish --locked --no-verify`, which packages again and
+  builds nothing; that job runs only when the first one confirmed the version is absent from crates.io. The crates.io
+  version check and the npm publication controls do not change.
+
 - **Reference gateway: key rotation records only for classical-only agents, with the new key's fields set by the
   gateway** (source on `main`, not in a published version; no version bump). A rotation record signs
   `{old_kid, new_kid, timestamp}` with the old and the new key, and nothing else, and `POST /v2/keys/rotate` took one

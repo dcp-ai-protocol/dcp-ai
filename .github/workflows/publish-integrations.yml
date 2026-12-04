@@ -41,6 +41,13 @@ on:
 permissions:
   contents: read
 
+# One run at a time per workflow and ref. A release runs on its own tag, so two releases do not wait
+# for each other. A second run for the same ref waits, and the run in progress is never cancelled;
+# GitHub keeps one waiting run per group, so a newer one replaces the run that was waiting.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build-anthropic-mcp:
     name: Build @dcp-ai/anthropic-mcp

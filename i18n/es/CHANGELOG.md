@@ -139,6 +139,18 @@ Publicado el 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 y `@dcp-ai/cl
 
 ### Seguridad
 
+- **Flujos de trabajo: acciones de terceros fijadas por commit, una ejecución de publicación cada vez por flujo y
+  referencia, y el token de crates.io fuera de la compilación** (solo CI; ningún cambio de paquete ni de versión). Cada
+  acción ajena a la organización `actions/` se referencia por el SHA completo del commit de la versión que nombraba, con
+  esa versión en un comentario, así que una etiqueta o una rama movida no cambia nada. Los cinco flujos de publicación
+  se ejecutan de uno en uno por flujo y referencia (`concurrency`): una segunda ejecución para la misma referencia
+  espera y la ejecución en curso nunca se cancela; una publicación se ejecuta sobre su propia etiqueta, así que dos
+  publicaciones no se esperan entre sí. La publicación de Rust comprueba la versión y verifica el paquete con
+  `cargo package --locked` en un job sin el token del registro, y publica en otro job, desde un checkout limpio del
+  mismo commit, con `cargo publish --locked --no-verify`, que vuelve a empaquetar y no compila nada; ese job solo se
+  ejecuta cuando el primero ha confirmado que la versión no está en crates.io. La comprobación de versión de crates.io y los controles de publicación de npm no
+  cambian.
+
 - **Pasarela de referencia: registros de rotación de claves únicamente para agentes solo clásicos, con los campos de la
   clave nueva fijados por la pasarela** (código fuente en `main`, no está en ninguna versión publicada; sin cambio de
   versión). Un registro de rotación firma `{old_kid, new_kid, timestamp}` con la clave antigua y con la nueva, y nada

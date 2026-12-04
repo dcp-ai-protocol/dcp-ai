@@ -119,7 +119,7 @@ class Wiring(unittest.TestCase):
             {
                 "publish.yml": sorted(
                     ["build-typescript-sdk", "publish-typescript-sdk", "build-wasm-sdk", "publish-wasm-sdk"]
-                    + ["build-cli", "publish-cli", "publish-rust-sdk"]
+                    + ["build-cli", "publish-cli", "verify-rust-sdk", "publish-rust-sdk"]
                 ),
                 "publish-integrations.yml": sorted(
                     [f"{kind}-{p}" for p in ("anthropic-mcp", "google-a2a", "express", "openclaw") for kind in ("build", "publish")]
@@ -197,7 +197,7 @@ class Wiring(unittest.TestCase):
         asking = [job_id for _, job_id, job in all_jobs() if is_npm(job)]
         self.assertEqual(len(asking), 13)
         for name, job_id, job in all_jobs():
-            if job_id == "publish-rust-sdk" or needs(job)[:1] and needs(job)[0].startswith("build-") and job_id.startswith("publish-"):
+            if job_id in ("verify-rust-sdk", "publish-rust-sdk") or needs(job)[:1] and needs(job)[0].startswith("build-") and job_id.startswith("publish-"):
                 continue
             with self.subTest(job_id):
                 self.assertTrue(is_npm(job))
