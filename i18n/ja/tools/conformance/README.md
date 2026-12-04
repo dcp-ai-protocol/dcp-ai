@@ -4,7 +4,7 @@
 
 # DCP-AI 適合性キット
 
-> [英語版](../../../../tools/conformance/README.md)の参考訳です（08/11/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
+> [英語版](../../../../tools/conformance/README.md)の参考訳です（04/12/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
 
 `tools/conformance.js` は、[`catalog.json`](../../../../tools/conformance/catalog.json) で宣言されたスイートを、リポジトリにコミット済みの
 フィクスチャとベクターに対して実行します。カタログはバージョン管理され（`kit_version`）、スイートごとに
@@ -259,7 +259,7 @@ DCP_BROWSER_ROOT=sdks/wasm DCP_EXTERNAL_REQUIRE_BROWSER=1 node --test tools/conf
     結果を一度だけ送信し、ランナーは他のラッパーと同じように判定します。
 - **実行を失敗させるもの**（exit 1、応答なし）：
   - ページが初期化の失敗を報告するか、`done` と同時にエラーを報告する
-  - エクスポートが、ソースから導出した `browser/expected-api.json` と異なる
+  - エクスポートが、ソースから導出した `browser/expected-api.json`、または `--expected-api` で渡したファイルと異なる
   - ページが取得したアーティファクトが、配信したバイトと異なる
   - 時計が復元されなかった
   - 結果がこの実行のものでないか、2 回届く
@@ -269,7 +269,9 @@ DCP_BROWSER_ROOT=sdks/wasm DCP_EXTERNAL_REQUIRE_BROWSER=1 node --test tools/conf
   - クリーンアップが不完全である：この実行の Chrome が終了しない、そのプロセスグループが SIGKILL の後も空にならない、
     または一時プロファイルが削除されない。ほかがすべて合格していても同じ
 
-  `--manifest <SHA256SUMS>` は、配信するアーティファクトをハッシュのリストにも固定します。
+  `--manifest <SHA256SUMS>` は、配信するアーティファクトをハッシュのリストにも固定します。`--expected-api <file>` は、
+  チェックアウトのものではないビルドについて `browser/expected-api.json` の代わりに使われます。リリース検証は、検査する
+  公開済みバージョンの API を渡します。
 - **時刻：** `verifyBundle` は `Date.now` を読みます。ページは、その 1 回の呼び出しの間だけ、それをケースの
   `verification_time` に設定し、呼び出しが例外を投げた場合も含めて、その後に復元します。ページがパースできない
   バンドルは、呼び出しをせずに `rejected`/`parse` と応答され、ページはそのケースを示します。

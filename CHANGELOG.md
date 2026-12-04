@@ -116,6 +116,14 @@ Published on 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/
 
 ### Security
 
+- **Release validation: the browser lane compares the published `@dcp-ai/wasm` with the public API of its version**
+  (CI only; no package or version change). `tools/release-validation` compared the exports of the published package
+  with the checkout's `browser/expected-api.json`, so a new export in the sources failed the validation of a version
+  that does not have it yet. The public API of the published version is now pinned in `manifest.json`
+  (`packages.npm-wasm.api`), and the kit's `wasm-browser.mjs` takes it with `--expected-api <file>`; without the
+  option it still compares with `browser/expected-api.json`, as the CI does for the checkout's build. A release that
+  changes the API updates the pin with the version.
+
 - **DCP-09 mandate chains: an `authority_scope` entry, a mandate and its `sub_delegation` have only the members of
   the schema, and `limits` holds upper bounds** (source on `main`, not in a published version; it goes with the next
   minor version of each SDK, no version bump yet). The chain verifiers compared `domain`, `actions_permitted`,

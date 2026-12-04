@@ -4,7 +4,7 @@
 
 # DCP-AI 一致性测试套件
 
-> 本文是[英文版](../../../../tools/conformance/README.md)的参考译文，更新于 08/11/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
+> 本文是[英文版](../../../../tools/conformance/README.md)的参考译文，更新于 04/12/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
 
 `tools/conformance.js` 针对仓库中已提交的 fixture 和向量，运行 [`catalog.json`](../../../../tools/conformance/catalog.json) 中声明的各个
 测试集。目录带有版本（`kit_version`），并为每个测试集固定其必须产生的确切用例 ID。该套件只读取 fixture：
@@ -232,7 +232,7 @@ DCP_BROWSER_ROOT=sdks/wasm DCP_EXTERNAL_REQUIRE_BROWSER=1 node --test tools/conf
     评判它们。
 - **导致运行失败的情况**（exit 1，无响应）：
   - 页面报告初始化失败，或同时报告 `done` 和错误；
-  - 它的导出与由源代码推导出的 `browser/expected-api.json` 不同；
+  - 它的导出与由源代码推导出的 `browser/expected-api.json`，或用 `--expected-api` 传入的文件不同；
   - 页面获取的工件与提供的字节不同；
   - 时钟没有恢复；
   - 结果不属于本次运行，或到达两次；
@@ -242,7 +242,8 @@ DCP_BROWSER_ROOT=sdks/wasm DCP_EXTERNAL_REQUIRE_BROWSER=1 node --test tools/conf
   - 清理不完整：本次运行的 Chrome 没有退出、其进程组在 SIGKILL 之后仍未清空，或其临时配置文件没有删除。即使其他一切都
     通过也是如此。
 
-  `--manifest <SHA256SUMS>` 还会把提供的工件固定到一个哈希列表。
+  `--manifest <SHA256SUMS>` 还会把提供的工件固定到一个哈希列表。`--expected-api <file>` 用于不是来自检出代码的构建，
+  替代 `browser/expected-api.json`：发布验证会传入它所检查的已发布版本的 API。
 - **时间：** `verifyBundle` 读取 `Date.now`。页面只在那一次调用期间把它设为用例的 `verification_time`，之后恢复，调用
   抛出异常时也会恢复。页面无法解析的 bundle 不经调用就答复 `rejected`/`parse`，页面会指明是哪一个。
 - **直接部分：** `wrappers/browser/direct-sections.mjs` 发送一个内部请求（`dcp-ai-browser-direct/1`，不是套件的约定）。

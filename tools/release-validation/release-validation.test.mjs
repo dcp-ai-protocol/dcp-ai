@@ -10,7 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { runProcess, REPO_ROOT, UsageError } from '../conformance/external.js';
 import { parseTap, assessCliSuites, assessCliNegative, assessDirect, browserRecordProblems, CONTROL_SETS, requiredControls } from './assess.mjs';
-import { EXPECTED, cliOrigin, prepareBrowser, browserDeclaredProblems } from './blocks.mjs';
+import { EXPECTED, cliOrigin, prepareBrowser, browserArgv, browserDeclaredProblems } from './blocks.mjs';
 import {
   scanPython, parseRequirements, pythonTreeView, sdistModuleProblems, goH1, scanGo, checkGoBuildInfo, scanCargo, parseCargoLock, checkCargoMetadata, CRATES_IO,
 } from './assess.mjs';
@@ -221,6 +221,12 @@ test('the manifest names exactly what the audit dossier published', () => {
     crates: 'dcp-ai@2.15.0', go: 'github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.15.0',
   });
   assert.deepEqual(manifest.packages['npm-wasm'].inner.version, '2.14.0'); // the crate inside, not the npm version
+  // The browser lane checks the published API pinned here, not the checkout's expected-api.json.
+  const api = manifest.packages['npm-wasm'].api;
+  for (const k of ['module', 'prototype', 'raw']) {
+    assert.ok(api[k].length > 0 && api[k].every((x) => typeof x === 'string'), k);
+    assert.deepEqual(api[k], [...new Set(api[k])].sort(), `${k}: sorted, once each`);
+  }
   assert.equal(Object.keys(manifest.lanes).length, 9);
   for (const l of Object.values(manifest.lanes)) {
     assert.ok(manifest.packages[l.package]);
@@ -1016,7 +1022,7 @@ test('browser record: new, of this run and interval, the installed files, a brow
 
 test('direct sections block: 103 cases once each, tied to the browser record; R9 the inner wrapper must have exited 0', () => {
   const fixtures = Object.fromEntries(EXPECTED.direct.fixtures.map((f, i) => [f, String(i + 1).repeat(64)]));
-  const argv = ['--root', B.root, '--chrome', B.chrome, '--manifest', B.manifest, '--browser-report', '/run/blocks/direct.browser.json'];
+  const argv = ['--root', B.root, '--chrome', B.chrome, '--manifest', B.manifest, '--expected-api', '/run/blocks/expected-api.json', '--browser-report', '/run/blocks/direct.browser.json'];
   const expected = { argv, cases: EXPECTED.direct.cases, fixtures, browser: { ...B } };
   const goodReport = () => {
     const sections = {};
@@ -1106,9 +1112,13 @@ test('CLI origin and browser preparation: the installed package, its one SDK, an
     for (const f of Object.keys(B.served)) { fs.mkdirSync(path.dirname(path.join(wasm, f)), { recursive: true }); fs.writeFileSync(path.join(wasm, f), f); }
     const wnpm = { packages: { 'npm-wasm': { name: '@dcp-ai/wasm', version: '2.2.0', inner: { name: 'dcp-ai', version: '2.14.0' }, installed: { path: wasm } } } };
     // No Chrome is an infrastructure error, never a skip.
-    assert.throws(() => prepareBrowser({ run, npm: wnpm, tools: { chrome: path.join(run, 'no-chrome') } }), (e) => e instanceof Stop && e.cls === 'infra');
-    const b = prepareBrowser({ run, npm: wnpm, tools: { chrome: process.execPath } });
+    const api = manifest.packages['npm-wasm'].api;
+    assert.throws(() => prepareBrowser({ run, npm: wnpm, tools: { chrome: path.join(run, 'no-chrome') }, api }), (e) => e instanceof Stop && e.cls === 'infra');
+    const b = prepareBrowser({ run, npm: wnpm, tools: { chrome: process.execPath }, api });
     assert.equal(b.chrome, process.execPath);
+    // The wrapper compares the exports with the manifest's published API, never with the checkout's file.
+    assert.deepEqual(JSON.parse(fs.readFileSync(b.expectedApi, 'utf8')), { module: api.module, prototype: api.prototype, raw: api.raw });
+    assert.deepEqual(browserArgv(b, '/r.json').slice(2), ['--root', wasm, '--chrome', process.execPath, '--manifest', b.manifest, '--expected-api', b.expectedApi, '--browser-report', '/r.json']);
     const sums = fs.readFileSync(b.manifest, 'utf8').trim().split('\n');
     assert.equal(sums.length, 5);
     assert.ok(sums.every((l) => /^[0-9a-f]{64} {2}\.\/(dist|pkg)\//.test(l)));
