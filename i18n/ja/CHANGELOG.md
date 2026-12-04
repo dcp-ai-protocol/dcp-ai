@@ -1252,6 +1252,11 @@
 
 ### 修正
 
+- **Python SDK のテスト：`dev` extra で `opentelemetry-api` を 1.46 未満に制限**（CI のみ。パッケージとバージョンの変更なし）。
+  FastAPI 自身のテレメトリは `opentelemetry-api` の `get_logger()` を位置引数で呼び出しますが、1.46.0 はそれを拒否するため、
+  FastAPI へのすべてのリクエストが 500 を返し、ミドルウェアのテストが失敗していました。FastAPI または `opentelemetry-api` の
+  リリースが再び互いに動作するようになった時点で、この制限を外します。
+
 - **TypeScript SDK：`canonicalizeV2` は配列の穴を `null` として書きます**（`main` のソースコード、未公開。`@dcp-ai/sdk` 2.4.0 以前は欠陥を残したまま。バージョンの変更はありません）。
   `dcp-jcs-v1` の規則 6 は、配列の位置にある `undefined` を `null` として出力します。
   正規化器は、明示的な `undefined` についてはそうしていましたが、穴（`[1, , 3]`、`new Array(3)`、`delete` で取り除いた要素）についてはカンマの間に何も書かず、JSON ではない `[1,,3]` を出力し、`[,]` については `[]` を出力していました。

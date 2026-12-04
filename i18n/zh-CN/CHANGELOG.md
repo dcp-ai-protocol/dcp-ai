@@ -1044,6 +1044,10 @@
 
 ### 修复
 
+- **Python SDK 测试：在 `dev` extra 中将 `opentelemetry-api` 限制在 1.46 以下**（仅 CI；不改变任何包或版本）。FastAPI 自身的
+  遥测以位置参数调用 `opentelemetry-api` 的 `get_logger()`，而 1.46.0 拒绝这种调用，因此所有 FastAPI 请求都返回 500，中间件测试失败。
+  一旦 FastAPI 或 `opentelemetry-api` 的某个版本重新与另一方兼容，即移除此限制。
+
 - **TypeScript SDK：`canonicalizeV2` 将数组中的空位写为 `null`**（`main` 上的源代码，尚未发布；`@dcp-ai/sdk` 2.4.0 及更早版本仍有该缺陷；版本号不变）。
   `dcp-jcs-v1` 的规则 6 把数组位置上的 `undefined` 输出为 `null`。
   规范化器对显式的 `undefined` 是这样处理的，但对空位（`[1, , 3]`、`new Array(3)`、用 `delete` 删除的元素）则在逗号之间什么都不写：输出 `[1,,3]`（不是 JSON），对 `[,]` 则输出 `[]`。
