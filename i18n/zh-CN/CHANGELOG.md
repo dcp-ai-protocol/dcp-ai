@@ -1030,6 +1030,10 @@
 
 ### 修复
 
+- **CI：PR 标签器改为在 `pull_request` 上运行**（仅 CI；不改变任何包或版本）。GitHub 现在默认限制公开仓库中的
+  `pull_request_target`，因此标签器在启动时即停止，自 03/12/2026 起没有任何 pull request 获得 `area/*` 标签。现在它在
+  `pull_request` 上运行，可以为来自本仓库分支的 pull request 添加标签；来自 fork 的 pull request 会被跳过，需手动添加标签。
+
 - **Python SDK：在 `fastapi` 和 `dev` extra 中排除 `opentelemetry-api` 1.46.0**（`main` 上的源代码，尚未发布；`dcp-ai` 2.12.0 及更早版本不排除它；版本号不变）。
   FastAPI 自身的遥测以位置参数调用 `opentelemetry-api` 的 `get_logger()`，而 1.46.0 拒绝这种调用，因此所有 FastAPI 应用的请求都返回 500，
   中间件测试失败。1.46.1 重新接受这种调用，`dcp-ai[fastapi]` 不再解析到 1.46.0。
