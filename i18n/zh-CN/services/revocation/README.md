@@ -388,7 +388,7 @@ curl http://localhost:3003/.well-known/dcp-revocations.json
 |----------|---------|-------------|
 | `PORT` | `3003` | HTTP 端口 |
 | `OPERATOR_TOKEN` | — | 用于登记新 `agent_id` 的 Bearer 令牌。未设置：不能登记新智能体 |
-| `REVOCATION_STATE_PATH` | — | 在重启之间保存登记和撤销的文件。未设置：仅内存。每次写入都以一行经过 fsync 的 JSON 追加（重新登记只记录变化的部分）。启动时会重放该文件，然后通过临时文件和原子重命名把它压缩为每个条目一行。如果路径不可写或文件超过 512 MB，服务会拒绝启动 |
+| `REVOCATION_STATE_PATH` | — | 在重启之间保存登记和撤销的文件。未设置：仅内存。每次写入都以一行经过 fsync 的 JSON 追加（重新登记只记录变化的部分）。启动时会重放该文件，然后通过临时文件和原子重命名把它压缩为每个条目一行，并同步其所在目录。被中断的写入留下的不完整最后一行会被丢弃并给出警告。如果最后一行之前的某一行已损坏，或不是服务可以使用的记录，服务会拒绝启动，指出文件和行号，并保持文件原样。如果路径不可写或文件超过 512 MB，服务也会拒绝启动。失败的写入会从文件中截掉，其请求得到 500 |
 | `TRUST_PROXY` | — | 仅在会把客户端 IP 追加到 `X-Forwarded-For` 的代理之后设为 `true` |
 | `REGISTRATIONS_PER_HOUR` | `20` | 每个客户端每小时的 `POST /v2/register` 调用次数；超出的会得到 429 |
 | `MAX_AGENTS` | `10000` | 已登记的智能体数；达到后新智能体会得到 507（不会逐出任何内容） |
@@ -400,6 +400,9 @@ curl http://localhost:3003/.well-known/dcp-revocations.json
   `administrative`、`key_compromise_emergency` 之一。
 - `emergency_revocation_token` 必须为 `sha256:<64 hex>`。
 - `composite_sig` 只存储签名字段。
+
+如果服务因状态文件损坏而拒绝启动，请先修复错误指出的那一行，或从备份恢复该文件，然后再启动：删除一行会丢掉它的记录，
+被删除的撤销不再生效。
 
 <a id="integration"></a>
 

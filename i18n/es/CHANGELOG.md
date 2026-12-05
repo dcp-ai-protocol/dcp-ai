@@ -139,6 +139,19 @@ Publicado el 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 y `@dcp-ai/cl
 
 ### Seguridad
 
+- **Servicio de revocación: un archivo de estado dañado detiene el arranque en lugar de perder una línea** (código
+  fuente en `main`, no está en ninguna versión publicada; sin cambio de versión). Cuando el servicio reproducía su
+  archivo `REVOCATION_STATE_PATH` al arrancar, se saltaba una línea que no podía leer, estuviera donde estuviera, y la
+  compactación que sigue la borraba del archivo para siempre, así que una revocación en esa línea dejaba de aplicarse.
+  Una línea que podía leer pero no usar, como la actualización de un agente sin la línea que lo registró, hacía fallar
+  cada arranque. Ahora el servicio se niega a arrancar, con un error que indica el archivo y la línea y con el archivo
+  tal como está, cuando una línea anterior a la última es ilegible (no es JSON o no es UTF-8) o no es un registro que
+  pueda usar. Una última línea incompleta, la que deja una escritura cortada y que nunca se confirmó, se sigue
+  descartando con un aviso. Una escritura que falla o queda incompleta se recorta del archivo y su petición recibe 500,
+  y el directorio se sincroniza tras el renombrado de la compactación. **Cambio de comportamiento:** un archivo de
+  estado con una línea dañada antes de la última ya no se carga; el operador repara esa línea, o restaura el archivo
+  desde una copia de seguridad, antes de volver a arrancar el servicio.
+
 - **Firmantes de bundles de los SDK: una sesión caduca por defecto, tras la duración predeterminada del nivel de
   seguridad del bundle** (código fuente en `main`, no está en ninguna versión publicada; va con la siguiente versión
   menor de cada SDK, sin cambio de versión todavía). Los firmantes de bundles V2 escribían `session_expires_at` solo

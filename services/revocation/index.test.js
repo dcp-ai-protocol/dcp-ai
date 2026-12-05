@@ -423,6 +423,109 @@ test("a registration torn by a crash does not lock its agent_id out", async () =
   }
 });
 
+// Registers an agent, revokes its PQ kid and registers a second agent after it, so the
+// revocation line is not the last one of the file.
+async function stateWithKidRevocation(file) {
+  const lima = await newAgent(`agent:lima-${crypto.randomBytes(3).toString("hex")}`);
+  const mike = await newAgent(`agent:mike-${crypto.randomBytes(3).toString("hex")}`);
+  const service = await startService(SERVICE, { OPERATOR_TOKEN, REVOCATION_STATE_PATH: file });
+  try {
+    assert.equal((await postTo(service.base, "/v2/register", { signed_passport: lima.signedPassport }, asOperator)).status, 201);
+    const record = {
+      dcp_version: "2.0", agent_id: lima.passport.agent_id, human_id: "human:test-owner",
+      revoked_kid: lima.keys.pq.kid, timestamp: new Date().toISOString(), reason: "key_compromise",
+    };
+    const composite_sig = await sign(DCP_CONTEXTS.Revocation, record, lima.keys);
+    assert.equal((await postTo(service.base, "/v2/revoke", { ...record, composite_sig })).status, 201);
+    assert.equal((await postTo(service.base, "/v2/register", { signed_passport: mike.signedPassport }, asOperator)).status, 201);
+  } finally {
+    service.proc.kill();
+  }
+  return lima;
+}
+
+test("a damaged state line that is not the last one stops the start, and the file is kept as it was", async () => {
+  // Skipping it and compacting the file used to lose a revocation for good: the kid read as not revoked.
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "dcp-revocation-"));
+  const file = path.join(dir, "state.jsonl");
+  try {
+    const lima = await stateWithKidRevocation(file);
+    const lines = fs.readFileSync(file, "utf8").split("\n");
+    const at = lines.findIndex((line) => line.startsWith('["kidRevocations"'));
+    assert.ok(at >= 0 && at < lines.length - 2, "the revocation line is followed by another one");
+    for (const damage of [(line) => line.slice(0, 40), (line) => line.replace(lima.keys.pq.kid, "�")]) {
+      const damaged = lines.with(at, damage(lines[at])).join("\n");
+      fs.writeFileSync(file, damaged);
+      await assert.rejects(
+        startService(SERVICE, { OPERATOR_TOKEN, REVOCATION_STATE_PATH: file }).then(({ proc }) => proc.kill()),
+        new RegExp(`line ${at + 1}: .*refusing to start`),
+      );
+      assert.equal(fs.readFileSync(file, "utf8"), damaged);
+    }
+    // A byte that is not UTF-8 is damage too, even where JSON would still parse: here in the
+    // agent's own line, the first one.
+    const bytes = Buffer.from(lines.join("\n"));
+    bytes[bytes.indexOf(lima.keys.pq.kid)] = 0xff;
+    fs.writeFileSync(file, bytes);
+    await assert.rejects(
+      startService(SERVICE, { OPERATOR_TOKEN, REVOCATION_STATE_PATH: file }).then(({ proc }) => proc.kill()),
+      /line 1: unreadable; refusing to start/,
+    );
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("an incomplete last state line, a write cut short, is dropped and the rest is reloaded", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "dcp-revocation-"));
+  const file = path.join(dir, "state.jsonl");
+  try {
+    const lima = await stateWithKidRevocation(file);
+    const complete = fs.readFileSync(file, "utf8");
+    // Cut in the middle of a two-byte character, as a torn write can be.
+    fs.appendFileSync(file, Buffer.from('["agents","agent:ñ').subarray(0, -1));
+    const service = await startService(SERVICE, { OPERATOR_TOKEN, REVOCATION_STATE_PATH: file });
+    try {
+      const check = async (kid) => (await fetch(`${service.base}/v2/check/kid/${kid}`)).json();
+      assert.equal((await check(lima.keys.pq.kid)).revoked, true);
+      assert.equal((await check(lima.keys.classical.kid)).revoked, false);
+      assert.equal(fs.readFileSync(file, "utf8").split("\n").length, complete.split("\n").length);
+    } finally {
+      service.proc.kill();
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a state line the service cannot use stops the start with a clear error", async () => {
+  // A merge without its base record used to crash every start with "agent.keys is not iterable".
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "dcp-revocation-"));
+  const file = path.join(dir, "state.jsonl");
+  const fields = { token_hash: null, created_at: "2026-01-01T00:00:00Z", registered_at: "2026-01-01T00:00:00Z" };
+  const agent = { keys: [{ kid: "a1", alg: "ed25519", public_key_b64: "AA==", expires_at: null }], ...fields };
+  const cases = [
+    [["agents", "agent:zulu-001", fields, "merge"], /line 2: a merge with no record before it/],
+    [["agents", "agent:zulu-001", fields], /line 2: a malformed agents record/],
+    [["kidRevocations", "b1", { revoked_kid: "c1", agent_id: "agent:zulu-001" }], /line 2: a malformed kidRevocations record/],
+    [["kidWhatever", "b1", {}], /line 2: not a state entry/],
+    [["agents", "agent:zulu-001", agent, "replace"], /line 2: not a state entry/],
+  ];
+  try {
+    for (const [entry, error] of cases) {
+      const content = [["agents", "agent:yank-001", agent], entry].map((e) => JSON.stringify(e)).join("\n") + "\n";
+      fs.writeFileSync(file, content);
+      await assert.rejects(
+        startService(SERVICE, { OPERATOR_TOKEN, REVOCATION_STATE_PATH: file }).then(({ proc }) => proc.kill()),
+        error,
+      );
+      assert.equal(fs.readFileSync(file, "utf8"), content);
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("malformed percent-encoding returns 400 instead of crashing the service", async () => {
   assert.equal((await get("/v2/check/kid/%E0")).status, 400);
   assert.equal((await get("/check/%E0")).status, 400);

@@ -406,7 +406,7 @@ A lista não traz assinatura: um verificador confia nela por causa da URL e do H
 |----------|---------|-------------|
 | `PORT` | `3003` | Porta HTTP |
 | `OPERATOR_TOKEN` | — | Token Bearer para registrar um `agent_id` novo. Sem definir: nenhum agente novo |
-| `REVOCATION_STATE_PATH` | — | Arquivo que mantém registros e revogações entre reinicializações. Sem definir: só memória. Cada escrita é acrescentada como uma linha JSON com fsync (um novo registro só anota o que mudou). Na inicialização, o arquivo é reproduzido e depois compactado para uma linha por entrada por meio de um arquivo temporário e de uma renomeação atômica. O serviço se recusa a iniciar se o caminho não permitir escrita ou o arquivo passar de 512 MB |
+| `REVOCATION_STATE_PATH` | — | Arquivo que mantém registros e revogações entre reinicializações. Sem definir: só memória. Cada escrita é acrescentada como uma linha JSON com fsync (um novo registro só anota o que mudou). Na inicialização, o arquivo é reproduzido e depois compactado para uma linha por entrada por meio de um arquivo temporário e de uma renomeação atômica, e o seu diretório é sincronizado. Uma última linha incompleta, a que uma escrita interrompida deixa, é descartada com um aviso. O serviço se recusa a iniciar, indicando o arquivo e a linha e deixando o arquivo como está, se uma linha anterior à última estiver danificada ou não for um registro que ele possa usar. Também se recusa se o caminho não permitir escrita ou o arquivo passar de 512 MB. Uma escrita que falha é cortada do arquivo, e a sua requisição recebe 500 |
 | `TRUST_PROXY` | — | `true` só atrás de um proxy que acrescenta o IP do cliente a `X-Forwarded-For` |
 | `REGISTRATIONS_PER_HOUR` | `20` | Chamadas a `POST /v2/register` por cliente por hora; as demais recebem 429 |
 | `MAX_AGENTS` | `10000` | Agentes registrados; a partir daí, os agentes novos recebem 507 (nada é removido) |
@@ -420,6 +420,10 @@ também são limitados:
   `key_compromise`, `key_rotation`, `administrative`, `key_compromise_emergency`.
 - `emergency_revocation_token` deve ser `sha256:<64 hex>`.
 - De `composite_sig`, só os campos de assinatura são armazenados.
+
+Se o serviço se recusar a iniciar por um arquivo de estado danificado, repare a linha que o erro indica, ou restaure o
+arquivo a partir de um backup, antes de iniciá-lo de novo: apagar uma linha elimina o seu registro, e uma revogação
+apagada deixa de valer.
 
 <a id="integration"></a>
 

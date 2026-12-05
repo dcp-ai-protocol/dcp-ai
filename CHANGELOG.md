@@ -116,6 +116,18 @@ Published on 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/
 
 ### Security
 
+- **Revocation service: a damaged state file stops the start instead of losing a line** (source on `main`, not in a
+  published version; no version bump). When the service replayed its `REVOCATION_STATE_PATH` file at start, it skipped
+  a line it could not read, wherever it was, and the compaction that follows removed that line from the file for good,
+  so a revocation on it no longer applied. A line it could read but not use, such as a re-registration without the
+  line that registered the agent, made every start fail. The service now refuses to start, with an error that names
+  the file and the line and with the file left as it is, when a line before the last is unreadable (not JSON, or not
+  UTF-8) or is not a record it can use. An incomplete last line, which a write cut short leaves and which was never
+  acknowledged, is still dropped with a warning. A write that fails or is not complete is cut back from the file and
+  its request gets 500, and the directory is synced after the compaction's rename. **Behaviour change:** a state file
+  with a damaged line before the last no longer loads; the operator repairs that line, or restores the file from a
+  backup, before starting the service again.
+
 - **SDK bundle signers: a session expires by default, after the default duration of the bundle's security tier**
   (source on `main`, not in a published version; it goes with the next minor version of each SDK, no version bump
   yet). The V2 bundle signers wrote `session_expires_at` only when the caller gave one, so a bundle signed with the
