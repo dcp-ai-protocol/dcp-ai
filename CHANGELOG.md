@@ -1346,6 +1346,11 @@ Published on 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/
 
 ### Fixed
 
+- **CI: the PR labeler runs on `pull_request`** (CI only; no package or version change). GitHub now restricts
+  `pull_request_target` on public repositories by default, so the labeler stopped at startup and no pull request
+  got its `area/*` labels from 03/12/2026 on. It now runs on `pull_request`, which can label pull requests from
+  branches of this repository; pull requests from forks are skipped and get their labels by hand.
+
 - **Python SDK: `opentelemetry-api` 1.46.0 excluded in the `fastapi` and `dev` extras** (source on `main`, not
   published; `dcp-ai` 2.12.0 and earlier do not exclude it; no version bump). FastAPI's own telemetry calls
   `get_logger()` from `opentelemetry-api` with positional arguments, which 1.46.0 refused, so every request to a
