@@ -4,19 +4,20 @@
 
 # Revisão 2 do handshake A2A (`dcp-a2a/r2`)
 
-> Tradução informativa da [versão em inglês](../../../../../docs/proposals/a2a-handshake-r2/README.md), atualizada em 01/12/2026. Proposta não normativa; em caso de divergência, prevalece a versão em inglês. Identificadores, nomes de mensagens, rótulos, membros JSON, blocos de código e títulos das referências são mantidos sem tradução.
+> Tradução informativa da [versão em inglês](../../../../../docs/proposals/a2a-handshake-r2/README.md), atualizada em 02/12/2026. Proposta não normativa; em caso de divergência, prevalece a versão em inglês. Identificadores, nomes de mensagens, rótulos, membros JSON, blocos de código e títulos das referências são mantidos sem tradução.
 
 | | |
 |---|---|
-| **Data** | 01/12/2026 |
-| **Versão** | 1 |
+| **Data** | 01/12/2026, atualizada em 02/12/2026 |
+| **Versão** | 2 |
 | **Classificação** | Pública |
-| **Estado** | **Proposta, não normativa.** O [DCP-04 §3](../../../../../spec/DCP-04.md#3-handshake-protocol) continua em revisão, com o seu aviso; nenhum SDK implementa esta revisão |
+| **Estado** | **Proposta, não normativa.** O [DCP-04 §3](../../../../../spec/DCP-04.md#3-handshake-protocol) continua em revisão, com o seu aviso. Os quatro SDKs implementam esta revisão em `main`, como código-fonte que não está em nenhuma versão publicada (§13) |
 
 > **Aviso.** Este documento propõe um substituto para o handshake do DCP-04 §3 e para as partes criptográficas do
-> §4, e registra o seu design. Ele não muda nenhuma especificação, schema, SDK ou padrão. Até que uma revisão do
-> DCP-04 §3 seja publicada, vale o seu aviso: não implemente o §3 tal como está escrito e não trate como autenticada
-> uma sessão estabelecida com ele. Nada aqui é um requisito de conformidade. Comentários são bem-vindos em uma issue.
+> §4, e registra o seu design. Ele não muda nenhuma especificação, schema ou padrão; os SDKs o implementam por trás
+> de uma nova API (§13). Até que uma revisão do DCP-04 §3 seja publicada, vale o seu aviso: não implemente o §3 tal
+> como está escrito e não trate como autenticada uma sessão estabelecida com ele. Nada aqui é um requisito de
+> conformidade. Comentários são bem-vindos em uma issue.
 
 <a id="1-summary"></a>
 
@@ -726,13 +727,28 @@ segredos de aplicação, o novo `res` e o novo `session_id` usam `TH(5)`.
 
 ## 13. Migração e coexistência
 
-Nenhum SDK implementa `A2A_CONFIRM`, `A2A_ESTABLISHED` nem a derivação de chave do DCP-04 §3.4 (veja as notas de
-implementação do [DCP-04](../../../../../spec/DCP-04.md)), então não há tráfego r1 com o qual manter compatibilidade.
-Os passos propostos:
+Nenhum SDK implementa o `A2A_CONFIRM`, o `A2A_ESTABLISHED` nem a derivação de chave do DCP-04 §3.4 (veja as notas
+de implementação do [DCP-04](../../../../../spec/DCP-04.md)), então não há tráfego r1 com o qual manter
+compatibilidade. Os passos propostos:
 
 1. **Implementação**, por trás de uma nova API em cada SDK que executa toda a máquina de estados, sem chaves de
    sessão fornecidas por quem chama. TypeScript e Go primeiro, depois Python e Rust, com vetores compartilhados desde
    o primeiro SDK.
+
+   **Feito em 02/12/2026** nos quatro SDKs, como código-fonte em `main` que não está em nenhuma versão publicada. A
+   API está na [referência da API](../../../../../docs/API_REFERENCE.md#a2a-handshake-r2). Os quatro SDKs reproduzem
+   os vetores do §14: cada mensagem de handshake e cada registro que eles produzem coincidem com os vetores byte a
+   byte. O Python verifica a metade ML-KEM do X-Wing contra chaves expandidas registradas (§15). Esta primeira
+   implementação deixa de fora:
+
+   - a delegação: uma `delegation` não nula é recusada com `mandate_verification_failed`;
+   - a retomada (§12);
+   - o HelloRetry;
+   - a fixação pelo diretório (§11): o iniciador passa o par que espera;
+   - os schemas JSON das mensagens;
+   - o WASM.
+
+   As funções auxiliares r1 não mudam até a versão que trouxer o r2.
 2. **Texto normativo**, assim que dois SDKs interoperarem sobre os vetores: o DCP-04 §3 e as partes criptográficas do
    §4 substituídos pelo r2; §1.2, §2.1 (assinatura composta do diretório, `a2a_protocols`), §5, §6 (par da
    contraparte), §8 e §9 (a conformidade passa a nomear o r2) atualizados; o DCP-09 §8, o perfil A2A, o perfil
@@ -749,8 +765,9 @@ Os passos propostos:
 ## 14. Vetores de teste planejados
 
 Um novo arquivo `tests/interop/v2/a2a_r2_vectors.json`, consumido pelos quatro SDKs (e pelo WASM, se ele expuser o
-r2), mais os vetores X-Wing do [XWING], copiados com atribuição em `tests/interop/v2/xwing_vectors.json` (os KATs do
-NIST ficam intactos). A assinatura ML-DSA é aleatorizada, então os casos de assinatura são apenas de verificação.
+r2), mais os vetores X-Wing do [XWING], copiados com atribuição. A primeira implementação os mantém nesse mesmo
+arquivo, na seção `xwing_draft`, e os KATs do NIST ficam intactos. Os vetores assinam com ML-DSA-65 de forma
+determinística. Um SDK cuja assinatura ML-DSA-65 seja aleatorizada verifica essas assinaturas e não as reproduz.
 
 **Positivos.**
 
@@ -808,8 +825,8 @@ NIST ficam intactos). A assinatura ML-DSA é aleatorizada, então os casos de as
 |---|---|---|---|
 | TypeScript `@dcp-ai/sdk` | `@noble/post-quantum` 0.5.4, que já é uma dependência, exporta `XWing` (mesma ordem de componentes, mesmo combinador e mesmo rótulo do [XWING]; o seu X25519 recusa uma saída toda em zeros) | HKDF, AES-256-GCM e SHA-256 de `node:crypto`; assinatura composta já existente | Novo módulo A2A r2 (máquina de estados, escalonamento de chaves, registros), schemas, vetores; descontinuação das funções auxiliares r1. |
 | Go `sdks/go/v2` | Composto a partir da biblioteca padrão do Go 1.26: `crypto/mlkem` (aceita uma semente de 64 bytes, então a geração de chaves X-Wing a partir de semente é exata), X25519 de `crypto/ecdh` (recusa uma saída toda em zeros) e `crypto/sha3`. `crypto/hpke` tem o mesmo KEM (`MLKEM768X25519`, id `0x647a`), mas apenas por trás do HPKE. | `crypto/hkdf`, `crypto/aes` + `cipher.NewGCM`, assinatura composta já existente | Novos arquivos r2 em `dcp/v2`; descontinuação das funções auxiliares r1. |
-| Python `dcp-ai` | Nenhum X-Wing empacotado; composto a partir de `cryptography` (X25519, recusa a saída toda em zeros), `hashlib.sha3_256` e o ML-KEM-768 do `pqcrypto` | HKDF e AESGCM de `cryptography` (o AESGCM já é usado pelas funções auxiliares de sessão) | Novo módulo r2. Ponto em aberto: se o `pqcrypto` não conseguir derivar chaves ML-KEM a partir de uma semente, os vetores de geração de chaves X-Wing não podem ser executados ali; a interoperabilidade no fio não é afetada (§5.2). |
-| Rust `dcp-ai` (e WASM) | `fips203` (presente) + um crate X25519 (que recuse explicitamente uma saída não contributiva) + `sha3` (presente), ou o crate `x-wing` da RustCrypto, se atender ao §5.2 | Novas dependências para HKDF/HMAC e AES-GCM (`hkdf`, `hmac`, `aes-gcm` da RustCrypto) | O Rust não tem hoje uma camada de sessão A2A: é a maior parte do trabalho. O WASM só exporia o r2 se isso fosse decidido. |
+| Python `dcp-ai` | Nenhum X-Wing empacotado; composto a partir de `cryptography` (X25519, recusa a saída toda em zeros), `hashlib.sha3_256` e o ML-KEM-768 do `pqcrypto` | HKDF e AESGCM de `cryptography` (o AESGCM já é usado pelas funções auxiliares de sessão) | Novo módulo r2. O `pqcrypto` não consegue derivar chaves ML-KEM a partir de uma semente. Por isso, o SDK guarda a chave privada expandida do seu próprio par de chaves (§5.2). Ele verifica a metade ML-KEM dos vetores de geração de chaves e de encapsulamento contra as suas chaves expandidas registradas. A interoperabilidade no fio não é afetada. |
+| Rust `dcp-ai` (e WASM) | `fips203` (presente) + X25519 de `curve25519-dalek` (que recusa explicitamente uma saída não contributiva) + `sha3` (presente) | Novas dependências para HKDF/HMAC e AES-GCM (`hkdf`, `hmac`, `aes-gcm` da RustCrypto) | Novo módulo r2 com a sua própria camada de registros; o WASM não o expõe. |
 
 **Especificações e schemas:** DCP-04 (§1.2, §2.1, §3, §4, §5, §6, §8, §9 e as notas de implementação), DCP-09 §8, o
 perfil A2A, o perfil criptográfico, o perfil de admissão (`a2a-peer-v1`), DCP-AI v2.0 §4.1 (um contexto) e §19,
@@ -850,6 +867,10 @@ Outras observações:
 
 ## 17. Escolhas propostas e questões em aberto
 
+Onde uma linha se aplica ao código, a primeira implementação (§13) segue a resposta proposta. Ela aplica diretamente
+as regras do §8.1; nenhum perfil `a2a-peer-v1` é publicado. As funções auxiliares r1, `x25519-ml-kem-768` e os
+diretórios não mudam.
+
 | Questão | Resposta proposta |
 |---|---|
 | Assinaturas de handshake apenas clássicas para o nível `routine`? | Não: sempre compostas (G7, um único caminho de código). |
@@ -859,7 +880,7 @@ Outras observações:
 | Funções auxiliares r1 | Descontinuadas quando o r2 for lançado; removidas na próxima versão major de cada SDK. |
 | Identificador do KEM | `XWING_SHA256_AES256GCM`; `x25519-ml-kem-768` aposentado. |
 | Diretórios de agentes usados para confiança ou fixação | Assinatura composta exigida (uma mudança no DCP-04 §2.1). |
-| Geração de chaves X-Wing a partir de semente em Python | Em aberto: depende da biblioteca de ML-KEM (§15). |
+| Geração de chaves X-Wing a partir de semente em Python | Resolvida na primeira implementação: a chave privada expandida do seu próprio par de chaves (§5.2, §15). |
 
 <a id="18-references"></a>
 

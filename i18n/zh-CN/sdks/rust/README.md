@@ -4,7 +4,7 @@
 
 **Rust 发布 (26/10/2026).** Rust `dcp-ai` 2.11.0 已在 crates.io 发布，包含验证器修复、准入和实验性显式启用 API。`dcp-jcs-v1` 仍是规范性默认配置。见 [Rust 2.11.0](../../../../docs/RUST_RELEASE.md).
 
-> 本文是[英文 README](../../../../sdks/rust/README.md)的参考译文，更新于 30/11/2026。为保留经过验证的示例，标识符和代码块（包括注释）均保持原文。
+> 本文是[英文 README](../../../../sdks/rust/README.md)的参考译文，更新于 02/12/2026。为保留经过验证的示例，标识符和代码块（包括注释）均保持原文。
 
 Digital Citizenship Protocol（DCP v2.0）的官方 Rust SDK。提供基于 Serde 的类型、混合后量子密码学（Ed25519 + ML-DSA-65 + SLH-DSA-192f + ML-KEM-768）、使用 `pq_over_classical` 绑定的复合签名、双哈希链、OpenTelemetry 可观测性、DCP-04..09 行为以及可选的 WebAssembly 支持。
 
@@ -82,6 +82,7 @@ dcp-ai = { version = "2.15.0", features = ["wasm"] }
 | DCP-09 委托与可验证委托链（`create_sub_mandate`、`verify_mandate_chain`、§3.5）、认知阈值与责任主体镜像 | 支持 |
 | DCP-04 A2A 发现、握手与会话 ID 派生；不认证对方：[DCP-04 §3](../../../../spec/DCP-04.md#3-handshake-protocol) 正在修订 | 支持 |
 | DCP-04 A2A AES-256-GCM 会话加密 | _推迟到后续版本_ |
+| `dcp_ai::v2::a2a_r2` 中的 DCP-04 握手修订版 2（`dcp-a2a/r2`，一项提案）：`R2Initiator`、`R2Responder` 和 `R2Session`。它认证双方智能体，并有自己的密钥交换（X-Wing）和 AES-256-GCM 记录层。`main` 上的源代码，不在任何已发布版本中，也不在 WASM 中（[API](../../../../docs/API_REFERENCE.md#a2a-handshake-r2)） | 支持 |
 | 会话 nonce 辅助函数、安全等级引擎（`compute_security_tier(&intent, Some(&policy_decision))`，规范 §14.2；`compute_security_tier_with_floor` 纳入委托链的等级）、紧急撤销 | 支持 |
 | 延迟 PQ 检查点与 `PQCheckpointManager` | 支持 |
 | 盲化 RPR、算法通告辅助函数 | 支持 |

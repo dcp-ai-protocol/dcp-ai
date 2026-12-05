@@ -81,6 +81,36 @@ function firstNonPortableNumber(b: Uint8Array): number {
 
 const parseJson = (unit: Uint8Array): unknown => JSON.parse(UTF8.decode(unit));
 
+/** @internal The outcome of steps 2–4 of the route for one unit. */
+export type JsonUnitIngress =
+  | { accepted: true; value: unknown; canonical: Uint8Array; canonicalSha256: string }
+  | { accepted: false; layer: 'scanner' | 'domain' | 'parser'; class: string; offset: number | null };
+
+/**
+ * @internal Steps 2–4 of the route over a unit the caller already copied: the candidate scanner, the
+ * portable integer domain and this SDK's parser compared byte for byte with the scanner's canonical
+ * bytes. Shared by admission from bytes and the A2A r2 handshake and record layer (src/a2a/r2), so
+ * every message is taken in the same way. Not exported by the package.
+ */
+export function ingestJsonUnit(unit: Uint8Array, parse: (unit: Uint8Array) => unknown = parseJson): JsonUnitIngress {
+  const scanned = experimentalCandidateIngress(unit);
+  if (scanned.status === 'reject') return { accepted: false, layer: 'scanner', class: scanned.class, offset: scanned.offset };
+  const at = firstNonPortableNumber(unit);
+  if (at >= 0) return { accepted: false, layer: 'domain', class: 'NUMBER_NOT_PORTABLE', offset: at };
+
+  let value: unknown;
+  let same = false;
+  try {
+    value = parse(unit);
+    const canonical = Buffer.from(canonicalizeV2(value), 'utf8');
+    same = canonical.equals(scanned.canonical);
+  } catch {
+    // a parser that fails on a unit the scanner accepted is the same local fault as a different value
+  }
+  if (!same) return { accepted: false, layer: 'parser', class: 'INGRESS_PARSER_MISMATCH', offset: null };
+  return { accepted: true, value, canonical: scanned.canonical, canonicalSha256: scanned.canonicalSha256 };
+}
+
 /**
  * Admits a V2 signed bundle from the bytes of one JSON text (see the module comment). A rejected
  * ingress is a result with `admission: null`; a non-Uint8Array argument is a TypeError.
@@ -114,26 +144,13 @@ export async function admitFromBytesWithParser(
     value: null,
   });
 
-  const scanned = experimentalCandidateIngress(unit);
-  if (scanned.status === 'reject') return reject('scanner', scanned.class, scanned.offset);
-  const at = firstNonPortableNumber(unit);
-  if (at >= 0) return reject('domain', 'NUMBER_NOT_PORTABLE', at);
+  const ingested = ingestJsonUnit(unit, parse);
+  if (!ingested.accepted) return reject(ingested.layer, ingested.class, ingested.offset);
 
-  let value: unknown;
-  let same = false;
-  try {
-    value = parse(unit);
-    const canonical = Buffer.from(canonicalizeV2(value), 'utf8');
-    same = canonical.equals(scanned.canonical);
-  } catch {
-    // a parser that fails on a unit the scanner accepted is the same local fault as a different value
-  }
-  if (!same) return reject('parser', 'INGRESS_PARSER_MISMATCH', null);
-
-  const admission = await admitSignedBundleV2(value, registry, options);
+  const admission = await admitSignedBundleV2(ingested.value, registry, options);
   return {
-    ingress: { accepted: true, layer: null, class: null, offset: null, unit_sha256: unitSha256, canonical_sha256: scanned.canonicalSha256 },
+    ingress: { accepted: true, layer: null, class: null, offset: null, unit_sha256: unitSha256, canonical_sha256: ingested.canonicalSha256 },
     admission,
-    value,
+    value: ingested.value,
   };
 }

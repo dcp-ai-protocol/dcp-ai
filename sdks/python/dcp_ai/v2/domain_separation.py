@@ -31,7 +31,12 @@ DCP_CONTEXTS: dict[str, str] = {
 # contexts from.
 MANDATE_ACKNOWLEDGMENT_CONTEXT = "DCP-AI.v2.MandateAcknowledgment"
 
-_VALID_CONTEXTS = frozenset({*DCP_CONTEXTS.values(), MANDATE_ACKNOWLEDGMENT_CONTEXT})
+# DCP-04 handshake revision 2 (`dcp-a2a/r2`): the composite signature each agent makes over the handshake
+# transcript (docs/proposals/a2a-handshake-r2 § 7.5). Kept out of DCP_CONTEXTS for the same reason as
+# MANDATE_ACKNOWLEDGMENT_CONTEXT.
+A2A_HANDSHAKE_CONTEXT = "DCP-AI.v2.A2AHandshake"
+
+_VALID_CONTEXTS = frozenset({*DCP_CONTEXTS.values(), MANDATE_ACKNOWLEDGMENT_CONTEXT, A2A_HANDSHAKE_CONTEXT})
 
 
 def domain_separated_message(context: str, canonical_payload_bytes: bytes) -> bytes:

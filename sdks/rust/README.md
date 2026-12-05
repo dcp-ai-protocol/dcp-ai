@@ -76,6 +76,7 @@ dcp-ai = { version = "2.15.0", features = ["wasm"] }
 | DCP-09 delegation + verifiable delegation chains (`create_sub_mandate`, `verify_mandate_chain`, §3.5) + awareness threshold + principal mirror | Yes |
 | DCP-04 A2A discovery + handshake + session id derivation; does not authenticate the counterparty: [DCP-04 §3](../../spec/DCP-04.md#3-handshake-protocol) is under revision | Yes |
 | DCP-04 A2A AES-256-GCM session encryption | _Deferred to a follow-up release_ |
+| DCP-04 handshake revision 2 (`dcp-a2a/r2`, a proposal) in `dcp_ai::v2::a2a_r2`: `R2Initiator`, `R2Responder` and `R2Session`. It authenticates both agents and has its own key exchange (X-Wing) and AES-256-GCM record layer. Source on `main`, not in a published version, and not in WASM ([API](../../docs/API_REFERENCE.md#a2a-handshake-r2)) | Yes |
 | Session nonce helpers, security tier engine (`compute_security_tier(&intent, Some(&policy_decision))`, spec §14.2; `compute_security_tier_with_floor` adds a delegation chain's tier), emergency revocation | Yes |
 | Lazy PQ checkpoints + `PQCheckpointManager` | Yes |
 | Blinded RPR, algorithm advisory helpers | Yes |

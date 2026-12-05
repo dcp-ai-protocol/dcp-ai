@@ -689,11 +689,12 @@ def _trusted_key_error(
 def _revocation_checks(
     subjects: dict[str, list[str]],
     snapshot: Any,
-    profile: StrictV1Profile,
+    max_revocation_age_seconds: int,
     now: float,
     add: _AddError,
 ) -> None:
-    """§ 4.3, R1 to R5."""
+    """§ 4.3, R1 to R5, with the profile's snapshot age limit. Internal; shared with the A2A r2 handshake
+    (dcp_ai.v2.a2a_r2), which applies it with its own limit."""
     if snapshot is None:
         add("REVOCATION_UNAVAILABLE", "no revocation status could be obtained")
         return
@@ -705,8 +706,8 @@ def _revocation_checks(
     if checked_at > now + SESSION_CLOCK_SKEW_MS:
         add("REVOCATION_INVALID", "the revocation snapshot is dated in the future")
         return
-    if now - checked_at > profile.max_revocation_age_seconds * 1000:
-        add("REVOCATION_STALE", f"the revocation snapshot is older than {profile.max_revocation_age_seconds} s")
+    if now - checked_at > max_revocation_age_seconds * 1000:
+        add("REVOCATION_STALE", f"the revocation snapshot is older than {max_revocation_age_seconds} s")
     for kind, ids, statuses in (("agent", subjects["agent_ids"], agents), ("key", subjects["kids"], keys)):
         for subject in ids:
             status = statuses.get(subject)
@@ -794,7 +795,9 @@ def evaluate_admission_v2(
         principal_trust = "trusted" if _principal_trust(b, verification, store, now, add) else "untrusted"
     if loaded_profile is not None and verified:
         _hybrid_verified(verification, add)
-        _revocation_checks(revocation_subjects(sb, verification), revocation, loaded_profile, now, add)
+        _revocation_checks(
+            revocation_subjects(sb, verification), revocation, loaded_profile.max_revocation_age_seconds, now, add
+        )
 
     profile_failed = any(e["code"].startswith(("PROFILE_", "REVOCATION_")) for e in errors)
     if loaded_profile is None:

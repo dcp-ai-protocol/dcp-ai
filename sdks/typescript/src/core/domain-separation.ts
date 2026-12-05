@@ -39,9 +39,23 @@ export const DCP_CONTEXTS = {
  */
 export const MANDATE_ACKNOWLEDGMENT_CONTEXT = 'DCP-AI.v2.MandateAcknowledgment' as const;
 
-export type DcpContext = (typeof DCP_CONTEXTS)[keyof typeof DCP_CONTEXTS] | typeof MANDATE_ACKNOWLEDGMENT_CONTEXT;
+/**
+ * DCP-04 handshake revision 2 (`dcp-a2a/r2`): the composite signature each agent makes over the handshake
+ * transcript (docs/proposals/a2a-handshake-r2 § 7.5). Kept out of DCP_CONTEXTS for the same reason as
+ * MANDATE_ACKNOWLEDGMENT_CONTEXT.
+ */
+export const A2A_HANDSHAKE_CONTEXT = 'DCP-AI.v2.A2AHandshake' as const;
 
-const VALID_CONTEXTS = new Set<string>([...Object.values(DCP_CONTEXTS), MANDATE_ACKNOWLEDGMENT_CONTEXT]);
+export type DcpContext =
+  | (typeof DCP_CONTEXTS)[keyof typeof DCP_CONTEXTS]
+  | typeof MANDATE_ACKNOWLEDGMENT_CONTEXT
+  | typeof A2A_HANDSHAKE_CONTEXT;
+
+const VALID_CONTEXTS = new Set<string>([
+  ...Object.values(DCP_CONTEXTS),
+  MANDATE_ACKNOWLEDGMENT_CONTEXT,
+  A2A_HANDSHAKE_CONTEXT,
+]);
 
 /**
  * Build the domain-separated message that gets signed.

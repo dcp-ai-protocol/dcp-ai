@@ -4,7 +4,7 @@
 
 # 変更履歴
 
-> [英語版](../../CHANGELOG.md)の参考訳です（01/12/2026 更新）。各エントリーは、`[Unreleased]` のものも含め、その時点での変更を記述したもので、現在の動作を保証するものではありません。公開済みの各バージョンは**日付のある過去の記録**です。内容が異なる場合は英語版が優先されます。
+> [英語版](../../CHANGELOG.md)の参考訳です（02/12/2026 更新）。各エントリーは、`[Unreleased]` のものも含め、その時点での変更を記述したもので、現在の動作を保証するものではありません。公開済みの各バージョンは**日付のある過去の記録**です。内容が異なる場合は英語版が優先されます。
 
 **公開済みバージョン（2026 年 10 月 26 日）。** npm（`@dcp-ai/sdk` 2.2.0 を含む 13 パッケージ）、Python `dcp-ai` 2.10.0、Go `v2.11.0`、Rust `dcp-ai` 2.11.0 が、検証器の修正、受け入れ判定、実験的なオプトイン API を含めて公開済みです。`dcp-jcs-v1` は引き続き規範的なデフォルトです。[公開済みバージョン](../../docs/README.md#published-versions)を参照してください。以下の項目は開発履歴として保持しています。`[Unreleased]` はこれらの機能が未公開であることを意味しません。2026 年 10 月 28 日の 6 つの修正リリースは[専用のセクション](#2026-10-28-sha3-patch-releases)にあります。05/11/2026 の五つのリリースは[独自のセクション](#2026-11-05-auditable-releases)にあります。09/11/2026 の六つのリリースは[独自のセクション](#2026-11-09-six-releases)にあります。30/11/2026 のセキュリティリリースは[独自のセクション](#2026-11-30-security-releases)にあります。
 
@@ -802,6 +802,44 @@
 <a id="added"></a>
 
 ### 追加
+
+- **4 つの SDK における DCP-04 のハンドシェイクの改訂 2（`dcp-a2a/r2`）。** `main` のソースで、公開済みのどのバージョンにも
+  含まれず、バージョンの変更もありません。DCP-04 §3 は引き続き改訂中で、その注意書きが適用されます。`dcp-jcs-v1` と NIST の
+  KAT は変わりません。この提案は規範的ではなく、この API で DCP-04 への適合を表明することはできません。
+
+  新しい API が、[改訂案](../../docs/proposals/a2a-handshake-r2/README.md)のハンドシェイク全体を実行し、続いてレコード層、
+  鍵の更新、終了を扱います。セッション鍵や乱数を呼び出し側が渡すことはありません。エントリーポイントは次のとおりです。
+
+  - TypeScript：`createR2Initiator` と `createR2Responder`
+  - Python（`dcp_ai.v2.a2a_r2`）：`create_r2_initiator` と `create_r2_responder`
+  - Go：`NewA2AR2Initiator` と `NewA2AR2Responder`
+  - Rust（`dcp_ai::v2::a2a_r2`）：`R2Initiator::new` と `R2Responder::new`
+
+  各エージェントは、新しいコンテキスト `DCP-AI.v2.A2AHandshake` のもとで、自身のパスポートの Ed25519 と ML-DSA-65 の鍵で
+  トランスクリプトに署名します。このコンテキストは、`A2A_HANDSHAKE_CONTEXT`（TypeScript、Python）、`CtxA2AHandshake`（Go）、
+  `CTX_A2A_HANDSHAKE`（Rust）としてエクスポートされます。`DCP_CONTEXTS` の 19 のコンテキストには含まれません。
+
+  相手方は、次の条件を満たすバンドルの組（`human_id`、`agent_id`）として受け入れられます。
+
+  - `hybrid_required` のモードで検証に成功すること
+  - そのプリンシパルがローカルの信頼セットにあること
+  - そのセッションウィンドウの範囲内にあること
+  - `intended_verifier` がないか、ローカルの `agent_id` を指定していること
+  - 十分に新しい失効スナップショットがあること
+
+  鍵交換は X-Wing（ML-KEM-768 + X25519）で、方向ごとに別々の鍵を使います。セッションは、遅くとも相手方のバンドルと
+  ハンドシェイク鍵の有効期限までに終わります。
+
+  この実装には、委任（`mandate_verification_failed` で拒否されます）、再開、HelloRetry、ディレクトリによる固定、
+  メッセージの JSON スキーマ、WASM は含まれません。r1 のヘルパーは変わらず、r2 とは相互運用しません。
+
+  4 つの SDK は `tests/interop/v2/a2a_r2_vectors.json` を再生します。各 SDK が生成するハンドシェイクのメッセージと
+  レコードはすべて、このファイルとバイト単位で一致します。Python は、X-Wing の ML-KEM の部分を、記録された展開済みの鍵に
+  照らして確認します。このファイルは `sdks/typescript/src/__tests__/generate-a2a-r2-vectors.ts` が書き出します。
+
+  Rust SDK は、RustCrypto のクレート `hkdf` 0.12.4、`hmac` 0.12.1、`aes-gcm` 0.10.3、`aes` 0.8.4 を追加します。また、
+  すでに依存関係にあった `curve25519-dalek` 4.1.3 と `subtle` 2.6.1 を、直接の依存関係として記載します。
+  [API リファレンス](../../docs/API_REFERENCE.md#a2a-handshake-r2)を参照してください。
 
 - **エンタープライズ統合リハーサル**（新しい [tools/enterprise-rehearsal/README.md](../../tools/enterprise-rehearsal/README.md)。
   プロトコル、SDK、アダプターの外にある任意のキットで、SDK、アダプター、プロファイル、デフォルト、ワイヤーの変更はなく、

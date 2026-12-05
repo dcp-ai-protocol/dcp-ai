@@ -2,15 +2,16 @@
 
 | | |
 |---|---|
-| **Date** | 01/12/2026 |
-| **Version** | 1 |
+| **Date** | 01/12/2026, updated 02/12/2026 |
+| **Version** | 2 |
 | **Classification** | Public |
-| **Status** | **Proposal, not normative.** [DCP-04 §3](../../../spec/DCP-04.md#3-handshake-protocol) stays under revision with its notice; no SDK implements this revision |
+| **Status** | **Proposal, not normative.** [DCP-04 §3](../../../spec/DCP-04.md#3-handshake-protocol) stays under revision with its notice. The four SDKs implement this revision on `main`, as source not in a published version (§13) |
 
 > **Notice.** This document proposes a replacement for the handshake of DCP-04 §3 and for the cryptographic parts of
-> §4, and records its design. It changes no specification, schema, SDK or default. Until a revision of DCP-04 §3 is
-> published, its notice applies: do not implement §3 as written, and do not treat a session established with it as
-> authenticated. Nothing here is a conformance requirement. Comments are welcome in an issue.
+> §4, and records its design. It changes no specification, schema or default; the SDKs implement it behind a new
+> API (§13). Until a revision of DCP-04 §3 is published, its notice applies: do not implement §3 as written, and do
+> not treat a session established with it as authenticated. Nothing here is a conformance requirement. Comments are
+> welcome in an issue.
 
 ## 1. Summary
 
@@ -617,11 +618,26 @@ application secrets, the new `res` and the new `session_id` use `TH(5)`.
 
 ## 13. Migration and coexistence
 
-No SDK implements `A2A_CONFIRM`, `A2A_ESTABLISHED` or the key derivation of DCP-04 §3.4 (see the implementation
-notes of [DCP-04](../../../spec/DCP-04.md)), so there is no r1 traffic to stay compatible with. The proposed steps:
+No SDK implements the `A2A_CONFIRM`, the `A2A_ESTABLISHED` or the key derivation of DCP-04 §3.4 (see the
+implementation notes of [DCP-04](../../../spec/DCP-04.md)), so there is no r1 traffic to stay compatible with. The
+proposed steps:
 
 1. **Implementation**, behind a new API in each SDK that runs the whole state machine, with no caller-supplied
    session keys. TypeScript and Go first, then Python and Rust, with shared vectors from the first SDK onward.
+
+   **Done on 02/12/2026** in the four SDKs, as source on `main`, not in a published version. The API is in the
+   [API reference](../../API_REFERENCE.md#a2a-handshake-r2). The four SDKs replay the vectors of §14: every
+   handshake message and record they produce matches them byte for byte. Python checks the ML-KEM half of X-Wing
+   against recorded expanded keys (§15). This first implementation leaves out:
+
+   - delegation: a non-null `delegation` is refused with `mandate_verification_failed`;
+   - resumption (§12);
+   - HelloRetry;
+   - directory pinning (§11): the initiator passes the pair it expects;
+   - the JSON schemas of the messages;
+   - WASM.
+
+   The r1 helpers are unchanged until the release that ships r2.
 2. **Normative text**, once two SDKs interoperate on the vectors: DCP-04 §3 and the cryptographic parts of §4 replaced
    by r2; §1.2, §2.1 (composite directory signature, `a2a_protocols`), §5, §6 (counterparty pair), §8 and §9
    (conformance names r2) updated; DCP-09 §8, the A2A profile, the crypto profile (X-Wing), the admission profile
@@ -635,8 +651,9 @@ notes of [DCP-04](../../../spec/DCP-04.md)), so there is no r1 traffic to stay c
 ## 14. Planned test vectors
 
 A new file `tests/interop/v2/a2a_r2_vectors.json`, consumed by the four SDKs (and WASM if it exposes r2), plus the
-X-Wing vectors of [XWING] copied with attribution into `tests/interop/v2/xwing_vectors.json` (the NIST KATs stay
-untouched). ML-DSA signing is randomized, so signature cases are verify-only.
+X-Wing vectors of [XWING] copied with attribution. The first implementation keeps them in that same file, in the
+section `xwing_draft`, and the NIST KATs stay untouched. The vectors sign ML-DSA-65 deterministically. An SDK whose
+ML-DSA-65 signing is randomized verifies these signatures and does not reproduce them.
 
 **Positive.**
 
@@ -687,8 +704,8 @@ untouched). ML-DSA signing is randomized, so signature cases are verify-only.
 |---|---|---|---|
 | TypeScript `@dcp-ai/sdk` | `@noble/post-quantum` 0.5.4, already a dependency, exports `XWing` (same component order, combiner and label as [XWING]; its X25519 refuses an all-zero output) | `node:crypto` HKDF, AES-256-GCM, SHA-256; existing composite signing | New A2A r2 module (state machine, key schedule, records), schemas, vectors; deprecation of the r1 helpers. |
 | Go `sdks/go/v2` | Composed from the Go 1.26 standard library: `crypto/mlkem` (accepts a 64-byte seed, so X-Wing key generation from seed is exact), `crypto/ecdh` X25519 (refuses an all-zero output) and `crypto/sha3`. `crypto/hpke` has the same KEM (`MLKEM768X25519`, id `0x647a`) but only behind HPKE. | `crypto/hkdf`, `crypto/aes` + `cipher.NewGCM`, existing composite signing | New r2 files in `dcp/v2`; deprecation of the r1 helpers. |
-| Python `dcp-ai` | No packaged X-Wing; composed from `cryptography` (X25519, refuses all-zero), `hashlib.sha3_256` and `pqcrypto` ML-KEM-768 | `cryptography` HKDF and AESGCM (AESGCM is already used by the session helpers) | New r2 module. Open point: if `pqcrypto` cannot derive ML-KEM keys from a seed, the X-Wing key-generation vectors cannot run there; wire interoperability is unaffected (§5.2). |
-| Rust `dcp-ai` (and WASM) | `fips203` (present) + an X25519 crate (refusing a non-contributory output explicitly) + `sha3` (present), or the RustCrypto `x-wing` crate if it meets §5.2 | New dependencies for HKDF/HMAC and AES-GCM (RustCrypto `hkdf`, `hmac`, `aes-gcm`) | Rust has no A2A session layer today: the largest piece. WASM would expose r2 only if decided. |
+| Python `dcp-ai` | No packaged X-Wing; composed from `cryptography` (X25519, refuses all-zero), `hashlib.sha3_256` and `pqcrypto` ML-KEM-768 | `cryptography` HKDF and AESGCM (AESGCM is already used by the session helpers) | New r2 module. `pqcrypto` cannot derive ML-KEM keys from a seed. The SDK therefore keeps the expanded private key of its own key pair (§5.2). It checks the ML-KEM half of the key-generation and encapsulation vectors against their recorded expanded keys. Wire interoperability is unaffected. |
+| Rust `dcp-ai` (and WASM) | `fips203` (present) + X25519 from `curve25519-dalek` (refusing a non-contributory output explicitly) + `sha3` (present) | New dependencies for HKDF/HMAC and AES-GCM (RustCrypto `hkdf`, `hmac`, `aes-gcm`) | New r2 module with its own record layer; WASM does not expose it. |
 
 **Specifications and schemas:** DCP-04 (§1.2, §2.1, §3, §4, §5, §6, §8, §9 and the implementation notes), DCP-09 §8,
 the A2A profile, the crypto profile, the admission profile (`a2a-peer-v1`), DCP-AI v2.0 §4.1 (one context) and §19,
@@ -724,6 +741,10 @@ Other notes:
 
 ## 17. Proposed choices and open questions
 
+Where a row applies to code, the first implementation (§13) follows the proposed answer. It applies the rules of §8.1
+directly; no `a2a-peer-v1` profile is published. The r1 helpers, `x25519-ml-kem-768` and the directories are
+unchanged.
+
 | Question | Proposed answer |
 |---|---|
 | Classical-only handshake signatures for the `routine` tier? | No: always composite (G7, one code path). |
@@ -733,7 +754,7 @@ Other notes:
 | r1 helpers | Deprecated when r2 ships; removed at each SDK's next major release. |
 | KEM identifier | `XWING_SHA256_AES256GCM`; `x25519-ml-kem-768` retired. |
 | Agent directories used for trust or pinning | A composite signature required (a change to DCP-04 §2.1). |
-| Python X-Wing key generation from seed | Open: depends on the ML-KEM library (§15). |
+| Python X-Wing key generation from seed | Settled in the first implementation: the expanded private key of its own key pair (§5.2, §15). |
 
 ## 18. References
 

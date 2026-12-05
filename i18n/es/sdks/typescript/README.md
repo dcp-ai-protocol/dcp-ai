@@ -5,7 +5,7 @@
 
 # @dcp-ai/sdk — SDK de TypeScript para DCP-AI v2.0
 
-> Traducción informativa de [la versión en inglés](../../../../sdks/typescript/README.md), actualizada el 30/11/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
+> Traducción informativa de [la versión en inglés](../../../../sdks/typescript/README.md), actualizada el 02/12/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
 
 SDK oficial de TypeScript para el Digital Citizenship Protocol (DCP-AI). Crea, firma y verifica Citizenship Bundles con criptografía híbrida poscuántica (Ed25519 + ML-DSA-65), firmas compuestas, niveles de seguridad adaptativos, comunicación entre agentes (A2A), observabilidad integrada y refuerzo para producción.
 
@@ -322,6 +322,12 @@ Estas funciones construyen los mensajes `A2A_HELLO` y `A2A_WELCOME` y cifran los
 | `needsRekeying(session)` | Comprueba si una sesión necesita rotación de claves |
 | `generateResumeProof(session, lastSeenSequence)` | Genera una prueba para reanudar la sesión |
 | `verifyResumeProof(session, lastSeenSequence, proof)` | Verifica una prueba de reanudación de sesión |
+
+**Revisión 2 del handshake (`dcp-a2a/r2`).** `createR2Initiator` y `createR2Responder` ejecutan el handshake completo de una
+[revisión propuesta](../../../../docs/proposals/a2a-handshake-r2/README.md). Autentican a ambos agentes y dan a cada
+lado una `R2Session` con su propia capa de registros. La propuesta no es normativa, y DCP-04 §3 sigue en revisión. Es
+código fuente en `main`, no está en ninguna versión publicada. No interopera con las funciones anteriores. Véase la
+[referencia de la API](../../../../docs/API_REFERENCE.md#a2a-handshake-r2).
 
 <a id="observability"></a>
 

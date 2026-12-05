@@ -292,6 +292,12 @@ These functions build the `A2A_HELLO` and `A2A_WELCOME` messages and encrypt the
 | `generateResumeProof(session, lastSeenSequence)` | Generates a proof for session resumption |
 | `verifyResumeProof(session, lastSeenSequence, proof)` | Verifies a session resumption proof |
 
+**Handshake revision 2 (`dcp-a2a/r2`).** `createR2Initiator` and `createR2Responder` run the whole handshake of a
+[proposed revision](../../docs/proposals/a2a-handshake-r2/README.md). They authenticate both agents and give each
+side an `R2Session` with its own record layer. The proposal is not normative, and DCP-04 §3 stays under revision. This
+is source on `main`, not in a published version. It does not interoperate with the functions above. See the
+[API reference](../../docs/API_REFERENCE.md#a2a-handshake-r2).
+
 ### Observability
 
 | Export | Description |

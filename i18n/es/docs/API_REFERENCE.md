@@ -4,7 +4,7 @@
 
 # Referencia de la API de DCP-AI
 
-> Traducción informativa de [la versión en inglés](../../../docs/API_REFERENCE.md), actualizada el 30/11/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
+> Traducción informativa de [la versión en inglés](../../../docs/API_REFERENCE.md), actualizada el 02/12/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
 
 Referencia del SDK de TypeScript `@dcp-ai/sdk` tal como está en `main` (versión del paquete 2.5.0, protocolo DCP v2.0).
 
@@ -1077,6 +1077,9 @@ funciones no realizan ese intercambio: quien llama lo realiza y pasa la clave de
 
 Tampoco autentican a la contraparte, y verificar su bundle no lo hace: [DCP-04 §3](../../../spec/DCP-04.md#3-handshake-protocol) está en revisión.
 
+La [API de la revisión 2 del handshake](#a2a-handshake-r2), al final de esta sección, ejecuta el handshake completo de
+una revisión propuesta y autentica a ambos agentes (código fuente en `main`, no está en ninguna versión publicada).
+
 ### `createHello(initiatorBundle, kemPublicKeyB64, requestedCapabilities, securityTier)`
 
 Crea un mensaje de handshake A2A_HELLO (lado del iniciador).
@@ -1260,6 +1263,173 @@ Genera un nonce aleatorio criptográfico de 32 bytes (codificado en hexadecimal)
 ```typescript
 function generateNonce(): string;
 ```
+
+<a id="a2a-handshake-r2"></a>
+<a id="handshake-revision-2-dcp-a2ar2"></a>
+
+### Revisión 2 del handshake (`dcp-a2a/r2`)
+
+Código fuente en `main`, no está en ninguna versión publicada. Esta API implementa la
+[revisión propuesta](../../../docs/proposals/a2a-handshake-r2/README.md) del handshake de DCP-04. La propuesta no es
+normativa: [DCP-04 §3](../../../spec/DCP-04.md#3-handshake-protocol) sigue en revisión, y con esta API no se puede
+declarar conformidad con DCP-04. No interopera con las funciones auxiliares anteriores.
+
+A diferencia de esas funciones auxiliares, ejecuta el handshake completo y autentica a ambos agentes. Cada agente firma
+la transcripción del handshake con las claves Ed25519 y ML-DSA-65 de su pasaporte. El otro lado solo lo acepta como el
+par (`human_id`, `agent_id`) de un bundle que:
+
+- verifica en `hybrid_required`;
+- tiene su principal en el conjunto de confianza local;
+- está dentro de su ventana de sesión, que dura como máximo `maxBundleLifetimeSeconds`;
+- no tiene `intended_verifier`, o nombra el `agent_id` local;
+- tiene una instantánea de revocación reciente.
+
+Las claves de sesión salen del handshake, un intercambio de claves X-Wing (ML-KEM-768 + X25519). Ninguna función
+recibe una clave de sesión ni aleatoriedad.
+
+Lo que esta implementación deja fuera:
+
+- la delegación: un handshake que lleva un mandato de DCP-09 se rechaza con `mandate_verification_failed`;
+- la reanudación;
+- HelloRetry;
+- la fijación por directorio: el iniciador nombra el par que espera;
+- los esquemas JSON de los mensajes;
+- WASM.
+
+El transporte, el tiempo de espera del handshake y las entradas de auditoría quedan a cargo de quien llama.
+
+```typescript
+// Fragment: the registry, trust store, revocation source, local identities and transport are the caller's.
+const policy = { trust: trustStore, revocation: (subjects) => fetchSnapshot(subjects) };
+
+const initiator = createR2Initiator({
+  registry, local: alice, policy, minTier: 'standard',
+  expectedPeer: { humanId: 'human:acme', agentId: 'agent:acme-support' },
+});
+const responder = createR2Responder({ registry, locals: { 'agent:acme-support': bob }, policy, minTier: 'standard' });
+
+const answer = await responder.onHello(initiator.hello());  // send answer.bytes: A2A_WELCOME or A2A_REJECT
+const confirm = await initiator.onWelcome(answer.bytes);    // throws R2HandshakeError
+const result = await responder.onConfirm(confirm);          // 'established' (send result.bytes), 'reject' or 'peer_rejected'
+const session = initiator.onEstablished(result.bytes);      // an R2Session on each side
+```
+
+| Función / método | Descripción |
+|----------|-------------|
+| `createR2Initiator({ registry, local, expectedPeer, policy, minTier, requestedCapabilities? })` | El iniciador. `expectedPeer` es el par al que quiere llegar |
+| `initiator.hello()` | Los bytes de `A2A_HELLO`. Se llama una sola vez. Lanza `R2HandshakeError` |
+| `initiator.onWelcome(bytes)` | Asíncrono. Procesa `A2A_WELCOME` (o un `A2A_REJECT`), autentica al respondedor y devuelve los bytes de `A2A_CONFIRM`. Lanza `R2HandshakeError`; el iniciador nunca responde a un fallo |
+| `initiator.onEstablished(bytes)` | Procesa el primer registro del respondedor y devuelve la sesión |
+| `createR2Responder({ registry, locals, policy, minTier, acceptPeer?, acceptCapabilities? })` | El respondedor de un handshake (uno por conexión), para los agentes de `locals`, por `agent_id` |
+| `responder.onHello(bytes)` | Asíncrono. `{ kind: 'welcome', bytes }` o `{ kind: 'reject', bytes, code, detail }`: envía `bytes` en ambos casos |
+| `responder.onConfirm(bytes)` | Asíncrono. Autentica al iniciador: `{ kind: 'established', bytes, session }`, un `reject` que enviar, o `{ kind: 'peer_rejected', code }` cuando el iniciador envió un `A2A_REJECT` |
+
+`local` es `{ agentId, humanId, signedBundle, classicalKey, pqKey }`. `classicalKey` y `pqKey` son las claves
+`ed25519` y `ml-dsa-65` de su pasaporte, cada una `{ kid, secretKeyB64, publicKeyB64 }`. `minTier` es `routine`,
+`standard`, `elevated` o `maximum`. El nivel resuelto es el más alto de los mínimos de los dos lados.
+
+`policy`:
+
+| Campo | Valor predeterminado | Significado |
+|-------|---------|---------|
+| `trust` | — | El conjunto de confianza de principales, o un almacén de `createPrincipalTrustStore` |
+| `revocation(subjects)` | — | Devuelve una [instantánea de revocación](#admission-trusted-principals-and-strict-v1-unreleased) para los sujetos (el id del agente de la contraparte y sus kids), o `null` cuando no puede responder; `null` es un fallo |
+| `maxRevocationAgeSeconds` | 300 | La instantánea más antigua que se acepta, en el handshake y en la sesión |
+| `maxBundleLifetimeSeconds` | 86400 | El `session_expires_at − session_issued_at` más largo de un bundle de la contraparte |
+| `clockSkewSeconds` | 30 | De 0 a 30 |
+| `allowedAgentIds` | ninguno | Por `human_id`, los valores de `agent_id` que puede usar ese principal; un principal que no figura no tiene restricciones |
+| `maxSessionLifetimeSeconds` | ninguno | Un límite a la duración de la sesión, además de las credenciales de la contraparte |
+| `now()` | `Date.now` | El reloj, en milisegundos |
+
+Un valor de 0 no se sustituye por el predeterminado. En TypeScript, un valor que no es un entero de 0 en adelante es un
+`TypeError` al crear la parte.
+
+El respondedor llama a `acceptPeer(peer)` solo cuando el iniciador ya está autenticado; un rechazo es
+`authentication_failed`. `acceptCapabilities(peer)` elige las capacidades concedidas. De forma predeterminada son las
+solicitadas que enumera el pasaporte del iniciador. Devuelva lo que devuelva el callback, el resultado se deduplica y se
+limita a las solicitadas.
+
+**Errores del handshake.** `R2HandshakeError.code` es uno de los siguientes, que son también los valores de `reason`
+de `A2A_REJECT`:
+
+- `unsupported_protocol`
+- `unsupported_suite`
+- `unknown_agent`
+- `busy`
+- `authentication_failed`
+- `admission_failed`
+- `mandate_verification_failed`
+
+`fromPeer` es true cuando el código venía en el `A2A_REJECT` de la contraparte. El `detail` de un rechazo es para los
+logs locales; nunca se envía.
+
+**La sesión** (`R2Session`):
+
+| Miembro | Descripción |
+|--------|-------------|
+| `send(body)` | Los bytes de un `A2A_RECORD` que lleva `body`, un objeto JSON |
+| `receive(bytes)` | `{ contentType, sentAt, body, reply? }`; cuando hay `reply` (la respuesta a una renovación de claves), envíalo |
+| `startRekey()` | Solo el iniciador: un registro `rekey` con una clave X-Wing nueva. Una sola renovación de claves a la vez |
+| `requestRekey()` | Solo el respondedor: un registro `rekey_request`. El `receive` del iniciador lo devuelve; la aplicación del iniciador decide cuándo llamar a `startRekey()` |
+| `needsRekey` | Es true cuando la clave de envío actual ha llevado `rekeyInterval` registros (1000 de forma predeterminada) |
+| `checkRevocation(auditSummaryHash?)` | Asíncrono. Obtiene una instantánea de revocación nueva y se resuelve en `{ ok: true }` o `{ ok: false, codes, close }`. `auditSummaryHash` es de forma predeterminada `sha256:` seguido de 64 ceros |
+| `close(reason, auditSummaryHash)` | El registro `close`. `reason` es `complete`, `timeout`, `error`, `revocation` o `policy_violation`; `auditSummaryHash` es `sha256:<64 hex>` |
+| `sessionId`, `role`, `peer`, `resolvedSecurityTier`, `acceptedCapabilities`, `epoch`, `rekeyInterval`, `expiresAt`, `state` | Solo lectura |
+
+**Revocación.** Llama a `checkRevocation` al menos cada `maxRevocationAgeSeconds` y en cada renovación de claves. La
+antigüedad se cuenta desde el `checked_at` de la instantánea. En cuanto la última instantánea correcta es más antigua
+que eso, `send` y `receive` rechazan con `revocation_stale`. Una instantánea más antigua que eso, o con fecha futura,
+hace fallar la comprobación. Una comprobación fallida cierra la sesión; su `close` es el registro de cierre `revocation` que
+hay que enviar, o `null` cuando no puede sellarse.
+
+**Duración.** La sesión termina en el primero de estos momentos:
+
+- el `session_expires_at` del bundle de la contraparte;
+- la caducidad de las claves del handshake de la contraparte;
+- el límite `maxSessionLifetimeSeconds`;
+- en el iniciador, el `session_expires_at` que anuncia el respondedor, si es anterior.
+
+Después, `send` y `receive` rechazan con `session_expired`; solo se siguen enviando y aceptando registros `close`.
+
+**Registros.** Cada número de secuencia se acepta una sola vez, dentro de una ventana de 1000. Un registro cuya
+etiqueta no verifica cierra la sesión. Un registro lleva como máximo 2^20 bytes de texto en claro
+(`record_too_large`). Una clave de envío lleva como máximo 2^24 registros y 2^34 bytes. Un poco antes de cualquiera de
+los dos límites, para que aún quepan los registros de renovación de claves y de cierre, `send` rechaza con `key_limit`
+hasta una renovación de claves. Después de una renovación, la época anterior se acepta durante 30 s. Un `close`
+recibido cierra la sesión.
+
+**Errores de sesión.** `R2SessionError.code` es uno de los siguientes:
+
+| Efecto | Códigos |
+|--------|-------|
+| El registro se rechaza; la sesión sigue abierta | `wrong_session`, `malformed_record`, `record_too_large`, `bad_sequence`, `unknown_epoch`, `outside_window`, `replayed_record` |
+| La sesión se cierra | `record_authentication_failed`, `malformed_plaintext`, `protocol_violation` |
+| Un error de estado | `session_closed`, `session_expired`, `revocation_stale`, `key_limit`, `rekey_state` |
+
+**Otros SDK.** Los demás SDK tienen una API equivalente:
+
+| | Python `dcp_ai.v2.a2a_r2` | Go `dcp/v2` | Rust `dcp_ai::v2::a2a_r2` |
+|---|---|---|---|
+| Iniciador | `create_r2_initiator` | `NewA2AR2Initiator` | `R2Initiator::new` |
+| Respondedor | `create_r2_responder` | `NewA2AR2Responder` | `R2Responder::new` |
+| Sesión | `R2Session` | `*A2AR2Session` | `R2Session` |
+| Errores | `R2HandshakeError`, `R2SessionError` | `*A2AR2Error` (`Code`, `Remote`) | `R2Error` (`code()`) |
+
+En qué difiere cada SDK:
+
+- **Python:** `on_hello`, `on_welcome`, `on_confirm` y `check_revocation` son corrutinas. Los resultados llevan
+  `data`, no `bytes`, y no tienen `detail`. Cuando el iniciador envía un `A2A_REJECT`, `on_confirm` lanza
+  `R2HandshakeError` con `from_peer` en true. Un valor de política negativo es un `ValueError`.
+- **Go:** `OnHello` y `OnConfirm` devuelven el `A2A_REJECT` que hay que enviar junto con un `*A2AR2Error`.
+  `CheckRevocation` devuelve `OK`, `Reason` y `Close`. `needsRekey` es `RekeyDue()`, y el límite de duración es
+  `MaxSessionSeconds`. Una configuración incorrecta o una llamada fuera de orden es un `*A2AR2Error` con el código
+  `invalid_argument` o `invalid_state`.
+- **Rust:** `on_hello` y `on_confirm` devuelven `R2HelloOutcome` y `R2ConfirmOutcome`. Una opción incorrecta es
+  `R2Error::Usage`, y `code()` también puede devolver `invalid_use` e `internal`.
+
+Los cuatro SDK reproducen los vectores compartidos de `tests/interop/v2/a2a_r2_vectors.json`: cada mensaje del
+handshake y cada registro que producen coinciden con esos vectores byte a byte. Python comprueba la mitad ML-KEM de X-Wing con
+claves expandidas registradas ([propuesta](../../../docs/proposals/a2a-handshake-r2/README.md) §15).
 
 ---
 
@@ -1847,6 +2017,10 @@ const DCP_CONTEXTS: Record<string, DcpContext>;
 `MANDATE_ACKNOWLEDGMENT_CONTEXT` (`DCP-AI.v2.MandateAcknowledgment`, desde `@dcp-ai/sdk` 2.4.0) es una
 constante separada junto al mapa, que conserva sus 19 entradas; `domainSeparatedMessage` la acepta. Python tiene la
 misma constante, Go `CtxMandateAcknowledgment` y Rust `CTX_MANDATE_ACKNOWLEDGMENT`.
+
+`A2A_HANDSHAKE_CONTEXT` (`DCP-AI.v2.A2AHandshake`, código fuente en `main`, no está en ninguna versión publicada) es
+una segunda constante de este tipo, para la [revisión 2 del handshake](#a2a-handshake-r2). Python tiene la misma
+constante, Go `CtxA2AHandshake` y Rust `CTX_A2A_HANDSHAKE`.
 
 ### `domainSeparatedMessage(context, canonicalPayloadBytes)`
 

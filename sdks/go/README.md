@@ -72,6 +72,7 @@ go mod edit -replace github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2=/path/to/dcp-a
 | Proof of possession | — | Yes |
 | Key rotation | — | Yes |
 | DCP-04 A2A discovery + handshake + AES-256-GCM session (stdlib; safe for concurrent use, each message accepted once within the window); does not authenticate the counterparty: [DCP-04 §3](../../spec/DCP-04.md#3-handshake-protocol) is under revision | — | Yes |
+| DCP-04 handshake revision 2 (`dcp-a2a/r2`, a proposal): `NewA2AR2Initiator`, `NewA2AR2Responder` and `*A2AR2Session`. It authenticates both agents and has its own AES-256-GCM record layer. Source on `main`, not in a published version ([API](../../docs/API_REFERENCE.md#a2a-handshake-r2)) | — | Yes |
 | DCP-05 agent lifecycle (commissioning / vitality / decommissioning) | — | Yes |
 | DCP-06 digital succession (testament, memory transfer, ceremony) | — | Yes |
 | DCP-07 dispute resolution + arbitration + jurisprudence | — | Yes |

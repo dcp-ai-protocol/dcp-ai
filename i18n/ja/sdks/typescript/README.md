@@ -5,7 +5,7 @@
 
 # @dcp-ai/sdk — DCP-AI v2.0 用 TypeScript SDK
 
-> [英語版](../../../../sdks/typescript/README.md)の参考訳です（30/11/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
+> [英語版](../../../../sdks/typescript/README.md)の参考訳です（02/12/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
 
 Digital Citizenship Protocol（DCP-AI）の公式 TypeScript SDK です。ポスト量子のハイブリッド暗号（Ed25519 + ML-DSA-65）、複合署名、適応型セキュリティティア、エージェント間（A2A）通信、組み込みのオブザーバビリティ、本番向けの堅牢化を備え、Citizenship Bundle の作成、署名、検証を行えます。
 
@@ -322,6 +322,12 @@ console.log(result.verified, result.errors); // true []
 | `needsRekeying(session)` | セッションに鍵の更新が必要かを確認する |
 | `generateResumeProof(session, lastSeenSequence)` | セッション再開のための証明を生成する |
 | `verifyResumeProof(session, lastSeenSequence, proof)` | セッション再開の証明を検証する |
+
+**ハンドシェイクの改訂 2（`dcp-a2a/r2`）。** `createR2Initiator` と `createR2Responder` は、
+[改訂案](../../../../docs/proposals/a2a-handshake-r2/README.md)のハンドシェイク全体を実行します。両方のエージェントを認証し、
+各側に、独自のレコード層を持つ `R2Session` を与えます。この提案は規範的ではなく、DCP-04 §3 は引き続き改訂中です。これは
+`main` のソースで、公開済みのどのバージョンにも含まれません。上の関数とは相互運用しません。
+[API リファレンス](../../../../docs/API_REFERENCE.md#a2a-handshake-r2)を参照してください。
 
 <a id="observability"></a>
 

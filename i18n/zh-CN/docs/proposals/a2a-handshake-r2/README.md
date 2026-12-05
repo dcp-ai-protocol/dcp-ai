@@ -4,18 +4,18 @@
 
 # A2A 握手修订版 2（`dcp-a2a/r2`）
 
-> 本文是[英文版](../../../../../docs/proposals/a2a-handshake-r2/README.md)的参考译文，更新于 01/12/2026。这是非规范性的提案；如有出入，以英文版为准。标识符、消息名、标签和代码块保持原文，不作翻译。
+> 本文是[英文版](../../../../../docs/proposals/a2a-handshake-r2/README.md)的参考译文，更新于 02/12/2026。这是非规范性的提案；如有出入，以英文版为准。标识符、消息名、标签和代码块保持原文，不作翻译。
 
 | | |
 |---|---|
-| **日期** | 2026 年 12 月 1 日 |
-| **版本** | 1 |
+| **日期** | 2026 年 12 月 1 日（2026 年 12 月 2 日更新） |
+| **版本** | 2 |
 | **分类** | 公开 |
-| **状态** | **提案，不具规范效力。** [DCP-04 §3](../../../../../spec/DCP-04.md#3-handshake-protocol) 仍处于修订中，其提示继续有效；没有任何 SDK 实现本修订 |
+| **状态** | **提案，不具规范效力。** [DCP-04 §3](../../../../../spec/DCP-04.md#3-handshake-protocol) 仍处于修订中，其提示继续有效。四个 SDK 在 `main` 上以源代码形式实现了本修订，不在任何已发布版本中（§13） |
 
-> **注意。** 本文档提出替换 DCP-04 §3 的握手以及 §4 中密码学部分的方案，并记录其设计。它不改变任何规范、schema、SDK
-> 或默认值。在 DCP-04 §3 的修订版发布之前，该节的提示继续适用：不要按现有文本实现 §3，也不要把用它建立的会话视为
-> 已认证。这里的任何内容都不是一致性要求。欢迎在 issue 中提出意见。
+> **注意。** 本文档提出替换 DCP-04 §3 的握手以及 §4 中密码学部分的方案，并记录其设计。它不改变任何规范、schema
+> 或默认值；各 SDK 通过一个新的 API 实现它（§13）。在 DCP-04 §3 的修订版发布之前，该节的提示继续适用：不要按现有
+> 文本实现 §3，也不要把用它建立的会话视为已认证。这里的任何内容都不是一致性要求。欢迎在 issue 中提出意见。
 
 <a id="1-summary"></a>
 
@@ -640,11 +640,25 @@ sealed_b64)`、`e3 = R finished over TH(2)`、`e4 = C(CONFIRM without sealed_b64
 
 ## 13. 迁移与共存
 
-没有任何 SDK 实现 `A2A_CONFIRM`、`A2A_ESTABLISHED` 或 DCP-04 §3.4 的密钥派生（见 [DCP-04](../../../../../spec/DCP-04.md)
-的实现说明），因此不存在需要保持兼容的 r1 流量。建议的步骤：
+没有任何 SDK 实现 DCP-04 的 `A2A_CONFIRM`、`A2A_ESTABLISHED` 或 §3.4 的密钥派生（见
+[DCP-04](../../../../../spec/DCP-04.md) 的实现说明），因此不存在需要保持兼容的 r1 流量。建议的步骤：
 
 1. **实现**：在每个 SDK 中通过新的 API 提供，运行整个状态机，不使用调用方提供的会话密钥。先 TypeScript 和 Go，再 Python
    和 Rust，从第一个 SDK 起就使用共享向量。
+
+   **已于 2026 年 12 月 2 日在四个 SDK 中完成**，形式为 `main` 上的源代码，不在任何已发布版本中。该 API 记录在
+   [API 参考](../../../../../docs/API_REFERENCE.md#a2a-handshake-r2)中。四个 SDK 重放 §14 的向量：它们生成的每条握手
+   消息和每条记录都与这些向量逐字节一致。Python 对照已记录的展开密钥检查 X-Wing 的 ML-KEM 部分（§15）。这一首个
+   实现不包含：
+
+   - 委托：非 null 的 `delegation` 会以 `mandate_verification_failed` 被拒绝；
+   - 会话恢复（§12）；
+   - HelloRetry；
+   - 目录固定（§11）：由发起方传入它预期的那一对；
+   - 消息的 JSON schema；
+   - WASM。
+
+   在发布 r2 的版本之前，r1 辅助函数保持不变。
 2. **规范性文本**：在两个 SDK 能基于向量互操作之后：用 r2 替换 DCP-04 §3 以及 §4 中的密码学部分；更新 §1.2、§2.1（复合
    目录签名、`a2a_protocols`）、§5、§6（对方的对）、§8 和 §9（一致性指明 r2）；更新 DCP-09 §8、A2A 配置文件、密码学配置
    文件（X-Wing）、准入配置文件（`a2a-peer-v1`）和 DCP-AI v2.0 §4.1（新上下文）；删除 §3 的提示。
@@ -656,9 +670,9 @@ sealed_b64)`、`e3 = R finished over TH(2)`、`e4 = C(CONFIRM without sealed_b64
 
 ## 14. 计划中的测试向量
 
-一个新文件 `tests/interop/v2/a2a_r2_vectors.json`，供四个 SDK 使用（如果 WASM 公开 r2，也包括 WASM），另外把 [XWING] 的
-X-Wing 向量注明出处后复制到 `tests/interop/v2/xwing_vectors.json`（NIST KAT 保持不动）。ML-DSA 签名是随机化的，因此签名
-用例只做验证。
+一个新文件 `tests/interop/v2/a2a_r2_vectors.json`，供四个 SDK 使用（如果 WASM 公开 r2，也包括 WASM），另外还有注明
+出处后复制的 [XWING] 的 X-Wing 向量。首个实现把它们保存在同一个文件中的 `xwing_draft` 部分，NIST KAT 保持不动。这些
+向量以确定性方式进行 ML-DSA-65 签名。ML-DSA-65 签名为随机化的 SDK 会验证这些签名，但不重现它们。
 
 **正向。**
 
@@ -708,8 +722,8 @@ X-Wing 向量注明出处后复制到 `tests/interop/v2/xwing_vectors.json`（NI
 |---|---|---|---|
 | TypeScript `@dcp-ai/sdk` | `@noble/post-quantum` 0.5.4 已是依赖项，导出 `XWing`（组件顺序、组合器和标签与 [XWING] 相同；其 X25519 拒绝全零输出） | `node:crypto` 的 HKDF、AES-256-GCM、SHA-256；现有的复合签名 | 新的 A2A r2 模块（状态机、密钥编排、记录）、schema、向量；弃用 r1 辅助函数。 |
 | Go `sdks/go/v2` | 由 Go 1.26 标准库组合而成：`crypto/mlkem`（接受 64 字节种子，因此从种子生成 X-Wing 密钥是精确的）、`crypto/ecdh` X25519（拒绝全零输出）和 `crypto/sha3`。`crypto/hpke` 也有同一个 KEM（`MLKEM768X25519`，id `0x647a`），但只能通过 HPKE 使用。 | `crypto/hkdf`、`crypto/aes` + `cipher.NewGCM`、现有的复合签名 | `dcp/v2` 中新的 r2 文件；弃用 r1 辅助函数。 |
-| Python `dcp-ai` | 没有打包好的 X-Wing；由 `cryptography`（X25519，拒绝全零输出）、`hashlib.sha3_256` 和 `pqcrypto` 的 ML-KEM-768 组合而成 | `cryptography` 的 HKDF 和 AESGCM（会话辅助函数已经在使用 AESGCM） | 新的 r2 模块。未决点：如果 `pqcrypto` 无法从种子派生 ML-KEM 密钥，X-Wing 密钥生成向量就无法在其中运行；传输层的互操作不受影响（§5.2）。 |
-| Rust `dcp-ai`（以及 WASM） | `fips203`（已有）+ 一个 X25519 crate（显式拒绝非贡献性输出）+ `sha3`（已有），或者 RustCrypto 的 `x-wing` crate（如果它满足 §5.2） | HKDF/HMAC 和 AES-GCM 的新依赖（RustCrypto 的 `hkdf`、`hmac`、`aes-gcm`） | Rust 目前没有 A2A 会话层：这是工作量最大的部分。只有在作出决定后，WASM 才会公开 r2。 |
+| Python `dcp-ai` | 没有打包好的 X-Wing；由 `cryptography`（X25519，拒绝全零输出）、`hashlib.sha3_256` 和 `pqcrypto` 的 ML-KEM-768 组合而成 | `cryptography` 的 HKDF 和 AESGCM（会话辅助函数已经在使用 AESGCM） | 新的 r2 模块。`pqcrypto` 无法从种子派生 ML-KEM 密钥。因此，该 SDK 保留其自身密钥对的展开私钥（§5.2）。它对照密钥生成向量和封装向量所记录的展开密钥，检查这些向量的 ML-KEM 部分。传输层的互操作不受影响。 |
+| Rust `dcp-ai`（以及 WASM） | `fips203`（已有）+ 来自 `curve25519-dalek` 的 X25519（显式拒绝非贡献性输出）+ `sha3`（已有） | HKDF/HMAC 和 AES-GCM 的新依赖（RustCrypto 的 `hkdf`、`hmac`、`aes-gcm`） | 新的 r2 模块，带有自己的记录层；WASM 不公开它。 |
 
 **规范和 schema：** DCP-04（§1.2、§2.1、§3、§4、§5、§6、§8、§9 和实现说明）、DCP-09 §8、A2A 配置文件、密码学配置文件、
 准入配置文件（`a2a-peer-v1`）、DCP-AI v2.0 §4.1（一个上下文）和 §19、`schemas/v2/a2a/*.schema.json`（新增）、代理目录
@@ -745,6 +759,9 @@ X-Wing 向量注明出处后复制到 `tests/interop/v2/xwing_vectors.json`（NI
 
 ## 17. 建议的选择与未决问题
 
+凡是涉及代码的行，首个实现（§13）都遵循建议的答案。它直接应用 §8.1 的规则；没有发布任何 `a2a-peer-v1` 配置文件。
+r1 辅助函数、`x25519-ml-kem-768` 和目录都不变。
+
 | 问题 | 建议的答案 |
 |---|---|
 | `routine` 层级是否使用仅经典的握手签名？ | 否：始终使用复合签名（G7，单一代码路径）。 |
@@ -754,7 +771,7 @@ X-Wing 向量注明出处后复制到 `tests/interop/v2/xwing_vectors.json`（NI
 | r1 辅助函数 | r2 发布时弃用；在各 SDK 的下一个主版本中删除。 |
 | KEM 标识符 | `XWING_SHA256_AES256GCM`；`x25519-ml-kem-768` 退役。 |
 | 用于信任或版本固定的代理目录 | 要求复合签名（对 DCP-04 §2.1 的修改）。 |
-| Python 从种子生成 X-Wing 密钥 | 未决：取决于 ML-KEM 库（§15）。 |
+| Python 从种子生成 X-Wing 密钥 | 已在首个实现中确定：其自身密钥对的展开私钥（§5.2、§15）。 |
 
 <a id="18-references"></a>
 

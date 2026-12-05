@@ -4,7 +4,7 @@
 
 # DCP-04: Comunicación entre agentes
 
-> Traducción informativa de [la especificación en inglés](../../../spec/DCP-04.md), actualizada el 01/12/2026. **La versión normativa es la inglesa**: esta traducción no tiene valor normativo y, si difieren, prevalece el inglés. Los identificadores y bloques de código se conservan sin traducir.
+> Traducción informativa de [la especificación en inglés](../../../spec/DCP-04.md), actualizada el 02/12/2026. **La versión normativa es la inglesa**: esta traducción no tiene valor normativo y, si difieren, prevalece el inglés. Los identificadores y bloques de código se conservan sin traducir.
 
 <a id="status"></a>
 
@@ -546,13 +546,14 @@ Una implementación es conforme con DCP-04 si:
 > **Añadidas el 25/10/2026. No normativas.** Estas notas no añaden ningún requisito ni cambian nada de lo anterior: describen cómo
 > se relaciona el código de referencia de `main` con este texto. Donde difieren, prevalece el texto normativo anterior.
 
-- **Lo que implementan los SDK.** En `main` todos los SDK construyen `A2A_HELLO` y `A2A_WELCOME`; ninguno implementa
-  `A2A_CONFIRM` / `A2A_ESTABLISHED` ni la derivación de clave de §3.4, solo el SDK de TypeScript tiene el KEM híbrido
-  X25519 + ML-KEM-768 y el SDK de Rust no tiene capa de sesión
+- **Lo que implementan los SDK.** Dejando aparte la implementación de la revisión propuesta (última nota), en `main`
+  todos los SDK construyen el `A2A_HELLO` y el `A2A_WELCOME` de §3. Ninguno implementa el `A2A_CONFIRM` ni el
+  `A2A_ESTABLISHED` de §3, ni la derivación de clave de §3.4. Solo el SDK de TypeScript tiene el KEM híbrido
+  X25519 + ML-KEM-768, y el SDK de Rust no tiene capa de sesión
   ([tools/interop-matrix](../../../tools/interop-matrix/README.md#roadmap)). Ningún SDK ni servicio declara conformidad con
   DCP-04 tal como la define §9.
-- **Lo que no hacen las funciones auxiliares.** Las funciones auxiliares de TypeScript construyen mensajes, directorios
-  y objetos de sesión, y cifran y descifran mensajes de sesión con una clave que aporta quien llama: `createSession`
+- **Lo que no hacen las funciones auxiliares.** Las funciones auxiliares de TypeScript de §3 (no la API de la revisión 2)
+  construyen mensajes, directorios y objetos de sesión, y cifran y descifran mensajes de sesión con una clave que aporta quien llama: `createSession`
   recibe la `session_key` como argumento y no la deriva. No ejecutan el handshake, el intercambio KEM, la verificación
   ni la admisión del bundle de la contraparte, el transporte de red ni las entradas de auditoría de §6; todo eso queda a
   cargo de quien llama.
@@ -563,5 +564,10 @@ Una implementación es conforme con DCP-04 si:
 - **Revisión propuesta (01/12/2026).** En
   [docs/proposals/a2a-handshake-r2](../../../docs/proposals/a2a-handshake-r2/README.md) se describe un sustituto de §3
   y de las partes criptográficas de §4 en el que cada agente firma la transcripción del handshake con las claves de su
-  pasaporte. Es una propuesta, no normativa, y ningún SDK la implementa: el aviso al comienzo de §3 se aplica hasta que
-  se publique una revisión de esta sección.
+  pasaporte. Es una propuesta, no normativa: el aviso al comienzo de §3 se aplica hasta que se publique una revisión de
+  esta sección.
+- **Implementación de la revisión propuesta (02/12/2026).** Los cuatro SDK implementan esa propuesta tras una API nueva
+  ([docs/API_REFERENCE.md](../../../docs/API_REFERENCE.md#a2a-handshake-r2)). Es código fuente en `main`, no está en
+  ninguna versión publicada. Los SDK reproducen los vectores compartidos de `tests/interop/v2/a2a_r2_vectors.json`.
+  Esta implementación deja fuera la delegación, la reanudación, HelloRetry, la fijación por directorio, los esquemas
+  JSON de los mensajes y WASM. No cambia esta especificación, y no permite declarar conformidad con DCP-04.
