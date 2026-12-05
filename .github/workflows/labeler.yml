@@ -1,7 +1,10 @@
 name: PR labeler
 
+# ponytail: pull_request, not pull_request_target, which GitHub restricts on public repositories by
+# default. The token of a pull_request run can only write to pull requests from branches of this
+# repository, so pull requests from forks are skipped and get their labels by hand.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
 
 permissions:
@@ -10,6 +13,7 @@ permissions:
 
 jobs:
   label:
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - uses: actions/labeler@v5
