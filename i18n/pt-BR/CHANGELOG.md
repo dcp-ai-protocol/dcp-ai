@@ -139,6 +139,19 @@ Publicado em 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 e `@dcp-ai/cl
 
 ### Segurança
 
+- **Serviço de revogação: um arquivo de estado danificado impede a inicialização em vez de perder uma linha**
+  (código-fonte na `main`, não está em nenhuma versão publicada; sem mudança de versão). Quando o serviço reproduzia o
+  seu arquivo `REVOCATION_STATE_PATH` na inicialização, pulava uma linha que não conseguia ler, estivesse onde
+  estivesse, e a compactação que vem em seguida a apagava do arquivo para sempre, então uma revogação nessa linha
+  deixava de valer. Uma linha que ele conseguia ler mas não usar, como a atualização de um agente sem a linha que o
+  registrou, fazia falhar toda inicialização. Agora o serviço se recusa a iniciar, com um erro que indica o arquivo e
+  a linha e com o arquivo deixado como está, quando uma linha anterior à última é ilegível (não é JSON ou não é UTF-8)
+  ou não é um registro que ele possa usar. Uma última linha incompleta, a que uma escrita interrompida deixa e que
+  nunca foi confirmada, continua sendo descartada com um aviso. Uma escrita que falha ou fica incompleta é cortada do
+  arquivo e a sua requisição recebe 500, e o diretório é sincronizado depois da renomeação da compactação. **Mudança
+  de comportamento:** um arquivo de estado com uma linha danificada antes da última não é mais carregado; o operador
+  repara essa linha, ou restaura o arquivo a partir de um backup, antes de iniciar o serviço de novo.
+
 - **Assinadores de bundles dos SDKs: uma sessão expira por padrão, após a duração padrão do nível de segurança do
   bundle** (código-fonte na `main`, não está em nenhuma versão publicada; vai com a próxima versão menor de cada SDK,
   sem mudança de versão por enquanto). Os assinadores de bundles V2 só escreviam `session_expires_at` quando quem

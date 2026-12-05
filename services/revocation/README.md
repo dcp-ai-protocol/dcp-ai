@@ -393,7 +393,7 @@ The list carries no signature: a verifier trusts it because of the URL and HTTPS
 |----------|---------|-------------|
 | `PORT` | `3003` | HTTP port |
 | `OPERATOR_TOKEN` | — | Bearer token for registering a new `agent_id`. Unset: no new agents |
-| `REVOCATION_STATE_PATH` | — | File that keeps registrations and revocations across restarts. Unset: memory only. Every write is appended as one fsynced JSON line (a re-registration only records what changed). At start the file is replayed, then compacted to one line per entry through a temp file and an atomic rename. The service refuses to start if the path is not writable or the file exceeds 512 MB |
+| `REVOCATION_STATE_PATH` | — | File that keeps registrations and revocations across restarts. Unset: memory only. Every write is appended as one fsynced JSON line (a re-registration only records what changed). At start the file is replayed, then compacted to one line per entry through a temp file and an atomic rename, and its directory is synced. An incomplete last line, which a write cut short leaves, is dropped with a warning. The service refuses to start, naming the file and the line and leaving the file as it is, if a line before the last is damaged or is not a record it can use. It also refuses if the path is not writable or the file exceeds 512 MB. A write that fails is cut back from the file, and its request gets 500 |
 | `TRUST_PROXY` | — | `true` only behind a proxy that appends the client IP to `X-Forwarded-For` |
 | `REGISTRATIONS_PER_HOUR` | `20` | `POST /v2/register` calls per client per hour; more get 429 |
 | `MAX_AGENTS` | `10000` | Registered agents; new agents then get 507 (nothing is evicted) |
@@ -407,6 +407,9 @@ registrations from running the service out of memory. Records are also bounded:
   `key_compromise`, `key_rotation`, `administrative`, `key_compromise_emergency`.
 - `emergency_revocation_token` must be `sha256:<64 hex>`.
 - Only the signature fields of `composite_sig` are stored.
+
+If the service refuses to start on a damaged state file, repair the line the error names, or restore the file
+from a backup, before starting it again: deleting a line drops its record, and a deleted revocation no longer applies.
 
 ## Integration
 

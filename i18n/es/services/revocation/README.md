@@ -407,7 +407,7 @@ La lista no lleva firma: un verificador confía en ella por la URL y el HTTPS de
 |----------|---------|-------------|
 | `PORT` | `3003` | Puerto HTTP |
 | `OPERATOR_TOKEN` | — | Token Bearer para registrar un `agent_id` nuevo. Sin definir: no hay agentes nuevos |
-| `REVOCATION_STATE_PATH` | — | Archivo que conserva registros y revocaciones entre reinicios. Sin definir: solo memoria. Cada escritura se añade como una línea JSON con fsync (un nuevo registro solo anota lo que cambió). Al arrancar, el archivo se reproduce y después se compacta a una línea por entrada mediante un archivo temporal y un renombrado atómico. El servicio se niega a arrancar si la ruta no admite escritura o el archivo supera 512 MB |
+| `REVOCATION_STATE_PATH` | — | Archivo que conserva registros y revocaciones entre reinicios. Sin definir: solo memoria. Cada escritura se añade como una línea JSON con fsync (un nuevo registro solo anota lo que cambió). Al arrancar, el archivo se reproduce y después se compacta a una línea por entrada mediante un archivo temporal y un renombrado atómico, y se sincroniza su directorio. Una última línea incompleta, la que deja una escritura cortada, se descarta con un aviso. El servicio se niega a arrancar, indicando el archivo y la línea y dejando el archivo como está, si una línea anterior a la última está dañada o no es un registro que pueda usar. También se niega si la ruta no admite escritura o el archivo supera 512 MB. Una escritura que falla se recorta del archivo, y su petición recibe 500 |
 | `TRUST_PROXY` | — | `true` solo detrás de un proxy que añade la IP del cliente a `X-Forwarded-For` |
 | `REGISTRATIONS_PER_HOUR` | `20` | Llamadas a `POST /v2/register` por cliente y hora; las demás reciben 429 |
 | `MAX_AGENTS` | `10000` | Agentes registrados; a partir de ahí, los agentes nuevos reciben 507 (no se desaloja nada) |
@@ -421,6 +421,10 @@ registros también están acotados:
   `key_compromise`, `key_rotation`, `administrative`, `key_compromise_emergency`.
 - `emergency_revocation_token` debe ser `sha256:<64 hex>`.
 - De `composite_sig` solo se guardan los campos de firma.
+
+Si el servicio se niega a arrancar por un archivo de estado dañado, repara la línea que indica el error, o restaura el
+archivo desde una copia de seguridad, antes de volver a arrancarlo: borrar una línea elimina su registro, y una
+revocación borrada deja de aplicarse.
 
 <a id="integration"></a>
 

@@ -31,6 +31,7 @@
 import http from "http";
 import crypto from "crypto";
 import fs from "fs";
+import path from "path";
 import { DCP_CONTEXTS } from "@dcp-ai/sdk";
 import { verifyCompositeSig } from "../../lib/verify.js";
 import { decodeParam, getClientIp, isOperator, parseBody, rateLimiter } from "../../lib/http.js";
@@ -62,10 +63,24 @@ const MAX_STATE_BYTES = 512 * 1024 * 1024; // refuse to start rather than read a
 const stores = { revocations, kidRevocations, agents };
 let stateFd = null;
 
+// A short write (a full disk, say) is an error: half a line must never pass for a whole one.
+function writeLine(fd, entry) {
+  const line = Buffer.from(JSON.stringify(entry) + "\n");
+  if (fs.writeSync(fd, line) !== line.length) throw new Error("Short write to the state file");
+}
+
+// Throws, so the caller changes nothing in memory, when the line is not all written and synced;
+// the file is cut back first, so the next line never lands after half of this one.
 function persist(entry) {
   if (stateFd === null) return;
-  fs.writeSync(stateFd, JSON.stringify(entry) + "\n");
-  fs.fsyncSync(stateFd);
+  const size = fs.fstatSync(stateFd).size;
+  try {
+    writeLine(stateFd, entry);
+    fs.fsyncSync(stateFd);
+  } catch (err) {
+    fs.ftruncateSync(stateFd, size);
+    throw err;
+  }
 }
 
 function put(store, key, value) {
@@ -79,21 +94,48 @@ function merge(store, key, fields) {
   stores[store].set(key, { ...stores[store].get(key), ...fields });
 }
 
+const isRecord = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+// The least the service reads from each store's records, the key included.
+const usable = {
+  revocations: (key, r) => r.agent_id === key,
+  kidRevocations: (key, r) => r.revoked_kid === key,
+  agents: (key, a) => Array.isArray(a.keys) && a.keys.every((k) => isRecord(k) && typeof k.kid === "string"),
+};
+
+const utf8 = new TextDecoder("utf-8", { fatal: true });
+
+// Applies one line of the state file (its bytes), or says what is wrong with it.
+function restore(line) {
+  let entry;
+  try { entry = JSON.parse(utf8.decode(line)); } catch { return "unreadable"; }
+  if (!Array.isArray(entry)) return "not a state entry";
+  const [store, key, value, op] = entry;
+  // Older files kept kid owners on their own lines, which a crash could orphan.
+  if (store === "kidOwners") return null;
+  if (!Object.hasOwn(usable, store) || typeof key !== "string" || !isRecord(value) ||
+      entry.length > 4 || (op !== undefined && op !== "merge")) return "not a state entry";
+  if (op === "merge" && !stores[store].has(key)) return "a merge with no record before it";
+  const record = op === "merge" ? { ...stores[store].get(key), ...value } : value;
+  if (!usable[store](key, record)) return `a malformed ${store} record`;
+  stores[store].set(key, record);
+  return null;
+}
+
 if (STATE_PATH) {
   if (fs.existsSync(STATE_PATH)) {
     if (fs.statSync(STATE_PATH).size > MAX_STATE_BYTES) {
       throw new Error(`${STATE_PATH} is over ${MAX_STATE_BYTES} bytes; refusing to load it`);
     }
-    for (const line of fs.readFileSync(STATE_PATH, "utf8").split("\n").filter(Boolean)) {
-      try {
-        const [store, key, value, op] = JSON.parse(line);
-        // Older files kept kid owners on their own lines, which a crash could orphan.
-        if (store === "kidOwners") continue;
-        stores[store].set(key, op === "merge" ? { ...stores[store].get(key), ...value } : value);
-      } catch {
-        console.warn("[revocation] Skipping an unreadable state line (a torn last write?)");
-      }
+    // Each write is one whole line ending in "\n", so only bytes after the last "\n" can be a write
+    // cut short, never acknowledged: they are dropped. Any other damage stops the start, since the
+    // compaction below would erase the line for good, and a lost revocation unrevokes its key.
+    const bytes = fs.readFileSync(STATE_PATH);
+    let start = 0;
+    for (let n = 1, nl; (nl = bytes.indexOf(0x0a, start)) !== -1; n++, start = nl + 1) {
+      const problem = nl > start && restore(bytes.subarray(start, nl));
+      if (problem) throw new Error(`${STATE_PATH} line ${n}: ${problem}; refusing to start on a damaged state file`);
     }
+    if (start < bytes.length) console.warn("[revocation] Dropping an incomplete last state line (a write cut short)");
   }
   for (const [agentId, agent] of agents) {
     for (const k of agent.keys) kidOwners.set(k.kid, agentId);
@@ -102,11 +144,15 @@ if (STATE_PATH) {
   const tmp = `${STATE_PATH}.tmp`;
   const fd = fs.openSync(tmp, "w");
   for (const [name, store] of Object.entries(stores)) {
-    for (const [key, value] of store) fs.writeSync(fd, JSON.stringify([name, key, value]) + "\n");
+    for (const [key, value] of store) writeLine(fd, [name, key, value]);
   }
   fs.fsyncSync(fd);
   fs.closeSync(fd);
   fs.renameSync(tmp, STATE_PATH);
+  // The rename lives in the directory: sync it too, or a crash can bring the old file back.
+  const dirFd = fs.openSync(path.dirname(STATE_PATH), "r");
+  fs.fsyncSync(dirFd);
+  fs.closeSync(dirFd);
   stateFd = fs.openSync(STATE_PATH, "a");
 }
 
