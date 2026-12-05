@@ -1430,6 +1430,11 @@ Publicado em 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 e `@dcp-ai/cl
 
 ### Corrigido
 
+- **CI: o rotulador de PR roda com `pull_request`** (somente CI; nenhum pacote ou versão muda). O GitHub agora
+  restringe por padrão `pull_request_target` em repositórios públicos, então o rotulador parava ao iniciar e desde
+  03/12/2026 nenhum pull request recebia seus rótulos `area/*`. Agora roda com `pull_request`, que pode rotular os
+  pull requests de branches deste repositório; os que vêm de forks são ignorados e rotulados à mão.
+
 - **SDK de Python: `opentelemetry-api` 1.46.0 excluída nos extras `fastapi` e `dev`** (código-fonte em `main`, não
   publicado; o `dcp-ai` 2.12.0 e anteriores não a excluem; sem mudança de versão). A telemetria própria do FastAPI
   chama `get_logger()` do `opentelemetry-api` com argumentos posicionais, que a 1.46.0 recusava, então toda

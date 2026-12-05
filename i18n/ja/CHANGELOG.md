@@ -1284,6 +1284,11 @@
 
 ### 修正
 
+- **CI：PR ラベラーを `pull_request` で実行**（CI のみ。パッケージとバージョンの変更なし）。GitHub は公開リポジトリで
+  `pull_request_target` をデフォルトで制限するようになったため、ラベラーは起動時に停止し、03/12/2026 以降どの pull request にも
+  `area/*` ラベルが付いていませんでした。現在は `pull_request` で実行され、このリポジトリのブランチからの pull request にラベルを
+  付けられます。フォークからの pull request はスキップされ、手動でラベルを付けます。
+
 - **Python SDK：`fastapi` と `dev` の extra で `opentelemetry-api` 1.46.0 を除外**（`main` のソースコード、未公開。`dcp-ai` 2.12.0 以前は除外しません。バージョンの変更はありません）。
   FastAPI 自身のテレメトリは `opentelemetry-api` の `get_logger()` を位置引数で呼び出しますが、1.46.0 はそれを拒否していたため、
   FastAPI アプリへのすべてのリクエストが 500 を返し、ミドルウェアのテストが失敗していました。1.46.1 は再びこれを受け付け、
