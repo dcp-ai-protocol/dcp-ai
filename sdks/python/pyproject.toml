@@ -36,7 +36,13 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-fastapi = ["fastapi>=0.100.0", "uvicorn>=0.24.0"]
+fastapi = [
+    "fastapi>=0.100.0",
+    "uvicorn>=0.24.0",
+    # opentelemetry-api 1.46.0 refused the positional arguments FastAPI's own telemetry passes to
+    # get_logger(), so every request answered 500. 1.46.1 accepts them again.
+    "opentelemetry-api!=1.46.0",
+]
 langchain = ["langchain>=0.1.0", "langchain-core>=0.1.0"]
 openai = ["openai>=1.0.0"]
 crewai = ["crewai>=0.1.0"]
@@ -57,10 +63,8 @@ dev = [
     "langchain>=0.1.0",
     "langchain-core>=0.1.0",
     "openai>=1.0.0",
-    # ponytail: FastAPI's own telemetry calls opentelemetry._logs.get_logger() with positional
-    # arguments, which opentelemetry-api 1.46.0 refuses, so every request ends in a 500. Drop
-    # this cap once a FastAPI or opentelemetry-api release works with the other again.
-    "opentelemetry-api<1.46",
+    # Same exclusion as the fastapi extra.
+    "opentelemetry-api!=1.46.0",
 ]
 
 

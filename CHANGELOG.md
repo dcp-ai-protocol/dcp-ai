@@ -1334,10 +1334,11 @@ Published on 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/
 
 ### Fixed
 
-- **Python SDK tests: `opentelemetry-api` held below 1.46 in the `dev` extra** (CI only; no package or version
-  change). FastAPI's own telemetry calls `get_logger()` from `opentelemetry-api` with positional arguments, which
-  1.46.0 refuses, so every FastAPI request answered 500 and the middleware tests failed. The cap goes once a
-  FastAPI or `opentelemetry-api` release works with the other again.
+- **Python SDK: `opentelemetry-api` 1.46.0 excluded in the `fastapi` and `dev` extras** (source on `main`, not
+  published; `dcp-ai` 2.12.0 and earlier do not exclude it; no version bump). FastAPI's own telemetry calls
+  `get_logger()` from `opentelemetry-api` with positional arguments, which 1.46.0 refused, so every request to a
+  FastAPI app answered 500 and the middleware tests failed. 1.46.1 accepts them again, and `dcp-ai[fastapi]` no
+  longer resolves to 1.46.0.
 
 - **TypeScript SDK: `canonicalizeV2` writes a hole in an array as `null`** (source on `main`, not published;
   `@dcp-ai/sdk` 2.4.0 and earlier keep the defect; no version bump). `dcp-jcs-v1` Rule 6 emits `undefined` in an
