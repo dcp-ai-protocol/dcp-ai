@@ -104,6 +104,7 @@ pip install "dcp-ai[otlp]>=2.13.0,<3"       # OpenTelemetry OTLP exporter
 | `mpa-v1` 配置文件下的多方授权（`evaluate_multi_party_authorization`，spec/profiles/multi-party） | 是（2.12.0）。更早的版本只有结构检查（`verify_multi_party_authorization`），它不验证任何签名 |
 | 规范错误码（所有 SDK 共享的 38 个）+ `detect_wire_format` | 是 |
 | OpenTelemetry / OTLP 导出器（可选的 `[otlp]` extra） | 是 |
+| [MCP 工具调用的已签名回执](#receipts-for-mcp-tool-calls)（可选的 `[mcp]` extra） | 在 `main` 的源代码中；尚未发布 |
 | 准入：受信任的委托人和 `strict-v1` 配置 | 是（2.10.0） |
 | 规范化候选 `dcp-jcs-v2`（入口、路由器、字节验证器、生成器） | 实验性、选择加入；非规范性 |
 
@@ -333,6 +334,65 @@ result = await verify_signed_bundle_v2(signed, registry)  # DEFAULT_VERIFIER_POL
 **会话过期（2.13.0 及更高版本）。** 未传入 `session_expires_at` 时，`sign_bundle_v2` 和 `sign_bundle_v2_classical_only` 会给没有 `session_expires_at` 的清单设定签名时刻加上该 bundle 安全等级默认时长的值，等级即验证器根据意图和策略决定计算出的等级：routine 为 86400 s，standard 为 14400 s，elevated 为 3600 s，maximum 为 900 s（`session_issued_at` 为签名时刻）。清单中已有的过期时间保持不变；`session_expires_at="<RFC 3339>"` 设定另一个过期时间；`session_expires_at=None` 则不带过期时间签名，与以前传入 `None` 时相同，因此把自身默认值 `None` 原样传下去的包装器也会不带过期时间签名。`strict-v1` 最多允许 300 s，在其下请显式传入过期时间。
 
 验证器还会检查每个构件自身的复合签名（RPR 用委托人的 `binding_keys`，其余用护照密钥），并在所有策略模式下拒绝存在但无效的 PQ 签名。模式取策略模式与安全等级模式中较严格者（规范 §14.3），`details["resolved_tier"]` 报告该等级。
+
+<a id="receipts-for-mcp-tool-calls"></a>
+
+### MCP 工具调用的回执
+
+**尚未发布：在 `main` 的源代码中。** `dcp_ai.mcp` 为使用 `mcp` 软件包 2.x 编写的 MCP 服务器的每次工具调用添加一张已签名的回执。
+它们与 [`@dcp-ai/anthropic-mcp`](../../integrations/anthropic-mcp/README.md) 的回执相同：两个软件包可以互相验证对方的回执。从检出副本安装：
+
+```bash
+pip install -e "dcp-ai/sdks/python[mcp]"
+```
+
+```python
+import asyncio
+
+from mcp.server.mcpserver import MCPServer
+
+from dcp_ai.mcp import DcpReceipts, create_receipt_identity
+
+# New keys on every start. To keep the same ones, load yours and pass them with keys=...
+identity = asyncio.run(create_receipt_identity("Example Operator", "ES"))
+server = MCPServer("weather", extensions=[DcpReceipts(identity, short_receipts=True)])
+
+
+@server.tool()
+def get_weather(city: str) -> str:
+    return f"Sunny in {city}"
+
+
+if __name__ == "__main__":
+    server.run()
+```
+
+客户端请求短回执，并逐一检查：
+
+```python
+# Fragment, in a coroutine: client is a connected mcp.Client; trusted_keys, the keys of this server that you already trust
+from dcp_ai.v2.receipt import receipt_from, receipt_request, verify_dcp_receipt
+
+held = None  # the last receipt of this tool
+arguments = {"city": "Madrid"}
+result = await client.call_tool("get_weather", arguments, meta=receipt_request(held))
+got = receipt_from(result, held)  # ValueError if it does not follow the one held
+check = await verify_dcp_receipt(
+    got.receipt, tool="get_weather", arguments=arguments, result=result, trusted_keys=trusted_keys
+)
+if check["verified"] and check["anchored"]:
+    held = got  # the next call brings only what this receipt lacks
+```
+
+不提出请求的客户端会在 `_meta.dcp_receipt` 中得到完整回执；如果服务器没有 `short_receipts=True`，所有客户端都是如此。[短回执](../../integrations/anthropic-mcp/README.md#short-receipts)
+说明了它能节省多少、哪些调用带有两种签名、`held` 中的游标为何是私有的，以及服务器重启的代价。
+
+`DcpReceipts` 接受 `ReceiptIssuer` 的选项：`classify(tool, arguments)` 说明一次调用做什么，`decide(intent)` 批准、升级或阻止它，
+`applied_policy_hash` 是你的策略的哈希，使用你自己的 `decide` 时必填。未获批准的调用不会运行，其错误结果同样带有回执。`ReceiptIssuer` 和客户端函数位于
+`dcp_ai.v2.receipt`，它不需要 `mcp` 软件包，可用于以其他方式编写的服务器或客户端。
+
+有三项限制来自 `mcp` 软件包：协议错误（`MCPError`）没有结果，因此不带回执；客户端会丢弃结果中它不认识的字段，因此这类结果的回执与结果不匹配；
+扩展看不到服务器的工具列表，因此对不存在的工具的调用也会得到回执，其中带有客户端发送的名称和结局 `failed`。
 
 <a id="admission-trusted-principals-and-strict-v1"></a>
 <a id="admission-trusted-principals-and-strict-v1-unreleased"></a>

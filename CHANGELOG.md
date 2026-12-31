@@ -1361,6 +1361,26 @@ Published on 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/
 
 ### Changed
 
+- **MCP receipts: short ones on request, and the same receipts in Python** (source on `main`, added after the
+  releases of 31/12/2026: not in `@dcp-ai/anthropic-mcp` 2.2.0 or in `dcp-ai` 2.13.0 on PyPI; no version bump). A receipt of an MCP tool call is a whole signed bundle of about 33 KB. From a server with
+  the new option `shortReceipts` (off by default), a client that keeps the last receipt of a tool can now ask, under
+  `_meta["org.dcp-ai/receipt"]`, for what that one lacks: about 2.2 KB in an ordinary call, issued in 1.5 ms instead of
+  26. The client puts the parts together with `receiptFrom` and has again an ordinary V2 signed bundle, with one audit
+  entry per call, which the verifiers of the four SDKs accept without changes. The calls of a series share the intent
+  and the policy decision signed at the first one, and most carry only the Ed25519 signature: see [Short
+  receipts](integrations/anthropic-mcp/README.md#short-receipts). In Python, the new `dcp_ai.v2.receipt` issues and
+  verifies the receipts of `@dcp-ai/anthropic-mcp`, and `dcp_ai.mcp` adds them to an MCP server as an extension (extra
+  `mcp`, for the `mcp` package 2.x). `tests/interop/v2/mcp_receipt_vectors.json` holds receipts from both, checked in
+  TypeScript, Python, Go and Rust. **Behaviour changes in `@dcp-ai/anthropic-mcp`:** a tool that returns a result with
+  `isError: true` now has the outcome `failed` instead of `completed`; the evidence leaves out `resultType`, which MCP
+  2026-07-28 servers add to every result; a result with `resultType: "input_required"` goes back without a receipt,
+  which the call that brings the input gets; and `verifyDcpReceipt` accepts a receipt with several audit entries and
+  compares the last one. A receipt that 2.2.0 or earlier issued for a tool that gave a `resultType` itself still verifies; a client
+  on 2.2.0 or earlier rejects the new receipts of such a tool when it checks the result. **Fixes:** the wrapper reads the request from the context of the MCP SDK 2.x too, and the
+  receipt of a tool without an input schema has `{}` as its arguments; before, it hashed the context of the MCP SDK in
+  their place, so it did not match the call. A result is hashed as the JSON that travels, so one with a `Date` matches,
+  and one without `content` goes out with `content: []`.
+
 - **`dcp-ai init`, `dcp-ai sign` and the starter templates produce real evidence, and `dcp-ai demo` shows it** (source
   on `main`, not in a published version; no version bump). `init` wrote random bytes as "ML-DSA-65" keys and unsigned
   records that match no V2 schema, `sign` wrote a signature that no DCP verifier accepts, and the templates printed

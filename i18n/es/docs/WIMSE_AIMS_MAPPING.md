@@ -26,12 +26,12 @@ AIMS describe cómo se identifica, se autentica y se autoriza a un agente de IA 
 
 La sección también exige que los registros sean:
 
-- **Que permitan detectar manipulaciones.** Cada recibo lleva firmas Ed25519 y ML-DSA-65 y se verifica sin conexión: si se cambia uno de los registros firmados o la entrada de auditoría, la verificación falla. Las firmas no cubren los campos descriptivos que las acompañan, como `created_at` en `signature`, ni un miembro que alguien añada a `bundle`: ignora los que el esquema no define. **Quitar un recibo entero no deja rastro**, porque cada uno es un bundle independiente con una sola entrada de auditoría. Para detectarlo, cuéntalos o registra sus hashes en un registro de solo adición, como el [registro de transparencia](../../../services/transparency-log/README.md) de referencia.
+- **Que permitan detectar manipulaciones.** Cada recibo lleva firmas Ed25519 y ML-DSA-65 y se verifica sin conexión: si se cambia uno de los registros firmados o la entrada de auditoría, la verificación falla. Las firmas no cubren los campos descriptivos que las acompañan, como `created_at` en `signature`, ni un miembro que alguien añada a `bundle`: ignora los que el esquema no define. **Quitar un recibo entero no deja rastro**, porque cada uno es un bundle independiente con una sola entrada de auditoría. Los [recibos cortos](../../../integrations/anthropic-mcp/README.md#short-receipts), opcionales, encadenan hasta 100 llamadas a una herramienta en el mismo bundle: si se quita una de entre ellas, la verificación falla, pero un recibo anterior de la serie no muestra las llamadas que vinieron después. En la mayoría, el bundle en sí se firma solo con Ed25519: pide las dos firmas con `hybrid` en la última llamada que conserves. Para detectarlo, cuéntalos o registra sus hashes en un registro de solo adición, como el [registro de transparencia](../../../services/transparency-log/README.md) de referencia.
 - **Duraderos y conservados según la política.** El recibo viaja en el resultado de la llamada. Guardarlo, y durante cuánto tiempo, depende del despliegue.
 
 Y pide tres cosas que un recibo no da por sí solo:
 
-- **Reconstruir una tarea entera**, con la autoridad delegada y las llamadas intermedias. Cada recibo describe una llamada y no apunta a ninguna otra. Unirlos, por `agent_id`, `evidence.request_id` y hora, depende del despliegue.
+- **Reconstruir una tarea entera**, con la autoridad delegada y las llamadas intermedias. Cada recibo describe una llamada, o una serie de llamadas a la misma herramienta, y no apunta a ningún otro. Unirlos, por `agent_id`, `evidence.request_id` y hora, depende del despliegue.
 - **Correlacionar eventos** entre agentes, herramientas, servicios y modelos.
 - **Aplicar una revocación sin demora indebida**, y no reutilizar una decisión en caché que ya no es válida. Un recibo registra una decisión; no la retira.
 

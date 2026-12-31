@@ -1420,6 +1420,29 @@ Publicado em 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 e `@dcp-ai/cl
 
 ### Alterado
 
+- **Recibos MCP: curtos a pedido, e os mesmos recibos em Python** (código em `main`, adicionado depois das
+  publicações de 31/12/2026: não está no `@dcp-ai/anthropic-mcp` 2.2.0 nem no `dcp-ai` 2.13.0 do PyPI; sem
+  mudança de versão). O recibo de uma chamada de ferramenta MCP é um bundle assinado completo de cerca de 33 KB. Diante
+  de um servidor com a nova opção `shortReceipts` (desligada por padrão), um cliente que guarda o último recibo de uma
+  ferramenta agora pode pedir, em `_meta["org.dcp-ai/receipt"]`, o que falta a ele: cerca de 2,2 KB em uma chamada
+  comum, emitidos em 1,5 ms em vez de 26. O cliente junta as partes com `receiptFrom` e volta a ter um bundle V2
+  assinado comum, com uma entrada de auditoria por chamada, que os verificadores dos quatro SDKs aceitam sem mudanças.
+  As chamadas de uma série compartilham a intenção e a decisão de política assinadas na primeira, e a maioria leva só a
+  assinatura Ed25519: veja [Recibos curtos](integrations/anthropic-mcp/README.md#short-receipts). Em Python, o novo
+  `dcp_ai.v2.receipt` emite e verifica os recibos do `@dcp-ai/anthropic-mcp`, e `dcp_ai.mcp` os acrescenta a um servidor
+  MCP como extensão (extra `mcp`, para o pacote `mcp` 2.x). `tests/interop/v2/mcp_receipt_vectors.json` contém recibos
+  dos dois, conferidos em TypeScript, Python, Go e Rust. **Mudanças de comportamento no `@dcp-ai/anthropic-mcp`:** uma
+  ferramenta que devolve um resultado com `isError: true` agora tem o resultado `failed` em vez de `completed`; a
+  evidência deixa de fora `resultType`, que os servidores do MCP 2026-07-28 acrescentam a cada resultado; um resultado
+  com `resultType: "input_required"` é devolvido sem recibo, que a chamada que traz os dados pedidos recebe; e
+  `verifyDcpReceipt` aceita um recibo com várias entradas de auditoria e compara a última. Um
+  recibo que a 2.2.0 ou uma anterior emitiu para uma ferramenta que dava ela mesma um `resultType` continua sendo verificado; um cliente
+  com a 2.2.0 ou uma anterior rejeita os recibos novos de uma ferramenta assim quando confere o resultado. **Correções:** o wrapper lê a
+  requisição também do contexto do SDK do MCP 2.x, e o recibo de uma ferramenta sem schema de entrada tem `{}` como
+  argumentos; antes ele resumia no lugar deles o contexto do SDK do MCP, então não correspondia à chamada. Um resultado
+  é resumido como o JSON que viaja, então um com um `Date` corresponde, e um sem `content` sai
+  com `content: []`.
+
 - **`dcp-ai init`, `dcp-ai sign` e os templates iniciais produzem evidência real, e `dcp-ai demo` mostra isso** (código em
   `main`, não em uma versão publicada; sem mudança de versão). `init` gravava bytes aleatórios como chaves «ML-DSA-65» e
   registros sem assinatura que não seguem nenhum esquema V2, `sign` gravava uma assinatura que nenhum verificador DCP
