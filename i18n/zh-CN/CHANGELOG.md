@@ -1068,7 +1068,7 @@
 - **撤销服务：拒绝列表不再携带每条撤销的签名**（仅为 `main` 上的源代码，不在任何已发布版本中；版本号不变）。
   `/.well-known/dcp-revocations.json` 此前会重复每个被撤销密钥的复合签名，每个约 4.7 KB。读取拒绝列表的撤销来源最多接受
   16 MiB，因此当被撤销的密钥达到约 3,400 个时就无法再读取该列表，所有依赖它的 `strict-v1` 准入都会以
-  `REVOCATION_UNAVAILABLE` 失败。条目现在不再包含 `signature` 和 `composite_sig`（该列表的读取方都不使用它们），同样的
+  `REVOCATION_INVALID` 失败。条目现在不再包含 `signature` 和 `composite_sig`（该列表的读取方都不使用它们），同样的
   16 MiB 可容纳约 82,000 个被撤销的密钥。`GET /list` 和 `GET /v2/list` 仍返回每条撤销及其签名。**行为变更：** 此前从拒绝
   列表获取签名的客户端必须改从这两个接口读取。
 

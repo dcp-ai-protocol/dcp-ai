@@ -1441,7 +1441,7 @@ Publicado em 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 e `@dcp-ai/cl
   está em nenhuma versão publicada; sem mudança de versão). `/.well-known/dcp-revocations.json` repetia a assinatura
   composta de cada chave revogada, cerca de 4,7 KB por chave. As fontes de revogação que leem essa lista aceitam no
   máximo 16 MiB, então com umas 3.400 chaves revogadas não conseguiam mais lê-la, e toda admissão `strict-v1` que
-  dependia dela falhava com `REVOCATION_UNAVAILABLE`. As entradas não incluem mais `signature` nem `composite_sig`, que
+  dependia dela falhava com `REVOCATION_INVALID`. As entradas não incluem mais `signature` nem `composite_sig`, que
   nenhum leitor da lista usa, e nos mesmos 16 MiB cabem umas 82.000 chaves revogadas. `GET /list` e `GET /v2/list`
   continuam devolvendo cada revogação com a sua assinatura. **Mudança de comportamento:** um cliente que obtinha as
   assinaturas da lista de negação precisa lê-las ali.

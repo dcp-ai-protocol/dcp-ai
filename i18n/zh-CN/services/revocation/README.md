@@ -352,7 +352,6 @@ curl http://localhost:3003/.well-known/dcp-revocations.json
       "human_id": "human-001",
       "timestamp": "2026-03-01T00:00:00.000Z",
       "reason": "key_compromise_emergency",
-      "signature": "emergency_revocation",
       "emergency": true
     }
   ],

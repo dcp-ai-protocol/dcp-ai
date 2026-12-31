@@ -1454,7 +1454,7 @@ Publicado el 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 y `@dcp-ai/cl
   no está en ninguna versión publicada; sin cambio de versión). `/.well-known/dcp-revocations.json` repetía la firma
   compuesta de cada clave revocada, unos 4,7 KB por clave. Las fuentes de revocación que leen esa lista admiten como
   mucho 16 MiB, así que con unas 3400 claves revocadas ya no podían leerla, y toda admisión `strict-v1` que dependía de
-  ella fallaba con `REVOCATION_UNAVAILABLE`. Las entradas ya no incluyen `signature` ni `composite_sig`, que ningún
+  ella fallaba con `REVOCATION_INVALID`. Las entradas ya no incluyen `signature` ni `composite_sig`, que ningún
   lector de la lista usa, y en los mismos 16 MiB caben unas 82 000 claves revocadas. `GET /list` y `GET /v2/list` siguen
   devolviendo cada revocación con su firma. **Cambio de comportamiento:** un cliente que tomaba las firmas de la lista de
   denegación debe leerlas ahí.
