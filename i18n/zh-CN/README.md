@@ -1,6 +1,6 @@
 <sub>[English](../../README.md) · **中文** · [Español](../es/README.md) · [日本語](../ja/README.md) · [Português](../pt-BR/README.md)</sub>
 
-> 本文是[英文版](../../README.md)的参考译文，更新于 30/11/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
+> 本文是[英文版](../../README.md)的参考译文，更新于 31/12/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
 
 <div align="center">
 
@@ -29,6 +29,46 @@
 [![Docker images](https://img.shields.io/badge/docker-ghcr.io-2496ED?logo=docker&logoColor=white)](https://github.com/dcp-ai-protocol/dcp-ai/pkgs/container/dcp-ai%2Fverification)
 
 </div>
+
+---
+
+<a id="see-it-work"></a>
+
+## 看它运行
+
+AI 智能体调用一个工具，结果会附带一份签名收据：谁为该智能体负责、它声明了什么、策略作出了什么决定，以及参数和结果的哈希。任何人都可以离线核验。
+
+```bash
+git clone https://github.com/dcp-ai-protocol/dcp-ai.git
+cd dcp-ai/cli && npm install
+node bin/dcp-ai.js demo
+```
+
+```
+get_weather({"city":"Madrid"}) -> Sunny in Madrid
+  ✓ receipt verified: outcome "completed"
+  ✓ the same receipt with one field changed is rejected
+
+delete_account({"id":"42"}) -> DCP policy blocked the call to delete_account: risk_score >= 800
+  ✓ receipt verified: outcome "blocked"
+```
+
+`demo` 会在 `dcp-mcp-demo/` 中创建一个 [MCP](https://modelcontextprotocol.io) 服务器，安装已发布的软件包，调用其中的两个工具，并验证每份收据。它需要 Node.js 20 或更高版本，不需要 API 密钥。从 `@dcp-ai/cli` 2.3.0（尚未发布）起，`npx @dcp-ai/cli demo` 无需克隆仓库即可完成同样的事。
+
+在你自己的服务器中，只需给工具加一层包装：
+
+```js
+import { createReceiptIdentity, withDcpReceipt } from '@dcp-ai/anthropic-mcp';
+
+const identity = await createReceiptIdentity({ legalName: 'Example Operator', jurisdiction: 'ES' });
+server.registerTool(
+  'get_weather',
+  { inputSchema: { city: z.string() } },
+  withDcpReceipt('get_weather', getWeather, { identity }),
+);
+```
+
+收据证明：持有其中所列密钥的一方签署了它，并且此后没有任何改动。它不证明这些密钥属于谁，也不证明工具说的是真话：要接受某一方的收据，请固定对方的密钥（[Anthropic MCP 集成](integrations/anthropic-mcp/README.md)）。
 
 ---
 
@@ -127,31 +167,21 @@ DCP 分为三个概念层：
 > cd ../.. && npm install
 > ```
 
-若要生成并验证证据，请使用[选项 B：直接使用 SDK](#option-b-sdk-directly)。选项 A 是演示：它包含模拟的 PQ 密钥和未签名的记录。
+[选项 A](#option-a-command-line) 用命令行创建已签名的身份。[选项 B](#option-b-sdk-directly) 用 SDK 生成并验证证据。
 
-<a id="option-a-cli-wizard-demo"></a>
+<a id="option-a-command-line"></a>
 
-### 选项 A：CLI 向导（演示）
-
-```bash
-npx @dcp-ai/cli init   # the published @dcp-ai/cli
-```
-
-交互式向导（`@dcp-ai/cli`）会询问名称、司法辖区、框架和安全等级，并写出
-一个 `.dcp/` 文件夹，其中包含密钥以及类似 RPR 和类似护照的记录。它只是演示，不是创建 V2 身份的方式：
-它的“ML-DSA-65”密钥是模拟的（随机字节），记录没有签名，也不符合 V2 模式。
-要创建可以通过验证的身份和 bundle，请按照你所用 SDK 的快速开始操作（选项 B）。限制列在
-以下文档中：
-[智能体创建](../../docs/AGENT_CREATION_AND_CERTIFICATION.md#cli-wizard-demo-only)。
-
-本仓库中的向导需要 `@dcp-ai/sdk` 2.2.1；使用检出副本时（按上文构建 SDK 之后），请在
-你的项目目录中运行它：
+### 选项 A：命令行
 
 ```bash
-cd /path/to/dcp-ai/cli
-npm install --no-save --package-lock=false --ignore-scripts --install-links ../sdks/typescript
-cd /path/to/your-project && node /path/to/dcp-ai/cli/bin/dcp-ai.js init
+(cd /path/to/dcp-ai/cli && npm install)   # once
+cd /path/to/your-project
+node /path/to/dcp-ai/cli/bin/dcp-ai.js init
 ```
+
+`init` 会询问负责的个人或组织的名称以及司法管辖区，并写出 `.dcp/`：Ed25519 和 ML-DSA-65 密钥，以及用它们签名的 Responsible Principal Record 和 Agent Passport。`dcp-ai sign` 用该身份签署 bundle，`dcp-ai verify` 核验 bundle。详情见 [CLI 指南](cli/README.md)。
+
+这需要上面那样的检出副本，或尚未发布的 `@dcp-ai/cli` 2.3.0：`main` 的检出副本已具有该版本的行为，但显示的版本号仍是 2.2.0。2.2.0 及更早版本的 `init` 写出的是模拟的 ML-DSA-65 密钥和未签名的记录：请勿使用。
 
 更底层的参考 CLI，即检出副本根目录下的 `bin/dcp.js`，用于脚本和 CI 流水线。它
 只在当前目录内读写：
@@ -337,18 +367,14 @@ graph TB
 
 ## 模板
 
-面向常见框架的入门演练。它们展示身份、意图、策略、审计日志和 bundle 封装各自所处的位置，
-但密钥和签名都是占位符（`«generated»`、`«sig»`）：它们不生成密钥、不签署任何内容，
-其 bundle 也无法通过验证。Express 模板的中间件只检查 bundle 的结构，不检查签名或
-准入。要获得真实的密钥、签名和验证，请使用[快速开始](../../docs/README.md)和
-[框架集成](#framework-integrations)。
+常用框架的起步项目。LangChain、OpenAI 和 CrewAI 项目用新密钥为每次工具调用签名，并验证自己签署的内容；Express 项目验证它收到的 bundle。都不需要 API 密钥。这一点从各 `@dcp-ai/create-*` 软件包的 2.1.0 版（尚未发布）起成立；更早的版本只用占位密钥和签名展示流程。
 
 | 模板 | 说明 | 命令 |
 |----------|-------------|---------|
-| **LangChain** | 包裹在 DCP 流程中的 LangChain.js 调用，签名为占位符 | `npm create @dcp-ai/langchain my-app` |
-| **CrewAI** | 带 DCP 护照和审计轨迹的多智能体团队模拟，签名为占位符 | `npm create @dcp-ai/crewai my-app` |
-| **OpenAI** | 用 DCP 意图、策略和审计包裹的 OpenAI 函数调用，签名为占位符 | `npm create @dcp-ai/openai my-app` |
-| **Express** | 带 DCP 结构检查（不验证签名）和发现端点的 Express 服务器 | `npm create @dcp-ai/express my-app` |
+| **LangChain** | LangChain.js 智能体，其工具每次调用都留下一份签名收据 | `npm create @dcp-ai/langchain my-app` |
+| **OpenAI** | OpenAI 函数调用，每次调用都有一份签名收据 | `npm create @dcp-ai/openai my-app` |
+| **CrewAI** | Python 团队，每个成员用自己的护照和密钥为每次调用签名 | `npm create @dcp-ai/crewai my-app` |
+| **Express** | 只接纳受信任主体的智能体的 Express API，以及演示这一点的客户端 | `npm create @dcp-ai/express my-app` |
 
 `npm create @dcp-ai/<name>` 会运行 `@dcp-ai/create-<name>` 脚手架，将模板复制到一个新
 文件夹中。完整源码参见 [templates/](../../templates/)。

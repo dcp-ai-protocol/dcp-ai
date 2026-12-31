@@ -5,7 +5,7 @@
 
 # DCP-AI + CrewAI: inicio rápido
 
-> Traducción informativa de [la versión en inglés](../../../docs/QUICKSTART_CREWAI.md), actualizada el 30/11/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
+> Traducción informativa de [la versión en inglés](../../../docs/QUICKSTART_CREWAI.md), actualizada el 31/12/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
 
 Añade identidad criptográfica, control por política y rastros de auditoría a tus equipos multiagente de CrewAI.
 
@@ -28,10 +28,11 @@ El extra `[crewai]` instala el runtime de `crewai`. Los ejemplos de abajo usan d
 ```bash
 npm create @dcp-ai/crewai my-app
 cd my-app
+pip install -r requirements.txt
 python main.py
 ```
 
-El generador produce un `main.py` inicial que recorre el flujo DCP con un equipo de tres agentes (nonce de sesión, pasaportes, intenciones, decisiones de política, entradas de auditoría) con claves y firmas de relleno, y un `requirements.txt` con las dependencias comentadas. Se ejecuta sin CrewAI ni el SDK; sustituye los valores de relleno por las llamadas al SDK de abajo.
+Genera un equipo de dos miembros cuyas llamadas a herramientas dejan bundles firmados, y los verifica. Funciona con o sin clave de API (véase [templates/crewai](../templates/crewai/README.md)). Las versiones de `@dcp-ai/create-crewai` anteriores a la 2.1.0 generan en su lugar una simulación con claves y firmas de relleno. La 2.1.0 aún no está publicada; hasta entonces, copia la plantilla desde una copia del repositorio.
 
 ---
 

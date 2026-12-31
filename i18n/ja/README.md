@@ -1,6 +1,6 @@
 <sub>[English](../../README.md) · [中文](../zh-CN/README.md) · [Español](../es/README.md) · **日本語** · [Português](../pt-BR/README.md)</sub>
 
-> [英語版](../../README.md)の参考訳です（30/11/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
+> [英語版](../../README.md)の参考訳です（31/12/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
 
 <div align="center">
 
@@ -29,6 +29,46 @@
 [![Docker images](https://img.shields.io/badge/docker-ghcr.io-2496ED?logo=docker&logoColor=white)](https://github.com/dcp-ai-protocol/dcp-ai/pkgs/container/dcp-ai%2Fverification)
 
 </div>
+
+---
+
+<a id="see-it-work"></a>
+
+## 動かしてみる
+
+AI エージェントがツールを呼び出すと、結果に署名付きのレシートが付いて返ってきます。エージェントの責任者は誰か、何を宣言したか、ポリシーがどう判断したか、そして引数と結果のハッシュです。誰でもオフラインで確認できます。
+
+```bash
+git clone https://github.com/dcp-ai-protocol/dcp-ai.git
+cd dcp-ai/cli && npm install
+node bin/dcp-ai.js demo
+```
+
+```
+get_weather({"city":"Madrid"}) -> Sunny in Madrid
+  ✓ receipt verified: outcome "completed"
+  ✓ the same receipt with one field changed is rejected
+
+delete_account({"id":"42"}) -> DCP policy blocked the call to delete_account: risk_score >= 800
+  ✓ receipt verified: outcome "blocked"
+```
+
+`demo` は `dcp-mcp-demo/` に [MCP](https://modelcontextprotocol.io) サーバーを作り、公開済みのパッケージをインストールし、2 つのツールを呼び出して、それぞれのレシートを検証します。Node.js 20 以降が必要で、API キーは不要です。`@dcp-ai/cli` 2.3.0 以降（未公開）では、`npx @dcp-ai/cli demo` がクローンなしで同じことをします。
+
+自分のサーバーでは、ツールを 1 つの関数で包むだけです。
+
+```js
+import { createReceiptIdentity, withDcpReceipt } from '@dcp-ai/anthropic-mcp';
+
+const identity = await createReceiptIdentity({ legalName: 'Example Operator', jurisdiction: 'ES' });
+server.registerTool(
+  'get_weather',
+  { inputSchema: { city: z.string() } },
+  withDcpReceipt('get_weather', getWeather, { identity }),
+);
+```
+
+レシートが証明するのは、そこに記載された鍵の保持者が署名したことと、その後何も変わっていないことです。その鍵が誰のものか、ツールが真実を述べたかは証明しません。誰かのレシートを受け入れるには、その相手の鍵を固定してください（[Anthropic MCP 統合](integrations/anthropic-mcp/README.md)）。
 
 ---
 
@@ -127,31 +167,21 @@ DCP は 3 つの概念的なレイヤーで構成されています。
 > cd ../.. && npm install
 > ```
 
-証拠を作成・検証するには、[オプション B：SDK を直接使う](#option-b-sdk-directly)を使ってください。オプション A はデモで、模擬的な PQ 鍵と署名されていない記録を含みます。
+[オプション A](#option-a-command-line) はコマンドラインで署名付きのアイデンティティを作ります。[オプション B](#option-b-sdk-directly) は SDK で証拠を作成し、検証します。
 
-<a id="option-a-cli-wizard-demo"></a>
+<a id="option-a-command-line"></a>
 
-### オプション A：CLI ウィザード（デモ）
-
-```bash
-npx @dcp-ai/cli init   # the published @dcp-ai/cli
-```
-
-インタラクティブなウィザード（`@dcp-ai/cli`）は、名前、管轄、フレームワーク、セキュリティティアを尋ね、
-鍵と、RPR やパスポートに似たレコードを含む `.dcp/` フォルダーを書き出します。これはデモであり、V2 のアイデンティティを作る手段ではありません。
-その「ML-DSA-65」鍵はシミュレーション（ランダムなバイト列）で、レコードは署名されておらず、V2 スキーマにも合いません。
-検証できるアイデンティティとバンドルを作るには、お使いの SDK のクイックスタート（オプション B）に従ってください。制限の一覧は
-次にあります：
-[エージェントの作成](../../docs/AGENT_CREATION_AND_CERTIFICATION.md#cli-wizard-demo-only)。
-
-このリポジトリのウィザードには `@dcp-ai/sdk` 2.2.1 が必要です。チェックアウトから（上記のとおり SDK をビルドした後で）、
-プロジェクトのディレクトリで実行します。
+### オプション A：コマンドライン
 
 ```bash
-cd /path/to/dcp-ai/cli
-npm install --no-save --package-lock=false --ignore-scripts --install-links ../sdks/typescript
-cd /path/to/your-project && node /path/to/dcp-ai/cli/bin/dcp-ai.js init
+(cd /path/to/dcp-ai/cli && npm install)   # once
+cd /path/to/your-project
+node /path/to/dcp-ai/cli/bin/dcp-ai.js init
 ```
+
+`init` は責任を負う個人または組織の名前と法域を尋ね、`.dcp/` を書き出します。Ed25519 と ML-DSA-65 の鍵、そしてその鍵で署名した Responsible Principal Record と Agent Passport です。`dcp-ai sign` はそのアイデンティティでバンドルに署名し、`dcp-ai verify` はバンドルを確認します。詳しくは [CLI ガイド](cli/README.md)を参照してください。
+
+上記のようなチェックアウト、または `@dcp-ai/cli` 2.3.0（未公開）が必要です。`main` のチェックアウトはすでに 2.3.0 と同じ動作をしますが、表示するバージョンはまだ 2.2.0 です。2.2.0 以前の `init` はシミュレーションの ML-DSA-65 鍵と署名のないレコードを書き出すため、使わないでください。
 
 より低レベルのリファレンス CLI であるチェックアウトのルートの `bin/dcp.js` は、スクリプトや CI パイプラインのためのものです。
 読み書きするのは現在のディレクトリの中だけです。
@@ -337,18 +367,14 @@ graph TB
 
 ## テンプレート
 
-よく使われるフレームワーク向けの入門用のウォークスルーです。アイデンティティ、意図、ポリシー、監査ログ、バンドルの封印がどこに
-収まるかを示しますが、鍵と署名はプレースホルダー（`«generated»`、`«sig»`）です。鍵を生成せず、何にも署名せず、
-そのバンドルは検証に通りません。Express テンプレートのミドルウェアが確認するのはバンドルの構造だけで、署名や
-アドミッションは確認しません。実際の鍵、署名、検証には、[クイックスタート](../../docs/README.md)と
-[フレームワークとの統合](#framework-integrations)を使ってください。
+よく使われるフレームワーク向けのスタータープロジェクトです。LangChain、OpenAI、CrewAI のものは新しい鍵でツールの呼び出しごとに署名し、署名したものを検証します。Express のものは受け取ったバンドルを検証します。どれも API キーは不要です。これは各 `@dcp-ai/create-*` パッケージの 2.1.0 以降（未公開）に当てはまります。それより前の版は、プレースホルダーの鍵と署名で流れを示すだけです。
 
 | テンプレート | 説明 | コマンド |
 |----------|-------------|---------|
-| **LangChain** | DCP の流れで包んだ LangChain.js の呼び出し（署名はプレースホルダー） | `npm create @dcp-ai/langchain my-app` |
-| **CrewAI** | DCP のパスポートと監査証跡を備えたマルチエージェントのクルーのシミュレーション（署名はプレースホルダー） | `npm create @dcp-ai/crewai my-app` |
-| **OpenAI** | DCP の意図、ポリシー、監査で包んだ OpenAI の関数呼び出し（署名はプレースホルダー） | `npm create @dcp-ai/openai my-app` |
-| **Express** | DCP の構造チェック（署名の検証なし）とディスカバリーのエンドポイントを備えた Express サーバー | `npm create @dcp-ai/express my-app` |
+| **LangChain** | ツールが呼び出しごとに署名付きレシートを残す LangChain.js エージェント | `npm create @dcp-ai/langchain my-app` |
+| **OpenAI** | 呼び出しごとに署名付きレシートを残す OpenAI の関数呼び出し | `npm create @dcp-ai/openai my-app` |
+| **CrewAI** | 各メンバーが自分のパスポートと鍵で呼び出しごとに署名する Python のクルー | `npm create @dcp-ai/crewai my-app` |
+| **Express** | 信頼するプリンシパルのエージェントだけを受け入れる Express API と、それを示すクライアント | `npm create @dcp-ai/express my-app` |
 
 `npm create @dcp-ai/<name>` は、テンプレートを新しいフォルダーにコピーする `@dcp-ai/create-<name>` のスキャフォルダーを
 実行します。完全なソースは [templates/](../../templates/) を参照してください。

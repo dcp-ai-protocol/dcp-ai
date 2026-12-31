@@ -4,7 +4,7 @@
 
 # DCP-AI クイックスタートガイド
 
-> [英語版](../../../docs/QUICKSTART.md)の参考訳です（30/11/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
+> [英語版](../../../docs/QUICKSTART.md)の参考訳です（31/12/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
 
 このガイドでは、SDK で DCP の証拠を作成・検証する方法と、どのツールがデモかを説明します。
 
@@ -16,10 +16,10 @@
   [§4 Python](#4-python-sdk) の例は署名済みバンドルを作成して検証します。[その他の SDK](#other-sdks) では Go、Rust、
   WebAssembly のインストール方法と参照先を示しています。検証は完全性と署名を確認するもので、プリンシパルへの信頼、
   受け入れ、認可を確立するものではありません（[受け入れ](../../../docs/ADMISSION.md)を参照）。
-- **デモで概要をつかむ。** [インストール不要の近道](#zero-install-shortcuts)のプレイグラウンドとスタータープロジェクト、
-  および [§1](#1-install-the-cli) と [§2](#2-initialize-your-agent) の CLI ウィザードは、概念を示すものです。制約は
-  それぞれ異なり（模擬的な PQ 鍵や署名、仮の鍵、署名されていない記録、構造だけの確認）、作成されるものは検証の証拠
-  ではありません。
+- **まず動くところを見る。** `dcp-ai demo`（[§1](#1-install-the-cli)）は、ツールの呼び出しごとに署名付きレシートを残す
+  MCP サーバーを実行し、レシートを検証します。[インストール不要の近道](#zero-install-shortcuts)のスタータープロジェクトは、
+  LangChain、OpenAI、CrewAI で同じことをし、Express のものはバンドルを検証します。プレイグラウンドは概要をつかむための
+  もので、PQ 署名はシミュレーションです。
 - **SDK をインストールせずに検証器を動かす。** 同じ近道と[参照サービスの実行](#run-the-reference-services)にある、
   参照検証サーバーの任意の Docker イメージはバンドルを検証しますが、作成はしません。
 
@@ -63,13 +63,13 @@ pip install -e /path/to/dcp-ai/sdks/python                                  # Py
 
 ## インストール不要の近道
 
-これらの近道は `main` ではなく、公開済みのパッケージとイメージを使います。プレイグラウンドとスターターはデモで、SDK の検証の証拠は作成しません（制約は下記）。Docker イメージは参照検証サーバーを実行し、バンドルを検証しますが作成はしません。
+これらの近道は `main` ではなく、公開済みのパッケージとイメージを使います。プレイグラウンドはデモで、2.1.0 より前のスターターもデモです（制約は下記）。Docker イメージは参照検証サーバーを実行し、バンドルを検証しますが作成はしません。
 
 - **インタラクティブなプレイグラウンド：** https://docs.dcp-ai.org/playground/ — ブラウザーでアイデンティティを生成し、バンドルを構築し、署名を検証できます。
 - **雛形のスターター：** `npm create @dcp-ai/langchain my-app`（または `/crewai`、`/openai`、`/express`）を実行すると、スタータープロジェクトが生成されます。
 - **Docker の 1 行コマンド：** `docker run -p 3000:3000 ghcr.io/dcp-ai-protocol/dcp-ai/verification:latest` で、何もクローンせずにリファレンス検証サーバーを起動できます。
 
-[プレイグラウンド](../../../playground/README.md)はデモです。PQ 署名はシミュレーションで、正規化と Merkle の処理も簡略化されているため、そのバンドルは SDK で検証するための証拠にはなりません。[スターターテンプレート](../../../templates/README.md)にも制限があります。LangChain、CrewAI、OpenAI はプレースホルダーの鍵と署名を使い、Express は構造だけを確認します。検証可能なバンドルには、以下の SDK の例を使ってください。
+[プレイグラウンド](../../../playground/README.md)はデモです。PQ 署名はシミュレーションで、正規化と Merkle の処理も簡略化されているため、そのバンドルは SDK で検証するための証拠にはなりません。[スターターテンプレート](../../../templates/README.md)は、各 `@dcp-ai/create-*` パッケージの 2.1.0 以降（未公開）で実際の鍵を使って署名します。それより前の版はプレースホルダーの鍵と署名を使い、Express のテンプレートは構造だけを確認します。
 
 ---
 
@@ -77,39 +77,40 @@ pip install -e /path/to/dcp-ai/sdks/python                                  # Py
 
 ## 1. CLI をインストールする
 
-CLI のウィザードは試しに見て回るためのデモです。その「ML-DSA-65」鍵はシミュレーション（ランダムなバイト列）で、書き出される RPR とパスポートは署名されておらず、V2 スキーマにも合いません。検証できるアイデンティティとバンドルを作るには [§3](#3-typescript-sdk) か [§4](#4-python-sdk) に進んでください。制限の一覧は[エージェントの作成](../../../docs/AGENT_CREATION_AND_CERTIFICATION.md#cli-wizard-demo-only)にあります。
-
-公開済みのバージョンを、インストールするか直接実行します。
+`@dcp-ai/cli` は署名付きのアイデンティティを作り、それでバンドルに署名し、検証します（[CLI ガイド](../cli/README.md)）。ここで説明する `init`、`sign`、`demo` にはチェックアウト、またはまだ公開されていない 2.3.0 が必要です。2.2.0 以前の `init` は、シミュレーションの鍵と署名のないレコードを書き出します（[エージェントの作成](AGENT_CREATION_AND_CERTIFICATION.md#identity-with-the-command-line)）。
 
 ```bash
 npm install -g @dcp-ai/cli
+dcp-ai --version
 ```
+
+チェックアウトでは、`cli/` で `npm install` を実行した後、`node /path/to/dcp-ai/cli/bin/dcp-ai.js` が同じコマンドになります。2.3.0 が公開されるまでは、以降の手順でこの形を使ってください。表示するバージョンはまだ 2.2.0 です。
+
+まず署名付きレシートを見るには、デモを実行してください。Node.js 20 以降が必要です。
 
 ```bash
-npx @dcp-ai/cli init
+dcp-ai demo   # or: node /path/to/dcp-ai/cli/bin/dcp-ai.js demo
 ```
-
-チェックアウト（上記）からは、プロジェクトのディレクトリでリポジトリのウィザードを実行します：`node /path/to/dcp-ai/cli/bin/dcp-ai.js init`。
 
 <a id="2-initialize-your-agent"></a>
 
 ## 2. エージェントを初期化する
 
 ```bash
-npx @dcp-ai/cli init   # or: node /path/to/dcp-ai/cli/bin/dcp-ai.js init
+dcp-ai init   # or: node /path/to/dcp-ai/cli/bin/dcp-ai.js init
 ```
 
-これにより、プロジェクトに次のデモ用ファイルが作成されます。
+エージェントの責任者を尋ね、次のものを書き出します。
 
-| ファイル | 目的 |
+| ファイル | 用途 |
 |------|---------|
-| `.dcp/config.json` | エージェントの設定とメタデータ |
-| `.dcp/keys/ed25519_public.key`、`.dcp/keys/ed25519_secret.key` | Ed25519 の鍵ペア |
-| `.dcp/keys/ml_dsa_65_public.key`、`.dcp/keys/ml_dsa_65_secret.key` | ポスト量子鍵を選んだ場合の、シミュレーションの「ML-DSA-65」鍵ペア（ランダムなバイト列） |
-| `.dcp/identity.json` | RPR に似たレコード（未署名で、スキーマに合わない） |
-| `.dcp/passport.json` | パスポートに似たレコード（未署名で、スキーマに合わない） |
+| `.dcp/config.json` | 回答した内容 |
+| `.dcp/keys/ed25519_public.key`, `.dcp/keys/ed25519_secret.key` | Ed25519 の鍵ペア |
+| `.dcp/keys/ml_dsa_65_public.key`, `.dcp/keys/ml_dsa_65_secret.key` | ML-DSA-65 の鍵ペア |
+| `.dcp/identity.json` | 両方の鍵で署名した Responsible Principal Record |
+| `.dcp/passport.json` | 両方の鍵で署名した Agent Passport |
 
-秘密鍵のファイルは既定の権限（通常の umask `022` では `0644`）で書き出されます。`chmod 600 .dcp/keys/*_secret.key` を実行し、`.dcp/keys/` を `.gitignore` に追加してバージョン管理から外してください。
+秘密鍵のファイルは自分だけが読め（モード `0600`。Windows では無視されます）、暗号化はされていません。`.dcp/keys/` 内の `.gitignore` が、このフォルダーを Git の対象外にします。2 つのレコードは 1 つのセッション nonce を持つため、1 つのアイデンティティは 1 つのセッション用です。
 
 ---
 

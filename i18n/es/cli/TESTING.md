@@ -4,7 +4,7 @@
 
 # Pruebas de `@dcp-ai/cli`
 
-> Traducción informativa de [la versión en inglés](../../../cli/TESTING.md), actualizada el 10/11/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
+> Traducción informativa de [la versión en inglés](../../../cli/TESTING.md), actualizada el 31/12/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
 
 La CLI 2.2.0 requiere `@dcp-ai/sdk` `^2.4.0`. Estas pruebas del repositorio usan deliberadamente el SDK compilado desde el mismo checkout para cubrir los cambios de código antes de una publicación.
 
@@ -12,7 +12,7 @@ La CLI 2.2.0 requiere `@dcp-ai/sdk` `^2.4.0`. Estas pruebas del repositorio usan
 cd sdks/typescript && npm install && npm run build
 cd ../../cli
 npm install --no-save --package-lock=false --ignore-scripts --install-links ../sdks/typescript
-npm test                        # the four suites
+npm test                        # every suite
 npm run test:negative-control   # must print "failed as required"
 ```
 
@@ -24,6 +24,7 @@ npm run test:negative-control   # must print "failed as required"
 - `__tests__/verify-ped1.test.mjs`: verificación V1 bajo Ed25519 P-ED-1 contra el corpus congelado `tests/interop/v2/ed25519_ped1_vectors.json`.
 - `__tests__/version.test.mjs`: `--version` imprime la versión de `package.json` desde otro directorio de trabajo.
 - `__tests__/verify-v2-normative.test.mjs`: bundles V2 con el verificador normativo (los vectores entre SDK, el sobre prenormativo, la fijación de clave de `.dcp`), las copias de los esquemas en `lib/schemas/v2` y los archivos empaquetados ejecutados por sí solos. Sus procesos hijos se ejecutan con `Date.now` fijo, así que el resultado no depende de la fecha.
+- `__tests__/init-sign.test.mjs`: la identidad que escribe `init` y los bundles que `sign` firma con ella, verificados por la CLI. No tiene control negativo y, contra un paquete instalado, necesita la CLI 2.3.0 o posterior. `dcp-ai demo` necesita el registro de npm, así que lo ejecuta el job `first-use` de `ci.yml`, con los paquetes publicados.
 
 Cada caso ejecuta `bin/dcp-ai.js` en un proceso hijo, en un directorio temporal nuevo sin ningún `.dcp/` por encima.
 

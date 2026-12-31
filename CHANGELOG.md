@@ -1285,6 +1285,20 @@ Published on 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/
 
 ### Changed
 
+- **`dcp-ai init`, `dcp-ai sign` and the starter templates produce real evidence, and `dcp-ai demo` shows it** (source
+  on `main`, not in a published version; no version bump). `init` wrote random bytes as "ML-DSA-65" keys and unsigned
+  records that match no V2 schema, `sign` wrote a signature that no DCP verifier accepts, and the templates printed
+  bundles with placeholder signatures. Now `init` creates Ed25519 and ML-DSA-65 keys, and a principal record and an
+  agent passport signed with them; `sign` signs an unsigned V2 bundle with that identity and verifies it before it
+  writes the file; the LangChain, OpenAI and CrewAI templates sign every tool call; and the Express template verifies
+  signed bundles with `@dcp-ai/express` and lets in only the principals of its trust file. The new `dcp-ai demo` creates
+  an MCP server with two tools, runs it and verifies its receipts. `init` also takes its answers as flags and writes
+  the secret keys with mode `0600`. `npx @dcp-ai/cli <command>` now works (it ended in "could not determine executable
+  to run"), and `verify --no-pin` checks a bundle that somebody else signed from a directory with its own `.dcp/`. CI runs the demo and the templates with the published packages. **Behaviour
+  changes:** `init` refuses to replace an existing identity and always creates both keys; `sign` takes an unsigned V2
+  bundle with the identity's own records and refuses any other file; the templates need their dependencies installed,
+  and the LangChain one uses LangChain.js v1.
+
 - Verifier policy, a dated clarification (05/11/2026, normative): `spec/VERIFICATION.md` Step V2-10 settles three
   questions the policy corpus left open.
   - Q1: under an effective `pq_only` mode, the classical algorithm lists and advisories do not apply to the classical

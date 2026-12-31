@@ -1,6 +1,6 @@
 <sub>[English](../../README.md) · [中文](../zh-CN/README.md) · [Español](../es/README.md) · [日本語](../ja/README.md) · **Português**</sub>
 
-> Tradução informativa da [versão em inglês](../../README.md), atualizada em 30/11/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
+> Tradução informativa da [versão em inglês](../../README.md), atualizada em 31/12/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
 
 <div align="center">
 
@@ -29,6 +29,46 @@
 [![Docker images](https://img.shields.io/badge/docker-ghcr.io-2496ED?logo=docker&logoColor=white)](https://github.com/dcp-ai-protocol/dcp-ai/pkgs/container/dcp-ai%2Fverification)
 
 </div>
+
+---
+
+<a id="see-it-work"></a>
+
+## Veja funcionando
+
+Um agente de IA chama uma ferramenta e o resultado volta com um recibo assinado: quem responde pelo agente, o que ele declarou, o que a política decidiu e um hash dos argumentos e do resultado. Qualquer pessoa pode conferi-lo offline.
+
+```bash
+git clone https://github.com/dcp-ai-protocol/dcp-ai.git
+cd dcp-ai/cli && npm install
+node bin/dcp-ai.js demo
+```
+
+```
+get_weather({"city":"Madrid"}) -> Sunny in Madrid
+  ✓ receipt verified: outcome "completed"
+  ✓ the same receipt with one field changed is rejected
+
+delete_account({"id":"42"}) -> DCP policy blocked the call to delete_account: risk_score >= 800
+  ✓ receipt verified: outcome "blocked"
+```
+
+`demo` cria um servidor [MCP](https://modelcontextprotocol.io) em `dcp-mcp-demo/`, instala os pacotes publicados, chama suas duas ferramentas e verifica cada recibo. Precisa de Node.js 20 ou posterior e de nenhuma chave de API. A partir do `@dcp-ai/cli` 2.3.0 (ainda não publicado), `npx @dcp-ai/cli demo` faz o mesmo sem clonar o repositório.
+
+No seu próprio servidor, é um único invólucro em torno da ferramenta:
+
+```js
+import { createReceiptIdentity, withDcpReceipt } from '@dcp-ai/anthropic-mcp';
+
+const identity = await createReceiptIdentity({ legalName: 'Example Operator', jurisdiction: 'ES' });
+server.registerTool(
+  'get_weather',
+  { inputSchema: { city: z.string() } },
+  withDcpReceipt('get_weather', getWeather, { identity }),
+);
+```
+
+Um recibo prova que quem detém as chaves que ele lista o assinou e que nada mudou desde então. Não prova de quem são essas chaves nem que a ferramenta disse a verdade: para aceitar os recibos de alguém, fixe as chaves dessa pessoa ([integração com o Anthropic MCP](integrations/anthropic-mcp/README.md)).
 
 ---
 
@@ -127,31 +167,21 @@ Veja também: [Especificação do núcleo](../../spec/core/dcp-core.md) | [Visã
 > cd ../.. && npm install
 > ```
 
-Para produzir e verificar evidências, use a [opção B: SDK diretamente](#option-b-sdk-directly). A opção A é uma demonstração: inclui chaves PQ simuladas e registros não assinados.
+A [opção A](#option-a-command-line) cria uma identidade assinada com a linha de comando. A [opção B](#option-b-sdk-directly) produz e verifica evidências com um SDK.
 
-<a id="option-a-cli-wizard-demo"></a>
+<a id="option-a-command-line"></a>
 
-### Opção A: assistente da CLI (demonstração)
-
-```bash
-npx @dcp-ai/cli init   # the published @dcp-ai/cli
-```
-
-O assistente interativo (`@dcp-ai/cli`) pede um nome, uma jurisdição, um framework e um nível de segurança, e grava
-uma pasta `.dcp/` com chaves e registros com forma de RPR e de passaporte. É uma demonstração, não uma forma de criar uma identidade V2:
-suas chaves «ML-DSA-65» são simuladas (bytes aleatórios), e os registros não são assinados nem seguem os esquemas V2.
-Para criar uma identidade e bundles que verifiquem, siga o início rápido do seu SDK (opção B). Os limites estão listados
-em
-[Criação de agentes](../../docs/AGENT_CREATION_AND_CERTIFICATION.md#cli-wizard-demo-only).
-
-O assistente deste repositório precisa do `@dcp-ai/sdk` 2.2.1; a partir de uma cópia do repositório (depois de compilar o SDK como acima), execute-o
-no diretório do seu projeto:
+### Opção A: linha de comando
 
 ```bash
-cd /path/to/dcp-ai/cli
-npm install --no-save --package-lock=false --ignore-scripts --install-links ../sdks/typescript
-cd /path/to/your-project && node /path/to/dcp-ai/cli/bin/dcp-ai.js init
+(cd /path/to/dcp-ai/cli && npm install)   # once
+cd /path/to/your-project
+node /path/to/dcp-ai/cli/bin/dcp-ai.js init
 ```
+
+`init` pede o nome da pessoa ou organização responsável e uma jurisdição, e grava `.dcp/`: chaves Ed25519 e ML-DSA-65, e um Responsible Principal Record e um Agent Passport assinados com elas. `dcp-ai sign` assina um bundle com essa identidade e `dcp-ai verify` confere um. Os detalhes estão no [guia da CLI](cli/README.md).
+
+É preciso ter uma cópia do repositório como a de cima, ou o `@dcp-ai/cli` 2.3.0, que ainda não foi publicado: uma cópia de `main` já se comporta como ele e ainda mostra 2.2.0. O `init` da 2.2.0 e anteriores grava chaves ML-DSA-65 simuladas e registros sem assinatura: não os use.
 
 A CLI de referência de mais baixo nível, `bin/dcp.js` na raiz da cópia, serve para scripts e pipelines de CI. Ela
 só lê e grava dentro do diretório atual:
@@ -333,18 +363,14 @@ Governança DCP pronta para usar com frameworks populares de IA e web.
 
 ## Templates
 
-Roteiros iniciais para frameworks comuns. Mostram onde se encaixam a identidade, a intenção, a política, o registro de auditoria e a
-selagem do bundle, com chaves e assinaturas de preenchimento (`«generated»`, `«sig»`): não geram chaves, não assinam nada
-e seus bundles não verificam. O middleware do template Express verifica apenas a estrutura do bundle, não as assinaturas nem a
-admissão. Para chaves, assinaturas e verificação reais, use os [inícios rápidos](../../docs/README.md) e as
-[integrações com frameworks](#framework-integrations).
+Projetos iniciais para frameworks comuns. Os de LangChain, OpenAI e CrewAI assinam cada chamada a uma ferramenta com chaves novas e verificam o que assinaram; o do Express verifica os bundles que recebe. Nenhum precisa de chave de API. Isso vale a partir da versão 2.1.0 de cada pacote `@dcp-ai/create-*`, ainda não publicada; as anteriores só mostram o fluxo, com chaves e assinaturas de preenchimento.
 
 | Template | Descrição | Comando |
 |----------|-------------|---------|
-| **LangChain** | Chamada do LangChain.js envolvida no fluxo DCP, com assinaturas de preenchimento | `npm create @dcp-ai/langchain my-app` |
-| **CrewAI** | Simulação de uma equipe multiagente com passaportes DCP e trilha de auditoria, com assinaturas de preenchimento | `npm create @dcp-ai/crewai my-app` |
-| **OpenAI** | Chamadas de função da OpenAI envolvidas com intenção, política e auditoria DCP, com assinaturas de preenchimento | `npm create @dcp-ai/openai my-app` |
-| **Express** | Servidor Express com uma verificação DCP estrutural (sem verificação de assinaturas) e endpoints de descoberta | `npm create @dcp-ai/express my-app` |
+| **LangChain** | Agente LangChain.js cujas ferramentas deixam um recibo assinado por chamada | `npm create @dcp-ai/langchain my-app` |
+| **OpenAI** | Chamadas de função da OpenAI com um recibo assinado por chamada | `npm create @dcp-ai/openai my-app` |
+| **CrewAI** | Equipe em Python cujos membros assinam cada chamada com seu próprio passaporte e suas chaves | `npm create @dcp-ai/crewai my-app` |
+| **Express** | API Express que só admite agentes de principais em que confia, e um cliente que mostra isso | `npm create @dcp-ai/express my-app` |
 
 `npm create @dcp-ai/<name>` executa o gerador `@dcp-ai/create-<name>`, que copia o template para uma pasta
 nova. Veja [templates/](../../templates/) para o código completo.

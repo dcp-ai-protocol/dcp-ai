@@ -4,7 +4,7 @@
 
 # Registro de cambios
 
-> Traducción informativa de [la versión en inglés](../../CHANGELOG.md), actualizada el 01/12/2026. Cada entrada, también las de `[Unreleased]`, describe un cambio en su momento y no garantiza el comportamiento actual; las versiones publicadas son **registro histórico con fecha**. Si difieren, prevalece la versión en inglés.
+> Traducción informativa de [la versión en inglés](../../CHANGELOG.md), actualizada el 31/12/2026. Cada entrada, también las de `[Unreleased]`, describe un cambio en su momento y no garantiza el comportamiento actual; las versiones publicadas son **registro histórico con fecha**. Si difieren, prevalece la versión en inglés.
 
 **Versiones publicadas (26/10/2026).** Están publicados npm (13 paquetes, incluido `@dcp-ai/sdk` 2.2.0), Python `dcp-ai` 2.10.0, Go `v2.11.0` y Rust `dcp-ai` 2.11.0, con las correcciones del verificador, la admisión y las API experimentales opt-in; `dcp-jcs-v1` sigue siendo el valor normativo predeterminado. Véase [Versiones publicadas](../../docs/README.md#published-versions). Las entradas siguientes conservan su historial de desarrollo; `[Unreleased]` no significa que estas funciones no estén publicadas. Las seis publicaciones de corrección del 28/10/2026 están en [su propia sección](#2026-10-28-sha3-patch-releases). Las cinco publicaciones del 05/11/2026 están en [la suya](#2026-11-05-auditable-releases), las seis del 09/11/2026, en [la suya](#2026-11-09-six-releases), y las de seguridad del 30/11/2026, en [la suya](#2026-11-30-security-releases).
 
@@ -1352,6 +1352,22 @@ Publicado el 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 y `@dcp-ai/cl
 <a id="changed"></a>
 
 ### Cambiado
+
+- **`dcp-ai init`, `dcp-ai sign` y las plantillas iniciales producen evidencia real, y `dcp-ai demo` lo muestra** (código
+  en `main`, no en una versión publicada; sin cambio de versión). `init` escribía bytes aleatorios como claves
+  «ML-DSA-65» y registros sin firmar que no cumplen ningún esquema V2, `sign` escribía una firma que ningún verificador
+  de DCP acepta, y las plantillas imprimían bundles con firmas de relleno. Ahora `init` crea claves Ed25519 y ML-DSA-65,
+  y un registro del principal y un pasaporte del agente firmados con ellas; `sign` firma un bundle V2 sin firmar con esa
+  identidad y lo verifica antes de escribir el archivo; las plantillas de LangChain, OpenAI y CrewAI firman cada llamada
+  a una herramienta; y la de Express verifica bundles firmados con `@dcp-ai/express` y solo deja entrar a los principales
+  de su archivo de confianza. El nuevo `dcp-ai demo` crea un servidor MCP con dos herramientas, lo ejecuta y verifica sus
+  recibos. `init` también acepta las respuestas como opciones y escribe las claves secretas con modo `0600`.
+  `npx @dcp-ai/cli <command>` ya funciona (terminaba en «could not determine executable to run»), y `verify --no-pin`
+  comprueba un bundle que firmó otra persona desde un directorio con su propio `.dcp/`. La CI
+  ejecuta la demo y las plantillas con los paquetes publicados. **Cambios de comportamiento:** `init` se niega a
+  reemplazar una identidad existente y siempre crea las dos claves; `sign` recibe un bundle V2 sin firmar con los
+  registros de la propia identidad y rechaza cualquier otro archivo; las plantillas necesitan sus dependencias
+  instaladas, y la de LangChain usa LangChain.js v1.
 
 - Política del verificador, una aclaración fechada (05/11/2026, normativa): el paso V2-10 de `spec/VERIFICATION.md`
   resuelve tres preguntas que el corpus de políticas dejaba abiertas.

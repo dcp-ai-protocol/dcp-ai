@@ -1,0 +1,13 @@
+{
+  "name": "dcp-mcp-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node client.js"
+  },
+  "dependencies": {
+    "@dcp-ai/anthropic-mcp": "^2.1.0",
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "zod": "^4.0.0"
+  }
+}

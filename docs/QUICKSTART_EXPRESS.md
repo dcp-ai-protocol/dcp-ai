@@ -18,11 +18,11 @@ npm install @dcp-ai/express@^2.1.0 @dcp-ai/sdk@^2.5.0 express
 npm create @dcp-ai/express my-api
 cd my-api
 npm install
+npm start          # the API
+npm run client     # in another terminal
 ```
 
-Produces a runnable `index.js` with discovery endpoints and a middleware on a sample route that checks the
-structure of a bundle only: it verifies no signature, so a forged or altered bundle passes (see
-[templates/express](../templates/express/README.md)). To verify signed bundles, use `@dcp-ai/express` as below.
+Produces an API that verifies signed bundles with `@dcp-ai/express` and lets in only the principals of its trust file, and a client that calls it with a trusted, an altered and an unknown bundle (see [templates/express](../templates/express/README.md)). Versions of `@dcp-ai/create-express` before 2.1.0 check the structure of a bundle only, so a forged one passes. 2.1.0 is not published yet; until it is, copy the template from a checkout.
 
 ### Python equivalent (FastAPI)
 

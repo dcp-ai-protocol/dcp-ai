@@ -5,13 +5,13 @@
 
 # Creación y certificación de agentes — P2P, sin servicio central
 
-> Traducción informativa de [la versión en inglés](../../../docs/AGENT_CREATION_AND_CERTIFICATION.md), actualizada el 26/10/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
+> Traducción informativa de [la versión en inglés](../../../docs/AGENT_CREATION_AND_CERTIFICATION.md), actualizada el 31/12/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
 
 Un sistema que crea agentes puede producir por defecto agentes **certificados DCP**: vinculados a una persona, con pasaporte emitido y bundle firmado. **Sin registro en ningún servicio central.** La verificación es local. Opcional: anclar bundle_hash en un registro o cadena pública (usando una blockchain existente o un servicio de terceros).
 
 En esta página, «certificado DCP» significa que un bundle supera las comprobaciones locales definidas abajo. No es un certificado emitido por una autoridad, no confirma quién es realmente el principal y no decide si un verificador debe aceptar al agente: eso es la admisión, un paso aparte ([ADMISSION.md](../../../docs/ADMISSION.md)).
 
-> **Herramientas de esta página.** `dcp` es la CLI de referencia de una copia del repositorio, `node /path/to/dcp-ai/bin/dcp.js`; solo lee y escribe dentro del directorio actual. El asistente interactivo `@dcp-ai/cli init` es una demo que no crea una identidad V2 válida: véase [Asistente de la CLI (solo demo)](#cli-wizard-demo-only).
+> **Herramientas de esta página.** `dcp` es la CLI de referencia de una copia del repositorio, `node /path/to/dcp-ai/bin/dcp.js`; solo lee y escribe dentro del directorio actual. `dcp-ai` es otro comando, el del paquete `@dcp-ai/cli`: su `init` crea una identidad V2 firmada desde la versión 2.3.0, véase [Identidad con la línea de comandos](#identity-with-the-command-line).
 
 <a id="certification-flow-p2p-no-registry"></a>
 
@@ -118,24 +118,24 @@ Siguen `main`: compila el SDK desde una copia del repositorio como explica la se
 
 Para generar claves híbridas reales desde una copia del repositorio, `dcp keygen --hybrid <out_dir>` escribe un par de claves Ed25519 y uno ML-DSA-65 (ML-DSA-65 de `@noble/post-quantum`) con sus kids, y escribe los archivos de claves secretas con modo `0600`.
 
-<a id="cli-wizard-demo-only"></a>
+<a id="identity-with-the-command-line"></a>
 
-### Asistente de la CLI (solo demo)
+### Identidad con la línea de comandos
 
-`npx @dcp-ai/cli init` (el `@dcp-ai/cli` publicado era la 2.1.0 el 26/10/2026, y sus archivos de `init` eran idénticos a los de este repositorio) hace unas cuantas preguntas y escribe:
+`dcp-ai init` (`@dcp-ai/cli` 2.3.0 o posterior, o `node /path/to/dcp-ai/cli/bin/dcp-ai.js init` desde una copia del repositorio, tras `npm install` en `cli/`) hace unas cuantas preguntas y escribe:
 
-- `.dcp/config.json` — Configuración del agente
-- `.dcp/keys/` — un par de claves Ed25519, más un par de claves «ML-DSA-65» si eliges claves híbridas
-- `.dcp/identity.json` — un registro con forma de RPR
-- `.dcp/passport.json` — un registro con forma de pasaporte
+- `.dcp/keys/` — un par de claves Ed25519 y otro ML-DSA-65, las secretas con modo `0600`
+- `.dcp/identity.json` — el RPR, firmado con ambas claves
+- `.dcp/passport.json` — el pasaporte, firmado con ambas claves
+- `.dcp/config.json` — tus respuestas
 
-Úsalo para explorar, no para crear la identidad de un agente:
+Antes de apoyarte en ella:
 
-- **Las claves «ML-DSA-65» están simuladas.** Son bytes aleatorios de la longitud correcta, no claves ML-DSA; el asistente lo dice cuando se ejecuta. No firmes con ellas ni las publiques como claves poscuánticas.
-- **`identity.json` y `passport.json` no son artefactos V2.** No están firmados y no cumplen los esquemas V2: el RPR tiene `entity_name` y `keys` donde el esquema exige `legal_name`, `binding_keys`, `liability_mode`, `override_rights`, `issued_at` y `expires_at`; el pasaporte tiene `owner_rpr_hash` donde el esquema exige `principal_binding_reference` y `risk_tier`. Un bundle construido con ellos no supera la validación.
-- **Sus tokens de revocación no se pueden usar.** El `revocation_token` del RPR es el hash de un secreto que no se conserva, y el `emergency_revocation_token` del pasaporte es aleatorio, no el hash de ningún secreto que tengas.
-- **Los archivos de claves secretas reciben los permisos por defecto** (`0644` con la umask habitual `022`). Ejecuta `chmod 600 .dcp/keys/*_secret.key` y mantén `.dcp/keys/` fuera del control de versiones.
-- **`dcp-ai sign` no es una firma de bundle DCP.** Firma el `JSON.stringify` del archivo, no su forma canónica `dcp-jcs-v1`, y la añade a un array `signatures`.
+- **El principal y el agente comparten las claves.** Para separarlas, firma el RPR y el pasaporte con el SDK.
+- **Una identidad sirve para una sesión.** Los dos registros llevan el mismo nonce de sesión, e `init` nunca reemplaza una identidad existente.
+- **Las claves secretas no están cifradas.** Para los niveles `elevated` y `maximum`, véase [almacenamiento de claves](SECURITY_MODEL.md).
+- **Los registros no llevan token de revocación.** Créalos con el SDK si necesitas `revocation_token` o `emergency_revocation_token`.
+- **La 2.2.0 y anteriores escriben otra cosa.** Sus claves «ML-DSA-65» son bytes aleatorios, sus registros no están firmados ni cumplen los esquemas V2, y su `dcp-ai sign` escribe una firma que ningún verificador de DCP acepta. No uses esos archivos: aparta `.dcp/` y ejecuta `init` de nuevo.
 
 <a id="v2-certification-flow"></a>
 
@@ -222,7 +222,7 @@ El nivel determina: el modo de verificación, la frecuencia de los checkpoints P
 
 ### Lista de comprobación V2 para sistemas de creación de agentes
 
-1. Generar un par de claves híbrido: Ed25519 + ML-DSA-65 (proveedores de los SDK, o `dcp keygen --hybrid` desde una copia del repositorio; no `@dcp-ai/cli init`, cuyas claves ML-DSA están simuladas)
+1. Generar un par de claves híbrido: Ed25519 + ML-DSA-65 (proveedores de los SDK, `dcp keygen --hybrid` desde una copia del repositorio, o `dcp-ai init` de `@dcp-ai/cli` 2.3.0 o posterior)
 2. Construir el RPR con el array `binding_keys[]` (formato KeyEntry) y firmarlo con firma compuesta
 3. Opcionalmente, poner un `emergency_revocation_token` en el pasaporte (spec §11.3): `generateEmergencyRevocationToken()` devuelve el token y su secreto, que guardas sin conexión; opcionalmente, configurar la recuperación Shamir SSS (`RecoveryConfig`, spec §11.2)
 4. Construir el AgentPassport con `keys[]`, `principal_binding_reference`, `capabilities` y `risk_tier`

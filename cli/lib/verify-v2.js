@@ -32,7 +32,7 @@ function schemaErrors(name, data) {
   return validate(data) ? [] : validate.errors.map((e) => `${e.instancePath || '/'} ${e.message}`);
 }
 
-const registry = new AlgorithmRegistry();
+export const registry = new AlgorithmRegistry();
 for (const provider of [new Ed25519Provider(), new MlDsa65Provider(), new SlhDsa192fProvider()]) {
   registry.registerSigner(provider);
 }

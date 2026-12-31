@@ -1,33 +1,16 @@
-// The canonicalize copies outside the SDKs and an array slot with no JSON value: the playground
-// (playground/js/core/hash.js) and the scaffold templates (templates/{langchain,openai}/index.js and their copies in
-// packages/create-{langchain,openai}/template/). JSON.stringify writes a hole, an undefined, a function and a symbol
-// in an array as null, and leaves out an object member with any of the last three; each copy must write the same, so
-// that a receiver that parses the value gets the sender's hash. A value with no such slot or member must keep the
-// bytes it had: each copy is compared with the function as it was.
-// Runs in Node, no network: a template is a program that calls a model when imported, so its canonicalize, the only
-// one its text defines, is read from the source text.
+// The canonicalize copy outside the SDKs and an array slot with no JSON value: the playground
+// (playground/js/core/hash.js). JSON.stringify writes a hole, an undefined, a function and a symbol in an array as
+// null, and leaves out an object member with any of the last three; the copy must write the same, so that a receiver
+// that parses the value gets the sender's hash. A value with no such slot or member must keep the bytes it had: the
+// copy is compared with the function as it was.
 //
 //   node --test tools/demo-canonicalize.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
 
 const ROOT = new URL("../", import.meta.url);
-const read = (p) => fs.readFileSync(new URL(p, ROOT), "utf8");
-/** A template and the copy that `npm create @dcp-ai/<name>` scaffolds. */
-const PAIRS = ["langchain", "openai"].map((n) => [`templates/${n}/index.js`, `packages/create-${n}/template/index.js`]);
-
-function fromSource(p) {
-  const text = read(p);
-  assert.equal(text.split("function canonicalize(").length - 1, 1, `${p}: one function canonicalize`);
-  const m = /^function canonicalize\(obj\) \{\n(?:.*\n)*?\}\n/m.exec(text);
-  assert.ok(m, `${p}: function canonicalize(obj) not found`);
-  return new Function(`${m[0]}return canonicalize;`)();
-}
-
 const COPIES = [
   ["playground/js/core/hash.js", (await import(new URL("playground/js/core/hash.js", ROOT).href)).canonicalize],
-  ...PAIRS.flat().map((p) => [p, fromSource(p)]),
 ];
 
 /** The function as it was before the change: its bytes for a value with no such slot are the reference. */
@@ -141,11 +124,5 @@ for (const [path, canonicalize] of COPIES) {
         assert.equal(canonicalize(v), before(v));
       }
     }
-  });
-}
-
-for (const [template, copy] of PAIRS) {
-  test(`${copy} is the text of ${template}`, () => {
-    assert.ok(read(copy) === read(template), `${copy} differs from ${template}`);
   });
 }

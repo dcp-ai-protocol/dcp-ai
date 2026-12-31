@@ -1,45 +1,42 @@
 # DCP-AI + Express API Server Template
 
-An Express API that shows where DCP bundle checks go in a server.
-
-> **It does not verify signatures.** The template's `verifyBundle` checks the structure of a bundle only (version, manifest fields, the presence of composite signatures, session nonces). It verifies no signature, so a forged or altered bundle passes. Use it to see the routes and the flow, not as a verifier. To verify bundles, use [`@dcp-ai/express`](https://github.com/dcp-ai-protocol/dcp-ai/blob/main/integrations/express/README.md) 2.1.0 or the SDK's `verifySignedBundleV2`, as in [docs/QUICKSTART_EXPRESS.md](https://github.com/dcp-ai-protocol/dcp-ai/blob/main/docs/QUICKSTART_EXPRESS.md).
+An Express API that lets in only agents whose principal it trusts, and a client that shows it. [`@dcp-ai/express`](https://github.com/dcp-ai-protocol/dcp-ai/blob/main/integrations/express/README.md) verifies the signed bundle of each request; the [Express guide](https://github.com/dcp-ai-protocol/dcp-ai/blob/main/docs/QUICKSTART_EXPRESS.md) has more options.
 
 ## Quick Start
 
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
+```bash
+npm install
+npm start          # the API, on http://localhost:3100
+npm run client     # in another terminal
+```
 
-2. Start the server:
-   ```bash
-   node index.js
-   ```
+The client calls the API three times and exits with 1 if an answer is not the expected one:
 
-The template does not read `.dcp/`, so `npx @dcp-ai/cli init` is not needed (and that wizard is a demo: [Agent creation](https://github.com/dcp-ai-protocol/dcp-ai/blob/main/docs/AGENT_CREATION_AND_CERTIFICATION.md#cli-wizard-demo-only)).
+```
+✓ a trusted principal: 200 …
+✓ the same bundle, altered: 403 …
+✓ an unknown principal: 403 …
+```
 
 ## What this template does
 
-- Runs an Express API server with a DCP middleware that checks bundle **structure** (see above)
-- Agents present a Citizenship Bundle to reach the protected routes
-- Rate-limits the public and protected routes
-- Keeps an in-memory registry of the agents named by bundles that passed the structural check: their `agent_id` and
-  capabilities are self-declared and unverified, and the registry is lost on restart
-- `/agents/action` performs nothing: it checks the action against the bundle's self-declared capabilities and returns
-  an `action_id`
-- Provides `/verify`, `/health`, `/agents/*` and `/.well-known/dcp-capabilities.json`
+- `/agents/*` takes a signed bundle in the body. The middleware checks its schema, hashes, signatures and audit chain, and that the keys of its principal are in `trusted-principals.json`
+- The rate limit comes first: verifying a bundle costs several signatures
+- `/agents/action` answers with the agent and its principal, after checking that the passport has the `api_call` capability. Replace it with your own action and your own authorization
+- `/health` is open to everybody
 
-## Endpoints
+The client writes `trusted-principals.json` so that the example runs by itself, and removes it at the end; it never replaces one that exists. In production the operator of the API writes that file, with keys received through a channel they trust, and it never comes from a request. Without the file the API answers 503.
 
-| Method | Path               | Auth     | Description                        |
-|--------|--------------------|----------|------------------------------------|
-| GET    | `/health`          | None     | Health check                       |
-| POST   | `/verify`          | None     | Structural check of a DCP bundle (no signature verification) |
-| POST   | `/agents/action`   | DCP      | Simulated acknowledgement: capability check against the bundle, no action executed (requires bundle) |
-| GET    | `/agents/registry` | DCP      | List registered agents             |
-| GET    | `/.well-known/dcp-capabilities.json` | None | Capability discovery |
+## Before production
+
+A bundle works here like a password that others may hold. Any bundle of a trusted principal is accepted, including the receipt of another action that it gave to somebody else, and the API does not remember the bundles it has seen. The template only refuses those whose policy decision is not `approve`. To close this:
+
+- Accept only bundles made for your API: set `verifierPolicy.require_audience_binding` and `verifier_id`, and have the agents sign with that `intended_verifier` ([how](https://github.com/dcp-ai-protocol/dcp-ai/blob/main/integrations/express/README.md#what-verified-means))
+- Limit how long a bundle lasts and reject repeated `audit_id` values
+- Use HTTPS
 
 ## Files
 
-- `index.js` — Express server with the DCP middleware
-- `package.json` — Dependencies
+- `index.js`: the API
+- `client.js`: the trusted, altered and unknown calls
+- `package.json`: dependencies

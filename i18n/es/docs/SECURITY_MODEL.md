@@ -4,7 +4,7 @@
 
 # Modelo de seguridad
 
-> Traducción informativa de [la versión en inglés](../../../docs/SECURITY_MODEL.md), actualizada el 24/11/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
+> Traducción informativa de [la versión en inglés](../../../docs/SECURITY_MODEL.md), actualizada el 31/12/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
 
 Cómo protege el protocolo frente a los ataques, desde los bundles falsificados hasta las bifurcaciones del protocolo.
 
@@ -386,7 +386,7 @@ Para migrar desde el modelo de seguridad de V1.0, véase [MIGRATION_V1_V2.md](..
 
 Este repositorio no tiene integración con HSM/TPM; el `HsmCryptoProvider` simulado que el código TypeScript contenía hasta el 06/11/2026 se retiró ([NIST_CONFORMITY.md](../../../docs/NIST_CONFORMITY.md) §2.2). Las filas elevated y maximum necesitan una integración propia.
 
-La CLI de referencia (`bin/dcp.js`) y la CLI del SDK de Python escriben los archivos de claves secretas con modo `0600` (lectura y escritura para el propietario, sin permisos para el grupo ni para otros). El `@dcp-ai/cli init` interactivo no lo hace: los escribe con los permisos por defecto (`0644` con la umask habitual `022`), así que ejecuta `chmod 600 .dcp/keys/*_secret.key`. Los operadores NO DEBEN relajar estos permisos.
+La CLI de referencia (`bin/dcp.js`) y la CLI del SDK de Python escriben los archivos de claves secretas con modo `0600` (lectura y escritura para el propietario, sin permisos para el grupo ni para otros). `@dcp-ai/cli init` también desde la versión 2.3.0; la 2.2.0 y anteriores los escriben con los permisos por defecto (`0644` con la umask habitual `022`), así que ejecuta allí `chmod 600 .dcp/keys/*_secret.key`. Los operadores NO DEBEN relajar estos permisos.
 
 <a id="revocation-propagation-slas"></a>
 

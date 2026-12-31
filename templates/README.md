@@ -1,52 +1,43 @@
 # Templates
 
-Starter templates that walk through where DCP fits in popular AI frameworks and web servers: identity, intent declaration, policy gating, audit logging and bundle sealing.
+Four starter projects, one per framework. The LangChain, OpenAI and CrewAI ones sign every tool call with new keys, verify what they signed and exit with 1 if that fails; the Express one verifies the bundles it receives. None needs an API key.
 
-> **Walkthroughs, not signers.** The templates use placeholder keys and signatures (`«generated»`, `«sig»`): they generate no keys, sign nothing, and their bundles do not verify. The Express template's middleware checks bundle structure only, not signatures. For real keys, signatures and verification, follow the quickstarts in [docs/](../docs/README.md). The same templates ship as `npm create @dcp-ai/<name>` (`packages/create-*`).
+The same templates ship as `npm create @dcp-ai/<name>` (`packages/create-*`), from version 2.1.0 of each package on (not published yet); the versions before it only show the flow, with placeholder keys and signatures.
 
 ## Available Templates
 
 | Template | Language | Description |
 |----------|----------|-------------|
-| [express/](express/) | Node.js | Express server with a structural DCP check (no signature verification) and discovery endpoints |
-| [openai/](openai/) | Node.js | OpenAI function calling with DCP intent/policy/audit wrapping |
-| [langchain/](langchain/) | Node.js | LangChain.js 0.3 call wrapped in the DCP flow |
-| [crewai/](crewai/) | Python | Multi-agent crew simulation with DCP passports and audit trail |
+| [express/](express/) | Node.js | API that admits only agents of principals it trusts, with `@dcp-ai/express`, and a client that shows it |
+| [openai/](openai/) | Node.js | Function calling with a signed receipt per call |
+| [langchain/](langchain/) | Node.js | LangChain.js v1 agent whose tools leave a signed receipt per call |
+| [crewai/](crewai/) | Python | Crew whose members sign each call with their own passport and keys |
 
 ## Quick Start
 
-Each template can be run independently, from the repository root (each command runs in a subshell, so the next one
-starts from the root again). The Express server stays in the foreground: stop it with Ctrl+C before the next one.
+From the root of the repository (each command runs in a subshell, so the next one starts from the root again):
 
 ```bash
-# Express
-(cd templates/express && npm install && npm start)
-
-# OpenAI (requires OPENAI_API_KEY for live calls, simulates without it)
-(cd templates/openai && npm install && npm start)
-
-# LangChain (requires OPENAI_API_KEY for live calls, simulates without it)
 (cd templates/langchain && npm install && npm start)
+(cd templates/openai && npm install && npm start)
+(cd templates/crewai && pip install -r requirements.txt && python main.py)
 
-# CrewAI (standalone Python)
-(cd templates/crewai && python main.py)
+# Express: the API in one terminal and its client in another
+(cd templates/express && npm install && npm start)
+(cd templates/express && npm run client)
 ```
 
-## DCP Lifecycle
+For your own MCP server, [`dcp-ai demo`](../cli/README.md#demo) creates a fifth example.
 
-Together the templates illustrate this conceptual DCP v2.0 flow; each one covers only part of it (the Express
-template, for example, creates no identity, seals no bundle and executes no action):
+## What each call goes through
 
-1. **Bootstrap session** — Generate a 256-bit session nonce; the dual keypairs (Ed25519 + ML-DSA-65) are placeholders
-2. **Create RPR** — Bind the AI agent to a responsible human principal
-3. **Issue passport** — Declare agent capabilities and risk tier
-4. **Declare intent** — Before each action, declare what the agent wants to do
-5. **Gate by policy** — Evaluate risk score and get approve/escalate/block decision. In the templates this step is a
-   stub that always returns `approve`; the Express template has no policy step and checks only the bundle's
-   self-declared capabilities
-6. **Execute action** — Only proceed if policy approves
-7. **Log audit** — Record the action in a hash-chained audit trail
-8. **Seal bundle** — Assemble all artifacts into a Citizenship Bundle, with placeholder composite signatures
+1. **Identity.** A responsible principal and an agent passport, signed with Ed25519 and ML-DSA-65
+2. **Intent.** What the agent wants to do, signed before the action
+3. **Policy.** Approve, escalate or block. Only an approved call runs
+4. **Audit entry.** The outcome and the hashes of the arguments and the result
+5. **Bundle.** All of it under one composite signature, which anyone can verify offline
+
+The Express template is the other side: it receives a bundle and decides whether to trust it.
 
 ## See Also
 

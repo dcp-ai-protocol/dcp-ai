@@ -4,7 +4,7 @@
 
 # 测试 `@dcp-ai/cli`
 
-> 本文是[英文版](../../../cli/TESTING.md)的参考译文，更新于 10/11/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
+> 本文是[英文版](../../../cli/TESTING.md)的参考译文，更新于 31/12/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
 
 CLI 2.2.0 需要 `@dcp-ai/sdk` `^2.4.0`。本仓库测试有意使用从同一检出代码构建的 SDK，以在发布前覆盖源码变更。
 
@@ -12,7 +12,7 @@ CLI 2.2.0 需要 `@dcp-ai/sdk` `^2.4.0`。本仓库测试有意使用从同一�
 cd sdks/typescript && npm install && npm run build
 cd ../../cli
 npm install --no-save --package-lock=false --ignore-scripts --install-links ../sdks/typescript
-npm test                        # the four suites
+npm test                        # every suite
 npm run test:negative-control   # must print "failed as required"
 ```
 
@@ -26,6 +26,7 @@ npm run test:negative-control   # must print "failed as required"
 - `__tests__/verify-ped1.test.mjs`：按冻结语料 `tests/interop/v2/ed25519_ped1_vectors.json` 在 Ed25519 P-ED-1 下进行 V1 验证。
 - `__tests__/version.test.mjs`：从另一个工作目录运行时，`--version` 打印 `package.json` 中的版本。
 - `__tests__/verify-v2-normative.test.mjs`：使用规范验证器的 V2 bundle（跨 SDK 向量、规范之前的封装、`.dcp` 密钥固定）、`lib/schemas/v2` 中的 schema 副本，以及单独运行的打包文件。其子进程在固定的 `Date.now` 下运行，因此结果不依赖日期。
+- `__tests__/init-sign.test.mjs`：`init` 写出的身份，以及 `sign` 用它签署的 bundle，均由 CLI 验证。它没有阴性对照；针对已安装的包运行时需要 CLI 2.3.0 或更高版本。`dcp-ai demo` 需要 npm 注册表，因此由 `ci.yml` 的 `first-use` 作业使用已发布的包运行。
 
 每个用例都在一个新的临时目录中（其上层没有 `.dcp/`），以子进程运行 `bin/dcp-ai.js`。
 

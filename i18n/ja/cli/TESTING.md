@@ -4,7 +4,7 @@
 
 # `@dcp-ai/cli` のテスト
 
-> [英語版](../../../cli/TESTING.md)の参考訳です（10/11/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
+> [英語版](../../../cli/TESTING.md)の参考訳です（31/12/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
 
 CLI 2.2.0 は `@dcp-ai/sdk` `^2.4.0` を必要とします。このリポジトリのテストは、公開前のソース変更を検証するため、意図的に同じチェックアウトからビルドした SDK を使います。
 
@@ -12,7 +12,7 @@ CLI 2.2.0 は `@dcp-ai/sdk` `^2.4.0` を必要とします。このリポジト�
 cd sdks/typescript && npm install && npm run build
 cd ../../cli
 npm install --no-save --package-lock=false --ignore-scripts --install-links ../sdks/typescript
-npm test                        # the four suites
+npm test                        # every suite
 npm run test:negative-control   # must print "failed as required"
 ```
 
@@ -26,6 +26,7 @@ npm run test:negative-control   # must print "failed as required"
 - `__tests__/verify-ped1.test.mjs`：凍結されたコーパス `tests/interop/v2/ed25519_ped1_vectors.json` に対する、Ed25519 P-ED-1 のもとでの V1 の検証。
 - `__tests__/version.test.mjs`：別の作業ディレクトリから実行したとき、`--version` が `package.json` のバージョンを表示すること。
 - `__tests__/verify-v2-normative.test.mjs`：規範的な検証器による V2 のバンドル（SDK 間のベクター、規範以前のエンベロープ、`.dcp` の鍵の固定）、`lib/schemas/v2` のスキーマのコピー、そして単体で実行したパッケージのファイル。その子プロセスは `Date.now` を固定して実行されるため、結果は日付に左右されません。
+- `__tests__/init-sign.test.mjs`：`init` が書き出すアイデンティティと、それを使って `sign` が署名したバンドルを、CLI で検証します。ネガティブコントロールはなく、インストール済みパッケージに対しては CLI 2.3.0 以降が必要です。`dcp-ai demo` には npm レジストリが必要なため、`ci.yml` の `first-use` ジョブが公開済みのパッケージで実行します。
 
 各ケースは、上位に `.dcp/` のない新しい一時ディレクトリで、子プロセスとして `bin/dcp-ai.js` を実行します。
 

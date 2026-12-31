@@ -4,7 +4,7 @@
 
 # Guia de início rápido do DCP-AI
 
-> Tradução informativa da [versão em inglês](../../../docs/QUICKSTART.md), atualizada em 30/11/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
+> Tradução informativa da [versão em inglês](../../../docs/QUICKSTART.md), atualizada em 31/12/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
 
 Este guia mostra como produzir e verificar evidências DCP com um SDK, e quais ferramentas são demonstrações.
 
@@ -16,11 +16,10 @@ Este guia mostra como produzir e verificar evidências DCP com um SDK, e quais f
   e [§4 Python](#4-python-sdk) criam bundles assinados e os verificam; [Outros SDKs](#other-sdks) traz a instalação e as
   referências de Go, Rust e WebAssembly. A verificação confere a integridade e as assinaturas; não estabelece a confiança
   no principal, a admissão nem a autorização (veja [Admissão](../../../docs/ADMISSION.md)).
-- **Explorar com uma demonstração.** O playground e os projetos iniciais dos
-  [atalhos sem instalação](#zero-install-shortcuts), e o assistente da CLI de [§1](#1-install-the-cli) e
-  [§2](#2-initialize-your-agent), mostram os conceitos. Seus limites variam (chaves ou assinaturas PQ simuladas, chaves
-  de exemplo, registros não assinados, verificações apenas de estrutura), e o que produzem não é evidência de
-  verificação.
+- **Ver funcionando primeiro.** `dcp-ai demo` ([§1](#1-install-the-cli)) executa um servidor MCP cujas chamadas a
+  ferramentas deixam recibos assinados, e os verifica. Os projetos iniciais dos
+  [atalhos sem instalação](#zero-install-shortcuts) fazem o mesmo para LangChain, OpenAI e CrewAI, e o do Express
+  verifica bundles. O playground é só para explorar: suas assinaturas PQ são simuladas.
 - **Executar um verificador sem instalar um SDK.** A imagem Docker opcional do servidor de verificação de referência,
   nos mesmos atalhos e em [Executar os serviços de referência](#run-the-reference-services), verifica bundles; não os
   cria.
@@ -65,13 +64,13 @@ Os comandos de registro deste guia instalam as versões publicadas.
 
 ## Atalhos sem instalação
 
-Estes atalhos usam pacotes e imagens publicados, não `main`. O playground e os projetos iniciais são demonstrações e não produzem evidências de verificação de um SDK (limites abaixo); a imagem Docker executa o servidor de verificação de referência, que verifica bundles mas não os cria:
+Estes atalhos usam pacotes e imagens publicados, não `main`. O playground é uma demonstração, assim como os projetos iniciais anteriores à versão 2.1.0 (limites abaixo); a imagem Docker executa o servidor de verificação de referência, que verifica bundles mas não os cria:
 
 - **Playground interativo:** https://docs.dcp-ai.org/playground/ — gere identidades, construa bundles e verifique assinaturas no navegador.
 - **Projeto inicial com scaffold:** execute `npm create @dcp-ai/langchain my-app` (ou `/crewai`, `/openai`, `/express`) para gerar um projeto inicial.
 - **Docker numa linha:** `docker run -p 3000:3000 ghcr.io/dcp-ai-protocol/dcp-ai/verification:latest` inicia o servidor de verificação de referência sem clonar nada.
 
-O [playground](../../../playground/README.md) é uma demonstração: suas assinaturas PQ são simuladas e a canonicalização e o tratamento de Merkle são simplificados, portanto seus bundles não são evidência para a verificação dos SDKs. Os [templates iniciais](../../../templates/README.md) também têm limites: LangChain, CrewAI e OpenAI usam chaves e assinaturas de preenchimento; Express verifica apenas a estrutura. Use os exemplos dos SDKs abaixo para obter bundles verificáveis.
+O [playground](../../../playground/README.md) é uma demonstração: suas assinaturas PQ são simuladas e a canonicalização e o tratamento de Merkle são simplificados, portanto seus bundles não são evidência para a verificação dos SDKs. Os [templates iniciais](../../../templates/README.md) assinam com chaves reais a partir da versão 2.1.0 de cada pacote `@dcp-ai/create-*` (ainda não publicada); as anteriores usam chaves e assinaturas de preenchimento, e seu template Express verifica apenas a estrutura.
 
 ---
 
@@ -79,39 +78,40 @@ O [playground](../../../playground/README.md) é uma demonstração: suas assina
 
 ## 1. Instalar a CLI
 
-O assistente da CLI é uma demonstração para explorar: suas chaves «ML-DSA-65» são simuladas (bytes aleatórios), e o RPR e o passaporte que ele grava não são assinados nem seguem os esquemas V2. Para criar uma identidade e bundles que verifiquem, vá para a [§3](#3-typescript-sdk) ou a [§4](#4-python-sdk); os limites estão listados em [Criação de agentes](../../../docs/AGENT_CREATION_AND_CERTIFICATION.md#cli-wizard-demo-only).
-
-A versão publicada, instalada ou executada diretamente:
+`@dcp-ai/cli` cria uma identidade assinada, assina bundles com ela e os verifica ([guia da CLI](../cli/README.md)). `init`, `sign` e `demo`, como descritos aqui, precisam de uma cópia do repositório ou da versão 2.3.0, que ainda não foi publicada: na 2.2.0 e anteriores, `init` grava chaves simuladas e registros sem assinatura ([Criação de agentes](AGENT_CREATION_AND_CERTIFICATION.md#identity-with-the-command-line)).
 
 ```bash
 npm install -g @dcp-ai/cli
+dcp-ai --version
 ```
+
+A partir de uma cópia do repositório, `node /path/to/dcp-ai/cli/bin/dcp-ai.js` é o mesmo comando, depois de `npm install` em `cli/`. Enquanto a 2.3.0 não for publicada, use esta forma nos próximos passos; ela ainda mostra 2.2.0.
+
+Para ver recibos assinados antes de tudo, execute a demonstração. Ela precisa de Node.js 20 ou posterior:
 
 ```bash
-npx @dcp-ai/cli init
+dcp-ai demo   # or: node /path/to/dcp-ai/cli/bin/dcp-ai.js demo
 ```
-
-A partir de uma cópia do repositório (acima), execute o assistente do repositório no diretório do seu projeto: `node /path/to/dcp-ai/cli/bin/dcp-ai.js init`.
 
 <a id="2-initialize-your-agent"></a>
 
 ## 2. Inicializar o seu agente
 
 ```bash
-npx @dcp-ai/cli init   # or: node /path/to/dcp-ai/cli/bin/dcp-ai.js init
+dcp-ai init   # or: node /path/to/dcp-ai/cli/bin/dcp-ai.js init
 ```
 
-Isso cria os seguintes arquivos de demonstração no seu projeto:
+Ele pergunta quem responde pelo agente, e grava:
 
 | Arquivo | Finalidade |
 |------|---------|
-| `.dcp/config.json` | Configuração e metadados do agente |
+| `.dcp/config.json` | Suas respostas |
 | `.dcp/keys/ed25519_public.key`, `.dcp/keys/ed25519_secret.key` | Par de chaves Ed25519 |
-| `.dcp/keys/ml_dsa_65_public.key`, `.dcp/keys/ml_dsa_65_secret.key` | Par de chaves «ML-DSA-65» simulado (bytes aleatórios), quando se escolhem chaves pós-quânticas |
-| `.dcp/identity.json` | Registro com forma de RPR (não assinado e fora do esquema) |
-| `.dcp/passport.json` | Registro com forma de passaporte (não assinado e fora do esquema) |
+| `.dcp/keys/ml_dsa_65_public.key`, `.dcp/keys/ml_dsa_65_secret.key` | Par de chaves ML-DSA-65 |
+| `.dcp/identity.json` | O Responsible Principal Record, assinado com as duas chaves |
+| `.dcp/passport.json` | O Agent Passport, assinado com as duas chaves |
 
-Os arquivos de chaves secretas são gravados com as permissões padrão (`0644` com a umask habitual `022`): execute `chmod 600 .dcp/keys/*_secret.key` e mantenha-os fora do controle de versão adicionando `.dcp/keys/` ao seu `.gitignore`.
+Só você pode ler os arquivos das chaves secretas (modo `0600`, que o Windows ignora), e eles não são cifrados. Um `.gitignore` dentro de `.dcp/keys/` mantém a pasta fora do Git. Os dois registros levam um único nonce de sessão, então uma identidade serve para uma sessão.
 
 ---
 
