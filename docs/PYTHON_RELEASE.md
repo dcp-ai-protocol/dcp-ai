@@ -15,6 +15,10 @@ pip install "dcp-ai[crewai]>=2.12.0,<3"
 pip install "dcp-ai[otlp]>=2.12.0,<3"
 ```
 
+## Prepared, not published: 2.13.0
+
+Prepared on 31/12/2026 and not published; the installation commands above stay on 2.12.0 until 2.13.0 is published and checked. It changes what verifies and how long a session lasts: read [what changes](../CHANGELOG.md#prepared-not-published-thirteen-packages) before you update.
+
 ## What changed in 2.10.1
 
 It verifies the secondary SHA3-256 fields of [VERIFICATION.md V2-11](../spec/VERIFICATION.md#step-v2-11-verify-dual-hash-audit-chain-if-present) when they are present: `audit_merkle_root_secondary` (the SHA3-256 tree built like the primary one; `sha3-256:` followed by 64 zeros for an empty trail), each `prev_hash_secondary` (`"GENESIS"` on the first entry, then the SHA3-256 of the entry before it as carried) and each `intent_hash_secondary` (the SHA3-256 of the intent payload). Absent fields are not required, so a verified bundle may lack a complete secondary chain. A present field that is `null`, not a string or inconsistent is rejected: this is an acceptance change for evidence that carries such fields, which 2.10.0 accepted. APIs, result fields, `dcp-jcs-v1`, the experimental opt-in `dcp-jcs-v2` APIs and `hash_alg` handling are unchanged. Verification is still not principal trust, admission or authorization.

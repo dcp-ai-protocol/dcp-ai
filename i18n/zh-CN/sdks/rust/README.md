@@ -4,7 +4,7 @@
 
 **Rust 发布 (26/10/2026).** Rust `dcp-ai` 2.11.0 已在 crates.io 发布，包含验证器修复、准入和实验性显式启用 API。`dcp-jcs-v1` 仍是规范性默认配置。见 [Rust 2.11.0](../../../../docs/RUST_RELEASE.md).
 
-> 本文是[英文 README](../../../../sdks/rust/README.md)的参考译文，更新于 30/11/2026。为保留经过验证的示例，标识符和代码块（包括注释）均保持原文。
+> 本文是[英文 README](../../../../sdks/rust/README.md)的参考译文，更新于 31/12/2026。为保留经过验证的示例，标识符和代码块（包括注释）均保持原文。
 
 Digital Citizenship Protocol（DCP v2.0）的官方 Rust SDK。提供基于 Serde 的类型、混合后量子密码学（Ed25519 + ML-DSA-65 + SLH-DSA-192f + ML-KEM-768）、使用 `pq_over_classical` 绑定的复合签名、双哈希链、OpenTelemetry 可观测性、DCP-04..09 行为以及可选的 WebAssembly 支持。
 
@@ -42,25 +42,36 @@ Digital Citizenship Protocol（DCP v2.0）的官方 Rust SDK。提供基于 Serd
 - **修复与接受范围变化：密钥轮换记录。** 只有当某个密钥是规范 base64、且已签名的 kid 由它派生而来时，`verify_key_rotation` 才接受该密钥；只有当记录中的 `new_key` 就是被验证的那个密钥时，才接受该 `new_key`。传入的每个提供方都必须是其签名所用算法的提供方；`create_key_rotation` 拒绝与新提供方不一致的新密钥算法。在 2.14.0 及更早版本中，`new_key` 被换成另一个密钥、并附上由该密钥签名的持有证明的记录也能通过验证。kid 不是由其密钥派生的记录，以及 `new_key` 缺失或不是被验证的那个密钥的记录，不再有效；用 `create_key_rotation`、以密钥派生的 kid 创建的记录不受影响。
 - **已弃用：`verify_multi_party_authorization`。** 参数和结果不变，并标有 `#[deprecated]`：它只检查记录的形式，不验证任何签名。
 
-遥测报告 `2.15.0`。传输格式、签名、现有的配置文件、`dcp-jcs-v1` 和实验性显式启用的 `dcp-jcs-v2` API 均不变。
+在 2.15.0 中，遥测报告 `2.15.0`。传输格式、签名、现有的配置文件、`dcp-jcs-v1` 和实验性显式启用的 `dcp-jcs-v2` API 均不变。
+
+**Rust SDK 2.16.0。** 下面的安装命令指定的是此版本；它在注册表中的可用情况见[已发布版本](../../../../docs/README.md#published-versions)。与 2.15.0 相比：
+
+- **行为变更：会话默认会过期。** 如果清单中没有 `session_expires_at`，`sign_bundle_v2` 现在会写入签名时间加上 bundle 所属安全等级的默认时长：`routine` 为 24 小时，`standard` 为 4 小时，`elevated` 为 1 小时，`maximum` 为 15 分钟。此后验证器会拒绝该 bundle；以前它没有期限。如果要签署以后才验证的证据，例如回执，请指定不过期：`sign_bundle_v2_without_session_expiry`。已签发的 bundle 仍像以前一样通过验证。
+- **接受范围变化：超出 ±(2^53 − 1) 的整数。** `canonicalize_v2` 和验证器会拒绝它们，就像拒绝小数一样（`dcp-jcs-v1` 的[勘误 1](../../../../spec/CANONICALIZATION_PROFILE.md#8-errata)）。以前每种语言读取这类整数的方式不同，因此用一个 SDK 生成的签名可能在另一个 SDK 中失败。以前签署的、含有这类整数的制品不再通过验证；请用十进制字符串携带更大的整数。其他规范化字节均不变。
+- **接受范围变化：委托书链。** 如果链中某个委托书、其 `sub_delegation` 或某个 `authority_scope` 条目带有模式未定义的成员，`verify_mandate_chain` 会拒绝该链。以前这类成员会被忽略，因此用其他名称书写的限制对任何人都没有约束力。遵循模式的链不受影响。
+- **行为变更：受众绑定需要 `verifier_id`。** 设置了 `require_audience_binding` 而没有 `verifier_id` 的验证策略，以前会接受绑定到任何验证器的 bundle。现在，验证器会回答该 bundle 未通过验证，并给出该错误。
+- **接受范围变化：紧急吊销密钥。** `verify_emergency_revocation_secret` 只接受生成函数写出的 64 个小写十六进制字符；以前也接受同一密钥的其他写法。
+- **修复：私钥过短。** 对于少于 32 字节的私钥，`sign_object` 会返回错误。以前会 panic。
+
+遥测报告 `2.16.0`。传输格式、签名、现有的配置文件和实验性显式启用的 `dcp-jcs-v2` API 均不变。
 
 ```toml
 [dependencies]
-dcp-ai = "2.15.0"
+dcp-ai = "2.16.0"
 ```
 
 启用 OpenTelemetry/OTLP 导出：
 
 ```toml
 [dependencies]
-dcp-ai = { version = "2.15.0", features = ["otlp"] }
+dcp-ai = { version = "2.16.0", features = ["otlp"] }
 ```
 
 启用 WebAssembly 支持：
 
 ```toml
 [dependencies]
-dcp-ai = { version = "2.15.0", features = ["wasm"] }
+dcp-ai = { version = "2.16.0", features = ["wasm"] }
 ```
 
 <a id="features"></a>

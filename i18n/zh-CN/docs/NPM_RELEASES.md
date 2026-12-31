@@ -2,7 +2,7 @@
 
 # 已发布的 npm 软件包
 
-> [英文版](../../../docs/NPM_RELEASES.md)的参考译文，更新于 30/11/2026。如有差异，以英文版为准。
+> [英文版](../../../docs/NPM_RELEASES.md)的参考译文，更新于 31/12/2026。如有差异，以英文版为准。
 
 于 30/11/2026 核实：`@dcp-ai/sdk` 2.5.0、`@dcp-ai/google-a2a` 2.1.1、`@dcp-ai/create-langchain` 2.0.2 和 `@dcp-ai/create-openai` 2.0.2 已以 `latest` 标签发布；下方其他九个包没有变化（[更新内容](#what-changed-on-30112026)）。09/11/2026 以 `latest` 标签发布了 `@dcp-ai/sdk` 2.4.0、`@dcp-ai/wasm` 2.2.0 和 `@dcp-ai/cli` 2.2.0（[更新内容](#what-changed-on-09112026)）。05/11/2026 以 `latest` 标签发布了 `@dcp-ai/sdk` 2.3.0 和 `@dcp-ai/wasm` 2.1.3（[更新内容](#what-changed-on-05112026)），28/10/2026 发布了 `@dcp-ai/sdk` 2.2.1、`@dcp-ai/wasm` 2.1.1 和 `@dcp-ai/cli` 2.1.1。包版本独立于 DCP 传输格式/规范版本和仓库标签。
 
@@ -31,6 +31,12 @@
 `@dcp-ai/sdk` 2.2.1 和 `@dcp-ai/wasm` 2.1.1 会在 [VERIFICATION.md 的 V2-11](../../../spec/VERIFICATION.md#step-v2-11-verify-dual-hash-audit-chain-if-present) 中的可选二级 SHA3-256 字段存在时验证它们：不存在的字段不作要求，因此已验证的 bundle 可能没有完整的二级链；存在的字段如果是 `null`、不是字符串或不一致，则被拒绝。`@dcp-ai/cli` 2.1.1 需要 `@dcp-ai/sdk` `^2.2.1`，`--version` 显示 `2.1.1`。API、结果字段、`dcp-jcs-v1`、实验性且需显式启用的 `dcp-jcs-v2` API 以及 `hash_alg` 的处理均不变。 已发布的适配器 `@dcp-ai/express`、`@dcp-ai/openclaw`、`@dcp-ai/anthropic-mcp` 和 `@dcp-ai/google-a2a` 2.1.0 没有重新发布：它们依赖 `@dcp-ai/sdk` `^2.2.0`，当你的锁定文件解析到 `@dcp-ai/sdk` 2.2.1 或更高版本时即获得二级检查。
 
 注册表中的三个 tarball 与审核过的产物逐字节一致，`sha512` 完整性值相符。一个不使用本地覆盖、从 npm 全新安装的使用方通过了 411 项二级 SHA3-256 判定和 87 项对照、340 项回归检查以及 80 项 CLI 检查（`--version` 2.1.1）；注册表中的 `@dcp-ai/wasm` 软件包在真实浏览器中通过了 167 项检查。
+
+<a id="prepared-not-published-ten-npm-packages"></a>
+
+## 已准备、未发布：十个 npm 包
+
+于 31/12/2026 准备，未发布；在每个包发布并核对之前，上面的版本仍是注册表中的版本：`@dcp-ai/sdk` 2.6.0，`@dcp-ai/wasm` 和 `@dcp-ai/cli` 2.3.0，`@dcp-ai/anthropic-mcp`、`@dcp-ai/express` 和 `@dcp-ai/openclaw` 2.2.0，以及四个 `@dcp-ai/create-*` 2.1.0。首先发布 `@dcp-ai/anthropic-mcp`，因为使用 `@dcp-ai/sdk` 2.6.0 时其 2.1.0 版本的回执会过期。它们会改变哪些内容能通过验证以及会话持续多久：更新前请阅读[变更内容](../CHANGELOG.md#prepared-not-published-thirteen-packages)。
 
 <a id="install-the-published-versions"></a>
 

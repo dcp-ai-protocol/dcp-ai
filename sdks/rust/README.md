@@ -38,25 +38,36 @@ In 2.14.0, telemetry reports `2.14.0`. The wire format, the signatures, the prof
 - **Fix and acceptance change: key rotation records.** `verify_key_rotation` takes each key only when it is canonical base64 and its signed kid is derived from it, and the record's `new_key` only when it is the key verified; each provider passed must be its signature's algorithm, and `create_key_rotation` refuses a new key algorithm that is not the new provider's. In 2.14.0 and earlier, a record whose `new_key` had been replaced by another key, with a proof of possession signed by that key, verified. A record whose kids are not derived from its keys, or whose `new_key` is missing or is not the key verified, is no longer valid; records built by `create_key_rotation` with the keys' derived kids are not affected.
 - **Deprecated: `verify_multi_party_authorization`.** It keeps its parameters and its result and is marked `#[deprecated]`: it checks the shape of a record and verifies no signature.
 
-Telemetry reports `2.15.0`. The wire format, the signatures, the existing profiles, `dcp-jcs-v1` and the experimental opt-in `dcp-jcs-v2` APIs are unchanged.
+In 2.15.0, telemetry reports `2.15.0`. The wire format, the signatures, the existing profiles, `dcp-jcs-v1` and the experimental opt-in `dcp-jcs-v2` APIs are unchanged.
+
+**Rust SDK 2.16.0.** The installation commands below name this version; for its registry availability, see [Published versions](../../docs/README.md#published-versions). Compared with 2.15.0:
+
+- **Behaviour change: a session expires by default.** Without a `session_expires_at` in the manifest, `sign_bundle_v2` now writes the signing time plus the default duration of the bundle's security tier: 24 hours for `routine`, 4 hours for `standard`, 1 hour for `elevated` and 15 minutes for `maximum`. A verifier rejects the bundle after that; before, it had no end. To sign evidence that is verified later, such as a receipt, ask for no expiry: `sign_bundle_v2_without_session_expiry`. Bundles already issued verify as before.
+- **Acceptance change: integers past ±(2^53 − 1).** `canonicalize_v2` and the verifiers reject them, as they reject a fraction ([Erratum 1](../../spec/CANONICALIZATION_PROFILE.md#8-errata) of `dcp-jcs-v1`). Each language read such an integer in its own way, so a signature made with one SDK could fail in another. An artifact signed earlier with such an integer no longer verifies; carry larger integers as decimal strings. No other canonical byte changes.
+- **Acceptance change: mandate chains.** `verify_mandate_chain` rejects a chain in which a mandate, its `sub_delegation` or an `authority_scope` entry has a member that the schema does not define. Before, such a member was ignored, so a limit written under another name bound nobody. Chains that follow the schema are not affected.
+- **Behaviour change: audience binding needs `verifier_id`.** With `require_audience_binding` and no `verifier_id`, a verifier policy accepted a bundle bound to any verifier. Now the verifiers answer that the bundle is not verified, with that error.
+- **Acceptance change: emergency revocation secrets.** `verify_emergency_revocation_secret` takes only the 64 lowercase hexadecimal characters that the generator writes; before, it took other spellings of the same secret too.
+- **Fixed: a short secret key.** `sign_object` returns an error for a secret key of fewer than 32 bytes. Before, it panicked.
+
+Telemetry reports `2.16.0`. The wire format, the signatures, the existing profiles and the experimental opt-in `dcp-jcs-v2` APIs are unchanged.
 
 ```toml
 [dependencies]
-dcp-ai = "2.15.0"
+dcp-ai = "2.16.0"
 ```
 
 With OpenTelemetry/OTLP export:
 
 ```toml
 [dependencies]
-dcp-ai = { version = "2.15.0", features = ["otlp"] }
+dcp-ai = { version = "2.16.0", features = ["otlp"] }
 ```
 
 For WebAssembly support:
 
 ```toml
 [dependencies]
-dcp-ai = { version = "2.15.0", features = ["wasm"] }
+dcp-ai = { version = "2.16.0", features = ["wasm"] }
 ```
 
 ## Features

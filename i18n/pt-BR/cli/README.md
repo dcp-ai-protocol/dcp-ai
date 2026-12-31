@@ -11,11 +11,11 @@ Ferramenta de linha de comando do Digital Citizenship Protocol para agentes de I
 ## Instalação
 
 ```bash
-npm install -g @dcp-ai/cli@^2.2.0
+npm install -g @dcp-ai/cli@^2.3.0
 dcp-ai --version
 ```
 
-A versão 2.2.0 requer `@dcp-ai/sdk` `^2.4.0`, que o npm instala junto. Para as versões disponíveis no registro, veja [Versões publicadas](../../../docs/README.md#published-versions).
+A versão 2.3.0 requer `@dcp-ai/sdk` `^2.4.0`, que o npm instala junto. Para as versões disponíveis no registro, veja [Versões publicadas](../../../docs/README.md#published-versions).
 
 <a id="commands"></a>
 
@@ -58,7 +58,7 @@ O principal e o agente compartilham as chaves, e os registros levam um único no
 
 `dcp-ai sign` recebe um bundle que o `BundleBuilderV2` do `@dcp-ai/sdk` construiu com esses dois registros, adiciona a assinatura composta do manifesto, verifica o resultado e o grava sobre o arquivo. Não grava nada se o bundle assinado não fosse verificado. Se o manifesto não traz validade, as versões do `@dcp-ai/sdk` posteriores à 2.5.0 acrescentam a padrão do nível de segurança (4 horas para `standard`); `sign` a mostra.
 
-**Versões.** Esta seção descreve a 2.3.0, que ainda não foi publicada; uma cópia de `main` já se comporta como ela e ainda mostra 2.2.0. O `init` da 2.2.0 e anteriores grava chaves ML-DSA-65 simuladas e registros sem assinatura que não são artefatos V2, e seu `sign` grava uma assinatura que nenhum verificador DCP aceita. Não reutilize esse `.dcp/`: mova-o e execute `init` de novo.
+**Versões.** Esta seção descreve a 2.3.0 e posteriores. O `init` da 2.2.0 e anteriores grava chaves ML-DSA-65 simuladas e registros sem assinatura que não são artefatos V2, e seu `sign` grava uma assinatura que nenhum verificador DCP aceita. Não reutilize esse `.dcp/`: mova-o e execute `init` de novo.
 
 <a id="verification-and-exit-codes"></a>
 

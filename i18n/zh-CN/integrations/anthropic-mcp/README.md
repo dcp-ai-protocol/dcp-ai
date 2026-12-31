@@ -5,7 +5,7 @@
 
 # DCP-AI ↔ Model Context Protocol（MCP）桥接
 
-> 本文是[英文版](../../../../integrations/anthropic-mcp/README.md)的参考译文，更新于 28/10/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
+> 本文是[英文版](../../../../integrations/anthropic-mcp/README.md)的参考译文，更新于 31/12/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
 
 为 MCP 工具调用提供已签名的 DCP 回执，并为 MCP 服务器提供 DCP 工具和资源。
 
@@ -13,7 +13,12 @@
 
 ## 安装
 
-**已发布到 npm（2026 年 10 月 26 日）。** `@dcp-ai/anthropic-mcp` 2.1.0 的标签为 `latest`，依赖 `@dcp-ai/sdk` `^2.2.0`。以下描述的功能已可从 npm 获取。
+**已发布到 npm（2026 年 10 月 26 日）。** `@dcp-ai/anthropic-mcp` 2.1.0 依赖 `@dcp-ai/sdk` `^2.2.0`。以下描述的功能已可从 npm 获取。
+
+**`@dcp-ai/anthropic-mcp` 2.2.0。** 它在注册表中的可用情况见[已发布版本](../../../../docs/README.md#published-versions)。与 2.1.0 相比：
+
+- **使用 `@dcp-ai/sdk` 2.6.0 时，回执仍不会过期。** 从 2.6.0 起，SDK 会给会话设置默认期限，而此版本指定不过期。2.1.0 没有这样指定，因此与 npm 随之安装的该 SDK 一起使用时，其回执会在 15 分钟到 24 小时后（取决于等级）不再通过验证。请先于 SDK 或与 SDK 一起更新此软件包。
+- **打包。** 软件包包含 `LICENSE`。
 
 包含签名收据（`withDcpReceipt`、`createReceiptIdentity`、`verifyDcpReceipt`）。示例还需要 `@modelcontextprotocol/sdk` 和 `zod`，请另行安装。
 

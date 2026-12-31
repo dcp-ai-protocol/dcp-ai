@@ -11,11 +11,11 @@
 ## 安装
 
 ```bash
-npm install -g @dcp-ai/cli@^2.2.0
+npm install -g @dcp-ai/cli@^2.3.0
 dcp-ai --version
 ```
 
-2.2.0 版本要求 `@dcp-ai/sdk` `^2.4.0`，npm 会一并安装。注册表中可用的版本见[已发布版本](../../../docs/README.md#published-versions)。
+2.3.0 版本要求 `@dcp-ai/sdk` `^2.4.0`，npm 会一并安装。注册表中可用的版本见[已发布版本](../../../docs/README.md#published-versions)。
 
 <a id="commands"></a>
 
@@ -58,7 +58,7 @@ dcp-ai init --name "Example Operator" --jurisdiction ES
 
 `dcp-ai sign` 接收由 `@dcp-ai/sdk` 的 `BundleBuilderV2` 用这两份记录构建的 bundle，加上清单的复合签名，验证结果，然后写回该文件。如果签名后的 bundle 无法通过验证，则不写入任何内容。如果清单没有过期时间，2.5.0 之后的 `@dcp-ai/sdk` 版本会加上该安全等级的默认过期时间（`standard` 为 4 小时），`sign` 会将其显示出来。
 
-**版本。** 本节描述的是尚未发布的 2.3.0；`main` 的检出副本已具有该版本的行为，但显示的版本号仍是 2.2.0。2.2.0 及更早版本的 `init` 写出模拟的 ML-DSA-65 密钥和未签名的记录，它们不是 V2 工件；其 `sign` 写出的签名没有任何 DCP 验证器接受。不要重用那个 `.dcp/`：把它移走，然后重新运行 `init`。
+**版本。** 本节描述的是 2.3.0 及更高版本。2.2.0 及更早版本的 `init` 写出模拟的 ML-DSA-65 密钥和未签名的记录，它们不是 V2 工件；其 `sign` 写出的签名没有任何 DCP 验证器接受。不要重用那个 `.dcp/`：把它移走，然后重新运行 `init`。
 
 <a id="verification-and-exit-codes"></a>
 

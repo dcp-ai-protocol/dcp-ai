@@ -2,7 +2,7 @@
 
 # 已发布的 Python 软件包
 
-> [英文版](../../../docs/PYTHON_RELEASE.md)的参考译文，更新于 30/11/2026。如有差异，以英文版为准。
+> [英文版](../../../docs/PYTHON_RELEASE.md)的参考译文，更新于 31/12/2026。如有差异，以英文版为准。
 
 于 30/11/2026 核实：[`dcp-ai` 2.12.0](https://pypi.org/project/dcp-ai/2.12.0/) 已在 PyPI 上提供（[更新内容](#what-changed-in-2120)）。此 Python 包版本独立于 DCP 传输格式/规范版本。Python 包独立于 Go、Rust、npm 包和容器发布。之前的版本 [2.11.0](https://pypi.org/project/dcp-ai/2.11.0/)（09/11/2026 核实）、[2.10.2](https://pypi.org/project/dcp-ai/2.10.2/)（05/11/2026 核实）、[2.10.1](https://pypi.org/project/dcp-ai/2.10.1/)（28/10/2026 核实）和 [2.10.0](https://pypi.org/project/dcp-ai/2.10.0/)（26/10/2026 核实）的说明保留在下方。
 
@@ -20,6 +20,12 @@ pip install "dcp-ai[openai]>=2.12.0,<3"
 pip install "dcp-ai[crewai]>=2.12.0,<3"
 pip install "dcp-ai[otlp]>=2.12.0,<3"
 ```
+
+<a id="prepared-not-published-2130"></a>
+
+## 已准备、未发布：2.13.0
+
+于 31/12/2026 准备，未发布；在 2.13.0 发布并核对之前，上面的安装命令仍使用 2.12.0。它会改变哪些内容能通过验证以及会话持续多久：更新前请阅读[变更内容](../CHANGELOG.md#prepared-not-published-thirteen-packages)。
 
 <a id="what-changed-in-2101"></a>
 

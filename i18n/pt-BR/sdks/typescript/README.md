@@ -5,7 +5,7 @@
 
 # @dcp-ai/sdk — SDK TypeScript para o DCP-AI v2.0
 
-> Tradução informativa da [versão em inglês](../../../../sdks/typescript/README.md), atualizada em 30/11/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
+> Tradução informativa da [versão em inglês](../../../../sdks/typescript/README.md), atualizada em 31/12/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
 
 SDK oficial em TypeScript para o Digital Citizenship Protocol (DCP-AI). Crie, assine e verifique Citizenship Bundles com criptografia híbrida pós-quântica (Ed25519 + ML-DSA-65), assinaturas compostas, níveis de segurança adaptativos, comunicação entre agentes (A2A), observabilidade integrada e reforço para produção.
 
@@ -40,8 +40,20 @@ Não mudam o formato de transmissão, as assinaturas, os perfis, `dcp-jcs-v1` ne
 
 Não mudam o formato de transmissão, as assinaturas, os perfis existentes, `dcp-jcs-v1` nem as APIs experimentais de adesão explícita `dcp-jcs-v2`.
 
+**`@dcp-ai/sdk` 2.6.0.** Os comandos de instalação abaixo indicam esta versão; para a disponibilidade dela no registro, veja [Versões publicadas](../../../../docs/README.md#published-versions). Em comparação com a 2.5.0:
+
+- **Mudança de comportamento: uma sessão expira por padrão.** Sem um `session_expires_at` no manifesto, `signBundleV2` e `signBundleV2ClassicalOnly` agora escrevem a hora da assinatura mais a duração padrão do nível de segurança do bundle: 24 horas em `routine`, 4 horas em `standard`, 1 hora em `elevated` e 15 minutos em `maximum`. Depois disso, um verificador rejeita o bundle; antes ele não tinha fim. Para assinar evidência que é verificada mais tarde, como um recibo, peça que não expire: `sessionExpiresAt: null`. Os bundles já emitidos são verificados como antes.
+- **Mudança de aceitação: inteiros além de ±(2^53 − 1).** `canonicalizeV2` e os verificadores os rejeitam, como rejeitam um número com decimais ([Errata 1](../../../../spec/CANONICALIZATION_PROFILE.md#8-errata) de `dcp-jcs-v1`). Cada linguagem lia um inteiro assim à sua maneira, então uma assinatura feita com um SDK podia falhar em outro. Um artefato assinado antes com um inteiro assim deixa de ser verificado; leve os inteiros maiores como strings decimais. Nenhum outro byte canônico muda.
+- **Mudança de aceitação: cadeias de mandatos.** `verifyMandateChain` rejeita uma cadeia em que um mandato, a sua `sub_delegation` ou uma entrada de `authority_scope` tem um membro que o esquema não define. Antes ele era ignorado, então um limite escrito com outro nome não obrigava ninguém. As cadeias que seguem o esquema não mudam.
+- **Mudança de comportamento: a vinculação de audiência precisa de `verifier_id`.** Com `require_audience_binding` e sem `verifier_id`, uma política de verificação aceitava um bundle vinculado a qualquer verificador. Agora `verifySignedBundleV2` lança um `TypeError`.
+- **Mudança de aceitação: segredos de revogação de emergência.** `verifyEmergencyRevocationSecret` só aceita os 64 caracteres hexadecimais minúsculos que o gerador escreve; antes aceitava também outras grafias do mesmo segredo.
+- **`shamirReconstruct` confere as suas partes.** Lança um erro com um índice repetido ou fora de 1 a 255, com uma parte vazia e com dados que não sejam um `Uint8Array`, e, com o novo segundo argumento `threshold`, se houver menos partes do que esse número.
+- **Corrigido: `PQCheckpointManager`** cobre cada evento de auditoria com um checkpoint. Antes, um evento registrado enquanto um checkpoint era assinado ficava sem nenhum.
+
+Não mudam o formato de transmissão, as assinaturas, os perfis existentes nem as APIs experimentais de adesão explícita `dcp-jcs-v2`.
+
 ```bash
-npm install @dcp-ai/sdk@^2.5.0
+npm install @dcp-ai/sdk@^2.6.0
 ```
 
 Veja o [inventário de publicações npm](../../../../docs/NPM_RELEASES.md) para todas as versões.

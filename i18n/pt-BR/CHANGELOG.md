@@ -18,6 +18,39 @@ O formato se baseia no [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 > atual, consulte o [README](../../README.md), a [documentação](../../docs/README.md), as [especificações](../../spec/README.md) e a
 > [referência da API](../../docs/API_REFERENCE.md).
 
+<a id="prepared-not-published-thirteen-packages"></a>
+
+## Preparados, não publicados: treze pacotes
+
+Preparados no repositório em 31/12/2026 e **não publicados**. [Versões publicadas](../../docs/README.md#published-versions) continua indicando as versões do registro até que cada pacote seja publicado e o registro dele verificado. Cada mudança está descrita por inteiro em `[Unreleased]`.
+
+| Pacote | Preparada | Publicada agora |
+|---|---|---|
+| `@dcp-ai/sdk` | 2.6.0 | 2.5.0 |
+| `dcp-ai` (PyPI) | 2.13.0 | 2.12.0 |
+| Go `sdks/go/v2` | v2.16.0 | v2.15.0 |
+| Rust `dcp-ai` | 2.16.0 | 2.15.0 |
+| `@dcp-ai/wasm` | 2.3.0 | 2.2.0 |
+| `@dcp-ai/cli` | 2.3.0 | 2.2.0 |
+| `@dcp-ai/anthropic-mcp`, `@dcp-ai/express`, `@dcp-ai/openclaw` | 2.2.0 | 2.1.0 |
+| `@dcp-ai/create-crewai`, `@dcp-ai/create-express` | 2.1.0 | 2.0.1 |
+| `@dcp-ai/create-langchain`, `@dcp-ai/create-openai` | 2.1.0 | 2.0.2 |
+
+- **Mudança de comportamento: uma sessão expira por padrão.** Sem um `session_expires_at` no manifesto, as funções que assinam bundles V2 nos SDKs agora escrevem a hora da assinatura mais a duração padrão do nível de segurança do bundle: 24 horas em `routine`, 4 horas em `standard`, 1 hora em `elevated` e 15 minutos em `maximum`. Depois disso, um verificador rejeita o bundle; antes ele não tinha fim. Para assinar evidência que é verificada mais tarde, como um recibo, peça que não expire: `sessionExpiresAt: null` (TypeScript, WASM), `session_expires_at=None` (Python), `v2.WithoutSessionExpiry()` (Go) ou `sign_bundle_v2_without_session_expiry` (Rust). Os bundles já emitidos são verificados como antes.
+- **Mudança de aceitação: inteiros além de ±(2^53 − 1).** Os canonicalizadores dos SDKs e os verificadores os rejeitam, como rejeitam um número com decimais ([Errata 1](../../spec/CANONICALIZATION_PROFILE.md#8-errata) de `dcp-jcs-v1`). Cada linguagem lia um inteiro assim à sua maneira, então uma assinatura feita com um SDK podia falhar em outro. Um artefato assinado antes com um inteiro assim deixa de ser verificado; leve os inteiros maiores como strings decimais. Nenhum outro byte canônico muda.
+- **Mudança de aceitação: cadeias de mandatos.** `verifyMandateChain` (e as suas versões em Python, Go e Rust) rejeita uma cadeia em que um mandato, a sua `sub_delegation` ou uma entrada de `authority_scope` tem um membro que o esquema não define. Antes ele era ignorado, então um limite escrito com outro nome não obrigava ninguém. As cadeias que seguem o esquema não mudam.
+- **Mudança de comportamento: a vinculação de audiência precisa de `verifier_id`.** Com `require_audience_binding` e sem `verifier_id`, uma política de verificação aceitava um bundle vinculado a qualquer verificador. Agora é um erro de configuração.
+- **Mudança de aceitação: segredos de revogação de emergência.** `verifyEmergencyRevocationSecret` (e as suas versões em Python, Go e Rust) só aceita os 64 caracteres hexadecimais minúsculos que o gerador escreve; antes aceitava também outras grafias do mesmo segredo.
+- **Corrigido: `PQCheckpointManager` (TypeScript, Python)** cobre cada evento de auditoria com um checkpoint. Antes, um evento registrado enquanto um checkpoint era assinado ficava sem nenhum.
+- **Corrigido: comprimentos errados (Go).** `MlKem768Provider.Decapsulate` devolve um erro com um texto cifrado que não tem 1088 bytes, e `SignObject` com uma chave secreta que não tem 64 bytes. Antes, as duas terminavam em um panic.
+- **Corrigido: uma chave secreta curta (Rust).** `sign_object` devolve um erro com uma chave secreta de menos de 32 bytes. Antes terminava em um panic.
+- **Dependências (Go).** O OpenTelemetry Go v1.48.0 corrige [GHSA-49pp-h3pg-v763](https://github.com/advisories/GHSA-49pp-h3pg-v763), [GHSA-fjhj-hvgg-j937](https://github.com/advisories/GHSA-fjhj-hvgg-j937) e [GHSA-g3pw-h497-xqr9](https://github.com/advisories/GHSA-g3pw-h497-xqr9) (todas de gravidade média) nos exportadores OTLP HTTP, que o SDK compila apenas com a build tag `otlp`; `golang.org/x/crypto` passa para v0.59.0. A versão mínima do Go continua sendo a 1.26.
+- **Dependências (Python).** O extra `fastapi` exclui o `opentelemetry-api` 1.46.0, com o qual toda requisição a um aplicativo FastAPI respondia 500.
+- **CLI e projetos iniciais.** `dcp-ai init` cria chaves Ed25519 e ML-DSA-65 reais e registros assinados, `dcp-ai sign` assina um bundle que os verificadores aceitam, e o novo `dcp-ai demo` cria, executa e verifica um servidor MCP que assina um recibo por chamada. Os quatro pacotes `@dcp-ai/create-*` geram projetos que assinam e verificam com chaves reais em vez de valores de preenchimento.
+- **`@dcp-ai/openclaw`.** Os bundles com checkpoints PQ que `dcp_sign_bundle` assina são verificados; até agora nenhum era. Cada intenção tem a sua própria cadeia de auditoria.
+- **Ordem de publicação.** `@dcp-ai/anthropic-mcp` 2.2.0 vai primeiro: com `@dcp-ai/sdk` 2.6.0, os recibos da sua versão 2.1.0 expirariam depois da duração padrão do seu nível.
+- **Sem mudanças.** O formato de transmissão, as assinaturas, os perfis existentes e as APIs experimentais de adesão explícita `dcp-jcs-v2`. `@dcp-ai/google-a2a`, `@dcp-ai/autogen` e `@dcp-ai/w3c-did` não têm versão nova.
+
 <a id="2026-11-30-security-releases"></a>
 
 ## [2026-11-30] Publicações de segurança

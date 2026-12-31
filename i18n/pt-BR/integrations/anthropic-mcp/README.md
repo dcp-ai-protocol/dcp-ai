@@ -5,7 +5,7 @@
 
 # DCP-AI ↔ ponte com o Model Context Protocol (MCP)
 
-> Tradução informativa da [versão em inglês](../../../../integrations/anthropic-mcp/README.md), atualizada em 28/10/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
+> Tradução informativa da [versão em inglês](../../../../integrations/anthropic-mcp/README.md), atualizada em 31/12/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
 
 Recibos assinados do DCP para as chamadas de ferramentas do MCP, além de ferramentas e recursos do DCP para servidores MCP.
 
@@ -13,7 +13,12 @@ Recibos assinados do DCP para as chamadas de ferramentas do MCP, além de ferram
 
 ## Instalação
 
-**Publicado no npm (26/10/2026).** `@dcp-ai/anthropic-mcp` 2.1.0 é `latest` e depende de `@dcp-ai/sdk` `^2.2.0`. As funcionalidades descritas abaixo estão disponíveis no npm.
+**Publicado no npm (26/10/2026).** `@dcp-ai/anthropic-mcp` 2.1.0 depende de `@dcp-ai/sdk` `^2.2.0`. As funcionalidades descritas abaixo estão disponíveis no npm.
+
+**`@dcp-ai/anthropic-mcp` 2.2.0.** Para a disponibilidade dela no registro, veja [Versões publicadas](../../../../docs/README.md#published-versions). Em comparação com a 2.1.0:
+
+- **Os recibos continuam sem expirar com `@dcp-ai/sdk` 2.6.0.** A partir da 2.6.0, o SDK dá a uma sessão uma expiração padrão, e esta versão pede que não haja nenhuma. A 2.1.0 não pede, então com esse SDK, que o npm instala com ela, os seus recibos deixam de ser verificados entre 15 minutos e 24 horas depois, conforme o nível. Atualize este pacote antes do SDK, ou junto com ele.
+- **Empacotamento.** O pacote inclui `LICENSE`.
 
 Inclui recibos assinados (`withDcpReceipt`, `createReceiptIdentity`, `verifyDcpReceipt`). Os exemplos também precisam de `@modelcontextprotocol/sdk` e `zod`; instale-os separadamente.
 

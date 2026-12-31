@@ -2,7 +2,7 @@
 
 # Pacote Python publicado
 
-> Tradução informativa da [versão em inglês](../../../docs/PYTHON_RELEASE.md), atualizada em 30/11/2026. Em caso de divergência, prevalece a versão em inglês.
+> Tradução informativa da [versão em inglês](../../../docs/PYTHON_RELEASE.md), atualizada em 31/12/2026. Em caso de divergência, prevalece a versão em inglês.
 
 Verificado em 30/11/2026: [`dcp-ai` 2.12.0](https://pypi.org/project/dcp-ai/2.12.0/) está disponível no PyPI ([o que mudou](#what-changed-in-2120)). Esta versão do pacote Python é independente da versão do formato de transmissão e da especificação do DCP. O pacote Python é publicado independentemente de Go, Rust, pacotes npm e contêineres. As versões anteriores, [2.11.0](https://pypi.org/project/dcp-ai/2.11.0/), verificada em 09/11/2026, [2.10.2](https://pypi.org/project/dcp-ai/2.10.2/), verificada em 05/11/2026, [2.10.1](https://pypi.org/project/dcp-ai/2.10.1/), verificada em 28/10/2026, e [2.10.0](https://pypi.org/project/dcp-ai/2.10.0/), verificada em 26/10/2026, mantêm suas notas abaixo.
 
@@ -20,6 +20,12 @@ pip install "dcp-ai[openai]>=2.12.0,<3"
 pip install "dcp-ai[crewai]>=2.12.0,<3"
 pip install "dcp-ai[otlp]>=2.12.0,<3"
 ```
+
+<a id="prepared-not-published-2130"></a>
+
+## Preparada, não publicada: 2.13.0
+
+Preparada em 31/12/2026 e não publicada; os comandos de instalação acima continuam na 2.12.0 até que a 2.13.0 seja publicada e verificada. Muda o que é verificado e quanto dura uma sessão: leia [o que muda](../CHANGELOG.md#prepared-not-published-thirteen-packages) antes de atualizar.
 
 <a id="what-changed-in-2101"></a>
 

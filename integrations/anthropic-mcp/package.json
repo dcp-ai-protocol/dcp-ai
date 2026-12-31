@@ -1,6 +1,6 @@
 {
   "name": "@dcp-ai/anthropic-mcp",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "DCP-AI bridge for the Model Context Protocol (MCP): signed receipts for tool calls, DCP tools and resources",
   "type": "module",
   "main": "./dist/index.cjs",

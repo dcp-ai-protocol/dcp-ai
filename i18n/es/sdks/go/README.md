@@ -8,7 +8,7 @@
 
 **Publicación Go (26/10/2026).** El SDK Go `v2.11.0` está disponible desde la etiqueta `sdks/go/v2.11.0`, incluidas las correcciones del verificador, admisión y API experimentales opt-in. La publicación Rust sigue siendo independiente. Véase [Go v2.11.0](../../../../docs/GO_RELEASE.md).
 
-> Traducción informativa del [README en inglés](../../../../sdks/go/README.md), actualizada el 30/11/2026. Los identificadores y los bloques de código, incluidos sus comentarios, se conservan en el idioma original para mantener los ejemplos verificados.
+> Traducción informativa del [README en inglés](../../../../sdks/go/README.md), actualizada el 31/12/2026. Los identificadores y los bloques de código, incluidos sus comentarios, se conservan en el idioma original para mantener los ejemplos verificados.
 
 SDK oficial de Go para el Digital Citizenship Protocol (DCP) v1.0 y v2.0. Admite Ed25519, ML-DSA-65, SLH-DSA-192f, ML-KEM-768, firmas compuestas, cadenas de hash duales y verificación de bundles.
 
@@ -48,10 +48,22 @@ En la v2.14.0, `SDKVersion` es `2.14.0`. No cambian el formato de transmisión, 
 - **Corrección y cambio de aceptación: registros de rotación de claves.** `v2.VerifyKeyRotation` solo toma cada clave si está en base64 canónico y el kid firmado se deriva de ella, y el `new_key` del registro solo si es la clave verificada; cada proveedor que recibe debe ser el del algoritmo de su firma, y `v2.CreateKeyRotation` rechaza un algoritmo de la clave nueva que no sea el del proveedor nuevo. En la v2.14.0 y anteriores, un registro cuyo `new_key` se hubiera sustituido por otra clave, con una prueba de posesión firmada por esa clave, se verificaba. Un registro cuyos kid no se derivan de sus claves, o cuyo `new_key` falta o no es la clave verificada, deja de ser válido; los registros creados con `v2.CreateKeyRotation` con los kid derivados de las claves no cambian.
 - **Obsoleto: `v2.VerifyMultiPartyAuthorization`.** Conserva sus parámetros y su resultado: comprueba la forma de un registro y no verifica ninguna firma.
 
-`SDKVersion` es `2.15.0`. No cambian el formato de transmisión, las firmas, los perfiles existentes, `dcp-jcs-v1` ni las API experimentales de activación explícita `dcp-jcs-v2`.
+En la v2.15.0, `SDKVersion` es `2.15.0`. No cambian el formato de transmisión, las firmas, los perfiles existentes, `dcp-jcs-v1` ni las API experimentales de activación explícita `dcp-jcs-v2`.
+
+**SDK Go v2.16.0.** Los comandos de instalación de abajo indican esta versión; para su disponibilidad en el registro, véase [Versiones publicadas](../../../../docs/README.md#published-versions). Frente a v2.15.0:
+
+- **Cambio de comportamiento: una sesión caduca por defecto.** Sin un `session_expires_at` en el manifiesto, `v2.SignBundleV2` escribe ahora la hora de la firma más la duración por defecto del nivel de seguridad del bundle: 24 horas en `routine`, 4 horas en `standard`, 1 hora en `elevated` y 15 minutos en `maximum`. Después, un verificador rechaza el bundle; antes no tenía fin. Para firmar evidencia que se verifica más tarde, como un recibo, pide que no caduque: `v2.WithoutSessionExpiry()`. Los bundles ya emitidos se verifican como antes.
+- **Cambio de aceptación: enteros más allá de ±(2^53 − 1).** `v2.CanonicalizeV2` y los verificadores los rechazan, como rechazan un número con decimales ([fe de erratas 1](../../../../spec/CANONICALIZATION_PROFILE.md#8-errata) de `dcp-jcs-v1`). Cada lenguaje leía un entero así a su manera, de modo que una firma hecha con un SDK podía fallar en otro. Un artefacto firmado antes con un entero así deja de verificarse; lleva los enteros mayores como cadenas decimales. No cambia ningún otro byte canónico.
+- **Cambio de aceptación: cadenas de mandatos.** `v2.VerifyMandateChain` rechaza una cadena en la que un mandato, su `sub_delegation` o una entrada de `authority_scope` tiene un miembro que el esquema no define. Antes se ignoraba, así que un límite escrito con otro nombre no obligaba a nadie. Las cadenas que siguen el esquema no cambian.
+- **Cambio de comportamiento: la vinculación de audiencia necesita `verifier_id`.** Con `require_audience_binding` y sin `verifier_id`, una política de verificación aceptaba un bundle vinculado a cualquier verificador. Ahora los verificadores responden que el bundle no está verificado, con ese error.
+- **Cambio de aceptación: secretos de revocación de emergencia.** `v2.VerifyEmergencyRevocationSecret` solo admite los 64 caracteres hexadecimales en minúscula que escribe el generador; antes admitía también otras formas de escribir el mismo secreto.
+- **Corregido: longitudes incorrectas.** `MlKem768Provider.Decapsulate` devuelve un error con un texto cifrado que no mide 1088 bytes, y `SignObject` con una clave secreta que no mide 64 bytes. Antes, las dos terminaban en un panic.
+- **Dependencias.** OpenTelemetry Go v1.48.0 corrige [GHSA-49pp-h3pg-v763](https://github.com/advisories/GHSA-49pp-h3pg-v763), [GHSA-fjhj-hvgg-j937](https://github.com/advisories/GHSA-fjhj-hvgg-j937) y [GHSA-g3pw-h497-xqr9](https://github.com/advisories/GHSA-g3pw-h497-xqr9) (todas de gravedad media) en los exportadores OTLP HTTP, que el SDK compila solo con la etiqueta de compilación `otlp`; `golang.org/x/crypto` pasa a v0.59.0. La versión mínima de Go sigue siendo la 1.26.
+
+`SDKVersion` es `2.16.0`. No cambian el formato de transmisión, las firmas, los perfiles existentes ni las API experimentales de activación explícita `dcp-jcs-v2`.
 
 ```bash
-go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.15.0
+go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.16.0
 ```
 
 Actualizar desde v2.10.0 hace más estricta la verificación: puede rechazarse evidencia malformada o inconsistente antes aceptada. Las longitudes inválidas de clave pública V1 devuelven un error en lugar de provocar un panic. Conserva la evidencia histórica. `dcp-jcs-v1` sigue siendo el predeterminado normativo; las API candidatas siguen experimentales y opt-in. La admisión requiere configurar confianza por el operador y no autoriza acciones.

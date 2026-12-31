@@ -40,10 +40,22 @@ In v2.14.0, `SDKVersion` is `2.14.0`. The wire format, the signatures, the profi
 - **Fix and acceptance change: key rotation records.** `v2.VerifyKeyRotation` takes each key only when it is canonical base64 and its signed kid is derived from it, and the record's `new_key` only when it is the key verified; each provider passed must be its signature's algorithm, and `v2.CreateKeyRotation` refuses a new key algorithm that is not the new provider's. In v2.14.0 and earlier, a record whose `new_key` had been replaced by another key, with a proof of possession signed by that key, verified. A record whose kids are not derived from its keys, or whose `new_key` is missing or is not the key verified, is no longer valid; records built by `v2.CreateKeyRotation` with the keys' derived kids are not affected.
 - **Deprecated: `v2.VerifyMultiPartyAuthorization`.** It keeps its parameters and its result: it checks the shape of a record and verifies no signature.
 
-`SDKVersion` is `2.15.0`. The wire format, the signatures, the existing profiles, `dcp-jcs-v1` and the experimental opt-in `dcp-jcs-v2` APIs are unchanged.
+In v2.15.0, `SDKVersion` is `2.15.0`. The wire format, the signatures, the existing profiles, `dcp-jcs-v1` and the experimental opt-in `dcp-jcs-v2` APIs are unchanged.
+
+**Go SDK v2.16.0.** The installation commands below name this version; for its registry availability, see [Published versions](../../docs/README.md#published-versions). Compared with v2.15.0:
+
+- **Behaviour change: a session expires by default.** Without a `session_expires_at` in the manifest, `v2.SignBundleV2` now writes the signing time plus the default duration of the bundle's security tier: 24 hours for `routine`, 4 hours for `standard`, 1 hour for `elevated` and 15 minutes for `maximum`. A verifier rejects the bundle after that; before, it had no end. To sign evidence that is verified later, such as a receipt, ask for no expiry: `v2.WithoutSessionExpiry()`. Bundles already issued verify as before.
+- **Acceptance change: integers past ±(2^53 − 1).** `v2.CanonicalizeV2` and the verifiers reject them, as they reject a fraction ([Erratum 1](../../spec/CANONICALIZATION_PROFILE.md#8-errata) of `dcp-jcs-v1`). Each language read such an integer in its own way, so a signature made with one SDK could fail in another. An artifact signed earlier with such an integer no longer verifies; carry larger integers as decimal strings. No other canonical byte changes.
+- **Acceptance change: mandate chains.** `v2.VerifyMandateChain` rejects a chain in which a mandate, its `sub_delegation` or an `authority_scope` entry has a member that the schema does not define. Before, such a member was ignored, so a limit written under another name bound nobody. Chains that follow the schema are not affected.
+- **Behaviour change: audience binding needs `verifier_id`.** With `require_audience_binding` and no `verifier_id`, a verifier policy accepted a bundle bound to any verifier. Now the verifiers answer that the bundle is not verified, with that error.
+- **Acceptance change: emergency revocation secrets.** `v2.VerifyEmergencyRevocationSecret` takes only the 64 lowercase hexadecimal characters that the generator writes; before, it took other spellings of the same secret too.
+- **Fixed: wrong lengths.** `MlKem768Provider.Decapsulate` returns an error for a ciphertext that is not 1088 bytes long, and `SignObject` for a secret key that is not 64 bytes long. Before, both panicked.
+- **Dependencies.** OpenTelemetry Go v1.48.0 fixes [GHSA-49pp-h3pg-v763](https://github.com/advisories/GHSA-49pp-h3pg-v763), [GHSA-fjhj-hvgg-j937](https://github.com/advisories/GHSA-fjhj-hvgg-j937) and [GHSA-g3pw-h497-xqr9](https://github.com/advisories/GHSA-g3pw-h497-xqr9) (all medium) in the OTLP HTTP exporters, which the SDK compiles only with the build tag `otlp`; `golang.org/x/crypto` moves to v0.59.0. The minimum Go version stays at 1.26.
+
+`SDKVersion` is `2.16.0`. The wire format, the signatures, the existing profiles and the experimental opt-in `dcp-jcs-v2` APIs are unchanged.
 
 ```bash
-go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.15.0
+go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.16.0
 ```
 
 Upgrading from v2.10.0 makes verification stricter: malformed or inconsistent evidence previously accepted may now be rejected. Invalid V1 public-key lengths return an error instead of panicking. Preserve historical evidence. `dcp-jcs-v1` remains the normative default; candidate APIs stay experimental and opt-in. Admission still requires operator trust configuration and does not authorize actions.

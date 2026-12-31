@@ -5,7 +5,7 @@
 
 # @dcp-ai/express — middleware para Express
 
-> Traducción informativa de [la versión en inglés](../../../../integrations/express/README.md), actualizada el 08/11/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
+> Traducción informativa de [la versión en inglés](../../../../integrations/express/README.md), actualizada el 31/12/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
 
 Middleware de verificación de DCP para Express.js. Verifica automáticamente los Signed Bundles en cada petición e inyecta los datos del agente verificado.
 
@@ -19,7 +19,13 @@ De DCP-01 a DCP-09, de forma parcial: la verificación de bundles y la admisión
 
 ## Instalación
 
-**Publicado en npm (26/10/2026).** `@dcp-ai/express` 2.1.0 es `latest` y depende de `@dcp-ai/sdk` `^2.2.0`. Las funciones descritas abajo están disponibles en npm.
+**Publicado en npm (26/10/2026).** `@dcp-ai/express` 2.1.0 depende de `@dcp-ai/sdk` `^2.2.0`. Las funciones descritas abajo están disponibles en npm.
+
+**`@dcp-ai/express` 2.2.0.** Para su disponibilidad en el registro, véase [Versiones publicadas](../../../../docs/README.md#published-versions). Frente a 2.1.0:
+
+- **Cambio de comportamiento: la vinculación de audiencia necesita `verifier_id`.** Con `require_audience_binding` y sin `verifier_id`, una política de verificación aceptaba un bundle vinculado a cualquier verificador. Ahora una configuración así lanza un error al establecerla.
+- **Añadido: la decisión registrada.** Un bundle verificado puede registrar `block`, y verificar no es autorizar. El middleware expone ahora esa decisión (`req.dcpAgent.recordedDecision`) también cuando solo verifica el bundle, no únicamente en la admisión.
+- **Empaquetado.** El paquete incluye `LICENSE`.
 
 **Actualiza desde 2.0.0:** esa versión comprueba la estructura V2 sin verificar firmas. Usa 2.1.0 para el verificador corregido, la admisión y la supervisión de fuentes. Véase [SECURITY.md](../../../../SECURITY.md).
 

@@ -1,6 +1,6 @@
 {
   "name": "@dcp-ai/express",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "DCP verification middleware for Express.js",
   "type": "module",
   "main": "./dist/index.cjs",

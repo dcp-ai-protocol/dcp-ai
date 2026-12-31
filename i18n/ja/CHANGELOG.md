@@ -18,6 +18,39 @@
 > ついては、[README](../../README.md)、[ドキュメント](../../docs/README.md)、[仕様](../../spec/README.md)、
 > [API リファレンス](../../docs/API_REFERENCE.md)を参照してください。
 
+<a id="prepared-not-published-thirteen-packages"></a>
+
+## 準備済み・未公開：13 のパッケージ
+
+31/12/2026 にリポジトリで準備し、**公開していません**。[公開済みバージョン](../../docs/README.md#published-versions)は、各パッケージが公開されてレジストリが確認されるまで、レジストリのバージョンを示し続けます。それぞれの変更の全体は `[Unreleased]` で説明しています。
+
+| パッケージ | 準備済み | 現在の公開版 |
+|---|---|---|
+| `@dcp-ai/sdk` | 2.6.0 | 2.5.0 |
+| `dcp-ai` (PyPI) | 2.13.0 | 2.12.0 |
+| Go `sdks/go/v2` | v2.16.0 | v2.15.0 |
+| Rust `dcp-ai` | 2.16.0 | 2.15.0 |
+| `@dcp-ai/wasm` | 2.3.0 | 2.2.0 |
+| `@dcp-ai/cli` | 2.3.0 | 2.2.0 |
+| `@dcp-ai/anthropic-mcp`, `@dcp-ai/express`, `@dcp-ai/openclaw` | 2.2.0 | 2.1.0 |
+| `@dcp-ai/create-crewai`, `@dcp-ai/create-express` | 2.1.0 | 2.0.1 |
+| `@dcp-ai/create-langchain`, `@dcp-ai/create-openai` | 2.1.0 | 2.0.2 |
+
+- **動作の変更：セッションは既定で期限切れになります。** マニフェストに `session_expires_at` がない場合、SDK の V2 バンドルに署名する関数は、署名の時刻にバンドルのセキュリティ階層の既定の期間を足した値を書き込みます。`routine` は 24 時間、`standard` は 4 時間、`elevated` は 1 時間、`maximum` は 15 分です。その後、検証器はバンドルを拒否します。これまでは終わりがありませんでした。受領書のように後で検証する証拠に署名するときは、期限なしを指定してください：`sessionExpiresAt: null` (TypeScript, WASM)、`session_expires_at=None` (Python)、`v2.WithoutSessionExpiry()` (Go) または `sign_bundle_v2_without_session_expiry` (Rust)。発行済みのバンドルは、これまでどおり検証されます。
+- **受理の変更：±(2^53 − 1) を超える整数。** SDK の正規化関数と検証器は、小数と同じようにこれを拒否します（`dcp-jcs-v1` の[正誤表 1](../../spec/CANONICALIZATION_PROFILE.md#8-errata)）。このような整数の読み方は言語ごとに異なっていたため、ある SDK で作った署名が別の SDK で失敗することがありました。以前にこのような整数を含めて署名した成果物は、検証に通らなくなります。大きな整数は 10 進の文字列で運んでください。ほかの正規化されたバイトは変わりません。
+- **受理の変更：委任状チェーン。** `verifyMandateChain`（Python、Go、Rust 版も同様）は、委任状、その `sub_delegation`、または `authority_scope` のエントリーに、スキーマが定義しないメンバーがあるチェーンを拒否します。これまでは無視されていたため、別の名前で書かれた制限は誰も拘束しませんでした。スキーマに従うチェーンに影響はありません。
+- **動作の変更：オーディエンスの結び付けには `verifier_id` が必要です。** `require_audience_binding` があって `verifier_id` のない検証ポリシーは、どの検証器に結び付けられたバンドルも受け入れていました。今後は、設定エラーになります。
+- **受理の変更：緊急失効の秘密。** `verifyEmergencyRevocationSecret`（Python、Go、Rust 版も同様）は、生成関数が書き出す 64 文字の小文字の 16 進数だけを受け入れます。これまでは、同じ秘密の別の書き方も受け入れていました。
+- **修正：`PQCheckpointManager`（TypeScript、Python）** は、それぞれの監査イベントを 1 つのチェックポイントで覆います。これまでは、チェックポイントの署名中に記録されたイベントは、どのチェックポイントにも覆われませんでした。
+- **修正：誤った長さ（Go）。** `MlKem768Provider.Decapsulate` は 1088 バイトでない暗号文に対して、`SignObject` は 64 バイトでない秘密鍵に対して、エラーを返します。これまでは、どちらも panic していました。
+- **修正：短い秘密鍵（Rust）。** `sign_object` は 32 バイト未満の秘密鍵に対してエラーを返します。これまでは panic していました。
+- **依存関係（Go）。** OpenTelemetry Go v1.48.0 は、OTLP HTTP エクスポーターの [GHSA-49pp-h3pg-v763](https://github.com/advisories/GHSA-49pp-h3pg-v763)、[GHSA-fjhj-hvgg-j937](https://github.com/advisories/GHSA-fjhj-hvgg-j937) と [GHSA-g3pw-h497-xqr9](https://github.com/advisories/GHSA-g3pw-h497-xqr9)（いずれも中程度）を修正します。SDK がこれらをコンパイルするのは、ビルドタグ `otlp` を使うときだけです。`golang.org/x/crypto` は v0.59.0 になります。Go の最低バージョンは 1.26 のままです。
+- **依存関係（Python）。** `fastapi` extra は `opentelemetry-api` 1.46.0 を除外します。このバージョンでは、FastAPI アプリへのすべてのリクエストが 500 を返していました。
+- **CLI とスターター。** `dcp-ai init` は本物の Ed25519 と ML-DSA-65 の鍵と署名付きの記録を作り、`dcp-ai sign` は検証器が受け入れるバンドルに署名し、新しい `dcp-ai demo` は、呼び出しごとに受領書に署名する MCP サーバーを作り、実行し、検証します。4 つの `@dcp-ai/create-*` パッケージは、プレースホルダーではなく本物の鍵で署名し検証するプロジェクトを作ります。
+- **`@dcp-ai/openclaw`。** `dcp_sign_bundle` が署名する PQ チェックポイント付きのバンドルが検証に通ります。これまでは 1 つも通りませんでした。それぞれの意図は独自の監査チェーンを持ちます。
+- **公開の順序。** `@dcp-ai/anthropic-mcp` 2.2.0 を最初に公開します。`@dcp-ai/sdk` 2.6.0 では、2.1.0 の受領書が階層の既定の期間の後に期限切れになるためです。
+- **変更なし。** ワイヤーフォーマット、署名、既存のプロファイル、実験的なオプトイン `dcp-jcs-v2` API。`@dcp-ai/google-a2a`、`@dcp-ai/autogen`、`@dcp-ai/w3c-did` に新しいバージョンはありません。
+
 <a id="2026-11-30-security-releases"></a>
 
 ## [2026-11-30] セキュリティリリース

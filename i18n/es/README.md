@@ -181,7 +181,7 @@ node /path/to/dcp-ai/cli/bin/dcp-ai.js init
 
 `init` pide el nombre de la persona u organización responsable y una jurisdicción, y escribe `.dcp/`: claves Ed25519 y ML-DSA-65, y un Responsible Principal Record y un Agent Passport firmados con ellas. `dcp-ai sign` firma un bundle con esa identidad y `dcp-ai verify` comprueba uno. Los detalles están en la [guía de la CLI](cli/README.md).
 
-Hace falta una copia del repositorio como la de arriba, o `@dcp-ai/cli` 2.3.0, que aún no está publicada: una copia de `main` ya se comporta como ella y todavía muestra 2.2.0. El `init` de la 2.2.0 y anteriores escribe claves ML-DSA-65 simuladas y registros sin firmar: no los uses.
+Hace falta una copia del repositorio como la de arriba, o `@dcp-ai/cli` 2.3.0, que aún no está publicada. El `init` de la 2.2.0 y anteriores escribe claves ML-DSA-65 simuladas y registros sin firmar: no los uses.
 
 La CLI de referencia de más bajo nivel, `bin/dcp.js` en la raíz de la copia, sirve para scripts y pipelines de CI. Solo
 lee y escribe dentro del directorio actual:

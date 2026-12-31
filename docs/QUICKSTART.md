@@ -71,7 +71,7 @@ npm install -g @dcp-ai/cli
 dcp-ai --version
 ```
 
-From a checkout, `node /path/to/dcp-ai/cli/bin/dcp-ai.js` is the same command, after `npm install` in `cli/`. Until 2.3.0 is published, use this form for the next steps; it still prints 2.2.0.
+From a checkout, `node /path/to/dcp-ai/cli/bin/dcp-ai.js` is the same command, after `npm install` in `cli/`. Until 2.3.0 is published, use this form for the next steps.
 
 To see signed receipts before anything else, run the demo. It needs Node.js 20 or later:
 

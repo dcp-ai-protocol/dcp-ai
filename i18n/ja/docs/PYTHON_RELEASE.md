@@ -2,7 +2,7 @@
 
 # 公開済み Python パッケージ
 
-> [英語版](../../../docs/PYTHON_RELEASE.md)の参考訳。30/11/2026 更新。相違がある場合は英語版が優先されます。
+> [英語版](../../../docs/PYTHON_RELEASE.md)の参考訳。31/12/2026 更新。相違がある場合は英語版が優先されます。
 
 30/11/2026 に確認：[`dcp-ai` 2.12.0](https://pypi.org/project/dcp-ai/2.12.0/) が PyPI で利用できます（[変更点](#what-changed-in-2120)）。この Python パッケージのバージョンは、DCP のワイヤー／仕様のバージョンとは独立しています。Python パッケージは Go、Rust、npm パッケージ、コンテナとは別に公開されます。以前のリリースである [2.11.0](https://pypi.org/project/dcp-ai/2.11.0/)（09/11/2026 に確認）、[2.10.2](https://pypi.org/project/dcp-ai/2.10.2/)（05/11/2026 に確認）、[2.10.1](https://pypi.org/project/dcp-ai/2.10.1/)（28/10/2026 に確認）、[2.10.0](https://pypi.org/project/dcp-ai/2.10.0/)（26/10/2026 に確認）の注記は下に残しています。
 
@@ -20,6 +20,12 @@ pip install "dcp-ai[openai]>=2.12.0,<3"
 pip install "dcp-ai[crewai]>=2.12.0,<3"
 pip install "dcp-ai[otlp]>=2.12.0,<3"
 ```
+
+<a id="prepared-not-published-2130"></a>
+
+## 準備済み・未公開：2.13.0
+
+31/12/2026 に準備し、公開していません。2.13.0 が公開されて確認されるまで、上のインストールコマンドは 2.12.0 のままです。何が検証に通るか、セッションがどれだけ続くかが変わるため、更新の前に[変更点](../CHANGELOG.md#prepared-not-published-thirteen-packages)を読んでください。
 
 <a id="what-changed-in-2101"></a>
 
