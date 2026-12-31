@@ -1378,6 +1378,13 @@ Published on 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/
 
 ### Fixed
 
+- **MCP receipts: a policy of your own needs its hash** (`@dcp-ai/anthropic-mcp`, source on `main`, not in a published
+  version; 2.1.0 keeps the defect). `withDcpReceipt` with its own `decide` and no `appliedPolicyHash` signed receipts whose `applied_policy_hash`
+  was the hash of the default policy, which had not decided the call. It now throws when the tool is wrapped.
+  **Behaviour change:** with `decide`, pass `appliedPolicyHash`, the `sha256:` hash of the policy that it applies.
+  Without `decide`, nothing changes. Receipts already issued verify as before, but the policy hash of those issued that
+  way does not identify the policy that decided.
+
 - **Revocation service: the deny list no longer carries the signature of each revocation** (source on `main`, not in a
   published version; no version bump). `/.well-known/dcp-revocations.json` repeated the composite signature of every
   revoked key, about 4.7 KB each. The deny-list revocation sources read at most 16 MiB, so with some 3,400 revoked keys

@@ -5,7 +5,7 @@
 
 # DCP-AI ↔ ponte com o Model Context Protocol (MCP)
 
-> Tradução informativa da [versão em inglês](../../../../integrations/anthropic-mcp/README.md), atualizada em 28/10/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
+> Tradução informativa da [versão em inglês](../../../../integrations/anthropic-mcp/README.md), atualizada em 31/12/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
 
 Recibos assinados do DCP para as chamadas de ferramentas do MCP, além de ferramentas e recursos do DCP para servidores MCP.
 
@@ -107,12 +107,13 @@ withDcpReceipt('pay_invoice', payInvoice, {
   // Default policy: risk = impact (low 200 / medium 500 / high 900) + 150 per sensitive data class, capped at 1000;
   // approve < 500, escalate < 800, block >= 800. Replace it with your own:
   decide: (intent) => ({ decision: 'escalate', risk_score: 900, reasons: ['payments need a human'] }),
-  appliedPolicyHash: 'sha256:…', // hash of the policy you applied (default: hash of the default rules)
+  appliedPolicyHash: 'sha256:…', // hash of the policy that `decide` applies
 });
 ```
 
-O `'sha256:…'` acima é um marcador de posição: passe o `sha256:` real e os 64 caracteres hexadecimais da sua política, ou omita
-`appliedPolicyHash`.
+O `'sha256:…'` acima é um marcador de posição: passe o `sha256:` real e os 64 caracteres hexadecimais da sua política. Com o
+seu próprio `decide`, `appliedPolicyHash` é obrigatório: sem ele, o recibo indicaria a política padrão, que não foi a que decidiu.
+Sem `decide`, quem decide é a política padrão, seja qual for o hash que você passar.
 
 O `security_tier` da intenção (e o `resolved_tier` da decisão) é o nível que o SDK dá à intenção
 (DCP-AI v2.0 §14.2), nunca abaixo do que a pontuação de risco implica (200 standard, 500 elevated, 800

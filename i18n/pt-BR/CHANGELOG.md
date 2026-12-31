@@ -1437,6 +1437,13 @@ Publicado em 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 e `@dcp-ai/cl
 
 ### Corrigido
 
+- **Recibos MCP: uma política própria precisa do seu hash** (`@dcp-ai/anthropic-mcp`, código-fonte na `main`, não está em
+  nenhuma versão publicada; a 2.1.0 mantém o defeito). `withDcpReceipt` com um `decide` próprio e sem `appliedPolicyHash` assinava recibos cujo
+  `applied_policy_hash` era o hash da política padrão, que não tinha decidido a chamada. Agora lança um erro ao envolver a
+  ferramenta. **Mudança de comportamento:** com `decide`, passe `appliedPolicyHash`, o hash `sha256:` da política que ele
+  aplica. Sem `decide`, nada muda. Os recibos já emitidos são verificados como antes, mas o hash de política dos que foram
+  emitidos assim não identifica a política que decidiu.
+
 - **Serviço de revogações: a lista de negação não traz mais a assinatura de cada revogação** (código-fonte na `main`, não
   está em nenhuma versão publicada; sem mudança de versão). `/.well-known/dcp-revocations.json` repetia a assinatura
   composta de cada chave revogada, cerca de 4,7 KB por chave. As fontes de revogação que leem essa lista aceitam no
