@@ -25,9 +25,9 @@ A [configuração de exemplo](#a-sample-configuration) no final é um ponto de p
 |---|---|
 | Duração da sessão e idade do snapshot de revogação no strict-v1: no máximo 300 s | O [perfil de admissão](../../../docs/ADMISSION.md#the-strict-v1-profile) (normativo) |
 | `sig_b64` com no máximo 66 476 caracteres, uma chave pública com no máximo 3456, `intended_verifier` com no máximo 256 | Os esquemas V2 (normativo, por campo) |
-| Número de entradas de auditoria, checkpoints PQ, chaves, principais confiáveis, entradas da lista de negação, mandatos de uma cadeia, bundles de delegadores | Nenhum limite de esquema nem de SDK: só o que você deixa entrar os limita. O custo de verificação cresce com eles |
+| Número de entradas de auditoria, checkpoints PQ, chaves, principais confiáveis, entradas da lista de negação, mandatos de uma cadeia, bundles de delegadores | Nenhum limite de esquema nem de SDK: só o que você deixa entrar os limita. O custo de verificação cresce com eles. O servidor de referência verifica no máximo 16 checkpoints PQ por bundle (`MAX_PQ_CHECKPOINTS`) |
 | Profundidade de aninhamento | Nenhum orçamento comum. O parser e a pilha de cada runtime recusam no seu próprio nível; a API opcional `admitSignedBundleV2FromBytes` recusa mais de 64 níveis |
-| Corpo da requisição | Express: o `limit` do seu parser de corpo. FastAPI: `max_body_bytes`, opcional e sem valor padrão. Servidor de referência: 1 MiB |
+| Corpo da requisição | Express: o `limit` do seu parser de corpo. FastAPI: `max_body_bytes`, opcional e sem valor padrão. Servidor de referência: 512 KiB em `POST /verify`, `POST /v2/bundle/verify` e `POST /v2/admit`, 1 MiB nas demais rotas |
 | Bundle em um cabeçalho | Os limites de cabeçalho do seu servidor e de cada proxy (o padrão do Node é 16 KiB); `max_body_bytes` não cobre cabeçalhos |
 | Download da lista de negação | Os helpers de lista de negação: no máximo 16 MiB, sem redirecionamentos, com um prazo que você define |
 | Prazos e capacidade das fontes | O supervisor de fontes, opcional e sem capacidade padrão |
@@ -139,7 +139,7 @@ Uma verificação iniciada roda até o fim. Limite o seu custo com o orçamento 
 | Superfície | Limites |
 |---|---|
 | OpenClaw (`@dcp-ai/openclaw`) | O mesmo prazo, a mesma capacidade e o mesmo helper de lista de negação que o Express. A sua entrada é o objeto que o host já fez parsing, sem orçamento próprio, e ele não tem `cancelOnDisconnect` |
-| Servidor de referência (`/v2/admit`) | Corpos de no máximo 1 MiB. Um timeout de inatividade do socket de 30 s que responde 408 sem cancelar o trabalho. Revogação em 5000 ms por padrão, abortando o download. O arquivo de confiança é lido em cada admissão. Estado em memória, uma única instância. Para reprodução, não para produção |
+| Servidor de referência (`/v2/admit`) | Corpos de no máximo 512 KiB, e bundles de no máximo 16 checkpoints PQ (`MAX_PQ_CHECKPOINTS`); caso contrário, 413. Um timeout de inatividade do socket de 30 s que responde 408 sem cancelar o trabalho. Revogação em 5000 ms por padrão, abortando o download. O arquivo de confiança é lido em cada admissão. Estado em memória, uma única instância. Para reprodução, não para produção |
 | CLI (`dcp-ai`) | Uma invocação por processo, sem prazo nem orçamento próprios: quem a chama precisa impô-los |
 
 <a id="a-sample-configuration"></a>

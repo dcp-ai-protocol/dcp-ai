@@ -139,6 +139,16 @@ Publicado em 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 e `@dcp-ai/cl
 
 ### Segurança
 
+- **Gateway de referência: um limite ao trabalho de verificar um bundle** (código-fonte na `main`, não está em nenhuma
+  versão publicada; sem mudança de versão). Cada checkpoint PQ que um bundle carrega é mais uma assinatura composta a
+  verificar. `POST /verify`, `POST /v2/bundle/verify` e `POST /v2/admit` agora recusam com 413, antes de verificar
+  qualquer coisa, um bundle que carrega, ou lista no seu manifesto, mais de 16 checkpoints PQ (`MAX_PQ_CHECKPOINTS` muda
+  o limite), e leem corpos de no máximo 512 KiB em vez de 1 MB. Os níveis elevated e maximum fazem um checkpoint por
+  entrada de auditoria, portanto ali uma intenção com mais de 16 ações precisa de um limite maior. Um bundle assinado com
+  ML-DSA-65 tem cerca de 35 KB, e um assinado com SLH-DSA-192f, cerca de 250 KB. **Mudança de comportamento:** nessas
+  três rotas, um corpo maior ou um bundle com mais checkpoints recebe 413; as demais rotas mantêm 1 MB. Sem mudanças nos
+  SDKs, nos esquemas, no formato de transmissão nem em `dcp-jcs-v1`.
+
 - **OpenTelemetry Go v1.48.0 no SDK de Go** (código-fonte em `main`, não em uma versão publicada; sem mudança de versão).
   Os cinco módulos `go.opentelemetry.io/otel` sobem da v1.47.0, e os dois exportadores OTLP HTTP, da v1.46.0. Corrige
   [GHSA-49pp-h3pg-v763](https://github.com/advisories/GHSA-49pp-h3pg-v763),

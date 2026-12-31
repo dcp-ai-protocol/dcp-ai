@@ -137,6 +137,7 @@ To keep memory bounded, the identity, key and revocation registries refuse work 
 | Gateway | 4 rotated-out keys kept per agent; older ones stay revoked as tombstones | — |
 | Gateway | 64 keys per agent over its lifetime; further rotations get 409 (raise it for agents that rotate often) | `MAX_KEYS_PER_AGENT` |
 | Gateway | 100 POST requests per client per minute, 5 emergency revocations per minute | — |
+| Gateway | `POST /verify`, `POST /v2/bundle/verify` and `POST /v2/admit`: bodies of at most 512 KiB, and bundles of at most 16 PQ checkpoints, carried or listed in the manifest; more get 413 before any signature is verified (raise it for intents of more than 16 actions in the elevated and maximum tiers, which make one checkpoint per action) | `MAX_PQ_CHECKPOINTS` |
 | Revocation | Registering a new `agent_id` needs the operator token (401) | `OPERATOR_TOKEN` |
 | Revocation | 20 registrations per client per hour (429) | `REGISTRATIONS_PER_HOUR` |
 | Revocation | 10,000 registered agents; new ones then get 507 | `MAX_AGENTS` |
@@ -144,7 +145,7 @@ To keep memory bounded, the identity, key and revocation registries refuse work 
 | Transparency log | Adding an entry needs the operator token (401); 100,000 entries, then 507 | `OPERATOR_TOKEN`, `MAX_LOG_ENTRIES` |
 | Anchor | Submitting a hash needs the operator token (401); 100,000 hashes accepted, then 507 | `OPERATOR_TOKEN`, `MAX_HASHES` |
 | Transparency log | Gossip exchanges need a tree head signed by a pinned peer (`GOSSIP_PEERS=<url>#<key>`); 16 KB bodies; the last 100 distinct alerts; polls read 16 KB at most, time out after one interval and never overlap; per pinned key, at most 8 witnessed logs of 256 tree sizes each, in memory | `GOSSIP_PEERS` |
-| Endpoints that read a body | 1 MB request bodies (413); `POST /v2/disputes/:id/escalate` and `POST /v2/delegation/mandate/:id/revoke` do not read theirs | — |
+| Endpoints that read a body | 1 MB request bodies (413), except the three verification routes above; `POST /v2/disputes/:id/escalate` and `POST /v2/delegation/mandate/:id/revoke` do not read theirs | — |
 
 Two parts of the gateway behave differently:
 
@@ -160,7 +161,7 @@ The limits count per client IP. Behind a proxy that appends the client IP to `X-
 - `VERIFIER_MODE` — `classical_only` | `hybrid_preferred` | `hybrid_required` | `pq_only`
 - `ALLOW_V1_BUNDLES` — `false` rejects every V1 bundle; `true` (the default) accepts one only where the policy would accept a classical-only bundle, so not under `hybrid_required` or `pq_only`
 - `DCP_DEMO_ENDPOINTS` — `off` (the default) or `dcp-05-09`, which enables the [DCP-05–09 demo endpoints](#dcp-0509-service-endpoints) and needs an `OPERATOR_TOKEN` of at least 32 RFC 6750 b64token characters; any other value stops the server
-- `TRUST_PROXY`, `REGISTRATIONS_PER_HOUR`, `MAX_REGISTERED_KEYS`, `MAX_KEYS_PER_AGENT` — see above
+- `TRUST_PROXY`, `REGISTRATIONS_PER_HOUR`, `MAX_REGISTERED_KEYS`, `MAX_KEYS_PER_AGENT`, `MAX_PQ_CHECKPOINTS` — see above
 - `DCP_TRUSTED_PRINCIPALS_FILE`, `DCP_ADMISSION_PROFILE_FILE`, `DCP_REVOCATION_LIST_URL`, `DCP_REVOCATION_LIST_AUTHORIZATION`, `DCP_REVOCATION_TIMEOUT_MS` — admission for `POST /v2/admit`, see [ADMISSION.md](ADMISSION.md)
 - `DCP_MULTI_PARTY_POLICY_FILE` — the operator's policy set for `POST /v2/multi-party/authorize` (the `mpa-v1` profile); needs `DCP_TRUSTED_PRINCIPALS_FILE` and an `OPERATOR_TOKEN` of at least 32 characters. Unset, the route does not exist. See the [server README](../server/README.md)
 - `REQUIRE_SESSION_BINDING`, `REQUIRE_COMPOSITE_BINDING`, `MAX_KEY_AGE_DAYS` and `PQ_CHECKPOINT_INTERVAL` appear in the deploy configs but are not read yet

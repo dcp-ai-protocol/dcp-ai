@@ -169,6 +169,7 @@ Para mantener la memoria acotada, los registros de identidades, claves y revocac
 | Pasarela | 4 claves rotadas conservadas por agente; las más antiguas siguen revocadas como lápidas | — |
 | Pasarela | 64 claves por agente a lo largo de su vida; las rotaciones posteriores reciben 409 (súbelo para agentes que rotan a menudo) | `MAX_KEYS_PER_AGENT` |
 | Pasarela | 100 solicitudes POST por cliente y minuto, 5 revocaciones de emergencia por minuto | — |
+| Pasarela | `POST /verify`, `POST /v2/bundle/verify` y `POST /v2/admit`: cuerpos de como mucho 512 KiB, y bundles de como mucho 16 checkpoints PQ, llevados o listados en el manifiesto; con más reciben 413 antes de que se verifique ninguna firma (súbelo para intenciones de más de 16 acciones en los niveles elevated y maximum, que hacen un checkpoint por acción) | `MAX_PQ_CHECKPOINTS` |
 | Revocación | Registrar un `agent_id` nuevo necesita el token del operador (401) | `OPERATOR_TOKEN` |
 | Revocación | 20 registros por cliente y hora (429) | `REGISTRATIONS_PER_HOUR` |
 | Revocación | 10.000 agentes registrados; a partir de ahí los nuevos reciben 507 | `MAX_AGENTS` |
@@ -176,7 +177,7 @@ Para mantener la memoria acotada, los registros de identidades, claves y revocac
 | Registro de transparencia | Añadir una entrada necesita el token del operador (401); 100.000 entradas, después 507 | `OPERATOR_TOKEN`, `MAX_LOG_ENTRIES` |
 | Anclaje | Enviar un hash necesita el token del operador (401); 100.000 hashes aceptados, después 507 | `OPERATOR_TOKEN`, `MAX_HASHES` |
 | Registro de transparencia | Los intercambios de gossip necesitan una cabeza de árbol firmada por un par fijado (`GOSSIP_PEERS=<url>#<key>`); cuerpos de 16 KB; las últimas 100 alertas distintas; los sondeos leen 16 KB como máximo, agotan el tiempo tras un intervalo y nunca se solapan; por clave fijada, como máximo 8 registros observados de 256 tamaños de árbol cada uno, en memoria | `GOSSIP_PEERS` |
-| Endpoints que leen un cuerpo | Cuerpos de solicitud de 1 MB (413); `POST /v2/disputes/:id/escalate` y `POST /v2/delegation/mandate/:id/revoke` no leen el suyo | — |
+| Endpoints que leen un cuerpo | Cuerpos de solicitud de 1 MB (413), salvo en las tres rutas de verificación de arriba; `POST /v2/disputes/:id/escalate` y `POST /v2/delegation/mandate/:id/revoke` no leen el suyo | — |
 
 Dos partes de la pasarela se comportan de otra manera:
 
@@ -194,7 +195,7 @@ Los límites cuentan por IP de cliente. Detrás de un proxy que añade la IP del
 - `VERIFIER_MODE` — `classical_only` | `hybrid_preferred` | `hybrid_required` | `pq_only`
 - `ALLOW_V1_BUNDLES` — `false` rechaza todos los bundles V1; `true` (el valor por defecto) acepta uno solo donde la política aceptaría un bundle solo clásico, es decir, no con `hybrid_required` ni con `pq_only`
 - `DCP_DEMO_ENDPOINTS` — `off` (por defecto) o `dcp-05-09`, que activa los [endpoints demo de DCP-05–09](#dcp-0509-service-endpoints) y necesita un `OPERATOR_TOKEN` de al menos 32 caracteres b64token de RFC 6750; cualquier otro valor detiene el servidor
-- `TRUST_PROXY`, `REGISTRATIONS_PER_HOUR`, `MAX_REGISTERED_KEYS`, `MAX_KEYS_PER_AGENT` — véase arriba
+- `TRUST_PROXY`, `REGISTRATIONS_PER_HOUR`, `MAX_REGISTERED_KEYS`, `MAX_KEYS_PER_AGENT`, `MAX_PQ_CHECKPOINTS` — véase arriba
 - `DCP_TRUSTED_PRINCIPALS_FILE`, `DCP_ADMISSION_PROFILE_FILE`, `DCP_REVOCATION_LIST_URL`, `DCP_REVOCATION_LIST_AUTHORIZATION`, `DCP_REVOCATION_TIMEOUT_MS` — admisión para `POST /v2/admit`, véase [ADMISSION.md](../../../docs/ADMISSION.md)
 - `DCP_MULTI_PARTY_POLICY_FILE` — el conjunto de políticas del operador para `POST /v2/multi-party/authorize` (perfil `mpa-v1`); necesita `DCP_TRUSTED_PRINCIPALS_FILE` y un `OPERATOR_TOKEN` de al menos 32 caracteres. Si no se define, la ruta no existe. Véase el [README del servidor](../server/README.md)
 - `REQUIRE_SESSION_BINDING`, `REQUIRE_COMPOSITE_BINDING`, `MAX_KEY_AGE_DAYS` y `PQ_CHECKPOINT_INTERVAL` aparecen en las configuraciones de despliegue, pero todavía no se leen

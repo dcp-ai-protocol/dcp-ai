@@ -83,6 +83,14 @@ const MAX_KEYS_PER_AGENT = Number(process.env.MAX_KEYS_PER_AGENT) || 64;
 const REGISTRATIONS_PER_HOUR = Number(process.env.REGISTRATIONS_PER_HOUR) || 20; // per client
 const GLOBAL_RATE_LIMIT = 100;   // requests per window per IP
 const GLOBAL_RATE_WINDOW = 60_000; // 1 minute
+// Bundle verification runs on the event loop, and each PQ checkpoint is one more composite signature to check. More are
+// refused (413) before anything is verified. The elevated and maximum tiers checkpoint every audit event
+// (spec/DCP-AI-v2.0.md § 14.1), so an intent of more than 16 actions there needs a higher limit.
+const MAX_PQ_CHECKPOINTS = Number(process.env.MAX_PQ_CHECKPOINTS) || 16;
+// POST /verify, /v2/bundle/verify and /v2/admit. A bundle signed with ML-DSA-65 is ~35 KB and each checkpoint ~5 KB; with
+// SLH-DSA-192f, whose signatures are ~48 KB in base64, ~250 KB and ~48 KB.
+const VERIFY_MAX_BODY_BYTES = 512 * 1024;
+const VERIFY_BODY_TOO_LARGE = "Request body too large (max 512 KiB)";
 
 // Endpoints that change the verifier's trust configuration (operator token).
 const ADMIN_ROUTES = new Set([
@@ -570,6 +578,13 @@ function v1Refusal(bundle) {
     "and a V1 bundle has no post-quantum signature";
 }
 
+/** Why a verification route refuses to verify a signed bundle, or null: it carries, or its manifest lists, more than MAX_PQ_CHECKPOINTS. */
+function checkpointRefusal(signedBundle) {
+  const bundle = signedBundle?.bundle;
+  const most = Math.max(...[bundle?.pq_checkpoints, bundle?.manifest?.pq_checkpoints].map((list) => (Array.isArray(list) ? list.length : 0)));
+  return most > MAX_PQ_CHECKPOINTS ? `The bundle has more PQ checkpoints than this gateway verifies (at most ${MAX_PQ_CHECKPOINTS})` : null;
+}
+
 function decidePolicy(riskScore) {
   if (riskScore >= 800) {
     return { decision: "block", reasons: ["Risk score >= 800 (millirisk). Requires explicit human approval."] };
@@ -636,9 +651,9 @@ const server = http.createServer(async (req, res) => {
   // ── V1/V2: Bundle verification (auto-detects version) ──
   if (req.method === "POST" && req.url === "/verify") {
     let body;
-    try { body = await parseBody(req); }
+    try { body = await parseBody(req, VERIFY_MAX_BODY_BYTES); }
     catch (e) {
-      if (e.message === "PAYLOAD_TOO_LARGE") return send(res, 413, { error: "Request body too large (max 1 MB)" });
+      if (e.message === "PAYLOAD_TOO_LARGE") return send(res, 413, { error: VERIFY_BODY_TOO_LARGE });
       return send(res, 400, { verified: false, errors: ["Invalid JSON body"] });
     }
 
@@ -646,6 +661,8 @@ const server = http.createServer(async (req, res) => {
     if (!signedBundle) {
       return send(res, 400, { verified: false, errors: ["Missing signed_bundle in body"] });
     }
+    const tooManyCheckpoints = checkpointRefusal(signedBundle);
+    if (tooManyCheckpoints) return send(res, 413, { verified: false, errors: [tooManyCheckpoints] });
 
     const version = detectDcpVersion(signedBundle);
 
@@ -707,12 +724,14 @@ const server = http.createServer(async (req, res) => {
       return send(res, 501, { error: "Admission is not configured (DCP_TRUSTED_PRINCIPALS_FILE)" }, "2.0");
     }
     let body;
-    try { body = await parseBody(req); }
+    try { body = await parseBody(req, VERIFY_MAX_BODY_BYTES); }
     catch (e) {
-      if (e.message === "PAYLOAD_TOO_LARGE") return send(res, 413, { error: "Request body too large (max 1 MB)" });
+      if (e.message === "PAYLOAD_TOO_LARGE") return send(res, 413, { error: VERIFY_BODY_TOO_LARGE });
       return send(res, 400, { admitted: false, errors: ["Invalid JSON body"] }, "2.0");
     }
     if (!body?.signed_bundle) return send(res, 400, { admitted: false, errors: ["Missing signed_bundle in body"] }, "2.0");
+    const tooManyCheckpoints = checkpointRefusal(body.signed_bundle);
+    if (tooManyCheckpoints) return send(res, 413, { admitted: false, errors: [tooManyCheckpoints] }, "2.0");
     let trust;
     try {
       trust = ADMISSION.trust();
@@ -980,9 +999,9 @@ const server = http.createServer(async (req, res) => {
   // ── V2: Full bundle verification (tier-aware) ──
   if (req.method === "POST" && req.url === "/v2/bundle/verify") {
     let body;
-    try { body = await parseBody(req); }
+    try { body = await parseBody(req, VERIFY_MAX_BODY_BYTES); }
     catch (e) {
-      if (e.message === "PAYLOAD_TOO_LARGE") return send(res, 413, { error: "Request body too large (max 1 MB)" });
+      if (e.message === "PAYLOAD_TOO_LARGE") return send(res, 413, { error: VERIFY_BODY_TOO_LARGE });
       return send(res, 400, { verified: false, errors: ["Invalid JSON body"] });
     }
 
@@ -997,6 +1016,8 @@ const server = http.createServer(async (req, res) => {
     if (!isV2Bundle(signedBundle)) {
       return send(res, 400, { verified: false, errors: ["Not a V2 signed bundle (use POST /verify for V1)"] });
     }
+    const tooManyCheckpoints = checkpointRefusal(signedBundle);
+    if (tooManyCheckpoints) return send(res, 413, { verified: false, errors: [tooManyCheckpoints] });
 
     // Verification enforces the advertised VERIFIER_POLICY (mode, accepted and
     // advisory-rejected algorithms).
