@@ -15,10 +15,10 @@
 
 ## インストール
 
-> **バージョン（2026 年 11 月 30 日）。** 公開済み `@dcp-ai/express` 2.1.0 と `@dcp-ai/sdk` 2.5.0 を使ってください。修正済み検証器と、信頼するプリンシパルおよび `strict-v1` による受け入れ判定が含まれます。チェックアウトのビルドは不要です。[Express README](../../../integrations/express/README.md) を参照してください。
+> **バージョン（2026 年 12 月 31 日）。** 公開済み `@dcp-ai/express` 2.2.0 と `@dcp-ai/sdk` 2.6.0 を使ってください。修正済み検証器と、信頼するプリンシパルおよび `strict-v1` による受け入れ判定が含まれます。チェックアウトのビルドは不要です。[Express README](../../../integrations/express/README.md) を参照してください。
 
 ```bash
-npm install @dcp-ai/express@^2.1.0 @dcp-ai/sdk@^2.5.0 express
+npm install @dcp-ai/express@^2.2.0 @dcp-ai/sdk@^2.6.0 express
 ```
 
 <a id="zero-config-scaffold-alternative"></a>
@@ -33,16 +33,16 @@ npm start          # the API
 npm run client     # in another terminal
 ```
 
-`@dcp-ai/express` で署名付きバンドルを検証し、信頼ファイルにあるプリンシパルだけを通す API と、信頼済み、改変済み、未知のバンドルでそれを呼び出すクライアントを生成します（[templates/express](../templates/express/README.md) を参照）。2.1.0 より前の `@dcp-ai/create-express` はバンドルの構造だけを確認するため、偽造されたバンドルも通ります。2.1.0 はまだ公開されていません。公開されるまでは、チェックアウトからテンプレートをコピーしてください。
+`@dcp-ai/express` で署名付きバンドルを検証し、信頼ファイルにあるプリンシパルだけを通す API と、信頼済み、改変済み、未知のバンドルでそれを呼び出すクライアントを生成します（[templates/express](../templates/express/README.md) を参照）。2.1.0 より前の `@dcp-ai/create-express` はバンドルの構造だけを確認するため、偽造されたバンドルも通ります。
 
 <a id="python-equivalent-fastapi"></a>
 
 ### Python での同等の方法（FastAPI）
 
-FastAPI サービスでは PyPI 2.12.0 の Python ブリッジをインストールしてください。V2 署名検証と [FastAPI README](../../../integrations/fastapi/README.md) の受け入れ・リソース制御を含みます。旧 2.9.0 は V2 の構造のみ確認し、署名は検証しません。V2 に使う前に更新してください。
+FastAPI サービスでは PyPI 2.13.0 の Python ブリッジをインストールしてください。V2 署名検証と [FastAPI README](../../../integrations/fastapi/README.md) の受け入れ・リソース制御を含みます。旧 2.9.0 は V2 の構造のみ確認し、署名は検証しません。V2 に使う前に更新してください。
 
 ```bash
-pip install "dcp-ai[fastapi]>=2.12.0,<3"
+pip install "dcp-ai[fastapi]>=2.13.0,<3"
 ```
 
 ```python

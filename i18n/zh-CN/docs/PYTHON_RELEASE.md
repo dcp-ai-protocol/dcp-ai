@@ -2,9 +2,9 @@
 
 # 已发布的 Python 软件包
 
-> [英文版](../../../docs/PYTHON_RELEASE.md)的参考译文，更新于 30/11/2026。如有差异，以英文版为准。
+> [英文版](../../../docs/PYTHON_RELEASE.md)的参考译文，更新于 31/12/2026。如有差异，以英文版为准。
 
-于 30/11/2026 核实：[`dcp-ai` 2.12.0](https://pypi.org/project/dcp-ai/2.12.0/) 已在 PyPI 上提供（[更新内容](#what-changed-in-2120)）。此 Python 包版本独立于 DCP 传输格式/规范版本。Python 包独立于 Go、Rust、npm 包和容器发布。之前的版本 [2.11.0](https://pypi.org/project/dcp-ai/2.11.0/)（09/11/2026 核实）、[2.10.2](https://pypi.org/project/dcp-ai/2.10.2/)（05/11/2026 核实）、[2.10.1](https://pypi.org/project/dcp-ai/2.10.1/)（28/10/2026 核实）和 [2.10.0](https://pypi.org/project/dcp-ai/2.10.0/)（26/10/2026 核实）的说明保留在下方。
+于 31/12/2026 核实：[`dcp-ai` 2.13.0](https://pypi.org/project/dcp-ai/2.13.0/) 已在 PyPI 上提供（[更新内容](#what-changed-in-2130)）。此 Python 包版本独立于 DCP 传输格式/规范版本。Python 包独立于 Go、Rust、npm 包和容器发布。之前的版本 [2.12.0](https://pypi.org/project/dcp-ai/2.12.0/)（30/11/2026 核实）、[2.11.0](https://pypi.org/project/dcp-ai/2.11.0/)（09/11/2026 核实）、[2.10.2](https://pypi.org/project/dcp-ai/2.10.2/)（05/11/2026 核实）、[2.10.1](https://pypi.org/project/dcp-ai/2.10.1/)（28/10/2026 核实）和 [2.10.0](https://pypi.org/project/dcp-ai/2.10.0/)（26/10/2026 核实）的说明保留在下方。
 
 <a id="install"></a>
 
@@ -13,13 +13,19 @@
 需要 Python 3.10 或更高版本。请更新环境或锁定文件。可选集成 extras 仍与协议核心分离：
 
 ```bash
-pip install --upgrade "dcp-ai>=2.12.0,<3"
-pip install "dcp-ai[fastapi]>=2.12.0,<3"
-pip install "dcp-ai[langchain]>=2.12.0,<3"
-pip install "dcp-ai[openai]>=2.12.0,<3"
-pip install "dcp-ai[crewai]>=2.12.0,<3"
-pip install "dcp-ai[otlp]>=2.12.0,<3"
+pip install --upgrade "dcp-ai>=2.13.0,<3"
+pip install "dcp-ai[fastapi]>=2.13.0,<3"
+pip install "dcp-ai[langchain]>=2.13.0,<3"
+pip install "dcp-ai[openai]>=2.13.0,<3"
+pip install "dcp-ai[crewai]>=2.13.0,<3"
+pip install "dcp-ai[otlp]>=2.13.0,<3"
 ```
+
+<a id="what-changed-in-2130"></a>
+
+## 2.13.0 的更新内容
+
+2.13.0 于 31/12/2026 由发布工作流从 `main`（`3b2f682f`）发布到 PyPI。wheel 中的软件包文件和源码分发包中的文件与该提交中的文件逐字节相同；构建只添加 wheel 的元数据，以及源码分发包中的 `PKG-INFO` 和 `.gitignore`。它会改变哪些内容能通过验证以及会话持续多久：更新前请阅读[变更内容](../CHANGELOG.md#2026-12-31-thirteen-packages)。
 
 <a id="what-changed-in-2101"></a>
 
@@ -89,4 +95,4 @@ ML-DSA 依赖在有界签名尝试耗尽时可能抛出 `ValueError`。一个 CI
 
 ## 相关发布
 
-各注册表中的当前版本见[已发布版本](../../../docs/README.md#published-versions)。其他发布说明：[npm 软件包](../../../docs/NPM_RELEASES.md)、[Go v2.15.0](../../../docs/GO_RELEASE.md)、[Rust 2.15.0](../../../docs/RUST_RELEASE.md)。
+各注册表中的当前版本见[已发布版本](../../../docs/README.md#published-versions)。其他发布说明：[npm 软件包](../../../docs/NPM_RELEASES.md)、[Go v2.16.0](../../../docs/GO_RELEASE.md)、[Rust 2.16.0](../../../docs/RUST_RELEASE.md)。

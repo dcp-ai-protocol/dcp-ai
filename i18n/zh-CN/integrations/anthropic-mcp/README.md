@@ -13,14 +13,20 @@
 
 ## 安装
 
-**已发布到 npm（2026 年 10 月 26 日）。** `@dcp-ai/anthropic-mcp` 2.1.0 的标签为 `latest`，依赖 `@dcp-ai/sdk` `^2.2.0`。以下描述的功能已可从 npm 获取。
+**已发布到 npm（2026 年 10 月 26 日）。** `@dcp-ai/anthropic-mcp` 2.1.0 依赖 `@dcp-ai/sdk` `^2.2.0`。以下描述的功能已可从 npm 获取。
+
+**`@dcp-ai/anthropic-mcp` 2.2.0。** 已于 31/12/2026 在 npm 上发布（[已发布版本](../../../../docs/README.md#published-versions)）。与 2.1.0 相比：
+
+- **使用 `@dcp-ai/sdk` 2.6.0 时，回执仍不会过期。** 从 2.6.0 起，SDK 会给会话设置默认期限，而此版本指定不过期。2.1.0 没有这样指定，因此与 npm 随之安装的该 SDK 一起使用时，其回执会在 15 分钟到 24 小时后（取决于等级）不再通过验证。请先于 SDK 或与 SDK 一起更新此软件包。
+- **行为变更：使用自己的策略时需要其哈希。** 使用你自己的 `decide` 时，如果不传入 `appliedPolicyHash`，`withDcpReceipt` 会抛出错误。2.1.0 签署的是默认策略的哈希，而该调用并不是由它决定的。
+- **打包。** 软件包包含 `LICENSE`。
 
 **尚未发布（2026 年 12 月 31 日）。** 本页中有五项内容仅存在于 `main` 的源代码中：[短回执](#short-receipts)、返回错误结果的工具得到的 `failed` 结局、不含 `resultType` 的证据、按传输的 JSON 计算的结果哈希，以及对 MCP SDK 2.x（`@modelcontextprotocol/server`）和没有输入 schema 的工具的支持。
 
 包含签名收据（`withDcpReceipt`、`createReceiptIdentity`、`verifyDcpReceipt`）。示例还需要 `@modelcontextprotocol/sdk` 和 `zod`，请另行安装。
 
 ```bash
-npm install @dcp-ai/anthropic-mcp@^2.1.0
+npm install @dcp-ai/anthropic-mcp@^2.2.0
 ```
 
 所有软件包版本见 [npm 发布清单](../../../../docs/NPM_RELEASES.md)。

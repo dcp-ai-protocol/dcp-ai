@@ -1,6 +1,6 @@
 # Testing `@dcp-ai/cli`
 
-CLI 2.2.0 requires `@dcp-ai/sdk` `^2.4.0`. These repository tests deliberately use the SDK built from the same checkout to cover source changes before a release.
+CLI 2.3.0 requires `@dcp-ai/sdk` `^2.4.0`. These repository tests deliberately use the SDK built from the same checkout to cover source changes before a release.
 
 ```bash
 cd sdks/typescript && npm install && npm run build
@@ -30,7 +30,7 @@ The reference verifier and the playground have their own S range tests (`tools/c
 
 ## Against an installed package
 
-`DCP_CLI_ROOT` points the same four suites and the negative control at an installed `@dcp-ai/cli` instead of this checkout's `cli/`:
+`DCP_CLI_ROOT` points the suites and the negative control at an installed `@dcp-ai/cli` instead of this checkout's `cli/`:
 
 ```bash
 cd cli
@@ -38,4 +38,4 @@ DCP_CLI_ROOT="/path/to/consumer/node_modules/@dcp-ai/cli" npm test
 DCP_CLI_ROOT="/path/to/consumer/node_modules/@dcp-ai/cli" npm run test:negative-control
 ```
 
-The binary, `lib/` and the dependencies then come from that package as it was installed: `__tests__/cli-under-test.mjs` resolves them from it and refuses a path or a dependency inside this checkout. The fixtures and the expectations stay here. Two cases adapt: the standalone copy takes the dependencies from the `node_modules` directory the package was installed into, and the packaging test checks that the two files are in the installed package instead of asking `npm pack --dry-run`, which describes a source tree. Without the variable nothing changes. The [release validation](../tools/release-validation/README.md) runs the suites this way against the published package.
+The binary, `lib/` and the dependencies then come from that package as it was installed: `__tests__/cli-under-test.mjs` resolves them from it and refuses a path or a dependency inside this checkout. The fixtures and the expectations stay here. Two cases adapt: the standalone copy takes the dependencies from the `node_modules` directory the package was installed into, and the packaging test checks that the two files are in the installed package instead of asking `npm pack --dry-run`, which describes a source tree. Without the variable nothing changes. The [release validation](../tools/release-validation/README.md) runs four of the five suites this way against the published package.

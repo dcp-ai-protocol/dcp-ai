@@ -47,22 +47,22 @@ sdist lane reads `pyproject.toml` with `tomllib`); the committed locks are for C
 
 | Lane | Published artifact | Evidence |
 |---|---|---|
-| `npm-sdk` | npm `@dcp-ai/sdk` 2.5.0 | 8 catalogs |
-| `npm-wasm-node` | npm `@dcp-ai/wasm` 2.2.0, in Node | 6 catalogs |
+| `npm-sdk` | npm `@dcp-ai/sdk` 2.6.0 | 8 catalogs |
+| `npm-wasm-node` | npm `@dcp-ai/wasm` 2.3.0, in Node | 6 catalogs |
 | `npm-wasm-browser` | the same package, public API in a real Chrome | 6 catalogs and the block `direct-sections` (103 cases) |
-| `npm-cli` | npm `@dcp-ai/cli` 2.2.0 | no catalog: the blocks `cli-suites` (218 tests) and `cli-negative-control` |
-| `pypi-wheel` | PyPI `dcp-ai` 2.12.0, wheel | 8 catalogs |
-| `pypi-sdist` | PyPI `dcp-ai` 2.12.0, sdist, built here | 8 catalogs |
-| `go` | Go module `sdks/go/v2` v2.15.0 | 8 catalogs |
-| `crates-default` | crates.io `dcp-ai` 2.15.0, default features | 8 catalogs |
+| `npm-cli` | npm `@dcp-ai/cli` 2.3.0 | no catalog: the blocks `cli-suites` (218 tests) and `cli-negative-control` |
+| `pypi-wheel` | PyPI `dcp-ai` 2.13.0, wheel | 8 catalogs |
+| `pypi-sdist` | PyPI `dcp-ai` 2.13.0, sdist, built here | 8 catalogs |
+| `go` | Go module `sdks/go/v2` v2.16.0 | 8 catalogs |
+| `crates-default` | crates.io `dcp-ai` 2.16.0, default features | 8 catalogs |
 | `crates-otlp` | the same crate with the `otlp` feature | 8 catalogs |
 
 Six published versions and nine lanes. Six lanes run 8 catalogs and the two WebAssembly lanes run 6:
 60 catalog cells, plus 3 blocks. `manifest.json` holds the expected identities (those of the audit
 dossier), the catalogs and the lanes; `expected-blocks.json` holds the ids each block must report.
-The `default` catalog is the kit's version 1.0.0, archived as `tools/conformance/external-catalog-1.0.0.json`:
-these versions predate `dcp-jcs-v1` Erratum 1, which version 1.1.0 checks. A manifest for versions with the
-erratum points `default` at `tools/conformance/external-catalog.json`.
+The `default` catalog is the kit's current one, `tools/conformance/external-catalog.json` (version 1.1.0),
+which checks `dcp-jcs-v1` Erratum 1. A manifest for versions from before the erratum (the ones published until
+30/11/2026) points `default` at the archived version 1.0.0, `tools/conformance/external-catalog-1.0.0.json`.
 
 ## What a run does
 
@@ -110,10 +110,10 @@ links, each DCP package once); `npm pack` into an empty cache, hashed by the too
 `npm ci --ignore-scripts` (`locked`) or `npm install --ignore-scripts` (`fresh`); then the archive
 against the installed tree.
 
-`@dcp-ai/wasm` 2.2.0 contains `pkg/package.json` with the name and version of the Rust crate it was
-compiled from (`dcp-ai` 2.14.0). The report records both identities and never expects them to be equal.
+`@dcp-ai/wasm` 2.3.0 contains `pkg/package.json` with the name and version of the Rust crate it was
+compiled from (`dcp-ai` 2.16.0). The report records both identities and never expects them to be equal.
 
-- **`npm-cli`.** The four suites of `cli/__tests__` and the kit's `negative-control.mjs` run against
+- **`npm-cli`.** Four of the five suites of `cli/__tests__` (not `init-sign.test.mjs`) and the kit's `negative-control.mjs` run against
   the installed CLI (`DCP_CLI_ROOT`): its binary, its `lib/` and its dependencies as npm installed
   them. The tool first checks that the installed CLI would load the one verified `@dcp-ai/sdk`. The
   negative control's own verdict is not taken on trust: its output must show exactly the four inverted

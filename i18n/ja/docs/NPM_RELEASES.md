@@ -2,27 +2,27 @@
 
 # 公開済み npm パッケージ
 
-> [英語版](../../../docs/NPM_RELEASES.md)の参考訳です（30/11/2026 更新）。内容が異なる場合は英語版が優先されます。
+> [英語版](../../../docs/NPM_RELEASES.md)の参考訳です（31/12/2026 更新）。内容が異なる場合は英語版が優先されます。
 
-30/11/2026 に確認：`@dcp-ai/sdk` 2.5.0、`@dcp-ai/google-a2a` 2.1.1、`@dcp-ai/create-langchain` 2.0.2、`@dcp-ai/create-openai` 2.0.2 が `latest` タグで公開されています。下のほかの 9 パッケージは変わりません（[変更点](#what-changed-on-30112026)）。09/11/2026 には `@dcp-ai/sdk` 2.4.0、`@dcp-ai/wasm` 2.2.0、`@dcp-ai/cli` 2.2.0 が `latest` タグで公開されました（[変更点](#what-changed-on-09112026)）。05/11/2026 には `@dcp-ai/sdk` 2.3.0 と `@dcp-ai/wasm` 2.1.3 が `latest` タグで公開され（[変更点](#what-changed-on-05112026)）、28/10/2026 には `@dcp-ai/sdk` 2.2.1、`@dcp-ai/wasm` 2.1.1、`@dcp-ai/cli` 2.1.1 が公開されました。パッケージのバージョンは、DCP のワイヤー／仕様のバージョンやリポジトリのタグとは別のものです。
+31/12/2026 に確認：下の表のバージョンが `latest` タグで公開されています。そのうち 10 個はこの日に公開されました（[変更点](#what-changed-on-31122026)）。`@dcp-ai/google-a2a`、`@dcp-ai/autogen`、`@dcp-ai/w3c-did` は変わりません。30/11/2026 には `@dcp-ai/sdk` 2.5.0、`@dcp-ai/google-a2a` 2.1.1、`@dcp-ai/create-langchain` 2.0.2、`@dcp-ai/create-openai` 2.0.2 が `latest` タグで公開されました（[変更点](#what-changed-on-30112026)）。09/11/2026 には `@dcp-ai/sdk` 2.4.0、`@dcp-ai/wasm` 2.2.0、`@dcp-ai/cli` 2.2.0 が `latest` タグで公開されました（[変更点](#what-changed-on-09112026)）。05/11/2026 には `@dcp-ai/sdk` 2.3.0 と `@dcp-ai/wasm` 2.1.3 が `latest` タグで公開され（[変更点](#what-changed-on-05112026)）、28/10/2026 には `@dcp-ai/sdk` 2.2.1、`@dcp-ai/wasm` 2.1.1、`@dcp-ai/cli` 2.1.1 が公開されました。パッケージのバージョンは、DCP のワイヤー／仕様のバージョンやリポジトリのタグとは別のものです。
 
-2026 年 10 月 26 日には、`@dcp-ai/sdk` 2.2.0、`@dcp-ai/wasm` 2.1.0、`@dcp-ai/cli` 2.1.0 と、表にあるほかの 10 パッケージ（うち 3 つは 30/11/2026 以降に新しいバージョンがあります）の計 13 バージョンが `latest` タグで公開されました。レジストリの整合性値はテスト済み tarball と一致し、npm からの新規インストールで 383 項目の確認に合格しました。
+2026 年 10 月 26 日には、`@dcp-ai/sdk` 2.2.0、`@dcp-ai/wasm` 2.1.0、`@dcp-ai/cli` 2.1.0 と、表にあるほかの 10 パッケージ（`@dcp-ai/autogen` と `@dcp-ai/w3c-did` を除き、現在は新しいバージョンがあります）の計 13 バージョンが `latest` タグで公開されました。レジストリの整合性値はテスト済み tarball と一致し、npm からの新規インストールで 383 項目の確認に合格しました。
 
 | パッケージ | バージョン |
 |---|---|
-| [`@dcp-ai/sdk`](https://www.npmjs.com/package/@dcp-ai/sdk) | 2.5.0 |
-| [`@dcp-ai/wasm`](https://www.npmjs.com/package/@dcp-ai/wasm) | 2.2.0 |
-| [`@dcp-ai/cli`](https://www.npmjs.com/package/@dcp-ai/cli) | 2.2.0 |
-| [`@dcp-ai/anthropic-mcp`](https://www.npmjs.com/package/@dcp-ai/anthropic-mcp) | 2.1.0 |
+| [`@dcp-ai/sdk`](https://www.npmjs.com/package/@dcp-ai/sdk) | 2.6.0 |
+| [`@dcp-ai/wasm`](https://www.npmjs.com/package/@dcp-ai/wasm) | 2.3.0 |
+| [`@dcp-ai/cli`](https://www.npmjs.com/package/@dcp-ai/cli) | 2.3.0 |
+| [`@dcp-ai/anthropic-mcp`](https://www.npmjs.com/package/@dcp-ai/anthropic-mcp) | 2.2.0 |
 | [`@dcp-ai/autogen`](https://www.npmjs.com/package/@dcp-ai/autogen) | 2.0.1 |
-| [`@dcp-ai/express`](https://www.npmjs.com/package/@dcp-ai/express) | 2.1.0 |
+| [`@dcp-ai/express`](https://www.npmjs.com/package/@dcp-ai/express) | 2.2.0 |
 | [`@dcp-ai/google-a2a`](https://www.npmjs.com/package/@dcp-ai/google-a2a) | 2.1.1 |
-| [`@dcp-ai/openclaw`](https://www.npmjs.com/package/@dcp-ai/openclaw) | 2.1.0 |
+| [`@dcp-ai/openclaw`](https://www.npmjs.com/package/@dcp-ai/openclaw) | 2.2.0 |
 | [`@dcp-ai/w3c-did`](https://www.npmjs.com/package/@dcp-ai/w3c-did) | 2.0.1 |
-| [`@dcp-ai/create-crewai`](https://www.npmjs.com/package/@dcp-ai/create-crewai) | 2.0.1 |
-| [`@dcp-ai/create-express`](https://www.npmjs.com/package/@dcp-ai/create-express) | 2.0.1 |
-| [`@dcp-ai/create-langchain`](https://www.npmjs.com/package/@dcp-ai/create-langchain) | 2.0.2 |
-| [`@dcp-ai/create-openai`](https://www.npmjs.com/package/@dcp-ai/create-openai) | 2.0.2 |
+| [`@dcp-ai/create-crewai`](https://www.npmjs.com/package/@dcp-ai/create-crewai) | 2.1.0 |
+| [`@dcp-ai/create-express`](https://www.npmjs.com/package/@dcp-ai/create-express) | 2.1.0 |
+| [`@dcp-ai/create-langchain`](https://www.npmjs.com/package/@dcp-ai/create-langchain) | 2.1.0 |
+| [`@dcp-ai/create-openai`](https://www.npmjs.com/package/@dcp-ai/create-openai) | 2.1.0 |
 
 <a id="what-changed-on-28102026"></a>
 
@@ -32,15 +32,21 @@
 
 レジストリの 3 つの tarball はレビュー済みの成果物とバイト単位で同一で、`sha512` の整合性値も一致しました。ローカルの上書きなしで npm からインストールした新しい利用側は、二次 SHA3-256 の判定 411 件と対照 87 件、回帰確認 340 件、CLI の確認 80 件（`--version` 2.1.1）に合格しました。レジストリの `@dcp-ai/wasm` パッケージは実際のブラウザーで 167 件の確認に合格しました。
 
+<a id="what-changed-on-31122026"></a>
+
+## 2026 年 12 月 31 日の変更点
+
+31/12/2026 に、公開前にテストした tarball（`main` の `3b2f682f` からビルド）から 10 パッケージが公開されました。レジストリの `sha512` 整合性値はテスト済みのものと一致します：`@dcp-ai/sdk` 2.6.0、`@dcp-ai/wasm` と `@dcp-ai/cli` 2.3.0、`@dcp-ai/anthropic-mcp`、`@dcp-ai/express`、`@dcp-ai/openclaw` 2.2.0、4 つの `@dcp-ai/create-*` 2.1.0。`@dcp-ai/google-a2a` 2.1.1、`@dcp-ai/autogen` 2.0.1、`@dcp-ai/w3c-did` 2.0.1 は再公開されていません。新規インストールでは、CLI の `^2.4.0` の範囲とアダプターの `^2.2.0` の範囲は `@dcp-ai/sdk` 2.6.0 を解決します。その場合、`@dcp-ai/anthropic-mcp` 2.1.0 の受領書は階層の既定の期間で期限切れになるため、2.2.0 を使ってください。新しいバージョンでは、何が検証に通るか、セッションがどれだけ続くかが変わるため、更新の前に[変更点](../CHANGELOG.md#2026-12-31-thirteen-packages)を読んでください。
+
 <a id="install-the-published-versions"></a>
 
 ## 公開済みバージョンのインストール
 
 ```bash
-npm install @dcp-ai/sdk@^2.5.0
-npm install @dcp-ai/wasm@^2.2.0
-npm install @dcp-ai/express@^2.1.0 express
-npx --package=@dcp-ai/cli@2.2.0 dcp-ai --help
+npm install @dcp-ai/sdk@^2.6.0
+npm install @dcp-ai/wasm@^2.3.0
+npm install @dcp-ai/express@^2.2.0 express
+npx --package=@dcp-ai/cli@2.3.0 dcp-ai --help
 ```
 
 npm の各公開の対象は npm のみです。PyPI の Python パッケージ、crates.io の Rust クレート、Go モジュールのタグ、コンテナイメージは公開していません。それらの環境でチェックアウトの例を使う前に、各 SDK のリリース状況を確認してください。リポジトリのルートではチェックアウトしたソースのテストにローカル SDK を使い続けます。これは開発上の選択であり、npm での提供に関する制限ではありません。
@@ -130,4 +136,4 @@ npm の各公開の対象は npm のみです。PyPI の Python パッケージ�
 
 ## 関連するリリース
 
-各レジストリの現在のバージョンは[公開済みバージョン](../../../docs/README.md#published-versions)にあります。その他のリリースノート：[Python 2.12.0](../../../docs/PYTHON_RELEASE.md)、[Go v2.15.0](../../../docs/GO_RELEASE.md)、[Rust 2.15.0](../../../docs/RUST_RELEASE.md)。
+各レジストリの現在のバージョンは[公開済みバージョン](../../../docs/README.md#published-versions)にあります。その他のリリースノート：[Python 2.13.0](../../../docs/PYTHON_RELEASE.md)、[Go v2.16.0](../../../docs/GO_RELEASE.md)、[Rust 2.16.0](../../../docs/RUST_RELEASE.md)。

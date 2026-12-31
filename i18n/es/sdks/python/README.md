@@ -39,8 +39,21 @@ No cambian el formato de transmisión, las firmas, los perfiles, `dcp-jcs-v1` ni
 
 No cambian el formato de transmisión, las firmas, los perfiles existentes, `dcp-jcs-v1` ni las API experimentales de activación explícita `dcp-jcs-v2`.
 
+**SDK Python 2.13.0.** Publicada en PyPI el 31/12/2026 ([versiones publicadas](../../../../docs/README.md#published-versions)). Frente a 2.12.0:
+
+- **Cambio de comportamiento: una sesión caduca por defecto.** Sin un `session_expires_at` en el manifiesto, `sign_bundle_v2` y `sign_bundle_v2_classical_only` escriben ahora la hora de la firma más la duración por defecto del nivel de seguridad del bundle: 24 horas en `routine`, 4 horas en `standard`, 1 hora en `elevated` y 15 minutos en `maximum`. Después, un verificador rechaza el bundle; antes no tenía fin. Para firmar evidencia que se verifica más tarde, como un recibo, pide que no caduque: `session_expires_at=None`. Los bundles ya emitidos se verifican como antes.
+- **Cambio de aceptación: enteros más allá de ±(2^53 − 1).** `canonicalize_v2` y los verificadores los rechazan, como rechazan un número con decimales ([fe de erratas 1](../../../../spec/CANONICALIZATION_PROFILE.md#8-errata) de `dcp-jcs-v1`). Cada lenguaje leía un entero así a su manera, de modo que una firma hecha con un SDK podía fallar en otro. Un artefacto firmado antes con un entero así deja de verificarse; lleva los enteros mayores como cadenas decimales. No cambia ningún otro byte canónico.
+- **Cambio de aceptación: cadenas de mandatos.** `verify_mandate_chain` rechaza una cadena en la que un mandato, su `sub_delegation` o una entrada de `authority_scope` tiene un miembro que el esquema no define. Antes se ignoraba, así que un límite escrito con otro nombre no obligaba a nadie. Las cadenas que siguen el esquema no cambian.
+- **Cambio de comportamiento: la vinculación de audiencia necesita `verifier_id`.** Con `require_audience_binding` y sin `verifier_id`, una política de verificación aceptaba un bundle vinculado a cualquier verificador. Ahora una `VerifierPolicy` así no pasa la validación.
+- **Cambio de aceptación: secretos de revocación de emergencia.** `verify_emergency_revocation_secret` solo admite los 64 caracteres hexadecimales en minúscula que escribe el generador; antes admitía también otras formas de escribir el mismo secreto.
+- **Añadido: la decisión registrada.** Un bundle verificado puede registrar `block`, y verificar no es autorizar. El middleware de FastAPI expone ahora esa decisión (`recorded_decision`) también cuando solo verifica el bundle, no únicamente en la admisión.
+- **Corregido: `PQCheckpointManager`** cubre cada evento de auditoría con un punto de control. Antes, un evento registrado mientras se firmaba un punto de control se quedaba sin ninguno.
+- **Dependencias.** El extra `fastapi` excluye `opentelemetry-api` 1.46.0, con la que toda petición a una aplicación FastAPI respondía 500.
+
+No cambian el formato de transmisión, las firmas, los perfiles existentes ni las API experimentales de activación explícita `dcp-jcs-v2`.
+
 ```bash
-pip install "dcp-ai>=2.12.0,<3"
+pip install "dcp-ai>=2.13.0,<3"
 ```
 
 **Actualización desde 2.9.0.** FastAPI ahora verifica las firmas V2 en lugar de aceptar solo la estructura. La aceptación V1 en FastAPI y los adaptadores LangChain/OpenAI sigue la política del verificador. V2 también rechaza codificaciones no canónicas de firmas y evidencia inconsistente o vinculada incorrectamente que versiones anteriores aceptaban. Conserva la evidencia histórica y la versión que la verificó; no la vuelvas a firmar silenciosamente. La confianza, los presupuestos de recursos y la gestión de desconexiones siguen siendo decisiones explícitas del operador. Verificar o admitir no autoriza una acción.
@@ -58,14 +71,14 @@ pip install -e "dcp-ai/sdks/python"
 
 ### Extras opcionales
 
-Desde el registro (2.12.0 o posterior); desde una copia del repositorio se aplican los mismos extras: `pip install -e "dcp-ai/sdks/python[fastapi]"`.
+Desde el registro (2.13.0 o posterior); desde una copia del repositorio se aplican los mismos extras: `pip install -e "dcp-ai/sdks/python[fastapi]"`.
 
 ```bash
-pip install "dcp-ai[fastapi]>=2.12.0,<3"    # FastAPI middleware
-pip install "dcp-ai[langchain]>=2.12.0,<3"  # LangChain integration
-pip install "dcp-ai[openai]>=2.12.0,<3"     # OpenAI wrapper
-pip install "dcp-ai[crewai]>=2.12.0,<3"     # CrewAI multi-agent
-pip install "dcp-ai[otlp]>=2.12.0,<3"       # OpenTelemetry OTLP exporter
+pip install "dcp-ai[fastapi]>=2.13.0,<3"    # FastAPI middleware
+pip install "dcp-ai[langchain]>=2.13.0,<3"  # LangChain integration
+pip install "dcp-ai[openai]>=2.13.0,<3"     # OpenAI wrapper
+pip install "dcp-ai[crewai]>=2.13.0,<3"     # CrewAI multi-agent
+pip install "dcp-ai[otlp]>=2.13.0,<3"       # OpenTelemetry OTLP exporter
 ```
 
 <a id="features"></a>
@@ -320,7 +333,7 @@ result = await verify_signed_bundle_v2(signed, registry)  # DEFAULT_VERIFIER_POL
 # {"verified": bool, "errors": [...], "warnings": [...], "details": {...}}
 ```
 
-**Caducidad de la sesión (siguiente versión menor).** Sin `session_expires_at`, `sign_bundle_v2` y `sign_bundle_v2_classical_only` dan a un manifiesto que no tiene `session_expires_at` el momento de la firma más la duración predeterminada del nivel de seguridad del bundle, tal como lo calcula el verificador a partir de la intención y de la decisión de política: 86400 s routine, 14400 s standard, 3600 s elevated, 900 s maximum (`session_issued_at` es el momento de la firma). Una caducidad que ya esté en el manifiesto se conserva; `session_expires_at="<RFC 3339>"` fija otra; `session_expires_at=None` firma sin ella, como ya ocurría al pasar `None`, así que un wrapper que transmite su propio `None` por defecto también firma sin ella. Con `strict-v1`, que permite 300 s como máximo, pasa la caducidad de forma explícita.
+**Caducidad de la sesión (2.13.0 y posteriores).** Sin `session_expires_at`, `sign_bundle_v2` y `sign_bundle_v2_classical_only` dan a un manifiesto que no tiene `session_expires_at` el momento de la firma más la duración predeterminada del nivel de seguridad del bundle, tal como lo calcula el verificador a partir de la intención y de la decisión de política: 86400 s routine, 14400 s standard, 3600 s elevated, 900 s maximum (`session_issued_at` es el momento de la firma). Una caducidad que ya esté en el manifiesto se conserva; `session_expires_at="<RFC 3339>"` fija otra; `session_expires_at=None` firma sin ella, como ya ocurría al pasar `None`, así que un wrapper que transmite su propio `None` por defecto también firma sin ella. Con `strict-v1`, que permite 300 s como máximo, pasa la caducidad de forma explícita.
 
 El verificador también comprueba la firma compuesta propia de cada artefacto (el RPR con las `binding_keys` del principal y el resto con las claves del pasaporte) y, en todos los modos de política, rechaza una firma PQ presente pero no válida. El modo es el más estricto entre el modo de la política y el del nivel de seguridad (spec §14.3), y `details["resolved_tier"]` informa del nivel.
 

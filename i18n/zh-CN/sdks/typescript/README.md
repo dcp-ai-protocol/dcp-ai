@@ -5,7 +5,7 @@
 
 # @dcp-ai/sdk — DCP-AI v2.0 的 TypeScript SDK
 
-> 本文是[英文版](../../../../sdks/typescript/README.md)的参考译文，更新于 30/11/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
+> 本文是[英文版](../../../../sdks/typescript/README.md)的参考译文，更新于 31/12/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
 
 Digital Citizenship Protocol（DCP-AI）的官方 TypeScript SDK。使用后量子混合密码学（Ed25519 + ML-DSA-65）、复合签名、自适应安全等级、智能体间（A2A）通信、内置可观测性和面向生产的加固，创建、签署并验证 Citizenship Bundle。
 
@@ -40,8 +40,20 @@ Digital Citizenship Protocol（DCP-AI）的官方 TypeScript SDK。使用后量�
 
 传输格式、签名、现有的配置文件、`dcp-jcs-v1` 和实验性显式启用的 `dcp-jcs-v2` API 均不变。
 
+**`@dcp-ai/sdk` 2.6.0。** 已于 31/12/2026 在 npm 上发布（[已发布版本](../../../../docs/README.md#published-versions)）。与 2.5.0 相比：
+
+- **行为变更：会话默认会过期。** 如果清单中没有 `session_expires_at`，`signBundleV2` 和 `signBundleV2ClassicalOnly` 现在会写入签名时间加上 bundle 所属安全等级的默认时长：`routine` 为 24 小时，`standard` 为 4 小时，`elevated` 为 1 小时，`maximum` 为 15 分钟。此后验证器会拒绝该 bundle；以前它没有期限。如果要签署以后才验证的证据，例如回执，请指定不过期：`sessionExpiresAt: null`。已签发的 bundle 仍像以前一样通过验证。
+- **接受范围变化：超出 ±(2^53 − 1) 的整数。** `canonicalizeV2` 和验证器会拒绝它们，就像拒绝小数一样（`dcp-jcs-v1` 的[勘误 1](../../../../spec/CANONICALIZATION_PROFILE.md#8-errata)）。以前每种语言读取这类整数的方式不同，因此用一个 SDK 生成的签名可能在另一个 SDK 中失败。以前签署的、含有这类整数的制品不再通过验证；请用十进制字符串携带更大的整数。其他规范化字节均不变。
+- **接受范围变化：委托书链。** 如果链中某个委托书、其 `sub_delegation` 或某个 `authority_scope` 条目带有模式未定义的成员，`verifyMandateChain` 会拒绝该链。以前这类成员会被忽略，因此用其他名称书写的限制对任何人都没有约束力。遵循模式的链不受影响。
+- **行为变更：受众绑定需要 `verifier_id`。** 设置了 `require_audience_binding` 而没有 `verifier_id` 的验证策略，以前会接受绑定到任何验证器的 bundle。现在，`verifySignedBundleV2` 会抛出 `TypeError`。
+- **接受范围变化：紧急吊销密钥。** `verifyEmergencyRevocationSecret` 只接受生成函数写出的 64 个小写十六进制字符；以前也接受同一密钥的其他写法。
+- **`shamirReconstruct` 会检查份额。** 索引重复或不在 1 到 255 之间、份额为空或数据不是 `Uint8Array` 时会抛出异常；传入新的第二个参数 `threshold` 时，份额少于该数也会抛出异常。
+- **修复：`PQCheckpointManager`** 用一个检查点覆盖每个审计事件。以前，在签署检查点期间记录的事件不会被任何检查点覆盖。
+
+传输格式、签名、现有的配置文件和实验性显式启用的 `dcp-jcs-v2` API 均不变。
+
 ```bash
-npm install @dcp-ai/sdk@^2.5.0
+npm install @dcp-ai/sdk@^2.6.0
 ```
 
 所有软件包版本见 [npm 发布清单](../../../../docs/NPM_RELEASES.md)。
@@ -198,7 +210,7 @@ const result = await verifySignedBundleV2(signedBundle, registry);
 console.log(result.verified, result.errors); // true []
 ```
 
-**会话过期（下一个次版本）。** 未传入 `sessionExpiresAt` 时，`signBundleV2` 和 `signBundleV2ClassicalOnly` 会给没有 `session_expires_at` 的清单设定签名时刻加上该 bundle 安全等级默认时长的值，等级即验证器根据意图和策略决定计算出的等级：routine 为 86400 s，standard 为 14400 s，elevated 为 3600 s，maximum 为 900 s（`session_issued_at` 为签名时刻）。清单中已有的过期时间保持不变；`sessionExpiresAt: '<RFC 3339>'` 设定另一个过期时间；`sessionExpiresAt: null` 则不带过期时间签名。`strict-v1` 最多允许 300 s，在其下请显式传入过期时间。
+**会话过期（2.6.0 及更高版本）。** 未传入 `sessionExpiresAt` 时，`signBundleV2` 和 `signBundleV2ClassicalOnly` 会给没有 `session_expires_at` 的清单设定签名时刻加上该 bundle 安全等级默认时长的值，等级即验证器根据意图和策略决定计算出的等级：routine 为 86400 s，standard 为 14400 s，elevated 为 3600 s，maximum 为 900 s（`session_issued_at` 为签名时刻）。清单中已有的过期时间保持不变；`sessionExpiresAt: '<RFC 3339>'` 设定另一个过期时间；`sessionExpiresAt: null` 则不带过期时间签名。`strict-v1` 最多允许 300 s，在其下请显式传入过期时间。
 
 <a id="api-reference"></a>
 

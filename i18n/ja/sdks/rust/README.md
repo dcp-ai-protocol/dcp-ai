@@ -4,7 +4,7 @@
 
 **Rust の公開 (26/10/2026).** Rust `dcp-ai` 2.11.0 は crates.io で公開済みで、検証器の修正、受け入れ、実験的なオプトイン API を含みます。`dcp-jcs-v1` は引き続き規範かつデフォルトです。参照： [Rust 2.11.0](../../../../docs/RUST_RELEASE.md).
 
-> [英語版 README](../../../../sdks/rust/README.md)の参考訳です。更新日：30/11/2026。検証済みの例を維持するため、識別子とコードブロック（コメントを含む）は原文のままにしています。
+> [英語版 README](../../../../sdks/rust/README.md)の参考訳です。更新日：31/12/2026。検証済みの例を維持するため、識別子とコードブロック（コメントを含む）は原文のままにしています。
 
 Digital Citizenship Protocol（DCP v2.0）向けの公式 Rust SDK。Serde ベースの型、ハイブリッド耐量子暗号（Ed25519 + ML-DSA-65 + SLH-DSA-192f + ML-KEM-768）、`pq_over_classical` による結合を持つ複合署名、二重ハッシュチェーン、OpenTelemetry による可観測性、DCP-04..09 の動作、オプションの WebAssembly サポートを提供します。
 
@@ -42,25 +42,36 @@ Digital Citizenship Protocol（DCP v2.0）向けの公式 Rust SDK。Serde ベ�
 - **修正と受理の変更：鍵のローテーションのレコード。** `verify_key_rotation` は、鍵が正規の base64 で、署名された kid がその鍵から導出されている場合にだけそれぞれの鍵を有効とし、レコードの `new_key` は検証した鍵と一致する場合にだけ有効とします。渡すプロバイダーは、それぞれ対応する署名のアルゴリズムのものでなければなりません。`create_key_rotation` は、新しいプロバイダーのものではない新しい鍵のアルゴリズムを拒否します。2.14.0 以前では、`new_key` を別の鍵に差し替え、その鍵で署名した所持証明を付けたレコードが検証を通っていました。kid が鍵から導出されていないレコード、および `new_key` がない、または検証した鍵と一致しないレコードは、有効ではなくなりました。`create_key_rotation` で、鍵から導出した kid を使って作成したレコードには影響しません。
 - **非推奨：`verify_multi_party_authorization`。** パラメーターと結果はそのままで、`#[deprecated]` が付いています。レコードの形を確認するだけで、署名を 1 つも検証しません。
 
-テレメトリーは `2.15.0` を報告します。ワイヤーフォーマット、署名、既存のプロファイル、`dcp-jcs-v1`、実験的なオプトイン `dcp-jcs-v2` API は変わりません。
+2.15.0 では、テレメトリーは `2.15.0` を報告します。ワイヤーフォーマット、署名、既存のプロファイル、`dcp-jcs-v1`、実験的なオプトイン `dcp-jcs-v2` API は変わりません。
+
+**Rust SDK 2.16.0。** 31/12/2026 に crates.io で公開しました（[公開済みバージョン](../../../../docs/README.md#published-versions)）。2.15.0 との違い：
+
+- **動作の変更：セッションは既定で期限切れになります。** マニフェストに `session_expires_at` がない場合、`sign_bundle_v2` は、署名の時刻にバンドルのセキュリティ階層の既定の期間を足した値を書き込みます。`routine` は 24 時間、`standard` は 4 時間、`elevated` は 1 時間、`maximum` は 15 分です。その後、検証器はバンドルを拒否します。これまでは終わりがありませんでした。受領書のように後で検証する証拠に署名するときは、期限なしを指定してください：`sign_bundle_v2_without_session_expiry`。発行済みのバンドルは、これまでどおり検証されます。
+- **受理の変更：±(2^53 − 1) を超える整数。** `canonicalize_v2` と検証器は、小数と同じようにこれを拒否します（`dcp-jcs-v1` の[正誤表 1](../../../../spec/CANONICALIZATION_PROFILE.md#8-errata)）。このような整数の読み方は言語ごとに異なっていたため、ある SDK で作った署名が別の SDK で失敗することがありました。以前にこのような整数を含めて署名した成果物は、検証に通らなくなります。大きな整数は 10 進の文字列で運んでください。ほかの正規化されたバイトは変わりません。
+- **受理の変更：委任状チェーン。** `verify_mandate_chain` は、委任状、その `sub_delegation`、または `authority_scope` のエントリーに、スキーマが定義しないメンバーがあるチェーンを拒否します。これまでは無視されていたため、別の名前で書かれた制限は誰も拘束しませんでした。スキーマに従うチェーンに影響はありません。
+- **動作の変更：オーディエンスの結び付けには `verifier_id` が必要です。** `require_audience_binding` があって `verifier_id` のない検証ポリシーは、どの検証器に結び付けられたバンドルも受け入れていました。今後は、検証器は、そのエラーとともに、バンドルが検証されていないと答えます。
+- **受理の変更：緊急失効の秘密。** `verify_emergency_revocation_secret` は、生成関数が書き出す 64 文字の小文字の 16 進数だけを受け入れます。これまでは、同じ秘密の別の書き方も受け入れていました。
+- **修正：短い秘密鍵。** `sign_object` は 32 バイト未満の秘密鍵に対してエラーを返します。これまでは panic していました。
+
+テレメトリーは `2.16.0` を報告します。ワイヤーフォーマット、署名、既存のプロファイル、実験的なオプトイン `dcp-jcs-v2` API は変わりません。
 
 ```toml
 [dependencies]
-dcp-ai = "2.15.0"
+dcp-ai = "2.16.0"
 ```
 
 OpenTelemetry/OTLP エクスポートを使用する場合：
 
 ```toml
 [dependencies]
-dcp-ai = { version = "2.15.0", features = ["otlp"] }
+dcp-ai = { version = "2.16.0", features = ["otlp"] }
 ```
 
 WebAssembly サポートを使用する場合：
 
 ```toml
 [dependencies]
-dcp-ai = { version = "2.15.0", features = ["wasm"] }
+dcp-ai = { version = "2.16.0", features = ["wasm"] }
 ```
 
 <a id="features"></a>
@@ -227,8 +238,8 @@ V2 には、DCP-05 から DCP-09 までのすべてのアーティファクト�
 | 関数 | 説明 |
 |----------|-------------|
 | `build_bundle_v2(&rpr, &passport, &intent, &policy, &audit_entries, session_nonce)` | 4 つの `SignedPayload` と監査証跡から V2 バンドルを構築する。各 `payload_hash` と、すべてのアーティファクトおよび監査エントリーの `session_nonce` を確認し、両方の監査 Merkle ルートをマニフェストに書き込む。証跡が空の場合、ルートは64個のゼロになる |
-| `sign_bundle_v2(bundle, &classical, &pq)` | `CTX_BUNDLE` の下でマニフェストに複合署名し、`{bundle, signature}` を返す。`signer.id` は RPR の `human_id`。署名前に `session_expires_at` または `intended_verifier` をマニフェストに設定する。`session_expires_at` があり `session_issued_at` がない場合、`session_issued_at` を署名時刻に設定する。次のマイナーバージョン：`session_expires_at` のないマニフェストには、署名時刻にバンドルのセキュリティ階層のデフォルトの期間を加えた値が設定される（階層は検証器が意図とポリシー判断から計算するとおりで、routine は 86400 s、standard は 14400 s、elevated は 3600 s、maximum は 900 s）。`strict-v1`（最大 300 s）のもとでは自分で設定すること |
-| `sign_bundle_v2_without_session_expiry(bundle, &classical, &pq)` | デフォルトの有効期限を付けない `sign_bundle_v2`。`session_expires_at` のないマニフェストは有効期限なしで署名される（マニフェストにすでにある有効期限は保持される）。次のマイナーバージョン |
+| `sign_bundle_v2(bundle, &classical, &pq)` | `CTX_BUNDLE` の下でマニフェストに複合署名し、`{bundle, signature}` を返す。`signer.id` は RPR の `human_id`。署名前に `session_expires_at` または `intended_verifier` をマニフェストに設定する。`session_expires_at` があり `session_issued_at` がない場合、`session_issued_at` を署名時刻に設定する。2.16.0 以降：`session_expires_at` のないマニフェストには、署名時刻にバンドルのセキュリティ階層のデフォルトの期間を加えた値が設定される（階層は検証器が意図とポリシー判断から計算するとおりで、routine は 86400 s、standard は 14400 s、elevated は 3600 s、maximum は 900 s）。`strict-v1`（最大 300 s）のもとでは自分で設定すること |
+| `sign_bundle_v2_without_session_expiry(bundle, &classical, &pq)` | デフォルトの有効期限を付けない `sign_bundle_v2`。`session_expires_at` のないマニフェストは有効期限なしで署名される（マニフェストにすでにある有効期限は保持される）。2.16.0 以降 |
 
 **スキーマ検証（V2-2。2.13.0 以降）。** `verify_signed_bundle_v2`、`…_with_policy`、`…_at`は、ポリシーと時計の確認の後、検証器がマニフェスト、ペイロードのハッシュ、鍵、署名を確認する前に、まず署名済み bundle のエンベロープと四つのペイロードを `schemas/v2` に照らして検証します。最初に検証を行う `admit_signed_bundle_v2` と実験的な候補の検証器も同じゲートを通りますが、`evaluate_admission_v2` は以前の結果を受け取り、このゲートを実行しません。失敗した bundle は `verified: false` と `schema: <JSON pointer> <keyword>[ <member>]` のエラー（最大 16 件、その後に `schema: further errors not listed`）を返し、暗号に関する詳細は返しません。閉じたオブジェクトの未知のメンバーは拒否されます。intent の `target` のような開いたオブジェクトでは、宣言されたメンバーは制約を保ち、追加のメンバーだけが検査されません。マニフェストの `session_issued_at` と `session_expires_at` は、存在する場合は `null` ではなく文字列でなければなりません。`date-time` は参照検証器の ajv-formats 3.0.1 による確認に従い、これは厳密な RFC 3339 ではありません。これらはパース済みの `serde_json::Value` を受け取るため、serde_json がパースを拒否するもの（孤立サロゲート、`1e400`）は呼び出し側のパースエラーです。**受理の変更：** 以前は検証に成功していたスキーマ上無効な bundle は、今は拒否されます。スキーマだけの API はありません。[カバレッジマップ](../../docs/conformance/SECURITY_COVERAGE.md#schema-and-cryptographic-api-boundary)を参照してください。
 

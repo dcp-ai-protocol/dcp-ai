@@ -44,7 +44,7 @@
 
 ## 已发布的软件包与本指南
 
-TypeScript 示例使用已发布的 `@dcp-ai/sdk` 2.5.0，npm CLI 为 `@dcp-ai/cli` 2.2.0，Python 为 PyPI 上的 `dcp-ai` 2.12.0。见 [npm](../../../docs/NPM_RELEASES.md)、[Python](../../../docs/PYTHON_RELEASE.md) 与 [SECURITY.md](../../../SECURITY.md#supported-versions)。Go 和 Rust 独立发布。源码开发请使用：
+TypeScript 示例使用已发布的 `@dcp-ai/sdk` 2.6.0，npm CLI 为 `@dcp-ai/cli` 2.3.0，Python 为 PyPI 上的 `dcp-ai` 2.13.0。见 [npm](../../../docs/NPM_RELEASES.md)、[Python](../../../docs/PYTHON_RELEASE.md) 与 [SECURITY.md](../../../SECURITY.md#supported-versions)。Go 和 Rust 独立发布。源码开发请使用：
 
 ```bash
 git clone https://github.com/dcp-ai-protocol/dcp-ai.git
@@ -67,7 +67,7 @@ pip install -e /path/to/dcp-ai/sdks/python                                  # Py
 - **脚手架起步项目：** 运行 `npm create @dcp-ai/langchain my-app`（或 `/crewai`、`/openai`、`/express`），即可生成一个起步项目。
 - **Docker 一行命令：** `docker run -p 3000:3000 ghcr.io/dcp-ai-protocol/dcp-ai/verification:latest` 无需克隆任何内容即可启动参考验证服务器。
 
-[playground](../../../playground/README.md) 仅为演示：其 PQ 签名是模拟的，规范化和 Merkle 处理也经过简化，因此其 bundle 不能作为供 SDK 验证的证据。[起步模板](../../../templates/README.md)从各 `@dcp-ai/create-*` 软件包的 2.1.0 版（尚未发布）起使用真实密钥签名；更早的版本使用占位密钥和签名，其 Express 模板只检查结构。
+[playground](../../../playground/README.md) 仅为演示：其 PQ 签名是模拟的，规范化和 Merkle 处理也经过简化，因此其 bundle 不能作为供 SDK 验证的证据。[起步模板](../../../templates/README.md)从各 `@dcp-ai/create-*` 软件包的 2.1.0 版起使用真实密钥签名；更早的版本使用占位密钥和签名，其 Express 模板只检查结构。
 
 ---
 
@@ -75,14 +75,14 @@ pip install -e /path/to/dcp-ai/sdks/python                                  # Py
 
 ## 1. 安装 CLI
 
-`@dcp-ai/cli` 创建已签名的身份，用它签署 bundle 并加以验证（[CLI 指南](../cli/README.md)）。此处所述的 `init`、`sign` 和 `demo` 需要检出副本或尚未发布的 2.3.0 版：在 2.2.0 及更早版本中，`init` 写出的是模拟密钥和未签名的记录（[智能体创建](AGENT_CREATION_AND_CERTIFICATION.md#identity-with-the-command-line)）。
+`@dcp-ai/cli` 创建已签名的身份，用它签署 bundle 并加以验证（[CLI 指南](../cli/README.md)）。此处所述的 `init`、`sign` 和 `demo` 需要检出副本或 2.3.0 及更高版本：在 2.2.0 及更早版本中，`init` 写出的是模拟密钥和未签名的记录（[智能体创建](AGENT_CREATION_AND_CERTIFICATION.md#identity-with-the-command-line)）。
 
 ```bash
 npm install -g @dcp-ai/cli
 dcp-ai --version
 ```
 
-在检出副本中，先在 `cli/` 中运行 `npm install`，之后 `node /path/to/dcp-ai/cli/bin/dcp-ai.js` 就是同一个命令。在 2.3.0 发布之前，后面的步骤请使用这种形式；它显示的版本号仍是 2.2.0。
+在检出副本中，先在 `cli/` 中运行 `npm install`，之后 `node /path/to/dcp-ai/cli/bin/dcp-ai.js` 就是同一个命令。
 
 想先看到签名收据，请运行演示。它需要 Node.js 20 或更高版本：
 
@@ -114,7 +114,7 @@ dcp-ai init   # or: node /path/to/dcp-ai/cli/bin/dcp-ai.js init
 
 ## 3. TypeScript SDK
 
-下面的 TypeScript 示例适用于 npm SDK 2.5.0 或开发检出代码（参见[已发布的软件包与本指南](#published-packages-and-this-guide)）。
+下面的 TypeScript 示例适用于 npm SDK 2.6.0 或开发检出代码（参见[已发布的软件包与本指南](#published-packages-and-this-guide)）。
 
 二选一安装：
 
@@ -124,10 +124,10 @@ dcp-ai init   # or: node /path/to/dcp-ai/cli/bin/dcp-ai.js init
   npm install /path/to/dcp-ai/sdks/typescript
   ```
 
-- 或已发布的 SDK 2.5.0，其中包含这些修复和功能：
+- 或已发布的 SDK 2.6.0，其中包含这些修复和功能：
 
   ```bash
-  npm install @dcp-ai/sdk@^2.5.0
+  npm install @dcp-ai/sdk@^2.6.0
   ```
 
 <a id="create-and-sign-a-bundle-v1--ed25519"></a>
@@ -297,10 +297,10 @@ console.log(result.verified, result.errors); // true []
   pip install -e /path/to/dcp-ai/sdks/python
   ```
 
-- 或已发布的 2.12.0，包含本文描述的修复和 API：
+- 或已发布的 2.13.0，包含本文描述的修复和 API：
 
   ```bash
-  pip install "dcp-ai>=2.12.0,<3"
+  pip install "dcp-ai>=2.13.0,<3"
   ```
 
 <a id="create-and-verify-a-bundle"></a>
@@ -465,7 +465,7 @@ const encrypted = encryptMessage(session, { action: 'transfer', amount: 100 });
 ### Go
 
 ```bash
-go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.15.0
+go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.16.0
 ```
 
 ```go
@@ -478,7 +478,7 @@ canonical, _ := dcp.Canonicalize(map[string]string{"b": "2", "a": "1"})
 ### Rust
 
 ```bash
-cargo add dcp-ai@2.15.0
+cargo add dcp-ai@2.16.0
 ```
 
 ML-DSA-65、ML-KEM-768、SLH-DSA-192f、Ed25519 的提供者位于 `dcp_ai::providers::*`。完整接口参见 [docs.rs 上的 `dcp-ai` crate 文档](https://docs.rs/dcp-ai)。
@@ -488,7 +488,7 @@ ML-DSA-65、ML-KEM-768、SLH-DSA-192f、Ed25519 的提供者位于 `dcp_ai::prov
 ### WebAssembly（浏览器）
 
 ```bash
-npm install @dcp-ai/wasm@^2.2.0   # the published version; for main, see the WASM SDK's Release status
+npm install @dcp-ai/wasm@^2.3.0   # the published version; for main, see the WASM SDK's Release status
 ```
 
 将 Rust SDK 的基础功能提供给浏览器和 Node.js。在 Node.js 中，`initDcp()` 需要以 `data:` URL 的形式提供 `.wasm` 文件：参见[初始化](../../../sdks/wasm/README.md#initialization-browser-and-nodejs)。

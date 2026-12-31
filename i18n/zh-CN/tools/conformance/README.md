@@ -4,7 +4,7 @@
 
 # DCP-AI 一致性测试套件
 
-> 本文是[英文版](../../../../tools/conformance/README.md)的参考译文，更新于 04/12/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
+> 本文是[英文版](../../../../tools/conformance/README.md)的参考译文，更新于 31/12/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
 
 `tools/conformance.js` 针对仓库中已提交的 fixture 和向量，运行 [`catalog.json`](../../../../tools/conformance/catalog.json) 中声明的各个
 测试集。目录带有版本（`kit_version`），并为每个测试集固定其必须产生的确切用例 ID。该套件只读取 fixture：
@@ -97,7 +97,7 @@ fixture 副本（自测在临时副本上使用该选项）。
 它从 stdin 读取一个 JSON 请求，并向 stdout 写出一个 JSON 响应。运行器需要 Node 20 或更高版本，只使用内置模块。
 上文的命令、目录和报告保持不变。
 
-`dcp-jcs-v1` 勘误 1 之前的 1.0.0 版（38 个用例）按字节原样存档为 [`external-catalog-1.0.0.json`](../../../../tools/conformance/external-catalog-1.0.0.json)，仍可按其路径（`--catalog tools/conformance/external-catalog-1.0.0.json`）运行；发布验证（`tools/release-validation`）用它检验勘误之前发布的版本。
+`dcp-jcs-v1` 勘误 1 之前的 1.0.0 版（38 个用例）按字节原样存档为 [`external-catalog-1.0.0.json`](../../../../tools/conformance/external-catalog-1.0.0.json)，仍可按其路径（`--catalog tools/conformance/external-catalog-1.0.0.json`）运行；发布验证（`tools/release-validation`）曾用它检验勘误之前发布的版本；自 31/12/2026 的版本（首批包含该勘误的版本）起，改用当前目录。
 
 ```bash
 node tools/conformance-external.js --list

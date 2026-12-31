@@ -17,10 +17,10 @@ OpenAI の関数呼び出しエージェントに、暗号学的なアイデン�
 
 このガイドは **OpenAI の Node SDK** を使います。Python を使う場合は、末尾の Python のセクションに進んでください。
 
-レジストリからのインストールでは V1 と V2 の両方の例に `@dcp-ai/sdk` 2.5.0 を使います。チェックアウトは任意です（[インストール](../../../sdks/typescript/README.md#installation)を参照）。例は OpenAI Node SDK の Chat Completions API を使います（`openai` v4 以降。最近のバージョンにはカスタムツール呼び出しが追加されていますが、このループでは拒否します）。実行時には OpenAI API を呼び出し、`OPENAI_API_KEY` が必要です。
+レジストリからのインストールでは V1 と V2 の両方の例に `@dcp-ai/sdk` 2.6.0 を使います。チェックアウトは任意です（[インストール](../../../sdks/typescript/README.md#installation)を参照）。例は OpenAI Node SDK の Chat Completions API を使います（`openai` v4 以降。最近のバージョンにはカスタムツール呼び出しが追加されていますが、このループでは拒否します）。実行時には OpenAI API を呼び出し、`OPENAI_API_KEY` が必要です。
 
 ```bash
-npm install @dcp-ai/sdk@^2.5.0 openai
+npm install @dcp-ai/sdk@^2.6.0 openai
 ```
 
 <a id="zero-config-scaffold-alternative"></a>
@@ -34,7 +34,7 @@ npm install
 npm start
 ```
 
-呼び出しごとに署名付きレシートを残す OpenAI の関数呼び出しの例を生成し、レシートを検証します。API キーの有無にかかわらず動きます（[templates/openai](../templates/openai/README.md) を参照）。2.1.0 より前の `@dcp-ai/create-openai` が生成するのは、プレースホルダーの鍵と署名を使う例です。2.1.0 はまだ公開されていません。公開されるまでは、チェックアウトからテンプレートをコピーしてください。
+呼び出しごとに署名付きレシートを残す OpenAI の関数呼び出しの例を生成し、レシートを検証します。API キーの有無にかかわらず動きます（[templates/openai](../templates/openai/README.md) を参照）。2.1.0 より前の `@dcp-ai/create-openai` が生成するのは、プレースホルダーの鍵と署名を使う例です。
 
 ---
 
@@ -232,7 +232,7 @@ const intent: Intent = {
 
 ## V2.0 へのアップグレード
 
-DCP v2.0 はポスト量子複合署名、適応型セキュリティティア、セッションバインディングを追加します。このセクションは公開済みの `@dcp-ai/sdk` 2.5.0 で動作します（インストールを参照）。
+DCP v2.0 はポスト量子複合署名、適応型セキュリティティア、セッションバインディングを追加します。このセクションは公開済みの `@dcp-ai/sdk` 2.6.0 で動作します（インストールを参照）。
 
 <a id="v2-identity"></a>
 
@@ -326,7 +326,7 @@ console.log(await sealCallV2('get_weather', 'approve')); // { tier: 'routine', v
 `pip install -e "/path/to/dcp-ai/sdks/python[openai]"`）。
 
 ```bash
-pip install "dcp-ai[openai]>=2.12.0,<3"
+pip install "dcp-ai[openai]>=2.13.0,<3"
 ```
 
 ```python

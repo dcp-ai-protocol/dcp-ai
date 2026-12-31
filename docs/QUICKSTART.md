@@ -37,7 +37,7 @@ You only need the language you plan to build with. All SDKs implement the same V
 
 ## Published packages and this guide
 
-The TypeScript examples use published `@dcp-ai/sdk` 2.5.0, the npm CLI is `@dcp-ai/cli` 2.2.0, and Python is `dcp-ai` 2.12.0 on PyPI. See [npm](NPM_RELEASES.md), [Python](PYTHON_RELEASE.md) and [SECURITY.md](../SECURITY.md#supported-versions). Go and Rust releases are separate. For source development, use:
+The TypeScript examples use published `@dcp-ai/sdk` 2.6.0, the npm CLI is `@dcp-ai/cli` 2.3.0, and Python is `dcp-ai` 2.13.0 on PyPI. See [npm](NPM_RELEASES.md), [Python](PYTHON_RELEASE.md) and [SECURITY.md](../SECURITY.md#supported-versions). Go and Rust releases are separate. For source development, use:
 
 ```bash
 git clone https://github.com/dcp-ai-protocol/dcp-ai.git
@@ -58,20 +58,20 @@ These shortcuts use published packages and images, not `main`. The playground is
 - **Scaffolded starter:** run `npm create @dcp-ai/langchain my-app` (or `/crewai`, `/openai`, `/express`) to generate a starter project.
 - **Docker one-liner:** `docker run -p 3000:3000 ghcr.io/dcp-ai-protocol/dcp-ai/verification:latest` starts the reference verification server without cloning anything.
 
-The [playground](../playground/README.md) is a demo: its PQ signatures are simulated and its canonicalization and Merkle handling are simplified, so its bundles are not SDK verification evidence. The [starter templates](../templates/README.md) sign with real keys from version 2.1.0 of each `@dcp-ai/create-*` package on (not published yet); the versions before it use placeholder keys and signatures, and their Express starter checks structure only.
+The [playground](../playground/README.md) is a demo: its PQ signatures are simulated and its canonicalization and Merkle handling are simplified, so its bundles are not SDK verification evidence. The [starter templates](../templates/README.md) sign with real keys from version 2.1.0 of each `@dcp-ai/create-*` package on; the versions before it use placeholder keys and signatures, and their Express starter checks structure only.
 
 ---
 
 ## 1. Install the CLI
 
-`@dcp-ai/cli` creates a signed identity, signs bundles with it and verifies them ([CLI guide](../cli/README.md)). `init`, `sign` and `demo` as described here need a checkout, or version 2.3.0, which is not published yet: in 2.2.0 and earlier, `init` writes simulated keys and unsigned records ([Agent creation](AGENT_CREATION_AND_CERTIFICATION.md#identity-with-the-command-line)).
+`@dcp-ai/cli` creates a signed identity, signs bundles with it and verifies them ([CLI guide](../cli/README.md)). `init`, `sign` and `demo` as described here need a checkout, or version 2.3.0 or later: in 2.2.0 and earlier, `init` writes simulated keys and unsigned records ([Agent creation](AGENT_CREATION_AND_CERTIFICATION.md#identity-with-the-command-line)).
 
 ```bash
 npm install -g @dcp-ai/cli
 dcp-ai --version
 ```
 
-From a checkout, `node /path/to/dcp-ai/cli/bin/dcp-ai.js` is the same command, after `npm install` in `cli/`. Until 2.3.0 is published, use this form for the next steps; it still prints 2.2.0.
+From a checkout, `node /path/to/dcp-ai/cli/bin/dcp-ai.js` is the same command, after `npm install` in `cli/`.
 
 To see signed receipts before anything else, run the demo. It needs Node.js 20 or later:
 
@@ -101,7 +101,7 @@ The secret key files are readable only by you (mode `0600`, which Windows ignore
 
 ## 3. TypeScript SDK
 
-The TypeScript examples below work with npm SDK 2.5.0 or a development checkout (see [Published packages and this guide](#published-packages-and-this-guide)).
+The TypeScript examples below work with npm SDK 2.6.0 or a development checkout (see [Published packages and this guide](#published-packages-and-this-guide)).
 
 Install one of the two:
 
@@ -111,10 +111,10 @@ Install one of the two:
   npm install /path/to/dcp-ai/sdks/typescript
   ```
 
-- or the published SDK 2.5.0, which includes these fixes and features:
+- or the published SDK 2.6.0, which includes these fixes and features:
 
   ```bash
-  npm install @dcp-ai/sdk@^2.5.0
+  npm install @dcp-ai/sdk@^2.6.0
   ```
 
 ### Create and Sign a Bundle (V1 — Ed25519)
@@ -278,10 +278,10 @@ Install one of the two:
   pip install -e /path/to/dcp-ai/sdks/python
   ```
 
-- or the published version 2.12.0, including the fixes and APIs described here:
+- or the published version 2.13.0, including the fixes and APIs described here:
 
   ```bash
-  pip install "dcp-ai>=2.12.0,<3"
+  pip install "dcp-ai>=2.13.0,<3"
   ```
 
 ### Create and Verify a Bundle
@@ -437,7 +437,7 @@ const encrypted = encryptMessage(session, { action: 'transfer', amount: 100 });
 ### Go
 
 ```bash
-go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.15.0
+go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.16.0
 ```
 
 ```go
@@ -450,7 +450,7 @@ canonical, _ := dcp.Canonicalize(map[string]string{"b": "2", "a": "1"})
 ### Rust
 
 ```bash
-cargo add dcp-ai@2.15.0
+cargo add dcp-ai@2.16.0
 ```
 
 Providers for ML-DSA-65, ML-KEM-768, SLH-DSA-192f, Ed25519 live under `dcp_ai::providers::*`. See the [`dcp-ai` crate docs on docs.rs](https://docs.rs/dcp-ai) for the full surface.
@@ -458,7 +458,7 @@ Providers for ML-DSA-65, ML-KEM-768, SLH-DSA-192f, Ed25519 live under `dcp_ai::p
 ### WebAssembly (browser)
 
 ```bash
-npm install @dcp-ai/wasm@^2.2.0   # the published version; for main, see the WASM SDK's Release status
+npm install @dcp-ai/wasm@^2.3.0   # the published version; for main, see the WASM SDK's Release status
 ```
 
 Exposes the Rust SDK's primitives to browsers and Node.js. In Node.js, `initDcp()` needs the `.wasm` file as a `data:` URL: see [Initialization](../sdks/wasm/README.md#initialization-browser-and-nodejs).

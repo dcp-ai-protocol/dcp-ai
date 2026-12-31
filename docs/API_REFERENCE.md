@@ -1,8 +1,8 @@
 # DCP-AI API Reference
 
-Reference for the `@dcp-ai/sdk` TypeScript SDK as it is on `main` (package version 2.5.0, protocol DCP v2.0).
+Reference for the `@dcp-ai/sdk` TypeScript SDK as it is on `main` (package version 2.6.0, protocol DCP v2.0).
 
-> **npm versions (30/11/2026).** This TypeScript reference applies to published `@dcp-ai/sdk` 2.5.0, including principal trust, `strict-v1` and the experimental opt-in candidate APIs. See [published npm packages](NPM_RELEASES.md) and the SDK [installation instructions](../sdks/typescript/README.md#installation). `dcp-jcs-v1` remains the normative default.
+> **npm versions (31/12/2026).** This TypeScript reference applies to published `@dcp-ai/sdk` 2.6.0, including principal trust, `strict-v1` and the experimental opt-in candidate APIs. See [published npm packages](NPM_RELEASES.md) and the SDK [installation instructions](../sdks/typescript/README.md#installation). `dcp-jcs-v1` remains the normative default.
 
 Code blocks here are declarations or fragments, not complete programs: names such as `registry`, `keys`,
 `payloadBytes` or `signedBundle` stand for values built as in the TypeScript SDK's
@@ -725,7 +725,7 @@ interface SignBundleV2Options {
 }
 ```
 
-By default the session expires (from the next minor version of each SDK; earlier versions add no expiry unless given one). A manifest without `session_expires_at` gets the signing time plus the default duration of the bundle's security tier, the tier a verifier computes from the intent and the policy decision (`computeSecurityTier`, not the passport's `risk_tier`):
+By default the session expires (from `@dcp-ai/sdk` 2.6.0, `dcp-ai` 2.13.0 on PyPI, Go v2.16.0, Rust `dcp-ai` 2.16.0 and `@dcp-ai/wasm` 2.3.0; earlier versions add no expiry unless given one). A manifest without `session_expires_at` gets the signing time plus the default duration of the bundle's security tier, the tier a verifier computes from the intent and the policy decision (`computeSecurityTier`, not the passport's `risk_tier`):
 
 | Tier | Default session |
 |------|-----------------|

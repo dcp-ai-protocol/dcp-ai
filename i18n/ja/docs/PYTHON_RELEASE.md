@@ -2,9 +2,9 @@
 
 # 公開済み Python パッケージ
 
-> [英語版](../../../docs/PYTHON_RELEASE.md)の参考訳。30/11/2026 更新。相違がある場合は英語版が優先されます。
+> [英語版](../../../docs/PYTHON_RELEASE.md)の参考訳。31/12/2026 更新。相違がある場合は英語版が優先されます。
 
-30/11/2026 に確認：[`dcp-ai` 2.12.0](https://pypi.org/project/dcp-ai/2.12.0/) が PyPI で利用できます（[変更点](#what-changed-in-2120)）。この Python パッケージのバージョンは、DCP のワイヤー／仕様のバージョンとは独立しています。Python パッケージは Go、Rust、npm パッケージ、コンテナとは別に公開されます。以前のリリースである [2.11.0](https://pypi.org/project/dcp-ai/2.11.0/)（09/11/2026 に確認）、[2.10.2](https://pypi.org/project/dcp-ai/2.10.2/)（05/11/2026 に確認）、[2.10.1](https://pypi.org/project/dcp-ai/2.10.1/)（28/10/2026 に確認）、[2.10.0](https://pypi.org/project/dcp-ai/2.10.0/)（26/10/2026 に確認）の注記は下に残しています。
+31/12/2026 に確認：[`dcp-ai` 2.13.0](https://pypi.org/project/dcp-ai/2.13.0/) が PyPI で利用できます（[変更点](#what-changed-in-2130)）。この Python パッケージのバージョンは、DCP のワイヤー／仕様のバージョンとは独立しています。Python パッケージは Go、Rust、npm パッケージ、コンテナとは別に公開されます。以前のリリースである [2.12.0](https://pypi.org/project/dcp-ai/2.12.0/)（30/11/2026 に確認）、[2.11.0](https://pypi.org/project/dcp-ai/2.11.0/)（09/11/2026 に確認）、[2.10.2](https://pypi.org/project/dcp-ai/2.10.2/)（05/11/2026 に確認）、[2.10.1](https://pypi.org/project/dcp-ai/2.10.1/)（28/10/2026 に確認）、[2.10.0](https://pypi.org/project/dcp-ai/2.10.0/)（26/10/2026 に確認）の注記は下に残しています。
 
 <a id="install"></a>
 
@@ -13,13 +13,19 @@
 Python 3.10 以降が必要です。環境またはロックファイルを更新してください。任意の統合 extras はプロトコルのコアから分離されています。
 
 ```bash
-pip install --upgrade "dcp-ai>=2.12.0,<3"
-pip install "dcp-ai[fastapi]>=2.12.0,<3"
-pip install "dcp-ai[langchain]>=2.12.0,<3"
-pip install "dcp-ai[openai]>=2.12.0,<3"
-pip install "dcp-ai[crewai]>=2.12.0,<3"
-pip install "dcp-ai[otlp]>=2.12.0,<3"
+pip install --upgrade "dcp-ai>=2.13.0,<3"
+pip install "dcp-ai[fastapi]>=2.13.0,<3"
+pip install "dcp-ai[langchain]>=2.13.0,<3"
+pip install "dcp-ai[openai]>=2.13.0,<3"
+pip install "dcp-ai[crewai]>=2.13.0,<3"
+pip install "dcp-ai[otlp]>=2.13.0,<3"
 ```
+
+<a id="what-changed-in-2130"></a>
+
+## 2.13.0 の変更点
+
+2.13.0 は 31/12/2026 に、公開ワークフローによって `main`（`3b2f682f`）から PyPI に公開されました。wheel のパッケージファイルとソース配布物のファイルは、そのコミットのものとバイト単位で同じです。ビルドが追加するのは、wheel のメタデータと、ソース配布物の `PKG-INFO` と `.gitignore` だけです。何が検証に通るか、セッションがどれだけ続くかが変わるため、更新の前に[変更点](../CHANGELOG.md#2026-12-31-thirteen-packages)を読んでください。
 
 <a id="what-changed-in-2101"></a>
 
@@ -89,4 +95,4 @@ ML-DSA 依存関係は、回数制限のある署名試行を使い切ると `Va
 
 ## 関連するリリース
 
-各レジストリの現在のバージョンは[公開済みバージョン](../../../docs/README.md#published-versions)にあります。その他のリリースノート：[npm パッケージ](../../../docs/NPM_RELEASES.md)、[Go v2.15.0](../../../docs/GO_RELEASE.md)、[Rust 2.15.0](../../../docs/RUST_RELEASE.md)。
+各レジストリの現在のバージョンは[公開済みバージョン](../../../docs/README.md#published-versions)にあります。その他のリリースノート：[npm パッケージ](../../../docs/NPM_RELEASES.md)、[Go v2.16.0](../../../docs/GO_RELEASE.md)、[Rust 2.16.0](../../../docs/RUST_RELEASE.md)。

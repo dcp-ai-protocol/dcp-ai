@@ -16,7 +16,7 @@
 ## 安装
 
 ```bash
-pip install "dcp-ai[crewai]>=2.12.0,<3"
+pip install "dcp-ai[crewai]>=2.13.0,<3"
 ```
 
 `[crewai]` extra 会安装 `crewai` 运行时。下面的示例直接使用核心 SDK；SDK 自带的 CrewAI 辅助工具，即 `dcp_ai.crewai` 中的 `DCPCrewAgent` 和 `DCPCrew`，在 [integrations/crewai](../../../integrations/crewai/README.md) 中介绍。
@@ -32,7 +32,7 @@ pip install -r requirements.txt
 python main.py
 ```
 
-生成一个两名成员的团队，其工具调用会留下签名的 bundle，并加以验证。有没有 API 密钥都能运行（见 [templates/crewai](../templates/crewai/README.md)）。`@dcp-ai/create-crewai` 2.1.0 之前的版本生成的则是使用占位密钥和签名的模拟。2.1.0 尚未发布；在此之前，请从检出的仓库中复制该模板。
+生成一个两名成员的团队，其工具调用会留下签名的 bundle，并加以验证。有没有 API 密钥都能运行（见 [templates/crewai](../templates/crewai/README.md)）。`@dcp-ai/create-crewai` 2.1.0 之前的版本生成的则是使用占位密钥和签名的模拟。
 
 ---
 
@@ -285,7 +285,7 @@ DCP v2.0 为 CrewAI 团队增加了后量子复合签名、自适应安全等级
 ### 安装（V2）
 
 ```bash
-pip install "dcp-ai[crewai]>=2.12.0,<3"
+pip install "dcp-ai[crewai]>=2.13.0,<3"
 ```
 
 <a id="v2-crew-setup-with-security-tiers"></a>

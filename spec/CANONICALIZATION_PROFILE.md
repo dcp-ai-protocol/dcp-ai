@@ -406,7 +406,9 @@ verified only in some.
 
 **Versions.** `@dcp-ai/sdk` 2.5.0, `dcp-ai` (PyPI) 2.12.0, Go v2.15.0,
 Rust `dcp-ai` 2.15.0, `@dcp-ai/wasm` 2.2.0 and earlier versions do not
-implement this erratum.
+implement this erratum. `@dcp-ai/sdk` 2.6.0, `dcp-ai` (PyPI) 2.13.0,
+Go v2.16.0, Rust `dcp-ai` 2.16.0 and `@dcp-ai/wasm` 2.3.0, published on
+31/12/2026, implement it.
 
 ## Implementation notes (informative)
 

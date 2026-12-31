@@ -39,8 +39,21 @@ Não mudam o formato de transmissão, as assinaturas, os perfis, `dcp-jcs-v1` ne
 
 Não mudam o formato de transmissão, as assinaturas, os perfis existentes, `dcp-jcs-v1` nem as APIs experimentais de adesão explícita `dcp-jcs-v2`.
 
+**SDK Python 2.13.0.** Publicada no PyPI em 31/12/2026 ([versões publicadas](../../../../docs/README.md#published-versions)). Em comparação com a 2.12.0:
+
+- **Mudança de comportamento: uma sessão expira por padrão.** Sem um `session_expires_at` no manifesto, `sign_bundle_v2` e `sign_bundle_v2_classical_only` agora escrevem a hora da assinatura mais a duração padrão do nível de segurança do bundle: 24 horas em `routine`, 4 horas em `standard`, 1 hora em `elevated` e 15 minutos em `maximum`. Depois disso, um verificador rejeita o bundle; antes ele não tinha fim. Para assinar evidência que é verificada mais tarde, como um recibo, peça que não expire: `session_expires_at=None`. Os bundles já emitidos são verificados como antes.
+- **Mudança de aceitação: inteiros além de ±(2^53 − 1).** `canonicalize_v2` e os verificadores os rejeitam, como rejeitam um número com decimais ([Errata 1](../../../../spec/CANONICALIZATION_PROFILE.md#8-errata) de `dcp-jcs-v1`). Cada linguagem lia um inteiro assim à sua maneira, então uma assinatura feita com um SDK podia falhar em outro. Um artefato assinado antes com um inteiro assim deixa de ser verificado; leve os inteiros maiores como strings decimais. Nenhum outro byte canônico muda.
+- **Mudança de aceitação: cadeias de mandatos.** `verify_mandate_chain` rejeita uma cadeia em que um mandato, a sua `sub_delegation` ou uma entrada de `authority_scope` tem um membro que o esquema não define. Antes ele era ignorado, então um limite escrito com outro nome não obrigava ninguém. As cadeias que seguem o esquema não mudam.
+- **Mudança de comportamento: a vinculação de audiência precisa de `verifier_id`.** Com `require_audience_binding` e sem `verifier_id`, uma política de verificação aceitava um bundle vinculado a qualquer verificador. Agora uma `VerifierPolicy` assim não passa na validação.
+- **Mudança de aceitação: segredos de revogação de emergência.** `verify_emergency_revocation_secret` só aceita os 64 caracteres hexadecimais minúsculos que o gerador escreve; antes aceitava também outras grafias do mesmo segredo.
+- **Adicionado: a decisão registrada.** Um bundle verificado pode registrar `block`, e verificar não é autorizar. O middleware do FastAPI agora expõe essa decisão (`recorded_decision`) também quando só verifica o bundle, não apenas na admissão.
+- **Corrigido: `PQCheckpointManager`** cobre cada evento de auditoria com um checkpoint. Antes, um evento registrado enquanto um checkpoint era assinado ficava sem nenhum.
+- **Dependências.** O extra `fastapi` exclui o `opentelemetry-api` 1.46.0, com o qual toda requisição a um aplicativo FastAPI respondia 500.
+
+Não mudam o formato de transmissão, as assinaturas, os perfis existentes nem as APIs experimentais de adesão explícita `dcp-jcs-v2`.
+
 ```bash
-pip install "dcp-ai>=2.12.0,<3"
+pip install "dcp-ai>=2.13.0,<3"
 ```
 
 **Atualização da 2.9.0.** O FastAPI agora verifica as assinaturas V2 em vez de aceitar apenas a estrutura. A aceitação V1 no FastAPI e nos adaptadores LangChain/OpenAI segue a política do verificador. O V2 também rejeita codificações não canônicas de assinaturas e evidências inconsistentes ou vinculadas incorretamente que versões anteriores aceitavam. Preserve a evidência histórica e a versão que a verificou; não a assine novamente de forma silenciosa. Confiança, orçamentos de recursos e tratamento de desconexões continuam sendo escolhas explícitas do operador. Verificar ou admitir não autoriza uma ação.
@@ -58,14 +71,14 @@ pip install -e "dcp-ai/sdks/python"
 
 ### Extras opcionais
 
-Pelo registro (2.12.0 ou posterior); a partir de uma cópia do repositório valem os mesmos extras: `pip install -e "dcp-ai/sdks/python[fastapi]"`.
+Pelo registro (2.13.0 ou posterior); a partir de uma cópia do repositório valem os mesmos extras: `pip install -e "dcp-ai/sdks/python[fastapi]"`.
 
 ```bash
-pip install "dcp-ai[fastapi]>=2.12.0,<3"    # FastAPI middleware
-pip install "dcp-ai[langchain]>=2.12.0,<3"  # LangChain integration
-pip install "dcp-ai[openai]>=2.12.0,<3"     # OpenAI wrapper
-pip install "dcp-ai[crewai]>=2.12.0,<3"     # CrewAI multi-agent
-pip install "dcp-ai[otlp]>=2.12.0,<3"       # OpenTelemetry OTLP exporter
+pip install "dcp-ai[fastapi]>=2.13.0,<3"    # FastAPI middleware
+pip install "dcp-ai[langchain]>=2.13.0,<3"  # LangChain integration
+pip install "dcp-ai[openai]>=2.13.0,<3"     # OpenAI wrapper
+pip install "dcp-ai[crewai]>=2.13.0,<3"     # CrewAI multi-agent
+pip install "dcp-ai[otlp]>=2.13.0,<3"       # OpenTelemetry OTLP exporter
 ```
 
 <a id="features"></a>
@@ -320,7 +333,7 @@ result = await verify_signed_bundle_v2(signed, registry)  # DEFAULT_VERIFIER_POL
 # {"verified": bool, "errors": [...], "warnings": [...], "details": {...}}
 ```
 
-**Expiração da sessão (próxima versão menor).** Sem `session_expires_at`, `sign_bundle_v2` e `sign_bundle_v2_classical_only` dão a um manifesto que não tem `session_expires_at` o instante da assinatura mais a duração padrão do nível de segurança do bundle, tal como o verificador o calcula a partir da intenção e da decisão de política: 86400 s routine, 14400 s standard, 3600 s elevated, 900 s maximum (`session_issued_at` é o instante da assinatura). Uma expiração que já esteja no manifesto é mantida; `session_expires_at="<RFC 3339>"` define outra; `session_expires_at=None` assina sem ela, como já acontecia ao passar `None`, então um wrapper que repassa o seu próprio `None` padrão também assina sem ela. Sob o `strict-v1`, que permite no máximo 300 s, passe a expiração explicitamente.
+**Expiração da sessão (2.13.0 e posteriores).** Sem `session_expires_at`, `sign_bundle_v2` e `sign_bundle_v2_classical_only` dão a um manifesto que não tem `session_expires_at` o instante da assinatura mais a duração padrão do nível de segurança do bundle, tal como o verificador o calcula a partir da intenção e da decisão de política: 86400 s routine, 14400 s standard, 3600 s elevated, 900 s maximum (`session_issued_at` é o instante da assinatura). Uma expiração que já esteja no manifesto é mantida; `session_expires_at="<RFC 3339>"` define outra; `session_expires_at=None` assina sem ela, como já acontecia ao passar `None`, então um wrapper que repassa o seu próprio `None` padrão também assina sem ela. Sob o `strict-v1`, que permite no máximo 300 s, passe a expiração explicitamente.
 
 O verificador também confere a assinatura composta de cada artefato (o RPR com as `binding_keys` do principal e o restante com as chaves do passaporte) e, em todos os modos de política, rejeita uma assinatura PQ presente mas inválida. O modo é o mais estrito entre o modo da política e o do nível de segurança (spec §14.3), e `details["resolved_tier"]` informa o nível.
 

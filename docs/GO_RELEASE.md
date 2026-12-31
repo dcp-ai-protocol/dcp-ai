@@ -1,15 +1,19 @@
 # Published Go module
 
-Verified on 30/11/2026: Go SDK `v2.15.0` is published through the [`sdks/go/v2.15.0` tag](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.15.0/sdks/go), and the public module proxy and checksum database serve it ([what changed](#what-changed-in-v2150)). The previous releases, `v2.14.0` ([`sdks/go/v2.14.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.14.0/sdks/go)), verified on 09/11/2026, `v2.13.0` ([`sdks/go/v2.13.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.13.0/sdks/go)), verified on 05/11/2026, `v2.11.1` ([`sdks/go/v2.11.1`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.11.1/sdks/go)), verified on 28/10/2026, and `v2.11.0` ([`sdks/go/v2.11.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.11.0/sdks/go)), verified on 26/10/2026, keep their notes below. The module and its import paths retain `/v2`. The SDK version is independent of the DCP wire/specification version. Go requires no separate registry token: consumers resolve the repository tag through the Go module system.
+Verified on 31/12/2026: Go SDK `v2.16.0` is published through the [`sdks/go/v2.16.0` tag](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.16.0/sdks/go), and the public module proxy and checksum database serve it ([what changed](#what-changed-in-v2160)). The previous releases, `v2.15.0` ([`sdks/go/v2.15.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.15.0/sdks/go)), verified on 30/11/2026, `v2.14.0` ([`sdks/go/v2.14.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.14.0/sdks/go)), verified on 09/11/2026, `v2.13.0` ([`sdks/go/v2.13.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.13.0/sdks/go)), verified on 05/11/2026, `v2.11.1` ([`sdks/go/v2.11.1`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.11.1/sdks/go)), verified on 28/10/2026, and `v2.11.0` ([`sdks/go/v2.11.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.11.0/sdks/go)), verified on 26/10/2026, keep their notes below. The module and its import paths retain `/v2`. The SDK version is independent of the DCP wire/specification version. Go requires no separate registry token: consumers resolve the repository tag through the Go module system.
 
 ## Install
 
 Requires Go 1.26+ (v2.14.0 and earlier releases: Go 1.25+). Run from your application module. Refresh and commit your application’s `go.mod` and `go.sum`:
 
 ```bash
-go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.15.0
+go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.16.0
 go mod verify
 ```
+
+## What changed in v2.16.0
+
+v2.16.0 was published on 31/12/2026 through the `sdks/go/v2.16.0` tag on `main` (`ceed930f`). The module that the public proxy serves has the files of `sdks/go` at that commit, plus the repository’s root `LICENSE`, which Go adds; the checksum database records `h1:Co7Jq3dbeAkRongkF4mGWXGPGnOmtEzZoZHvk5GJUzc=`. `SDKVersion` is `2.16.0`, and the minimum Go version stays at 1.26. It changes what verifies and how long a session lasts: read [what changed](../CHANGELOG.md#2026-12-31-thirteen-packages) before you update.
 
 ## What changed in v2.11.1
 
@@ -70,4 +74,4 @@ v2.15.0 was published on 30/11/2026 through the `sdks/go/v2.15.0` tag on `main` 
 
 ## Related releases
 
-The current versions in every registry are listed in [Published versions](README.md#published-versions). Other release notes: [npm packages](NPM_RELEASES.md), [Python 2.12.0](PYTHON_RELEASE.md) and [Rust 2.15.0](RUST_RELEASE.md).
+The current versions in every registry are listed in [Published versions](README.md#published-versions). Other release notes: [npm packages](NPM_RELEASES.md), [Python 2.13.0](PYTHON_RELEASE.md) and [Rust 2.16.0](RUST_RELEASE.md).

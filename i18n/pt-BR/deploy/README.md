@@ -4,7 +4,7 @@
 
 # Implantar os serviços do DCP-AI
 
-> Tradução informativa da [versão em inglês](../../../deploy/README.md), atualizada em 07/11/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
+> Tradução informativa da [versão em inglês](../../../deploy/README.md), atualizada em 31/12/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
 
 Os quatro serviços incluídos neste repositório — **verification**, **anchor**,
 **transparency-log**, **revocation** — são distribuídos como imagens Docker
@@ -172,6 +172,6 @@ Crie um projeto novo a partir de uma imagem Docker. Para cada serviço, cole a U
 
 ## CI/CD
 
-O fluxo [`publish-docker.yml`](../../../.github/workflows/publish-docker.yml) do repositório reconstrói e envia essas imagens a cada versão publicada, ao ser disparado manualmente e a cada push para `main` que mexa em `server/`, `services/`, `lib/`, `tools/`, `schemas/`, `docker/Dockerfile` ou no próprio fluxo. As imagens também compilam o SDK do workspace (`sdks/typescript/`), mas um push que só altera o SDK não dispara uma reconstrução.
+O fluxo [`publish-docker.yml`](../../../.github/workflows/publish-docker.yml) do repositório reconstrói e envia essas imagens a cada versão publicada e ao ser disparado manualmente. Um push para `main` que mexa em `server/`, `services/`, `lib/`, `tools/`, `schemas/`, `docker/Dockerfile` ou no próprio fluxo só as constrói, sem publicá-las. As imagens também compilam o SDK do workspace (`sdks/typescript/`), mas um push que só altera o SDK não dispara uma reconstrução.
 
 Antes de implantar, rastreie o digest da imagem que você vai executar até uma execução bem-sucedida do fluxo de publicação para o commit escolhido. `:latest` é mutável e não garante essa revisão. Se não houver imagem para o commit escolhido, construa-a a partir desse checkout (`docker build -f docker/Dockerfile --target <service> .`, a partir da raiz do repositório).

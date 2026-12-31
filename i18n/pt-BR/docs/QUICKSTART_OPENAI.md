@@ -17,10 +17,10 @@ Adicione identidade criptográfica, controle por política e trilhas de auditori
 
 Este guia usa o **SDK da OpenAI para Node**. Se você usa Python, vá para a seção de Python no final.
 
-A instalação pelo registro usa `@dcp-ai/sdk` 2.5.0 para os exemplos V1 e V2; o checkout é opcional (veja [instalação](../../../sdks/typescript/README.md#installation)). Os exemplos usam a API Chat Completions do SDK Node da OpenAI (`openai` v4 ou posterior; versões recentes adicionam chamadas de ferramentas personalizadas, que o laço recusa). Executá-los chama a API da OpenAI e exige `OPENAI_API_KEY`.
+A instalação pelo registro usa `@dcp-ai/sdk` 2.6.0 para os exemplos V1 e V2; o checkout é opcional (veja [instalação](../../../sdks/typescript/README.md#installation)). Os exemplos usam a API Chat Completions do SDK Node da OpenAI (`openai` v4 ou posterior; versões recentes adicionam chamadas de ferramentas personalizadas, que o laço recusa). Executá-los chama a API da OpenAI e exige `OPENAI_API_KEY`.
 
 ```bash
-npm install @dcp-ai/sdk@^2.5.0 openai
+npm install @dcp-ai/sdk@^2.6.0 openai
 ```
 
 <a id="zero-config-scaffold-alternative"></a>
@@ -34,7 +34,7 @@ npm install
 npm start
 ```
 
-Gera um exemplo de chamadas de função da OpenAI em que cada chamada deixa um recibo assinado, e verifica os recibos. Funciona com ou sem chave de API (veja [templates/openai](../templates/openai/README.md)). As versões do `@dcp-ai/create-openai` anteriores à 2.1.0 geram, em vez disso, um roteiro com chaves e assinaturas de preenchimento. A 2.1.0 ainda não foi publicada; até lá, copie o template de uma cópia do repositório.
+Gera um exemplo de chamadas de função da OpenAI em que cada chamada deixa um recibo assinado, e verifica os recibos. Funciona com ou sem chave de API (veja [templates/openai](../templates/openai/README.md)). As versões do `@dcp-ai/create-openai` anteriores à 2.1.0 geram, em vez disso, um roteiro com chaves e assinaturas de preenchimento.
 
 ---
 
@@ -232,7 +232,7 @@ bundle selado registra `escalated` e `awaiting_human_approval` até que a sua ap
 
 ## Atualização para a V2.0
 
-O DCP v2.0 acrescenta assinaturas compostas pós-quânticas, níveis de segurança adaptativos e vinculação de sessão. Esta seção funciona com `@dcp-ai/sdk` 2.5.0 publicado (veja Instalação).
+O DCP v2.0 acrescenta assinaturas compostas pós-quânticas, níveis de segurança adaptativos e vinculação de sessão. Esta seção funciona com `@dcp-ai/sdk` 2.6.0 publicado (veja Instalação).
 
 <a id="v2-identity"></a>
 
@@ -326,7 +326,7 @@ Se o seu agente é escrito com o SDK da OpenAI para Python, use a ponte Python (
 cópia do repositório, `pip install -e "/path/to/dcp-ai/sdks/python[openai]"`):
 
 ```bash
-pip install "dcp-ai[openai]>=2.12.0,<3"
+pip install "dcp-ai[openai]>=2.13.0,<3"
 ```
 
 ```python

@@ -13,14 +13,20 @@ MCP のツール呼び出しに対する DCP の署名付き受領書と、MCP �
 
 ## インストール
 
-**npm 公開済み（2026 年 10 月 26 日）。** `@dcp-ai/anthropic-mcp` 2.1.0 が `latest` で、`@dcp-ai/sdk` `^2.2.0` に依存します。以下で説明する機能は npm から利用できます。
+**npm 公開済み（2026 年 10 月 26 日）。** `@dcp-ai/anthropic-mcp` 2.1.0 は `@dcp-ai/sdk` `^2.2.0` に依存します。以下で説明する機能は npm から利用できます。
+
+**`@dcp-ai/anthropic-mcp` 2.2.0。** 31/12/2026 に npm で公開しました（[公開済みバージョン](../../../../docs/README.md#published-versions)）。2.1.0 との違い：
+
+- **`@dcp-ai/sdk` 2.6.0 でも、受領書は期限切れになりません。** 2.6.0 以降の SDK はセッションに既定の期限を付けますが、このバージョンは期限なしを指定します。2.1.0 は指定しないため、npm が一緒にインストールするその SDK では、受領書は階層に応じて 15 分から 24 時間で検証に通らなくなります。このパッケージを SDK より先に、または SDK と同時に更新してください。
+- **動作の変更：独自のポリシーにはそのハッシュが必要です。** 独自の `decide` を使う場合、`appliedPolicyHash` を渡さないと `withDcpReceipt` はエラーを投げます。2.1.0 は、呼び出しを決定していない既定のポリシーのハッシュに署名していました。
+- **パッケージング。** パッケージに `LICENSE` を含めます。
 
 **未公開（2026 年 12 月 31 日）。** このページの次の 5 点は、`main` のソースにのみあります：[短い受領書](#short-receipts)、エラーの結果を返すツールの `failed` という結末、`resultType` を除いた証拠、伝送される JSON としての結果のハッシュ、そして MCP の SDK 2.x（`@modelcontextprotocol/server`）と入力スキーマのないツールへの対応。
 
 署名付き受領書（`withDcpReceipt`、`createReceiptIdentity`、`verifyDcpReceipt`）を含みます。例には `@modelcontextprotocol/sdk` と `zod` も必要です。別途インストールしてください。
 
 ```bash
-npm install @dcp-ai/anthropic-mcp@^2.1.0
+npm install @dcp-ai/anthropic-mcp@^2.2.0
 ```
 
 全パッケージのバージョンは [npm リリース一覧](../../../../docs/NPM_RELEASES.md)を参照してください。

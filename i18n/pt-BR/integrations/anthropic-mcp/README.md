@@ -13,14 +13,20 @@ Recibos assinados do DCP para as chamadas de ferramentas do MCP, além de ferram
 
 ## Instalação
 
-**Publicado no npm (26/10/2026).** `@dcp-ai/anthropic-mcp` 2.1.0 é `latest` e depende de `@dcp-ai/sdk` `^2.2.0`. As funcionalidades descritas abaixo estão disponíveis no npm.
+**Publicado no npm (26/10/2026).** `@dcp-ai/anthropic-mcp` 2.1.0 depende de `@dcp-ai/sdk` `^2.2.0`. As funcionalidades descritas abaixo estão disponíveis no npm.
+
+**`@dcp-ai/anthropic-mcp` 2.2.0.** Publicada no npm em 31/12/2026 ([versões publicadas](../../../../docs/README.md#published-versions)). Em comparação com a 2.1.0:
+
+- **Os recibos continuam sem expirar com `@dcp-ai/sdk` 2.6.0.** A partir da 2.6.0, o SDK dá a uma sessão uma expiração padrão, e esta versão pede que não haja nenhuma. A 2.1.0 não pede, então com esse SDK, que o npm instala com ela, os seus recibos deixam de ser verificados entre 15 minutos e 24 horas depois, conforme o nível. Atualize este pacote antes do SDK, ou junto com ele.
+- **Mudança de comportamento: uma política própria precisa do seu hash.** Com um `decide` próprio, `withDcpReceipt` lança um erro se você não passar `appliedPolicyHash`. A 2.1.0 assinava o hash da política padrão, que não tinha decidido a chamada.
+- **Empacotamento.** O pacote inclui `LICENSE`.
 
 **Ainda não publicado (31/12/2026).** Cinco coisas desta página estão apenas no código-fonte da `main`: os [recibos curtos](#short-receipts), o resultado `failed` de uma ferramenta que devolve um resultado de erro, a evidência sem `resultType`, o hash de um resultado como o JSON que viaja e a compatibilidade com o SDK do MCP 2.x (`@modelcontextprotocol/server`) e com ferramentas sem schema de entrada.
 
 Inclui recibos assinados (`withDcpReceipt`, `createReceiptIdentity`, `verifyDcpReceipt`). Os exemplos também precisam de `@modelcontextprotocol/sdk` e `zod`; instale-os separadamente.
 
 ```bash
-npm install @dcp-ai/anthropic-mcp@^2.1.0
+npm install @dcp-ai/anthropic-mcp@^2.2.0
 ```
 
 Veja o [inventário de publicações npm](../../../../docs/NPM_RELEASES.md) para todas as versões.

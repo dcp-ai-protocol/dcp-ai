@@ -2,27 +2,33 @@
 
 # 公開済み Rust crate
 
-> [英語原文](../../../docs/RUST_RELEASE.md)の参考訳。30/11/2026 更新。識別子とコード例は原文のままです。
+> [英語原文](../../../docs/RUST_RELEASE.md)の参考訳。31/12/2026 更新。識別子とコード例は原文のままです。
 
-30/11/2026 に確認：[`dcp-ai` 2.15.0](https://crates.io/crates/dcp-ai/2.15.0) が crates.io で利用できます（[変更点](#what-changed-in-2150)）。以前のリリースである [2.14.0](https://crates.io/crates/dcp-ai/2.14.0)（09/11/2026 に確認）、[2.13.0](https://crates.io/crates/dcp-ai/2.13.0)（05/11/2026 に確認）、[2.11.1](https://crates.io/crates/dcp-ai/2.11.1)（28/10/2026 に確認）、[2.11.0](https://crates.io/crates/dcp-ai/2.11.0)（26/10/2026 に確認）の注記は下に残しています。crate のバージョンは DCP のワイヤー／仕様のバージョンとは独立しています。Rust crate は npm、Python、Go、コンテナとは別に公開されます。
+31/12/2026 に確認：[`dcp-ai` 2.16.0](https://crates.io/crates/dcp-ai/2.16.0) が crates.io で利用できます（[変更点](#what-changed-in-2160)）。以前のリリースである [2.15.0](https://crates.io/crates/dcp-ai/2.15.0)（30/11/2026 に確認）、[2.14.0](https://crates.io/crates/dcp-ai/2.14.0)（09/11/2026 に確認）、[2.13.0](https://crates.io/crates/dcp-ai/2.13.0)（05/11/2026 に確認）、[2.11.1](https://crates.io/crates/dcp-ai/2.11.1)（28/10/2026 に確認）、[2.11.0](https://crates.io/crates/dcp-ai/2.11.0)（26/10/2026 に確認）の注記は下に残しています。crate のバージョンは DCP のワイヤー／仕様のバージョンとは独立しています。Rust crate は npm、Python、Go、コンテナとは別に公開されます。
 
 <a id="install"></a>
 
 ## インストール
 
-現在の安定版 Rust ツールチェーンを使い、アプリケーションの crate から実行します。変更後の `Cargo.toml` と `Cargo.lock` をコミットしてください。この例は互換性のある 2.x 更新を許可します。完全固定が必要なら manifest で `=2.15.0` を指定します。
+現在の安定版 Rust ツールチェーンを使い、アプリケーションの crate から実行します。変更後の `Cargo.toml` と `Cargo.lock` をコミットしてください。この例は互換性のある 2.x 更新を許可します。完全固定が必要なら manifest で `=2.16.0` を指定します。
 
 ```bash
-cargo add dcp-ai@2.15.0
+cargo add dcp-ai@2.16.0
 cargo check --locked
 ```
 
 ```toml
 [dependencies]
-dcp-ai = "2.15.0"
+dcp-ai = "2.16.0"
 ```
 
 任意の OTLP エクスポートと WebAssembly バインディングは `otlp` と `wasm` で選択します。対象に必要な機能だけを有効にしてください。この Rust リリースで別の npm WASM パッケージは再公開しません。
+
+<a id="what-changed-in-2160"></a>
+
+## 2.16.0 の変更点
+
+2.16.0 は 31/12/2026 に、公開ワークフローによって `main`（`3b2f682f`）から crates.io に公開されました。`.cargo_vcs_info.json` が示すのもこのコミットです。ファイルは、Cargo が書き換える `Cargo.toml` を除き、そのコミットのものとバイト単位で同じです。元のファイルは `Cargo.toml.orig` として crate に含まれています。何が検証に通るか、セッションがどれだけ続くかが変わるため、更新の前に[変更点](../CHANGELOG.md#2026-12-31-thirteen-packages)を読んでください。
 
 <a id="what-changed-in-2111"></a>
 
@@ -99,4 +105,4 @@ dcp-ai = "2.15.0"
 
 ## 関連するリリース
 
-各レジストリの現在のバージョンは[公開済みバージョン](../../../docs/README.md#published-versions)にあります。その他のリリースノート：[npm パッケージ](../../../docs/NPM_RELEASES.md)、[Python 2.12.0](../../../docs/PYTHON_RELEASE.md)、[Go v2.15.0](../../../docs/GO_RELEASE.md)。
+各レジストリの現在のバージョンは[公開済みバージョン](../../../docs/README.md#published-versions)にあります。その他のリリースノート：[npm パッケージ](../../../docs/NPM_RELEASES.md)、[Python 2.13.0](../../../docs/PYTHON_RELEASE.md)、[Go v2.16.0](../../../docs/GO_RELEASE.md)。

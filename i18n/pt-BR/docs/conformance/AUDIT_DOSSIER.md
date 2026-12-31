@@ -4,7 +4,7 @@
 
 # Dossiê de auditoria
 
-> Tradução informativa da [versão em inglês](../../../../docs/conformance/AUDIT_DOSSIER.md), atualizada em 01/12/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são preservados sem tradução.
+> Tradução informativa da [versão em inglês](../../../../docs/conformance/AUDIT_DOSSIER.md), atualizada em 31/12/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são preservados sem tradução.
 
 Este é o ponto de entrada para uma revisão de segurança independente do DCP-AI. Diz o que revisar, como reproduzir a evidência do repositório, o que essa evidência mostra e o que deixa de fora. Não é uma especificação, uma certificação nem um relatório de auditoria. O repositório não contém nenhum relatório de uma auditoria externa independente e não certifica trabalhos feitos fora dele.
 
@@ -100,6 +100,25 @@ Go foi consumido por um proxy local de arquivos sem `replace`; Rust por uma depe
 - **Instalado a partir dos registros.** Consumidores novos instalaram, por nome e versão e sem dependências por caminho, `replace`, `[patch]` nem overrides, o wheel e o sdist do PyPI, o crate com as features padrão e `otlp`, e o módulo Go por `proxy.golang.org` com o banco de dados de checksums ativo e Go 1.26.0. A ferramenta de [validação de publicações](../../../../docs/conformance/RELEASE_VALIDATION.md) deu 40 de 40 células e 4.135 casos sem falhas nessas cinco trilhas, que não são uma campanha completa, e os 23 casos compartilhados de rotação de chaves passaram em Python e nos testes de Rust e Go. Depois, a campanha completa de validação de publicações passou no GitHub em 01/12/2026 nas nove trilhas, npm incluído, com 6.142 casos ([o que foi executado](../../../../docs/conformance/RELEASE_VALIDATION.md#what-has-been-run)).
 - **Não coberto.** Continuam valendo as exclusões de [Limites e exclusões conhecidos](#known-limits-and-exclusions). Esta publicação não tem imagens. A validação de publicações não cobre `@dcp-ai/google-a2a` 2.1.1, `@dcp-ai/create-langchain` 2.0.2 nem `@dcp-ai/create-openai` 2.0.2, e sua campanha completa foi executada em um único ambiente, Linux x86_64. Verificações finitas não estabelecem a ausência de vulnerabilidades.
 
+<a id="publication-of-31122026"></a>
+
+## Publicação de 31/12/2026
+
+**Fonte:** `main`. Os dez pacotes npm, o pacote do PyPI e o crate saem de `3b2f682feb45c3303123156d09b9e72f5ccca9d5` (o [PR #197](https://github.com/dcp-ai-protocol/dcp-ai/pull/197) preparou as versões e o [PR #201](https://github.com/dcp-ai-protocol/dcp-ai/pull/201) é a última mudança), árvore `493d666a3dbdd7999b9b3bb7220a457738f78fd7`; o módulo Go sai de `ceed930fcf4ec001c9fe6626056ec23d0f7c3690` ([PR #202](https://github.com/dcp-ai-protocol/dcp-ai/pull/202)), que muda apenas o SDK Go e os seus textos. O [CI do primeiro commit](https://github.com/dcp-ai-protocol/dcp-ai/actions/runs/52965215719) e o [do segundo](https://github.com/dcp-ai-protocol/dcp-ai/actions/runs/52999518526) passaram, assim como os workflows de publicação que construíram e publicaram os arquivos do [PyPI](https://github.com/dcp-ai-protocol/dcp-ai/actions/runs/52988902669) e do [crates.io](https://github.com/dcp-ai-protocol/dcp-ai/actions/runs/52988907394); essas execuções são verificações do próprio projeto, não uma auditoria externa. O [registro de alterações](../../CHANGELOG.md#2026-12-31-thirteen-packages) lista os treze pacotes e o que muda. É uma publicação nos registros após validação interna, não uma auditoria externa nem uma certificação.
+
+| Registro | Versão | Identificador |
+|---|---|---|
+| npm `@dcp-ai/sdk` | 2.6.0 | `sha512-eUKHzwNyMVzSXhMoOjzmfy3tu+q5uqgzM3IWlkJUzlw9l1P3P9V1G67rdn2kBqGGZ+4jYJkkWiJPYk1k+V9PQw==` |
+| npm `@dcp-ai/wasm` | 2.3.0 | `sha512-+8oKD28qs/PKW1VY3YRdRwMIgF9ndEiejjwb22QexhdBqr/HeqD4q7UelzyGGKiCIUni4GAkJP3ngdB9m6I0Xg==` |
+| npm `@dcp-ai/cli` | 2.3.0 | `sha512-AFnwEnho6WrE1K8fyY9vKh8Z7fbVfIAVTWhisnanjL0CHnHEfzZz7yHrWGBL3ZAS6VZW6MBETVXdO3ztUuTLrA==` |
+| PyPI `dcp-ai` | 2.13.0 | wheel `e73282b1b893bd19683eb88642f3555fb762ca3c086cc7e39144c0fd419a722f`, sdist `11393db5bf79474fe555f786c0e8fc1568b9cb81e7009061ee7b7a9a5e5f332b` (SHA-256) |
+| crates.io `dcp-ai` | 2.16.0 | `cfbad70687d70b4e69a8bd0e07fda54606af5ce0dc7eb7d51ddc14b8bc5a5a23` (checksum) |
+| Módulo Go `sdks/go/v2` | v2.16.0 | tag `sdks/go/v2.16.0`, commit `ceed930fcf4ec001c9fe6626056ec23d0f7c3690`, `h1:Co7Jq3dbeAkRongkF4mGWXGPGnOmtEzZoZHvk5GJUzc=` |
+
+- **Identidade com os artefatos testados e com a fonte.** Os dez tarballs do npm são os arquivos testados antes da publicação. Os arquivos do PyPI e o crate foram construídos pelos workflows de publicação e contêm, byte a byte, os arquivos do commit de origem: o wheel só acrescenta os seus metadados; o sdist, `PKG-INFO` e `.gitignore`; e o crate, `.cargo_vcs_info.json`, que nomeia esse commit, e o `Cargo.toml` que o Cargo reescreve. As atestações do PyPI nomeiam este repositório e o seu workflow `publish-pypi.yml`. O módulo Go que o proxy serve tem os 110 arquivos de `sdks/go` no seu commit e o `LICENSE` da raiz do repositório.
+- **Instalado a partir dos registros.** Depois da publicação, em 31/12/2026, a campanha completa de [validação de publicações](../../../../docs/conformance/RELEASE_VALIDATION.md) passou nas nove trilhas, com 6.254 casos, em uma única máquina macOS arm64 ([o que foi executado](../../../../docs/conformance/RELEASE_VALIDATION.md#what-has-been-run)).
+- **Não coberto.** Continuam valendo as exclusões de [Limites e exclusões conhecidos](#known-limits-and-exclusions), incluindo as imagens de contêiner. A validação de publicações não cobre os outros sete pacotes npm: `@dcp-ai/anthropic-mcp`, `@dcp-ai/express` e `@dcp-ai/openclaw` 2.2.0 e os quatro `@dcp-ai/create-*` 2.1.0. Verificações finitas não estabelecem a ausência de vulnerabilidades.
+
 <a id="reproduce"></a>
 
 ## Reproduzir
@@ -177,13 +196,14 @@ São três coisas distintas; nunca leia uma como outra.
 | Artefato | Versões | O que contém |
 |---|---|---|
 | Código revisado | `main` na base | Todas as correções abaixo |
+| Publicadas (31/12/2026) | `@dcp-ai/sdk` 2.6.0, `@dcp-ai/wasm` 2.3.0, `@dcp-ai/cli` 2.3.0, `dcp-ai` 2.13.0 (PyPI), Go v2.16.0, Rust `dcp-ai` 2.16.0 | Todas as mudanças dos SDKs abaixo, as de 09/11/2026 e 30/11/2026, e as mudanças da [Publicação de 31/12/2026](#publication-of-31122026) |
 | Publicadas (30/11/2026) | `@dcp-ai/sdk` 2.5.0, `dcp-ai` 2.12.0 (PyPI), Go v2.15.0, Rust `dcp-ai` 2.15.0 | Todas as mudanças dos SDKs abaixo, mais a correção da rotação de chaves e a autorização multipartes `mpa-v1` de adesão explícita ([Publicação de 30/11/2026](#publication-of-30112026)) |
 | Publicadas (09/11/2026) | `@dcp-ai/sdk` 2.4.0, `@dcp-ai/wasm` 2.2.0, `@dcp-ai/cli` 2.2.0, `dcp-ai` 2.11.0 (PyPI), Go v2.14.0, Rust `dcp-ai` 2.14.0 | Todas as mudanças dos SDKs abaixo, mais P-ED-1 e as APIs de admissão delegada de adesão explícita ([Publicação de 09/11/2026](#publication-of-09112026)) |
 | Publicadas (05/11/2026) | `@dcp-ai/sdk` 2.3.0, `@dcp-ai/wasm` 2.1.3, `dcp-ai` 2.10.2 (PyPI), Go v2.13.0, Rust `dcp-ai` 2.13.0 | Todas as mudanças dos SDKs abaixo |
 | Preparadas em 30/10/2026 (#114), nunca publicadas, substituídas | Go v2.12.0, Rust `dcp-ai` 2.12.0, `@dcp-ai/wasm` 2.1.2 | #106 (WASM), #107 e #112; não #103 nem #116 a #119 |
 | Publicadas antes (28/10/2026) | `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1, `@dcp-ai/cli` 2.1.1, `dcp-ai` 2.10.1 (PyPI), Go v2.11.1, Rust `dcp-ai` 2.11.1 | As correções do verificador de 26/10/2026 e as verificações secundárias SHA3-256 de 28/10/2026; nenhuma das correções abaixo |
 
-Um número de versão sozinho não identifica um artefato. Os manifestos da `main` levam os números publicados em 30/11/2026 (`@dcp-ai/sdk` 2.5.0, `dcp-ai` 2.12.0 (PyPI), Go v2.15.0, Rust `dcp-ai` 2.15.0, `@dcp-ai/google-a2a` 2.1.1, e a 2.0.2 de `@dcp-ai/create-langchain` e `@dcp-ai/create-openai`), e mantêm a 2.2.0 publicada de `@dcp-ai/wasm` e `@dcp-ai/cli`; o candidato de 30/10/2026 usou Go e Rust 2.12.0 e `@dcp-ai/wasm` 2.1.2 para menos mudanças, e esses números não são reutilizados. Use os identificadores dos registros abaixo ou os hashes do que você compilou. Para as versões de 05/11/2026, os tarballs npm são os arquivos testados antes da publicação; os arquivos do PyPI e o crate foram recompilados a partir da `main` e contêm os mesmos arquivos que os artefatos testados, exceto o `.cargo_vcs_info.json` do crate, que indica `main`. Depois da publicação, em 05/11/2026, os registros públicos foram lidos de novo com TLS normal: as últimas versões eram as acima, com os identificadores abaixo.
+Um número de versão sozinho não identifica um artefato. Os manifestos da `main` levam os números publicados em 31/12/2026, também para as mudanças posteriores que não estão publicadas; o candidato de 30/10/2026 usou Go e Rust 2.12.0 e `@dcp-ai/wasm` 2.1.2 para menos mudanças, e esses números não são reutilizados. Use os identificadores dos registros abaixo ou os hashes do que você compilou. Para as versões de 05/11/2026, os tarballs npm são os arquivos testados antes da publicação; os arquivos do PyPI e o crate foram recompilados a partir da `main` e contêm os mesmos arquivos que os artefatos testados, exceto o `.cargo_vcs_info.json` do crate, que indica `main`. Depois da publicação, em 05/11/2026, os registros públicos foram lidos de novo com TLS normal: as últimas versões eram as acima, com os identificadores abaixo.
 
 | Registro | Versão | Identificador |
 |---|---|---|

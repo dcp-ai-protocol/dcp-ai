@@ -39,9 +39,7 @@
 Un agente de IA llama a una herramienta y el resultado vuelve con un recibo firmado: quién responde por el agente, qué declaró, qué decidió la política y un hash de los argumentos y del resultado. Cualquiera puede comprobarlo sin conexión.
 
 ```bash
-git clone https://github.com/dcp-ai-protocol/dcp-ai.git
-cd dcp-ai/cli && npm install
-node bin/dcp-ai.js demo
+npx @dcp-ai/cli demo
 ```
 
 ```
@@ -53,7 +51,7 @@ delete_account({"id":"42"}) -> DCP policy blocked the call to delete_account: ri
   ✓ receipt verified: outcome "blocked"
 ```
 
-`demo` crea un servidor [MCP](https://modelcontextprotocol.io) en `dcp-mcp-demo/`, instala los paquetes publicados, llama a sus dos herramientas y verifica cada recibo. Necesita Node.js 20 o posterior y ninguna clave de API. A partir de `@dcp-ai/cli` 2.3.0 (aún sin publicar), `npx @dcp-ai/cli demo` hace lo mismo sin clonar el repositorio.
+`demo` crea un servidor [MCP](https://modelcontextprotocol.io) en `dcp-mcp-demo/`, instala los paquetes publicados, llama a sus dos herramientas y verifica cada recibo. Necesita Node.js 20 o posterior y ninguna clave de API.
 
 En tu propio servidor es un solo envoltorio alrededor de la herramienta:
 
@@ -181,7 +179,7 @@ node /path/to/dcp-ai/cli/bin/dcp-ai.js init
 
 `init` pide el nombre de la persona u organización responsable y una jurisdicción, y escribe `.dcp/`: claves Ed25519 y ML-DSA-65, y un Responsible Principal Record y un Agent Passport firmados con ellas. `dcp-ai sign` firma un bundle con esa identidad y `dcp-ai verify` comprueba uno. Los detalles están en la [guía de la CLI](cli/README.md).
 
-Hace falta una copia del repositorio como la de arriba, o `@dcp-ai/cli` 2.3.0, que aún no está publicada: una copia de `main` ya se comporta como ella y todavía muestra 2.2.0. El `init` de la 2.2.0 y anteriores escribe claves ML-DSA-65 simuladas y registros sin firmar: no los uses.
+Hace falta una copia del repositorio como la de arriba, o `@dcp-ai/cli` 2.3.0 o posterior. El `init` de la 2.2.0 y anteriores escribe claves ML-DSA-65 simuladas y registros sin firmar: no los uses.
 
 La CLI de referencia de más bajo nivel, `bin/dcp.js` en la raíz de la copia, sirve para scripts y pipelines de CI. Solo
 lee y escribe dentro del directorio actual:
@@ -203,10 +201,10 @@ Instala una de las dos:
   npm install /path/to/dcp-ai/sdks/typescript
   ```
 
-- o el SDK 2.5.0 publicado, que incluye estas correcciones y funciones:
+- o el SDK 2.6.0 publicado, que incluye estas correcciones y funciones:
 
   ```bash
-  npm install @dcp-ai/sdk@^2.5.0
+  npm install @dcp-ai/sdk@^2.6.0
   ```
 
 Verifica un bundle V2 firmado con el verificador de bundles V2 actual de `main` (firmas, hashes, vinculación de sesión,
@@ -367,7 +365,7 @@ Gobernanza DCP lista para usar con frameworks web y de IA populares.
 
 ## Plantillas
 
-Proyectos iniciales para frameworks habituales. Los de LangChain, OpenAI y CrewAI firman cada llamada a una herramienta con claves nuevas y verifican lo que firmaron; el de Express verifica los bundles que recibe. Ninguno necesita una clave de API. Esto vale desde la versión 2.1.0 de cada paquete `@dcp-ai/create-*`, aún sin publicar; las anteriores solo muestran el flujo, con claves y firmas de relleno.
+Proyectos iniciales para frameworks habituales. Los de LangChain, OpenAI y CrewAI firman cada llamada a una herramienta con claves nuevas y verifican lo que firmaron; el de Express verifica los bundles que recibe. Ninguno necesita una clave de API. Esto vale desde la versión 2.1.0 de cada paquete `@dcp-ai/create-*`; las anteriores solo muestran el flujo, con claves y firmas de relleno.
 
 | Plantilla | Descripción | Comando |
 |----------|-------------|---------|
