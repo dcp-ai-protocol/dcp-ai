@@ -1054,6 +1054,10 @@
 
 ### 修复
 
+- **TypeScript 和 Python SDK：检查点管理器对每个审计事件恰好覆盖一次**（`main` 上的源代码，尚未发布；`@dcp-ai/sdk` 2.5.0 和 `dcp-ai` 2.12.0 仍有此缺陷；版本号不变）。
+  `PQCheckpointManager` 以异步方式签名检查点，之后会丢弃所有待处理事件，包括签名期间记录的事件，因此没有任何检查点覆盖它们；同时进行的两次调用也可能把同一事件覆盖两次。
+  现在它一次只签名一个检查点，并且只丢弃该检查点所覆盖的事件。依次进行的调用得到的检查点与以前相同。Go 和 Rust 的管理器同步签名，因此不变。
+
 - **`@dcp-ai/openclaw`：带 PQ 检查点的 bundle 可以通过验证**（`main` 上的源代码，尚未发布；`@dcp-ai/openclaw` 2.1.0 及更早版本仍有这些缺陷；版本号不变）。
   `dcp_sign_bundle` 签名的带 PQ 检查点的 bundle 因三个原因都无法通过 `verifySignedBundleV2`。`dcp_log_action` 在签名检查点之后，
   把检查点的 ID 写入它所覆盖条目的 `pq_checkpoint_ref`，这改变了这些条目的 Merkle 根，因此验证方拒绝每一个检查点（V2-12）：

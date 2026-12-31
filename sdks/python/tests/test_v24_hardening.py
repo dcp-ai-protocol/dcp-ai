@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 
 import pytest
 
 from dcp_ai.providers.ed25519_provider import Ed25519Provider
 from dcp_ai.providers.ml_dsa_65_provider import MlDsa65Provider
+from dcp_ai.v2 import pq_checkpoint
 from dcp_ai.v2 import (
     AlgorithmRegistry,
     CompositeKeyInfo,
@@ -271,6 +273,65 @@ class TestPQCheckpoint:
         assert got is not None
         assert got["event_range"]["count"] == 2
         assert len(mgr.get_checkpoints()) == 2
+
+    async def test_manager_covers_each_event_once_while_signing(self, registry, monkeypatch):
+        ck, pqk = await _fresh_keys(registry)
+        mgr = PQCheckpointManager(3, registry, "a" * 64, ck, pqk)
+        sign = pq_checkpoint.composite_sign
+
+        async def slow_sign(*args):
+            await asyncio.sleep(0.01)
+            return await sign(*args)
+
+        monkeypatch.setattr(pq_checkpoint, "composite_sign", slow_sign)
+        events = [_make_event(i) for i in range(1, 10)]
+        first = [asyncio.ensure_future(mgr.record_event(e)) for e in events[:4]]
+        await asyncio.sleep(0.005)
+        await asyncio.gather(*first, *(mgr.record_event(e) for e in events[4:]))
+        await asyncio.gather(mgr.flush(), mgr.flush())
+
+        assert mgr.get_pending_count() == 0
+        ids, position = [e["audit_id"] for e in events], 0
+        for checkpoint in mgr.get_checkpoints():
+            event_range = checkpoint["event_range"]
+            assert event_range["from_audit_id"] == ids[position]
+            position += event_range["count"]
+            assert event_range["to_audit_id"] == ids[position - 1]
+        assert position == len(events)
+
+    async def test_manager_keeps_the_events_when_signing_fails(self, registry, monkeypatch):
+        ck, pqk = await _fresh_keys(registry)
+        mgr = PQCheckpointManager(2, registry, "a" * 64, ck, pqk)
+
+        async def failing_sign(*args):
+            raise RuntimeError("signer unavailable")
+
+        with monkeypatch.context() as patch:
+            patch.setattr(pq_checkpoint, "composite_sign", failing_sign)
+            await mgr.record_event(_make_event(1))
+            with pytest.raises(RuntimeError, match="signer unavailable"):
+                await mgr.record_event(_make_event(2))
+        assert mgr.get_pending_count() == 2
+        assert (await mgr.flush())["event_range"]["count"] == 2
+        assert mgr.get_pending_count() == 0
+
+    def test_manager_works_across_event_loops(self, registry, monkeypatch):
+        ck, pqk = asyncio.run(_fresh_keys(registry))
+        mgr = PQCheckpointManager(1, registry, "a" * 64, ck, pqk)
+        sign = pq_checkpoint.composite_sign
+
+        async def slow_sign(*args):
+            await asyncio.sleep(0.01)
+            return await sign(*args)
+
+        async def record(*numbers):
+            await asyncio.gather(*(mgr.record_event(_make_event(n)) for n in numbers))
+
+        monkeypatch.setattr(pq_checkpoint, "composite_sign", slow_sign)
+        asyncio.run(record(1, 2, 3))
+        asyncio.run(record(4, 5, 6))
+        assert mgr.get_pending_count() == 0
+        assert sum(c["event_range"]["count"] for c in mgr.get_checkpoints()) == 6
 
     async def test_manager_tier_sets_interval(self, registry):
         ck, pqk = await _fresh_keys(registry)
