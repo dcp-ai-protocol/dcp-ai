@@ -993,6 +993,18 @@
 
 ### 变更
 
+- **MCP 回执：可按请求提供短回执，Python 中也有同样的回执**（源码在 `main` 上，不在已发布的版本中；不更改版本号）。一次 MCP 工具调用的
+  回执是一个约 33 KB 的完整签名 bundle。保存着某个工具最后一张回执的客户端，现在可以在 `_meta["org.dcp-ai/receipt"]` 中请求那张回执所
+  缺少的内容：普通调用约 2.2 KB，签发用时 1.5 ms，而不是 26 ms。客户端用 `receiptFrom` 把各部分合在一起，得到的仍是一个普通的 V2 签名
+  bundle，每次调用对应一个审计条目，四个 SDK 的验证器无需改动即可接受。同一系列的调用共用第一次调用时签名的意图和策略决定，其中大多数
+  只带 Ed25519 签名：见[短回执](integrations/anthropic-mcp/README.md#short-receipts)。在 Python 中，新的 `dcp_ai.v2.receipt` 签发并验证
+  `@dcp-ai/anthropic-mcp` 的回执，`dcp_ai.mcp` 以扩展的形式把它们添加到 MCP 服务器（extra `mcp`，用于 `mcp` 软件包 2.x）。
+  `tests/interop/v2/mcp_receipt_vectors.json` 包含两者的回执，并在 TypeScript、Python、Go 和 Rust 中检查。
+  **`@dcp-ai/anthropic-mcp` 的行为变更：** 不提出请求的客户端仍像以前一样得到完整回执，但返回带有 `isError: true` 的结果的工具，其结局现在是
+  `failed`，而不是 `completed`；证据不再包含 `resultType`，这是 MCP 2026-07-28 服务器给每个结果添加的内容；`resultType` 不是 `complete`
+  的结果并不结束调用，会不带回执返回；`verifyDcpReceipt` 接受带有多个审计条目的回执，并核对最后一个。**修复：** 包装器也会从 MCP SDK 2.x 的
+  上下文中读取请求；没有输入 schema 的工具，其回执的参数为 `{}`，以前则在其位置上对 MCP SDK 的上下文计算哈希，因此与调用不匹配。
+
 - **`dcp-ai init`、`dcp-ai sign` 和起步模板产生真实的证据，`dcp-ai demo` 对此加以演示**（源码在 `main` 上，不在已发布的版本中；
   不更改版本号）。以前 `init` 把随机字节写成“ML-DSA-65”密钥，并写出不符合任何 V2 模式的未签名记录；`sign` 写出的签名没有任何
   DCP 验证器接受；模板打印的 bundle 使用占位签名。现在 `init` 创建 Ed25519 和 ML-DSA-65 密钥，以及用它们签名的主体记录和

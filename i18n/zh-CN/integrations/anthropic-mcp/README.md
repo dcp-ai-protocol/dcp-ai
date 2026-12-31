@@ -5,7 +5,7 @@
 
 # DCP-AI ↔ Model Context Protocol（MCP）桥接
 
-> 本文是[英文版](../../../../integrations/anthropic-mcp/README.md)的参考译文，更新于 28/10/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
+> 本文是[英文版](../../../../integrations/anthropic-mcp/README.md)的参考译文，更新于 31/12/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
 
 为 MCP 工具调用提供已签名的 DCP 回执，并为 MCP 服务器提供 DCP 工具和资源。
 
@@ -14,6 +14,8 @@
 ## 安装
 
 **已发布到 npm（2026 年 10 月 26 日）。** `@dcp-ai/anthropic-mcp` 2.1.0 的标签为 `latest`，依赖 `@dcp-ai/sdk` `^2.2.0`。以下描述的功能已可从 npm 获取。
+
+**尚未发布（2026 年 12 月 31 日）。** 本页中有四项内容仅存在于 `main` 的源代码中：[短回执](#short-receipts)、返回错误结果的工具得到的 `failed` 结局、不含 `resultType` 的证据，以及对 MCP SDK 2.x（`@modelcontextprotocol/server`）和没有输入 schema 的工具的支持。
 
 包含签名收据（`withDcpReceipt`、`createReceiptIdentity`、`verifyDcpReceipt`）。示例还需要 `@modelcontextprotocol/sdk` 和 `zod`，请另行安装。
 
@@ -78,7 +80,7 @@ check.verified; // false if the bundle, the tool name or the hash of { arguments
 
 | 策略决定 | 工具是否运行 | 返回内容 | 审计条目 |
 |---|---|---|---|
-| `approve` | 是 | 处理器的结果 + `_meta.dcp_receipt` | `outcome: "completed"`，`result_ref` = 结果的哈希 |
+| `approve` | 是 | 处理器的结果 + `_meta.dcp_receipt` | `outcome: "completed"`，若结果带有 `isError: true` 则为 `"failed"`；`result_ref` = 结果的哈希 |
 | `escalate` | 否 | `{ content, isError: true, _meta }` | `outcome: "escalated"`，`policy_decision: "escalated"`，`result_ref: null` |
 | `block` | 否 | `{ content, isError: true, _meta }` | `outcome: "blocked"`，`policy_decision: "blocked"`，`result_ref: null` |
 | 处理器抛出异常 | 是 | `{ content, isError: true, _meta }` | `outcome: "failed"`，`result_ref` = 该错误结果的哈希 |
@@ -127,17 +129,84 @@ maximum），因此默认调用是 `standard`。`appliedPolicyHash` 必须是 `s
 
 `evidence.evidence_hash` 是对 `{ arguments, result }` 的 JSON 文本（在每一层都对键排序，`stableJson`）计算的 `sha256:`，
 `evidence.result_ref` 则是在工具运行后只对结果计算的同类哈希。`arguments` 是收到时的参数，在处理器运行之前复制，
-因此改写其输入的处理器无法改变回执所证明的内容。`result` 恰好是包装器返回的内容去掉 `_meta`（`resultSeen(result)`）：
-回执通过 `_meta` 传递，处理器自己的 `_meta` 是传输元数据，而不是证据。返回裸值的处理器会被包装为
+因此改写其输入的处理器无法改变回执所证明的内容。`result` 恰好是包装器返回的内容去掉 `_meta` 和 `resultType`（`resultSeen(result)`）：
+回执通过 `_meta` 传递，处理器自己的 `_meta` 是传输元数据，而不是证据，`resultType` 则是 MCP 2026-07-28 服务器给每个结果添加的内容。返回裸值的处理器会被包装为
 `{ content: [{ type: "text", text }] }`，被哈希的就是这个包装。参数会被
-作为 JSON 快照保存，因此 `Date` 按其 ISO 字符串哈希，函数会被丢弃，
-`AbortSignal`（如 MCP SDK 的 `extra` 中的那个）会变成 `{}`。当 MCP 的 `extra` 带有 `requestId` 时，它会被记录
+作为 JSON 快照保存，因此 `Date` 按其 ISO 字符串哈希，函数会被丢弃。没有输入 schema 的工具，其参数为 `{}`。
+MCP 请求的 id（`extra.requestId`，在 MCP SDK 2.x 中为 `ctx.mcpReq.id`）会被记录
 为 `evidence.request_id`，`verifyDcpReceipt(receipt, { requestId })` 会检查它。
 
 与规范化配置文件不同，`stableJson` 保留任何 JSON 数字，因此带小数的参数和结果
 也能正常哈希。它用 JavaScript 的 `sort()` 对键排序；键为整数字符串的对象
-（`{ "10": 1, "9": 2 }`）会按 V8 的方式排序，因此当需要用其他语言检查时，
-请在 JavaScript 中重新计算哈希，或避免使用这类键。
+（`{ "10": 1, "9": 2 }`）在任何 JavaScript 引擎中的顺序都相同。Python SDK 的 `stable_json` 写出相同的字节；对于其他语言，
+[mcp_receipt_vectors.json](../../../../tests/interop/v2/mcp_receipt_vectors.json) 的 `evidence` 中有可供核对的用例。
+
+<a id="short-receipts"></a>
+
+### 短回执
+
+**尚未发布：在 `main` 的源代码中。** 一张完整回执约 33 KB，其中大部分是各记录的 ML-DSA-65 密钥和签名，而这些记录在各次调用之间并不变化。
+保存着某个工具最后一张回执的客户端，可以只请求那张回执所缺少的内容：
+
+```typescript
+// Fragment: `client` as above; `trustedKeys`, the keys of this server that you already trust
+import { receiptFrom, receiptRequest, verifyDcpReceipt } from '@dcp-ai/anthropic-mcp';
+
+let held; // the last receipt of this tool
+async function getWeather(args) {
+  const { _meta, ...result } = await client.callTool({ name: 'get_weather', arguments: args, _meta: receiptRequest(held) });
+  const got = receiptFrom(_meta, held); // throws if it does not follow the one held
+  const check = await verifyDcpReceipt(got.receipt, { tool: 'get_weather', arguments: args, result, trustedKeys });
+  if (!check.verified || !check.anchored) throw new Error(check.errors.join('; '));
+  held = got;
+  return result;
+}
+```
+
+`got.receipt` 仍是一个普通的已签名 bundle，每次调用对应一个审计条目，并依次链接：可以保存或转交，任何 DCP V2 验证器都能照原样检查它。
+本次调用的条目是最后一个，`verifyDcpReceipt` 核对的就是它。
+
+使用 `withDcpReceipt` 的服务器无需改动：它以这种方式回应提出请求的客户端，并在 `_meta.dcp_receipt` 中向其他客户端提供完整回执。
+它可以将此声明为 MCP 扩展：
+
+```typescript
+// Fragment: the server above, now announcing the extension
+import { DCP_RECEIPT_KEY } from '@dcp-ai/anthropic-mcp'; // 'org.dcp-ai/receipt'
+const server = new McpServer({ name: 'weather', version: '1.0.0' }, { capabilities: { extensions: { [DCP_RECEIPT_KEY]: {} } } });
+```
+
+对一个 `standard` 等级的工具调用 100 次的测量结果（Node.js 22，Apple M5 Pro）：
+
+| | 完整回执 | 短回执 |
+|---|---|---|
+| 普通调用 | 33 KB | 2.2 KB |
+| 第一次调用、每第十次调用 | 33 KB | 33 KB、6.7 KB |
+| 全部 100 次调用 | 3.3 MB | 0.3 MB |
+| 签发一张的时间（中位数） | 26 ms | 1.5 ms |
+| 验证一张的时间（中位数） | 19 ms | 17 ms |
+
+使用前需要了解：
+
+- **签名。** 第一张回执和每第十次调用（在 `routine` 等级中为每第五十次）使用 Ed25519 和 ML-DSA-65 签名；其间的只用 Ed25519 签名。
+  下一个同时使用两种算法的签名会覆盖之前的所有调用。`receiptRequest(held, { hybrid: true })` 会请求两种签名：请在最后一次调用时使用；
+  如果你的策略要求两种签名（`hybrid_required`），则每次调用都要使用。
+- **多次调用共用一个意图。** 同一系列的调用声明相同的意图并得到相同的裁决，因此共用第一次调用时签名的意图和策略决定。
+  其中任何一项改变时，以及在 100 次调用之后，服务器会以一张完整回执开始新的系列。`elevated` 和 `maximum` 等级始终得到完整回执。
+- **游标是私有的。** `held.cursor` 不在回执中。持有它的人可以获取后续的调用，也可以添加调用，因此请转交 `held.receipt`，切勿转交 `held`。
+- **状态保存在内存中。** 每个工具只包装一次，并且要在任何按请求创建服务器的函数之外进行。重启之后，或在负载均衡器后面的另一个进程上，
+  客户端会得到一张完整回执。
+
+传输格式使用规范中的 `full` 和 `incremental` [呈现模式](../../../../spec/DCP-AI-v2.0.md#146-bundle-presentation-modes)：
+
+```
+request  _meta["org.dcp-ai/receipt"] = { cursor?, hybrid? }
+result   _meta["org.dcp-ai/receipt"] = { mode: "full", bundle, nextCursor? }
+                                     | { mode: "incremental", base_bundle_hash, nextCursor?,
+                                         delta: { new_audit_entries, updated_manifest, signature } }
+```
+
+Python SDK 签发并验证同样的回执：
+[MCP 工具调用的回执](../../sdks/python/README.md#receipts-for-mcp-tool-calls)。
 
 <a id="what-verification-proves-and-what-it-does-not"></a>
 
@@ -160,8 +229,8 @@ maximum），因此默认调用是 `standard`。`appliedPolicyHash` 必须是 `s
   `DEFAULT_VERIFIER_POLICY`）下检查；`verifyDcpReceipt` 不会自行添加
   任何时间窗口或去重，因此需要检测重放回执的验证器应自己保存
   已见 id 的集合。
-- 每张回执都是独立的（一个审计条目，`prev_hash: "GENESIS"`）；把一个会话的
-  回执批量放进一个 bundle 列在路线图中。
+- `_meta.dcp_receipt` 中的回执是独立的（一个审计条目，`prev_hash: "GENESIS"`）；
+  [短回执](#short-receipts)把对一个工具的多次调用放进同一个 bundle。
 - `createReceiptIdentity` 用同一密钥对为 RPR 和护照签名（委托人和
   代理是同一个），这只适用于测试和首次运行。
 

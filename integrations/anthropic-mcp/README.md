@@ -6,6 +6,8 @@ Signed DCP receipts for MCP tool calls, plus DCP tools and resources for MCP ser
 
 **Published on npm (26/10/2026).** `@dcp-ai/anthropic-mcp` 2.1.0 is `latest` and depends on `@dcp-ai/sdk` `^2.2.0`. The features described below are available from npm.
 
+**Not published yet (31/12/2026).** Four things on this page are only in the source on `main`: [short receipts](#short-receipts), the outcome `failed` of a tool that returns an error result, the evidence without `resultType`, and the support of the MCP SDK 2.x (`@modelcontextprotocol/server`) and of tools without an input schema.
+
 Signed receipts (`withDcpReceipt`, `createReceiptIdentity`, `verifyDcpReceipt`) are included. The examples also require `@modelcontextprotocol/sdk` and `zod`; install those separately.
 
 ```bash
@@ -67,7 +69,7 @@ What happens on each call:
 
 | Policy decision | Tool runs | Returned | Audit entry |
 |---|---|---|---|
-| `approve` | yes | the handler's result + `_meta.dcp_receipt` | `outcome: "completed"`, `result_ref` = hash of the result |
+| `approve` | yes | the handler's result + `_meta.dcp_receipt` | `outcome: "completed"`, or `"failed"` if the result has `isError: true`; `result_ref` = hash of the result |
 | `escalate` | no | `{ content, isError: true, _meta }` | `outcome: "escalated"`, `policy_decision: "escalated"`, `result_ref: null` |
 | `block` | no | `{ content, isError: true, _meta }` | `outcome: "blocked"`, `policy_decision: "blocked"`, `result_ref: null` |
 | handler throws | yes | `{ content, isError: true, _meta }` | `outcome: "failed"`, `result_ref` = hash of that error result |
@@ -114,17 +116,89 @@ because the reference verifier validates the schemas.
 at every depth (`stableJson`), and `evidence.result_ref` the same over the result alone when the tool
 ran. `arguments` are the arguments as received, copied before the handler runs, so a handler that
 rewrites its input cannot change what the receipt attests. `result` is exactly what the wrapper
-returns minus `_meta` (`resultSeen(result)`): the receipt travels in `_meta`, and a handler's own
-`_meta` is transport metadata, not evidence. A handler that returns a bare value gets it wrapped as
+returns minus `_meta` and `resultType` (`resultSeen(result)`): the receipt travels in `_meta`, a handler's own
+`_meta` is transport metadata, not evidence, and `resultType` is what MCP 2026-07-28 servers add to every result. A handler that returns a bare value gets it wrapped as
 `{ content: [{ type: "text", text }] }`, and that wrapper is what is hashed. The arguments are
-snapshotted as JSON, so a `Date` is hashed as its ISO string, functions are dropped and an
-`AbortSignal` (as in the MCP SDK's `extra`) becomes `{}`. When the MCP `extra` carries a `requestId`, it is recorded
+snapshotted as JSON, so a `Date` is hashed as its ISO string and functions are dropped. A tool without an input schema
+has `{}` as its arguments. The id of the MCP request (`extra.requestId`, or `ctx.mcpReq.id` in the MCP SDK 2.x) is recorded
 as `evidence.request_id`, and `verifyDcpReceipt(receipt, { requestId })` checks it.
 
 Unlike the canonicalization profile, `stableJson` keeps any JSON number, so arguments and results
 with decimals hash fine. It sorts keys with JavaScript's `sort()`; an object whose keys are integer
-strings (`{ "10": 1, "9": 2 }`) is ordered the way V8 orders it, so recompute the hash in JavaScript
-or avoid such keys when another language must check it.
+strings (`{ "10": 1, "9": 2 }`) is ordered the way every JavaScript engine orders it. `stable_json` in the Python SDK
+writes the same bytes; for another language, `evidence` in
+[mcp_receipt_vectors.json](../../tests/interop/v2/mcp_receipt_vectors.json) has cases to check yours against.
+
+### Short receipts
+
+**Not published yet: in the source on `main`.** A whole receipt is about 33 KB, most of it the ML-DSA-65 keys and
+signatures of records that do not change from call to call. A client that keeps the last receipt of a tool can ask for
+only what that one lacks:
+
+```typescript
+// Fragment: `client` as above; `trustedKeys`, the keys of this server that you already trust
+import { receiptFrom, receiptRequest, verifyDcpReceipt } from '@dcp-ai/anthropic-mcp';
+
+let held; // the last receipt of this tool
+async function getWeather(args) {
+  const { _meta, ...result } = await client.callTool({ name: 'get_weather', arguments: args, _meta: receiptRequest(held) });
+  const got = receiptFrom(_meta, held); // throws if it does not follow the one held
+  const check = await verifyDcpReceipt(got.receipt, { tool: 'get_weather', arguments: args, result, trustedKeys });
+  if (!check.verified || !check.anchored) throw new Error(check.errors.join('; '));
+  held = got;
+  return result;
+}
+```
+
+`got.receipt` is again an ordinary signed bundle, now with one audit entry per call, in a chain: store it or hand it on,
+and any DCP V2 verifier checks it as it is. The entry of this call is the last one, and `verifyDcpReceipt` compares that
+one.
+
+A server with `withDcpReceipt` needs no change: it answers this way a client that asks, and gives any other the whole
+receipt in `_meta.dcp_receipt`. It can announce it as an MCP extension:
+
+```typescript
+// Fragment: the server above, now announcing the extension
+import { DCP_RECEIPT_KEY } from '@dcp-ai/anthropic-mcp'; // 'org.dcp-ai/receipt'
+const server = new McpServer({ name: 'weather', version: '1.0.0' }, { capabilities: { extensions: { [DCP_RECEIPT_KEY]: {} } } });
+```
+
+Measured over 100 calls to a tool of the `standard` tier (Node.js 22, Apple M5 Pro):
+
+| | Whole receipts | Short receipts |
+|---|---|---|
+| An ordinary call | 33 KB | 2.2 KB |
+| The first call, and every tenth | 33 KB | 33 KB, 6.7 KB |
+| The 100 calls | 3.3 MB | 0.3 MB |
+| Time to issue one (median) | 26 ms | 1.5 ms |
+| Time to verify one (median) | 19 ms | 17 ms |
+
+What to know before you use them:
+
+- **Signatures.** The first receipt and every tenth call (every fiftieth in the `routine` tier) are signed with Ed25519
+  and ML-DSA-65; the ones between, with Ed25519 alone. The next signature with both covers every earlier call.
+  `receiptRequest(held, { hybrid: true })` asks for both: use it on the last call, and on every one if your policy
+  requires them (`hybrid_required`).
+- **One intent for several calls.** The calls of a series share the intent and the policy decision signed at the first
+  one, because they declare the same intent and get the same verdict. When either changes, and after 100 calls, the
+  server starts another series with a whole receipt. The `elevated` and `maximum` tiers always get a whole receipt.
+- **The cursor is private.** `held.cursor` is not in the receipt. Whoever has it can get, and add to, the calls that
+  follow, so hand on `held.receipt` and never `held`.
+- **The state is in memory.** Wrap each tool once, outside any function that creates a server per request. After a
+  restart, or on another process behind a load balancer, the client gets a whole receipt.
+
+On the wire, in the [presentations](../../spec/DCP-AI-v2.0.md#146-bundle-presentation-modes) `full` and `incremental` of
+the specification:
+
+```
+request  _meta["org.dcp-ai/receipt"] = { cursor?, hybrid? }
+result   _meta["org.dcp-ai/receipt"] = { mode: "full", bundle, nextCursor? }
+                                     | { mode: "incremental", base_bundle_hash, nextCursor?,
+                                         delta: { new_audit_entries, updated_manifest, signature } }
+```
+
+The Python SDK issues and verifies the same receipts:
+[Receipts for MCP tool calls](../../sdks/python/README.md#receipts-for-mcp-tool-calls).
 
 ### What verification proves, and what it does not
 
@@ -146,8 +220,8 @@ Limits to know about:
   checks under the `policy` you pass (`DEFAULT_VERIFIER_POLICY` otherwise); `verifyDcpReceipt` adds
   no time window or deduplication of its own, so a verifier that must detect a replayed receipt keeps
   its own set of seen ids.
-- Each receipt is self-contained (one audit entry, `prev_hash: "GENESIS"`); batching a session's
-  receipts into one bundle is on the roadmap.
+- A receipt in `_meta.dcp_receipt` is self-contained (one audit entry, `prev_hash: "GENESIS"`);
+  [short receipts](#short-receipts) put the calls to a tool in one bundle.
 - `createReceiptIdentity` signs the RPR and the passport with the same key pair (the principal and
   the agent are one), which is right for tests and first runs only.
 
