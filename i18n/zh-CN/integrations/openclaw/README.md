@@ -31,7 +31,7 @@ DCP-01 至 DCP-09，部分支持：下面的工具会创建采用这些规范形
 - **继承（DCP-06）** — 带继任者偏好和记忆分类的数字遗嘱
 - **委托（DCP-09）** — 创建委托授权，将权限从人转移给代理
 - **bundle 验证** — V2 Signed Bundle 由 SDK 的 `verifySignedBundleV2` 在运营方的验证器策略下验证（签名、哈希、会话绑定、审计链、密钥有效性）
-- **bundle 签名** — 在会话结束时构建并签名 CitizenshipBundle：一个意图及其策略决定，加上会话的审计条目（见[风险评分](#risk-scoring)下的说明）
+- **bundle 签名** — 在会话结束时构建并签名 CitizenshipBundle：一个意图及其策略决定，加上该意图的审计条目和 PQ 检查点（见[风险评分](#risk-scoring)下的说明）
 - **DCP-05 至 DCP-09 的记录** — 启用、活力、停用、遗嘱和授权的记录保存在会话状态中；`dcp_sign_bundle` 不会把它们加入 bundle，插件也不会把它们发送到任何地方
 - **SKILL.md** — 教代理如何使用 DCP 工具的配套技能
 
@@ -82,7 +82,7 @@ plugins:
 | `dcp_decommission_agent` | 停用代理（graceful/immediate/emergency） | DCP-05 |
 | `dcp_create_testament` | 创建带继任者偏好的数字遗嘱 | DCP-06 |
 | `dcp_create_mandate` | 创建从人到代理的委托授权 | DCP-09 |
-| `dcp_sign_bundle` | 根据会话状态构建并签名 CitizenshipBundle | BUNDLE |
+| `dcp_sign_bundle` | 构建并签名一个意图的 CitizenshipBundle | BUNDLE |
 
 <a id="usage-flow"></a>
 
@@ -288,9 +288,14 @@ configureVerifier({
 评分是 0 到 1000 的千分风险整数（工具答复中为 `risk: 650/1000`）。决定只是给代理的建议：
 插件中没有任何东西会阻止被升级或被阻止的操作，也不会阻止从未声明的操作。
 
-`dcp_sign_bundle` 取一个意图（其 `intent_id`，或最近的一个）以及会话的**全部**审计条目。验证器要求每个审计条目都带有
-bundle 的 `intent_id`，因此在多个意图下记录了操作的会话，会生成被 `verifySignedBundleV2` 拒绝的 bundle；该工具不会按
-意图拆分 bundle。
+`dcp_sign_bundle` 取一个意图（其 `intent_id`，或最近的一个）及其策略决定、在该意图下记录的审计条目，以及这些条目上的
+PQ 检查点。每个意图都有自己的、从 `GENESIS` 开始的审计哈希链，因此有多个意图的会话会为每个意图生成一个有效的 bundle。
+`dcp_log_action` 按意图安全等级的间隔生成检查点（routine 每 50 个操作，standard 每 10 个操作，elevated 和 maximum 每个
+操作），`dcp_sign_bundle` 会先为该意图尚未被任何检查点覆盖的条目生成检查点。条目的 `pq_checkpoint_ref` 保持为 null：
+检查点签名的是它所覆盖条目的 Merkle 根，所以这些条目无法指向它。意图和策略决定使用复合签名（Ed25519 + ML-DSA-65）。
+
+参考网关以 413 拒绝超过 16 个检查点的 bundle；在 elevated 和 maximum 等级中，这就是超过 16 个操作的意图。对于更长的意图，
+请调高网关的 `MAX_PQ_CHECKPOINTS`，或把工作拆分为多个意图。其请求体上限 512 KiB 不受该变量影响，可容纳约 80 个此类操作。
 
 <a id="programmatic-usage"></a>
 

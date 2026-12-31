@@ -18,12 +18,11 @@ import {
   PQCheckpointManager,
   type AuditEventV2,
   type AuditPolicyDecision,
+  type PQCheckpoint,
   type SecurityTier,
 } from '@dcp-ai/sdk';
 import { resolveIntentTier } from './intent.js';
-import { getSession, isIdentityReady } from '../state/agent-state.js';
-
-const PQ_CHECKPOINT_INTERVAL_DEFAULT = 10;
+import { getSession, isIdentityReady, type DCPSessionState } from '../state/agent-state.js';
 
 // ── dcp_log_action ──
 
@@ -56,32 +55,37 @@ export interface LogActionResult {
   message: string;
 }
 
-// Per-session checkpoint managers
-const checkpointManagers = new Map<string, PQCheckpointManager>();
-
-function getCheckpointManager(sessionId: string, tier?: SecurityTier): PQCheckpointManager | null {
-  const existing = checkpointManagers.get(sessionId);
-  if (existing) {
-    if (tier && existing.tier !== tier) {
-      existing.setTier(tier);
-    }
-    return existing;
+/** The checkpoint manager of an intent: its checkpoints cover that intent's entries only (V2-12). */
+function getCheckpointManager(session: DCPSessionState, intentId: string, tier: SecurityTier): PQCheckpointManager {
+  let manager = session.checkpointManagers.get(intentId);
+  if (!manager) {
+    registerDefaultProviders();
+    manager = new PQCheckpointManager(
+      tierToCheckpointInterval(tier),
+      getDefaultRegistry(),
+      session.sessionNonce!,
+      session.compositeKeys!,
+      tier,
+    );
+    session.checkpointManagers.set(intentId, manager);
   }
-  const session = getSession(sessionId);
-  if (!session.compositeKeys || !session.sessionNonce) return null;
-
-  registerDefaultProviders();
-  const registry = getDefaultRegistry();
-  const interval = tier ? tierToCheckpointInterval(tier) : PQ_CHECKPOINT_INTERVAL_DEFAULT;
-  const manager = new PQCheckpointManager(
-    interval,
-    registry,
-    session.sessionNonce,
-    session.compositeKeys,
-    tier,
-  );
-  checkpointManagers.set(sessionId, manager);
   return manager;
+}
+
+/**
+ * Runs one checkpoint call at a time per session and keeps the checkpoint it gives. The SDK's manager signs
+ * asynchronously and then drops all its pending entries, so an entry recorded meanwhile would never be covered.
+ */
+export function queueCheckpoint(
+  session: DCPSessionState,
+  run: () => Promise<PQCheckpoint | null>,
+): Promise<PQCheckpoint | null> {
+  const turn = session.checkpointQueue.then(run).then((checkpoint) => {
+    if (checkpoint) session.pqCheckpoints.push(checkpoint);
+    return checkpoint;
+  });
+  session.checkpointQueue = turn.catch(() => null); // the caller gets the error; the next call still runs
+  return turn;
 }
 
 export async function executeLogAction(
@@ -103,14 +107,16 @@ export async function executeLogAction(
   const intentCanonical = canonicalizeV2(intent);
   const iHash = `sha256:${sha256Hex(Buffer.from(intentCanonical, 'utf8'))}`;
 
-  // Compute prev_hash from chain
+  // prev_hash from the intent's own chain: a bundle carries one intent, whose chain starts at GENESIS (V2-3, V2-14).
+  // ponytail: a scan of the session's entries per action; index them by intent if sessions grow large.
+  const chain = session.auditEntriesV2.filter((e) => e.intent_id === params.intent_id);
   let prevHash: string;
   let prevHashSecondary: string | undefined;
-  if (session.auditEntriesV2.length === 0) {
+  if (chain.length === 0) {
     prevHash = 'GENESIS';
     prevHashSecondary = 'GENESIS';
   } else {
-    const lastEntry = session.auditEntriesV2[session.auditEntriesV2.length - 1];
+    const lastEntry = chain[chain.length - 1];
     const lastCanonical = canonicalizeV2(lastEntry);
     const lastBytes = Buffer.from(lastCanonical, 'utf8');
     prevHash = `sha256:${sha256Hex(lastBytes)}`;
@@ -158,25 +164,11 @@ export async function executeLogAction(
 
   session.auditEntriesV2.push(entry);
 
-  // PQ checkpoint management (lazy model) — tier-aware interval
-  let pqCheckpointProduced = false;
-  const intentTier: SecurityTier = resolveIntentTier(intent, policy);
-  const manager = getCheckpointManager(params.session_id, intentTier);
-  if (manager) {
-    const checkpoint = await manager.recordEvent(entry);
-    if (checkpoint) {
-      session.pqCheckpoints.push(checkpoint);
-      // Update the last N entries with checkpoint ref
-      const count = checkpoint.event_range.count;
-      const start = session.auditEntriesV2.length - count;
-      for (let i = start; i < session.auditEntriesV2.length; i++) {
-        if (i >= 0) {
-          session.auditEntriesV2[i].pq_checkpoint_ref = checkpoint.checkpoint_id;
-        }
-      }
-      pqCheckpointProduced = true;
-    }
-  }
+  // PQ checkpoint (lazy model), at the interval of the intent's tier. The entries it covers keep
+  // pq_checkpoint_ref null: its merkle_root is over them as they are, so naming it in them would change
+  // that root, and V2-12 would reject the checkpoint.
+  const manager = getCheckpointManager(session, params.intent_id, resolveIntentTier(intent, policy));
+  const pqCheckpointProduced = (await queueCheckpoint(session, () => manager.recordEvent(entry))) !== null;
 
   session.checkpointCounter++;
 
@@ -184,9 +176,9 @@ export async function executeLogAction(
     audit_id: auditId,
     intent_hash: iHash,
     prev_hash: prevHash,
-    chain_length: session.auditEntriesV2.length,
+    chain_length: chain.length + 1,
     pq_checkpoint_produced: pqCheckpointProduced,
-    message: `Action logged (V2). Chain length: ${session.auditEntriesV2.length}.${pqCheckpointProduced ? ' PQ checkpoint produced.' : ''}`,
+    message: `Action logged (V2). Chain length: ${chain.length + 1}.${pqCheckpointProduced ? ' PQ checkpoint produced.' : ''}`,
   };
 }
 

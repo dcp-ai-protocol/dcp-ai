@@ -1054,6 +1054,16 @@
 
 ### 修复
 
+- **`@dcp-ai/openclaw`：带 PQ 检查点的 bundle 可以通过验证**（`main` 上的源代码，尚未发布；`@dcp-ai/openclaw` 2.1.0 及更早版本仍有这些缺陷；版本号不变）。
+  `dcp_sign_bundle` 签名的带 PQ 检查点的 bundle 因三个原因都无法通过 `verifySignedBundleV2`。`dcp_log_action` 在签名检查点之后，
+  把检查点的 ID 写入它所覆盖条目的 `pq_checkpoint_ref`，这改变了这些条目的 Merkle 根，因此验证方拒绝每一个检查点（V2-12）：
+  在 elevated 和 maximum 层级中每个操作都会如此，在 standard 层级中从第十个操作开始。由于检查点签名的是它所覆盖条目的根，
+  这些条目现在保持 `pq_checkpoint_ref` 为 null。策略决定此前只用 Ed25519 签名，而 `hybrid_required` 模式（elevated 和 maximum
+  层级，或要求该模式的策略）会拒绝它；现在它与意图一样使用复合签名（Ed25519 + ML-DSA-65）。此外，bundle 带有会话的全部审计条目
+  和检查点，因此有两个意图的会话得不到任何有效的 bundle（V2-14）。现在每个意图都有自己的、从 `GENESIS` 开始的审计链和自己的
+  检查点，一个意图的 bundle 只带这些；`dcp_sign_bundle` 会先为该意图尚未被任何检查点覆盖的条目生成检查点。`dcp_get_audit_trail`
+  仍返回会话的全部条目。**行为变更：** 每个意图第一个条目的 `prev_hash` 为 `GENESIS`，`dcp_log_action` 的 `chain_length` 统计该意图的条目数，并且每个 bundle 至少带一个检查点。
+
 - **Go 和 Rust SDK：长度错误的私钥或 ML-KEM-768 密文返回错误，而不再引发 panic**（`main` 上的源代码，尚未发布；Go SDK v2.15.0 和 `dcp-ai` crate 2.15.0 仍会 panic；版本号不变）。
   在 Go 中，`MlKem768Provider.Decapsulate` 把任何有效的 Base64 密文都交给 `circl`，而密文不是 1088 字节时 `circl` 会 panic；
   `SignObject` 把任何私钥都交给 `ed25519.Sign`，而私钥不是 64 字节时它会 panic。在 Rust 中，`sign_object` 遇到不足 32 字节的私钥会 panic。
