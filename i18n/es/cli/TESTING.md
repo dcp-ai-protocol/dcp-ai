@@ -6,7 +6,7 @@
 
 > Traducción informativa de [la versión en inglés](../../../cli/TESTING.md), actualizada el 31/12/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
 
-La CLI 2.2.0 requiere `@dcp-ai/sdk` `^2.4.0`. Estas pruebas del repositorio usan deliberadamente el SDK compilado desde el mismo checkout para cubrir los cambios de código antes de una publicación.
+La CLI 2.3.0 requiere `@dcp-ai/sdk` `^2.4.0`. Estas pruebas del repositorio usan deliberadamente el SDK compilado desde el mismo checkout para cubrir los cambios de código antes de una publicación.
 
 ```bash
 cd sdks/typescript && npm install && npm run build
@@ -40,7 +40,7 @@ El verificador de referencia y el playground tienen sus propias pruebas del rang
 
 ## Contra un paquete instalado
 
-`DCP_CLI_ROOT` dirige las mismas cuatro suites y el control negativo a un `@dcp-ai/cli` instalado, en lugar del `cli/` de este checkout:
+`DCP_CLI_ROOT` dirige las suites y el control negativo a un `@dcp-ai/cli` instalado, en lugar del `cli/` de este checkout:
 
 ```bash
 cd cli
@@ -48,4 +48,4 @@ DCP_CLI_ROOT="/path/to/consumer/node_modules/@dcp-ai/cli" npm test
 DCP_CLI_ROOT="/path/to/consumer/node_modules/@dcp-ai/cli" npm run test:negative-control
 ```
 
-El binario, `lib/` y las dependencias salen entonces de ese paquete tal como se instaló: `__tests__/cli-under-test.mjs` los resuelve desde él y rechaza una ruta o una dependencia dentro de este checkout. Los fixtures y las expectativas siguen aquí. Dos casos se adaptan: la copia independiente toma las dependencias del directorio `node_modules` en el que se instaló el paquete, y la prueba de empaquetado comprueba que los dos archivos están en el paquete instalado en lugar de consultar `npm pack --dry-run`, que describe un árbol de código fuente. Sin la variable no cambia nada. La [validación de publicaciones](../../../tools/release-validation/README.md) ejecuta las suites de este modo contra el paquete publicado.
+El binario, `lib/` y las dependencias salen entonces de ese paquete tal como se instaló: `__tests__/cli-under-test.mjs` los resuelve desde él y rechaza una ruta o una dependencia dentro de este checkout. Los fixtures y las expectativas siguen aquí. Dos casos se adaptan: la copia independiente toma las dependencias del directorio `node_modules` en el que se instaló el paquete, y la prueba de empaquetado comprueba que los dos archivos están en el paquete instalado en lugar de consultar `npm pack --dry-run`, que describe un árbol de código fuente. Sin la variable no cambia nada. La [validación de publicaciones](../../../tools/release-validation/README.md) ejecuta así cuatro de las cinco suites contra el paquete publicado.

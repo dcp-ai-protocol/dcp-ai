@@ -40,7 +40,7 @@ Não mudam o formato de transmissão, as assinaturas, os perfis, `dcp-jcs-v1` ne
 
 Não mudam o formato de transmissão, as assinaturas, os perfis existentes, `dcp-jcs-v1` nem as APIs experimentais de adesão explícita `dcp-jcs-v2`.
 
-**`@dcp-ai/sdk` 2.6.0.** Os comandos de instalação abaixo indicam esta versão; para a disponibilidade dela no registro, veja [Versões publicadas](../../../../docs/README.md#published-versions). Em comparação com a 2.5.0:
+**`@dcp-ai/sdk` 2.6.0.** Publicada no npm em 31/12/2026 ([versões publicadas](../../../../docs/README.md#published-versions)). Em comparação com a 2.5.0:
 
 - **Mudança de comportamento: uma sessão expira por padrão.** Sem um `session_expires_at` no manifesto, `signBundleV2` e `signBundleV2ClassicalOnly` agora escrevem a hora da assinatura mais a duração padrão do nível de segurança do bundle: 24 horas em `routine`, 4 horas em `standard`, 1 hora em `elevated` e 15 minutos em `maximum`. Depois disso, um verificador rejeita o bundle; antes ele não tinha fim. Para assinar evidência que é verificada mais tarde, como um recibo, peça que não expire: `sessionExpiresAt: null`. Os bundles já emitidos são verificados como antes.
 - **Mudança de aceitação: inteiros além de ±(2^53 − 1).** `canonicalizeV2` e os verificadores os rejeitam, como rejeitam um número com decimais ([Errata 1](../../../../spec/CANONICALIZATION_PROFILE.md#8-errata) de `dcp-jcs-v1`). Cada linguagem lia um inteiro assim à sua maneira, então uma assinatura feita com um SDK podia falhar em outro. Um artefato assinado antes com um inteiro assim deixa de ser verificado; leve os inteiros maiores como strings decimais. Nenhum outro byte canônico muda.
@@ -210,7 +210,7 @@ const result = await verifySignedBundleV2(signedBundle, registry);
 console.log(result.verified, result.errors); // true []
 ```
 
-**Expiração da sessão (próxima versão menor).** Sem `sessionExpiresAt`, `signBundleV2` e `signBundleV2ClassicalOnly` dão a um manifesto que não tem `session_expires_at` o instante da assinatura mais a duração padrão do nível de segurança do bundle, tal como o verificador o calcula a partir da intenção e da decisão de política: 86400 s routine, 14400 s standard, 3600 s elevated, 900 s maximum (`session_issued_at` é o instante da assinatura). Uma expiração que já esteja no manifesto é mantida; `sessionExpiresAt: '<RFC 3339>'` define outra; `sessionExpiresAt: null` assina sem ela. Sob o `strict-v1`, que permite no máximo 300 s, passe a expiração explicitamente.
+**Expiração da sessão (2.6.0 e posteriores).** Sem `sessionExpiresAt`, `signBundleV2` e `signBundleV2ClassicalOnly` dão a um manifesto que não tem `session_expires_at` o instante da assinatura mais a duração padrão do nível de segurança do bundle, tal como o verificador o calcula a partir da intenção e da decisão de política: 86400 s routine, 14400 s standard, 3600 s elevated, 900 s maximum (`session_issued_at` é o instante da assinatura). Uma expiração que já esteja no manifesto é mantida; `sessionExpiresAt: '<RFC 3339>'` define outra; `sessionExpiresAt: null` assina sem ela. Sob o `strict-v1`, que permite no máximo 300 s, passe a expiração explicitamente.
 
 <a id="api-reference"></a>
 

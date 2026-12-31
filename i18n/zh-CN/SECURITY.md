@@ -4,7 +4,7 @@
 
 # 安全策略
 
-> 本文是[英文版](../../SECURITY.md)的参考译文，更新于 30/11/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
+> 本文是[英文版](../../SECURITY.md)的参考译文，更新于 31/12/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
 
 <a id="reporting-a-vulnerability"></a>
 
@@ -77,9 +77,10 @@
 
 | 版本 | 状态 |
 |---------|--------|
-| 最新发布：`@dcp-ai/sdk` 2.5.0、`dcp-ai` 2.12.0（PyPI）、Go `v2.15.0` 和 Rust `dcp-ai` 2.15.0（30/11/2026），以及 `@dcp-ai/wasm` 2.2.0 和 `@dcp-ai/cli` 2.2.0（09/11/2026） | 当前版本。四个 SDK 包含密钥轮换修复（[GHSA-678r-m295-m7r5](https://github.com/dcp-ai-protocol/dcp-ai/security/advisories/GHSA-678r-m295-m7r5)，见下方说明；`@dcp-ai/wasm` 和 `@dcp-ai/cli` 不公开这些函数）。六者都包含 26/10/2026 的验证器修复、28/10/2026 的二级 SHA3-256 检查、[审计资料](../../docs/conformance/AUDIT_DOSSIER.md#artifacts)中列出的修复，以及 Ed25519 接受范围变化 P-ED-1（见下方说明） |
+| 最新发布（31/12/2026）：`@dcp-ai/sdk` 2.6.0、`dcp-ai` 2.13.0（PyPI）、Go `v2.16.0`、Rust `dcp-ai` 2.16.0、`@dcp-ai/wasm` 2.3.0 和 `@dcp-ai/cli` 2.3.0 | 当前版本。四个 SDK 包含密钥轮换修复（[GHSA-678r-m295-m7r5](https://github.com/dcp-ai-protocol/dcp-ai/security/advisories/GHSA-678r-m295-m7r5)，见下方说明；`@dcp-ai/wasm` 和 `@dcp-ai/cli` 不公开这些函数）。六者都包含 26/10/2026 的验证器修复、28/10/2026 的二级 SHA3-256 检查、[审计资料](../../docs/conformance/AUDIT_DOSSIER.md#artifacts)中列出的修复，Ed25519 接受范围变化 P-ED-1（见下方说明），以及 [31/12/2026](CHANGELOG.md#2026-12-31-thirteen-packages) 的变更 |
+| 于 30/11/2026 发布：`@dcp-ai/sdk` 2.5.0、`dcp-ai` 2.12.0（PyPI）、Go `v2.15.0` 和 Rust `dcp-ai` 2.15.0；于 09/11/2026 发布：`@dcp-ai/wasm` 2.2.0 和 `@dcp-ai/cli` 2.2.0 | 已被取代：它们不包含 [31/12/2026](CHANGELOG.md#2026-12-31-thirteen-packages) 的变更，因此各 SDK 和 `@dcp-ai/wasm` 会接受最新版本拒绝的输入，例如超出 ±(2^53 − 1) 的整数；请升级。对于 V2 bundle，`@dcp-ai/cli` 的这项检查来自 `@dcp-ai/sdk`：任何版本的 CLI（包括 2.3.0）只有在其安装解析到 `@dcp-ai/sdk` 2.6.0 时才具有这项检查 |
 | 于 09/11/2026 发布：`@dcp-ai/sdk` 2.4.0、`dcp-ai` 2.11.0（PyPI）、Go `v2.14.0`、Rust `dcp-ai` 2.14.0 | 已被取代：其密钥轮换验证器会接受旧密钥从未授权的新密钥（[GHSA-678r-m295-m7r5](https://github.com/dcp-ai-protocol/dcp-ai/security/advisories/GHSA-678r-m295-m7r5)）；请升级 |
-| 依赖 SDK 的适配器：未重新发布的 `@dcp-ai/express`、`@dcp-ai/openclaw` 和 `@dcp-ai/anthropic-mcp` 2.1.0，以及于 30/11/2026 发布、JavaScript 未作改动的 `@dcp-ai/google-a2a` 2.1.1 | 当前版本。只有在安装解析到 `@dcp-ai/sdk` 2.5.0 时才会获得 30/11/2026 的检查；保留更早 SDK 的 lockfile 在你更新之前不会获得 |
+| 依赖 SDK 的适配器：于 31/12/2026 发布的 `@dcp-ai/express`、`@dcp-ai/openclaw` 和 `@dcp-ai/anthropic-mcp` 2.2.0，以及于 30/11/2026 发布的 `@dcp-ai/google-a2a` 2.1.1 | 当前版本。只有在安装解析到 `@dcp-ai/sdk` 2.6.0 时才会获得最新 SDK 的检查；保留更早 SDK 的 lockfile 在你更新之前不会获得 |
 | 之前的版本（05/11/2026 时的当前版本）：`@dcp-ai/sdk` 2.3.0、`@dcp-ai/wasm` 2.1.3、`dcp-ai` 2.10.2（PyPI）、Go `v2.13.0` 和 Rust `dcp-ai` 2.13.0（05/11/2026 发布），以及 `@dcp-ai/cli` 2.1.1（28/10/2026 发布） | 已被取代：它们不应用 P-ED-1，因此其 TypeScript、Go、Rust、WASM 和 CLI 验证会接受最新版本拒绝的 Ed25519 签名（Python SDK 所用的官方 PyNaCl 构建原本就会拒绝）；请升级 |
 | 28/10/2026 发布：`@dcp-ai/sdk` 2.2.1、`@dcp-ai/wasm` 2.1.1、`dcp-ai` 2.10.1（PyPI）、Go `v2.11.1`、Rust `dcp-ai` 2.11.1 | 已被取代：它们不执行 V2-2 模式校验，因此会接受最新版本拒绝的模式无效 bundle；请升级 |
 | 包含 26/10/2026 验证器修复的最低发布版本：`@dcp-ai/sdk` 2.2.0、`@dcp-ai/wasm` 和 `@dcp-ai/cli` 2.1.0、`dcp-ai` 2.10.0（PyPI）、Go `v2.11.0`、Rust `dcp-ai` 2.11.0 | 已被取代：不检查最新版本会检查的二级 SHA3-256 字段；请升级 |
@@ -87,7 +88,7 @@
 | `@dcp-ai/express` 和 `@dcp-ai/openclaw` 2.0.0 | 受影响：在不验证签名的情况下接受结构有效的 V2 bundle；不要用它们验证 V2 bundle。已在 2.1.0 修复 |
 | `dcp-ai` 2.9.0（PyPI）中的 FastAPI 集成 | 对 V2 受影响；已在 2.10.0 修复 |
 | 其他更早的已发布版本 | 未针对这些修复进行评估：不对其声明任何覆盖。接收报告 |
-| 其他 npm 适配器和脚手架：`@dcp-ai/anthropic-mcp` 2.1.0 和 `@dcp-ai/google-a2a` 2.1.1；`@dcp-ai/autogen`、`@dcp-ai/w3c-did` 和 `create-*` 脚手架 2.0.1（`@dcp-ai/create-langchain` 和 `@dcp-ai/create-openai` 为 2.0.2） | 可选，位于协议核心之外；其限制见各自的 README 和 [npm 清单](../../docs/NPM_RELEASES.md) |
+| 其他 npm 适配器和脚手架：`@dcp-ai/anthropic-mcp` 2.2.0 和 `@dcp-ai/google-a2a` 2.1.1；`@dcp-ai/autogen` 和 `@dcp-ai/w3c-did` 2.0.1；四个 `create-*` 脚手架 2.1.0 | 可选，位于协议核心之外；其限制见各自的 README 和 [npm 清单](../../docs/NPM_RELEASES.md) |
 | 1.0.x | 较早的版本线：接收报告；没有计划或承诺任何维护版本 |
 | < 1.0 | 不支持 |
 

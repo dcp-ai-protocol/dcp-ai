@@ -40,7 +40,7 @@ Digital Citizenship Protocol（DCP-AI）の公式 TypeScript SDK です。ポス
 
 ワイヤーフォーマット、署名、既存のプロファイル、`dcp-jcs-v1`、実験的なオプトイン `dcp-jcs-v2` API は変わりません。
 
-**`@dcp-ai/sdk` 2.6.0。** 以下のインストールコマンドはこのバージョンを指定しています。レジストリでの提供状況は[公開済みバージョン](../../../../docs/README.md#published-versions)を参照してください。2.5.0 との違い：
+**`@dcp-ai/sdk` 2.6.0。** 31/12/2026 に npm で公開しました（[公開済みバージョン](../../../../docs/README.md#published-versions)）。2.5.0 との違い：
 
 - **動作の変更：セッションは既定で期限切れになります。** マニフェストに `session_expires_at` がない場合、`signBundleV2` と `signBundleV2ClassicalOnly` は、署名の時刻にバンドルのセキュリティ階層の既定の期間を足した値を書き込みます。`routine` は 24 時間、`standard` は 4 時間、`elevated` は 1 時間、`maximum` は 15 分です。その後、検証器はバンドルを拒否します。これまでは終わりがありませんでした。受領書のように後で検証する証拠に署名するときは、期限なしを指定してください：`sessionExpiresAt: null`。発行済みのバンドルは、これまでどおり検証されます。
 - **受理の変更：±(2^53 − 1) を超える整数。** `canonicalizeV2` と検証器は、小数と同じようにこれを拒否します（`dcp-jcs-v1` の[正誤表 1](../../../../spec/CANONICALIZATION_PROFILE.md#8-errata)）。このような整数の読み方は言語ごとに異なっていたため、ある SDK で作った署名が別の SDK で失敗することがありました。以前にこのような整数を含めて署名した成果物は、検証に通らなくなります。大きな整数は 10 進の文字列で運んでください。ほかの正規化されたバイトは変わりません。
@@ -210,7 +210,7 @@ const result = await verifySignedBundleV2(signedBundle, registry);
 console.log(result.verified, result.errors); // true []
 ```
 
-**セッションの有効期限（次のマイナーバージョン）。** `sessionExpiresAt` がなければ、`signBundleV2` と `signBundleV2ClassicalOnly` は、`session_expires_at` のないマニフェストに、署名時刻にバンドルのセキュリティティアの既定の期間を加えた値を与えます。ティアは検証器が意図とポリシー判断から計算するとおりで、routine は 86400 s、standard は 14400 s、elevated は 3600 s、maximum は 900 s です（`session_issued_at` は署名時刻）。マニフェストにすでにある有効期限は保持されます。`sessionExpiresAt: '<RFC 3339>'` は別の有効期限を設定し、`sessionExpiresAt: null` は有効期限なしで署名します。最大 300 s までしか許さない `strict-v1` のもとでは、有効期限を明示的に渡してください。
+**セッションの有効期限（2.6.0 以降）。** `sessionExpiresAt` がなければ、`signBundleV2` と `signBundleV2ClassicalOnly` は、`session_expires_at` のないマニフェストに、署名時刻にバンドルのセキュリティティアの既定の期間を加えた値を与えます。ティアは検証器が意図とポリシー判断から計算するとおりで、routine は 86400 s、standard は 14400 s、elevated は 3600 s、maximum は 900 s です（`session_issued_at` は署名時刻）。マニフェストにすでにある有効期限は保持されます。`sessionExpiresAt: '<RFC 3339>'` は別の有効期限を設定し、`sessionExpiresAt: null` は有効期限なしで署名します。最大 300 s までしか許さない `strict-v1` のもとでは、有効期限を明示的に渡してください。
 
 <a id="api-reference"></a>
 

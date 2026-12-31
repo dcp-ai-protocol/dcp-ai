@@ -18,10 +18,10 @@ Digital Citizenship Protocol を LangChain のエージェントに統合し、�
 このガイドは **LangChain.js v1**（TypeScript/Node、Node.js 22 以降）を使います。**Python 版の LangChain** を使う場合は、
 末尾の Python のセクションに進んでください。
 
-レジストリからのインストールには `@dcp-ai/sdk` 2.5.0 を使います。以下の DCP の例はその公開済み SDK で動作し、ソースのチェックアウトは開発時の選択肢です。TypeScript SDK の[リリース状況](../../../sdks/typescript/README.md#installation)を参照してください。
+レジストリからのインストールには `@dcp-ai/sdk` 2.6.0 を使います。以下の DCP の例はその公開済み SDK で動作し、ソースのチェックアウトは開発時の選択肢です。TypeScript SDK の[リリース状況](../../../sdks/typescript/README.md#installation)を参照してください。
 
 ```bash
-npm install @dcp-ai/sdk@^2.5.0 langchain @langchain/core @langchain/openai zod
+npm install @dcp-ai/sdk@^2.6.0 langchain @langchain/core @langchain/openai zod
 ```
 
 <a id="zero-config-scaffold-alternative"></a>
@@ -35,7 +35,7 @@ npm install
 npm start
 ```
 
-ツールが呼び出しごとに署名付きレシートを残す LangChain.js v1 エージェントを生成し、レシートを検証します。API キーの有無にかかわらず動きます（[templates/langchain](../templates/langchain/README.md) を参照）。2.1.0 より前の `@dcp-ai/create-langchain` が生成するのは、プレースホルダーの鍵と署名を使う LangChain.js 0.3 の例です。2.1.0 はまだ公開されていません。公開されるまでは、チェックアウトからテンプレートをコピーしてください。このガイドは v1 の API に従います。
+ツールが呼び出しごとに署名付きレシートを残す LangChain.js v1 エージェントを生成し、レシートを検証します。API キーの有無にかかわらず動きます（[templates/langchain](../templates/langchain/README.md) を参照）。2.1.0 より前の `@dcp-ai/create-langchain` が生成するのは、プレースホルダーの鍵と署名を使う LangChain.js 0.3 の例です。このガイドは v1 の API に従います。
 
 ---
 
@@ -212,7 +212,7 @@ const registry = getDefaultRegistry();
 LangChain のスタックが Node ではなく Python の場合は、代わりに Python SDK の組み込みのブリッジを使います。
 
 ```bash
-pip install "dcp-ai[langchain]>=2.12.0,<3"
+pip install "dcp-ai[langchain]>=2.13.0,<3"
 ```
 
 ```python

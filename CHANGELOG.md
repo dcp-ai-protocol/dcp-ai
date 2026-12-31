@@ -10,13 +10,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 > [README](README.md), the [documentation](docs/README.md), the [specifications](spec/README.md) and the
 > [API reference](docs/API_REFERENCE.md).
 
-**Published versions (26/10/2026).** npm (13 packages, including `@dcp-ai/sdk` 2.2.0), Python `dcp-ai` 2.10.0, Go `v2.11.0` and Rust `dcp-ai` 2.11.0 are published, including the verifier fixes, admission and the experimental opt-in APIs; `dcp-jcs-v1` remains the normative default. See [Published versions](docs/README.md#published-versions). Entries below retain their development history; `[Unreleased]` does not mean these features are unpublished. The six patch releases of 28/10/2026 are in [their own section](#2026-10-28-sha3-patch-releases), the five releases of 05/11/2026 in [theirs](#2026-11-05-auditable-releases), the six releases of 09/11/2026 in [theirs](#2026-11-09-six-releases), and the security releases of 30/11/2026 in [theirs](#2026-11-30-security-releases).
+**Published versions (26/10/2026).** npm (13 packages, including `@dcp-ai/sdk` 2.2.0), Python `dcp-ai` 2.10.0, Go `v2.11.0` and Rust `dcp-ai` 2.11.0 are published, including the verifier fixes, admission and the experimental opt-in APIs; `dcp-jcs-v1` remains the normative default. See [Published versions](docs/README.md#published-versions). Entries below retain their development history; `[Unreleased]` does not mean these features are unpublished. The six patch releases of 28/10/2026 are in [their own section](#2026-10-28-sha3-patch-releases), the five releases of 05/11/2026 in [theirs](#2026-11-05-auditable-releases), the six releases of 09/11/2026 in [theirs](#2026-11-09-six-releases), the security releases of 30/11/2026 in [theirs](#2026-11-30-security-releases), and the thirteen packages of 31/12/2026 in [theirs](#2026-12-31-thirteen-packages).
 
-## Prepared, not published: thirteen packages
+## [2026-12-31] Thirteen packages
 
-Prepared in the repository on 31/12/2026 and **not published**. [Published versions](docs/README.md#published-versions) keeps naming the registry versions until each package is published and its registry checked. Each change is described in full under `[Unreleased]`.
+Published on 31/12/2026 from `main`: the ten npm packages, the PyPI package and the crate from `3b2f682f`, and the Go module as the `sdks/go/v2.16.0` tag on `ceed930f` (#202). The npm tarballs are the files tested before publication. The release workflows built the PyPI files and the crate, which contain the files of that commit. [Published versions](docs/README.md#published-versions) lists the current versions, and the [audit dossier](docs/conformance/AUDIT_DOSSIER.md#publication-of-31122026) the registry identifiers. Each change is described in full under `[Unreleased]`, in entries written before the publication: where they say that a change of these packages is prepared or not published, these versions have it.
 
-| Package | Prepared | Published now |
+| Package | Published | Previous |
 |---|---|---|
 | `@dcp-ai/sdk` | 2.6.0 | 2.5.0 |
 | `dcp-ai` (PyPI) | 2.13.0 | 2.12.0 |
@@ -45,7 +45,7 @@ Prepared in the repository on 31/12/2026 and **not published**. [Published versi
 - **Dependencies (Python).** The `fastapi` extra excludes `opentelemetry-api` 1.46.0, with which every request to a FastAPI app answered 500.
 - **CLI and starters.** `dcp-ai init` creates real Ed25519 and ML-DSA-65 keys and signed records, `dcp-ai sign` signs a bundle that verifiers accept, and the new `dcp-ai demo` creates, runs and verifies an MCP server that signs a receipt per call. The four `@dcp-ai/create-*` packages produce projects that sign and verify with real keys instead of placeholders.
 - **`@dcp-ai/openclaw`.** The bundles with PQ checkpoints that `dcp_sign_bundle` signs verify; until now none did. Each intent has its own audit chain.
-- **Order of publication.** `@dcp-ai/anthropic-mcp` 2.2.0 goes first: with `@dcp-ai/sdk` 2.6.0, the receipts of its 2.1.0 would expire after the default duration of their tier.
+- **Update `@dcp-ai/anthropic-mcp` too.** 2.2.0 was published first: with `@dcp-ai/sdk` 2.6.0, the receipts of its 2.1.0 expire after the default duration of their tier.
 - **Unchanged.** The wire format, the signatures, the existing profiles and the experimental opt-in `dcp-jcs-v2` APIs. `@dcp-ai/google-a2a`, `@dcp-ai/autogen` and `@dcp-ai/w3c-did` get no new version.
 
 ## [2026-11-30] Security releases
@@ -1413,6 +1413,10 @@ Published on 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/
   after the first, which still compiles).
 
 ### Fixed
+
+- **Express starter: `express-rate-limit` is imported by name** (source on `main`, not published; `@dcp-ai/create-express`
+  2.1.0 keeps the default import). `express-rate-limit` 8 deprecates its default export, so the server of the template
+  started with the warning `WRN_ERL_DEPRECATED_DEFAULT_EXPORT`. The limits do not change.
 
 - **MCP receipts: a policy of your own needs its hash** (`@dcp-ai/anthropic-mcp`, source on `main`, not in a published
   version; 2.1.0 keeps the defect). `withDcpReceipt` with its own `decide` and no `appliedPolicyHash` signed receipts whose `applied_policy_hash`

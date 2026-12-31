@@ -4,25 +4,25 @@
 
 > [英文版](../../../docs/NPM_RELEASES.md)的参考译文，更新于 31/12/2026。如有差异，以英文版为准。
 
-于 30/11/2026 核实：`@dcp-ai/sdk` 2.5.0、`@dcp-ai/google-a2a` 2.1.1、`@dcp-ai/create-langchain` 2.0.2 和 `@dcp-ai/create-openai` 2.0.2 已以 `latest` 标签发布；下方其他九个包没有变化（[更新内容](#what-changed-on-30112026)）。09/11/2026 以 `latest` 标签发布了 `@dcp-ai/sdk` 2.4.0、`@dcp-ai/wasm` 2.2.0 和 `@dcp-ai/cli` 2.2.0（[更新内容](#what-changed-on-09112026)）。05/11/2026 以 `latest` 标签发布了 `@dcp-ai/sdk` 2.3.0 和 `@dcp-ai/wasm` 2.1.3（[更新内容](#what-changed-on-05112026)），28/10/2026 发布了 `@dcp-ai/sdk` 2.2.1、`@dcp-ai/wasm` 2.1.1 和 `@dcp-ai/cli` 2.1.1。包版本独立于 DCP 传输格式/规范版本和仓库标签。
+于 31/12/2026 核实：下表中的版本已以 `latest` 标签发布。其中十个在当天发布（[更新内容](#what-changed-on-31122026)）；`@dcp-ai/google-a2a`、`@dcp-ai/autogen` 和 `@dcp-ai/w3c-did` 没有变化。30/11/2026 以 `latest` 标签发布了 `@dcp-ai/sdk` 2.5.0、`@dcp-ai/google-a2a` 2.1.1、`@dcp-ai/create-langchain` 2.0.2 和 `@dcp-ai/create-openai` 2.0.2（[更新内容](#what-changed-on-30112026)）。09/11/2026 以 `latest` 标签发布了 `@dcp-ai/sdk` 2.4.0、`@dcp-ai/wasm` 2.2.0 和 `@dcp-ai/cli` 2.2.0（[更新内容](#what-changed-on-09112026)）。05/11/2026 以 `latest` 标签发布了 `@dcp-ai/sdk` 2.3.0 和 `@dcp-ai/wasm` 2.1.3（[更新内容](#what-changed-on-05112026)），28/10/2026 发布了 `@dcp-ai/sdk` 2.2.1、`@dcp-ai/wasm` 2.1.1 和 `@dcp-ai/cli` 2.1.1。包版本独立于 DCP 传输格式/规范版本和仓库标签。
 
-2026 年 10 月 26 日，13 个版本使用 `latest` 标签发布：`@dcp-ai/sdk` 2.2.0、`@dcp-ai/wasm` 2.1.0、`@dcp-ai/cli` 2.1.0 以及表中的其他十个软件包（其中三个自 30/11/2026 起已有更新的版本）。注册表中的完整性值与经过测试的 tarball 一致，从 npm 全新安装后通过了 383 项检查。
+2026 年 10 月 26 日，13 个版本使用 `latest` 标签发布：`@dcp-ai/sdk` 2.2.0、`@dcp-ai/wasm` 2.1.0、`@dcp-ai/cli` 2.1.0 以及表中的其他十个软件包（除 `@dcp-ai/autogen` 和 `@dcp-ai/w3c-did` 外，现在都已有更新的版本）。注册表中的完整性值与经过测试的 tarball 一致，从 npm 全新安装后通过了 383 项检查。
 
 | 软件包 | 版本 |
 |---|---|
-| [`@dcp-ai/sdk`](https://www.npmjs.com/package/@dcp-ai/sdk) | 2.5.0 |
-| [`@dcp-ai/wasm`](https://www.npmjs.com/package/@dcp-ai/wasm) | 2.2.0 |
-| [`@dcp-ai/cli`](https://www.npmjs.com/package/@dcp-ai/cli) | 2.2.0 |
-| [`@dcp-ai/anthropic-mcp`](https://www.npmjs.com/package/@dcp-ai/anthropic-mcp) | 2.1.0 |
+| [`@dcp-ai/sdk`](https://www.npmjs.com/package/@dcp-ai/sdk) | 2.6.0 |
+| [`@dcp-ai/wasm`](https://www.npmjs.com/package/@dcp-ai/wasm) | 2.3.0 |
+| [`@dcp-ai/cli`](https://www.npmjs.com/package/@dcp-ai/cli) | 2.3.0 |
+| [`@dcp-ai/anthropic-mcp`](https://www.npmjs.com/package/@dcp-ai/anthropic-mcp) | 2.2.0 |
 | [`@dcp-ai/autogen`](https://www.npmjs.com/package/@dcp-ai/autogen) | 2.0.1 |
-| [`@dcp-ai/express`](https://www.npmjs.com/package/@dcp-ai/express) | 2.1.0 |
+| [`@dcp-ai/express`](https://www.npmjs.com/package/@dcp-ai/express) | 2.2.0 |
 | [`@dcp-ai/google-a2a`](https://www.npmjs.com/package/@dcp-ai/google-a2a) | 2.1.1 |
-| [`@dcp-ai/openclaw`](https://www.npmjs.com/package/@dcp-ai/openclaw) | 2.1.0 |
+| [`@dcp-ai/openclaw`](https://www.npmjs.com/package/@dcp-ai/openclaw) | 2.2.0 |
 | [`@dcp-ai/w3c-did`](https://www.npmjs.com/package/@dcp-ai/w3c-did) | 2.0.1 |
-| [`@dcp-ai/create-crewai`](https://www.npmjs.com/package/@dcp-ai/create-crewai) | 2.0.1 |
-| [`@dcp-ai/create-express`](https://www.npmjs.com/package/@dcp-ai/create-express) | 2.0.1 |
-| [`@dcp-ai/create-langchain`](https://www.npmjs.com/package/@dcp-ai/create-langchain) | 2.0.2 |
-| [`@dcp-ai/create-openai`](https://www.npmjs.com/package/@dcp-ai/create-openai) | 2.0.2 |
+| [`@dcp-ai/create-crewai`](https://www.npmjs.com/package/@dcp-ai/create-crewai) | 2.1.0 |
+| [`@dcp-ai/create-express`](https://www.npmjs.com/package/@dcp-ai/create-express) | 2.1.0 |
+| [`@dcp-ai/create-langchain`](https://www.npmjs.com/package/@dcp-ai/create-langchain) | 2.1.0 |
+| [`@dcp-ai/create-openai`](https://www.npmjs.com/package/@dcp-ai/create-openai) | 2.1.0 |
 
 <a id="what-changed-on-28102026"></a>
 
@@ -32,21 +32,21 @@
 
 注册表中的三个 tarball 与审核过的产物逐字节一致，`sha512` 完整性值相符。一个不使用本地覆盖、从 npm 全新安装的使用方通过了 411 项二级 SHA3-256 判定和 87 项对照、340 项回归检查以及 80 项 CLI 检查（`--version` 2.1.1）；注册表中的 `@dcp-ai/wasm` 软件包在真实浏览器中通过了 167 项检查。
 
-<a id="prepared-not-published-ten-npm-packages"></a>
+<a id="what-changed-on-31122026"></a>
 
-## 已准备、未发布：十个 npm 包
+## 2026 年 12 月 31 日的更新内容
 
-于 31/12/2026 准备，未发布；在每个包发布并核对之前，上面的版本仍是注册表中的版本：`@dcp-ai/sdk` 2.6.0，`@dcp-ai/wasm` 和 `@dcp-ai/cli` 2.3.0，`@dcp-ai/anthropic-mcp`、`@dcp-ai/express` 和 `@dcp-ai/openclaw` 2.2.0，以及四个 `@dcp-ai/create-*` 2.1.0。首先发布 `@dcp-ai/anthropic-mcp`，因为使用 `@dcp-ai/sdk` 2.6.0 时其 2.1.0 版本的回执会过期。请手动运行 `publish-integrations.yml`，选择软件包 `anthropic-mcp`，并等到 npm 提供它为止。GitHub Release 或选项 `all` 会同时启动多个软件包，没有先后顺序。它们会改变哪些内容能通过验证以及会话持续多久：更新前请阅读[变更内容](../CHANGELOG.md#prepared-not-published-thirteen-packages)。
+31/12/2026 使用发布前测试过的 tarball（从 `main` 的 `3b2f682f` 构建）发布了十个包，它们在注册表中的 `sha512` 完整性值与测试过的相同：`@dcp-ai/sdk` 2.6.0，`@dcp-ai/wasm` 和 `@dcp-ai/cli` 2.3.0，`@dcp-ai/anthropic-mcp`、`@dcp-ai/express` 和 `@dcp-ai/openclaw` 2.2.0，以及四个 `@dcp-ai/create-*` 2.1.0。`@dcp-ai/google-a2a` 2.1.1、`@dcp-ai/autogen` 2.0.1 和 `@dcp-ai/w3c-did` 2.0.1 没有重新发布。在全新安装中，CLI 的 `^2.4.0` 范围和适配器的 `^2.2.0` 范围会解析到 `@dcp-ai/sdk` 2.6.0。使用该版本时，`@dcp-ai/anthropic-mcp` 2.1.0 的回执会在其等级的默认时长后过期：请使用 2.2.0。新版本会改变哪些内容能通过验证以及会话持续多久：更新前请阅读[变更内容](../CHANGELOG.md#2026-12-31-thirteen-packages)。
 
 <a id="install-the-published-versions"></a>
 
 ## 安装已发布的版本
 
 ```bash
-npm install @dcp-ai/sdk@^2.5.0
-npm install @dcp-ai/wasm@^2.2.0
-npm install @dcp-ai/express@^2.1.0 express
-npx --package=@dcp-ai/cli@2.2.0 dcp-ai --help
+npm install @dcp-ai/sdk@^2.6.0
+npm install @dcp-ai/wasm@^2.3.0
+npm install @dcp-ai/express@^2.2.0 express
+npx --package=@dcp-ai/cli@2.3.0 dcp-ai --help
 ```
 
 每次 npm 发布仅涵盖 npm，不包括 PyPI 上的 Python 包、crates.io 上的 Rust crate、Go 模块标签或容器镜像。在这些生态中使用检出源码的示例前，请查看各 SDK 的发布状态。仓库根目录仍使用本地 SDK 测试检出的源码；这是开发上的选择，并非 npm 可用性限制。
@@ -136,4 +136,4 @@ npx --package=@dcp-ai/cli@2.2.0 dcp-ai --help
 
 ## 相关发布
 
-各注册表中的当前版本见[已发布版本](../../../docs/README.md#published-versions)。其他发布说明：[Python 2.12.0](../../../docs/PYTHON_RELEASE.md)、[Go v2.15.0](../../../docs/GO_RELEASE.md)、[Rust 2.15.0](../../../docs/RUST_RELEASE.md)。
+各注册表中的当前版本见[已发布版本](../../../docs/README.md#published-versions)。其他发布说明：[Python 2.13.0](../../../docs/PYTHON_RELEASE.md)、[Go v2.16.0](../../../docs/GO_RELEASE.md)、[Rust 2.16.0](../../../docs/RUST_RELEASE.md)。

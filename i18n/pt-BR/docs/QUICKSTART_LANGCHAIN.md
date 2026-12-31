@@ -18,10 +18,10 @@ Integre o Digital Citizenship Protocol aos seus agentes LangChain para adicionar
 Este guia usa o **LangChain.js v1** (TypeScript/Node, Node.js 22 ou posterior). Se você usa o **LangChain para Python**,
 vá para a seção de Python no final.
 
-A instalação pelo registro usa `@dcp-ai/sdk` 2.5.0. Os exemplos DCP abaixo funcionam com esse SDK publicado; o checkout é opcional para desenvolvimento. Veja o [estado de publicação](../../../sdks/typescript/README.md#installation) do SDK TypeScript.
+A instalação pelo registro usa `@dcp-ai/sdk` 2.6.0. Os exemplos DCP abaixo funcionam com esse SDK publicado; o checkout é opcional para desenvolvimento. Veja o [estado de publicação](../../../sdks/typescript/README.md#installation) do SDK TypeScript.
 
 ```bash
-npm install @dcp-ai/sdk@^2.5.0 langchain @langchain/core @langchain/openai zod
+npm install @dcp-ai/sdk@^2.6.0 langchain @langchain/core @langchain/openai zod
 ```
 
 <a id="zero-config-scaffold-alternative"></a>
@@ -35,7 +35,7 @@ npm install
 npm start
 ```
 
-Gera um agente LangChain.js v1 cujas ferramentas deixam um recibo assinado a cada chamada, e verifica os recibos. Funciona com ou sem chave de API (veja [templates/langchain](../templates/langchain/README.md)). As versões do `@dcp-ai/create-langchain` anteriores à 2.1.0 geram, em vez disso, um roteiro de LangChain.js 0.3 com chaves e assinaturas de preenchimento. A 2.1.0 ainda não foi publicada; até lá, copie o template de uma cópia do repositório. Este guia segue a API v1.
+Gera um agente LangChain.js v1 cujas ferramentas deixam um recibo assinado a cada chamada, e verifica os recibos. Funciona com ou sem chave de API (veja [templates/langchain](../templates/langchain/README.md)). As versões do `@dcp-ai/create-langchain` anteriores à 2.1.0 geram, em vez disso, um roteiro de LangChain.js 0.3 com chaves e assinaturas de preenchimento. Este guia segue a API v1.
 
 ---
 
@@ -212,7 +212,7 @@ const registry = getDefaultRegistry();
 Se o seu stack de LangChain é Python em vez de Node, use a ponte integrada do SDK Python:
 
 ```bash
-pip install "dcp-ai[langchain]>=2.12.0,<3"
+pip install "dcp-ai[langchain]>=2.13.0,<3"
 ```
 
 ```python

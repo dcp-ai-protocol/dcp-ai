@@ -48,7 +48,7 @@ Digital Citizenship Protocol（DCP）v1.0 和 v2.0 的官方 Go SDK。支持 Ed2
 
 在 v2.15.0 中，`SDKVersion` 为 `2.15.0`。传输格式、签名、现有的配置文件、`dcp-jcs-v1` 和实验性显式启用的 `dcp-jcs-v2` API 均不变。
 
-**Go SDK v2.16.0。** 下面的安装命令指定的是此版本；它在注册表中的可用情况见[已发布版本](../../../../docs/README.md#published-versions)。与 v2.15.0 相比：
+**Go SDK v2.16.0。** 已于 31/12/2026 通过 `sdks/go/v2.16.0` 标签发布（[已发布版本](../../../../docs/README.md#published-versions)）。与 v2.15.0 相比：
 
 - **行为变更：会话默认会过期。** 如果清单中没有 `session_expires_at`，`v2.SignBundleV2` 现在会写入签名时间加上 bundle 所属安全等级的默认时长：`routine` 为 24 小时，`standard` 为 4 小时，`elevated` 为 1 小时，`maximum` 为 15 分钟。此后验证器会拒绝该 bundle；以前它没有期限。如果要签署以后才验证的证据，例如回执，请指定不过期：`v2.WithoutSessionExpiry()`。已签发的 bundle 仍像以前一样通过验证。`v2.SignBundleV2` 现在接受选项，因此其旧类型的函数值不再适用。
 - **接受范围变化：超出 ±(2^53 − 1) 的整数。** `v2.CanonicalizeV2` 和验证器会拒绝它们，就像拒绝小数一样（`dcp-jcs-v1` 的[勘误 1](../../../../spec/CANONICALIZATION_PROFILE.md#8-errata)）。以前每种语言读取这类整数的方式不同，因此用一个 SDK 生成的签名可能在另一个 SDK 中失败。以前签署的、含有这类整数的制品不再通过验证；请用十进制字符串携带更大的整数。其他规范化字节均不变。
@@ -240,7 +240,7 @@ sharedSecret, _ := kem.Decapsulate(result.CiphertextB64, kp.SecretKeyB64)
 | `v2.PreparePayload(payload)` | 返回 `dcp-jcs-v1` 规范字节及其不带前缀的小写十六进制 SHA-256；`payload_hash` 字段是 `"sha256:"` 后接该摘要 |
 | `v2.VerifyPayloadHash(signed)` | 只有当 `payload_hash` 恰好是 `"sha256:"` 后接规范 payload 的 SHA-256 时才为 `true`；其他任何值（包括不带前缀的摘要）都为 `false`。只检查哈希一致性，不检查签名、密钥、策略或准入。自 v2.13.0 起：v2.11.1 与不带前缀的摘要比较，因此会拒绝 `SignPayload` 的输出并接受不带前缀的形式 |
 | `v2.BuildBundleV2(input)` | 从已签名产物组装 V2 bundle，包含清单哈希和双 Merkle 根 |
-| `v2.SignBundleV2(reg, bundle, classicalKey, pqKey, opts...)` | 使用复合签名或仅经典签名对 bundle 签名；签名者为 bundle 的责任主体（`signer.id` = RPR 的 `human_id`）。下一个次版本：没有 `SessionExpiresAt` 的清单会得到签名时刻加上该 bundle 安全等级默认时长的值（等级即验证器根据意图和策略决定计算出的等级：routine 为 86400 s，standard 为 14400 s，elevated 为 3600 s，maximum 为 900 s），`SessionIssuedAt` 则设为签名时刻；清单中已有的到期时间保持不变；`v2.WithoutSessionExpiry()` 不带到期时间签名。在 `strict-v1`（最多 300 s）下，请自行设置 `SessionExpiresAt`。调用方传入的 bundle 不会被修改 |
+| `v2.SignBundleV2(reg, bundle, classicalKey, pqKey, opts...)` | 使用复合签名或仅经典签名对 bundle 签名；签名者为 bundle 的责任主体（`signer.id` = RPR 的 `human_id`）。自 v2.16.0 起：没有 `SessionExpiresAt` 的清单会得到签名时刻加上该 bundle 安全等级默认时长的值（等级即验证器根据意图和策略决定计算出的等级：routine 为 86400 s，standard 为 14400 s，elevated 为 3600 s，maximum 为 900 s），`SessionIssuedAt` 则设为签名时刻；清单中已有的到期时间保持不变；`v2.WithoutSessionExpiry()` 不带到期时间签名。在 `strict-v1`（最多 300 s）下，请自行设置 `SessionExpiresAt`。调用方传入的 bundle 不会被修改 |
 | `v2.VerifySignedBundleV2(reg, jsonBytes)` | 遵循 `DefaultVerifierPolicy` 验证 V2 bundle（结构、哈希、签名、主审计链），采用策略模式和安全等级模式中更严格的模式（规范 §14.3）；报告 `ResolvedTier` 和 `VerificationMode` |
 | `v2.VerifySignedBundleV2WithPolicy(reg, jsonBytes, policy)` | 使用自定义 `VerifierPolicy` 的相同操作；只有 `DefaultMode`、`RiskOverrides`、`AcceptedClassicalAlgs`、`AcceptedPQAlgs`、`AllowV1Bundles`（V1 bundle 在此始终无法通过验证）、`MaxSessionDurationSeconds`、`RequireSessionExpiry`、`RequireAudienceBinding`、`VerifierID` 以及阶段3字段（`AdvisoryRejectedAlgs`、`WarnClassicalOnlyDeprecated`、`AllowClassicalFallbackDisable`，与 TypeScript 一致）可以不同于 `DefaultVerifierPolicy()`；任何其他更改都会导致验证失败 |
 | `v2.VerifySignedBundleV2At(reg, jsonBytes, policy, now)` | 在时刻 `now` 执行相同操作：会话窗口、RPR 到期时间和密钥到期时间均以毫秒精度与它比较。上面两个函数以 `time.Now()` 调用此函数 |

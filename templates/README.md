@@ -2,7 +2,7 @@
 
 Four starter projects, one per framework. The LangChain, OpenAI and CrewAI ones sign every tool call with new keys, verify what they signed and exit with 1 if that fails; the Express one verifies the bundles it receives. None needs an API key.
 
-The same templates ship as `npm create @dcp-ai/<name>` (`packages/create-*`), from version 2.1.0 of each package on (not published yet); the versions before it only show the flow, with placeholder keys and signatures.
+The same templates ship as `npm create @dcp-ai/<name>` (`packages/create-*`), from version 2.1.0 of each package on; the versions before it only show the flow, with placeholder keys and signatures.
 
 ## Available Templates
 

@@ -30,9 +30,7 @@
 An AI agent calls a tool, and the result comes back with a signed receipt: who answers for the agent, what it declared, what the policy decided, and a hash of the arguments and the result. Anyone can check it offline.
 
 ```bash
-git clone https://github.com/dcp-ai-protocol/dcp-ai.git
-cd dcp-ai/cli && npm install
-node bin/dcp-ai.js demo
+npx @dcp-ai/cli demo
 ```
 
 ```
@@ -44,7 +42,7 @@ delete_account({"id":"42"}) -> DCP policy blocked the call to delete_account: ri
   ✓ receipt verified: outcome "blocked"
 ```
 
-`demo` creates an [MCP](https://modelcontextprotocol.io) server in `dcp-mcp-demo/`, installs the published packages, calls its two tools and verifies each receipt. It needs Node.js 20 or later and no API key. From `@dcp-ai/cli` 2.3.0 on (not published yet), `npx @dcp-ai/cli demo` does the same without the clone.
+`demo` creates an [MCP](https://modelcontextprotocol.io) server in `dcp-mcp-demo/`, installs the published packages, calls its two tools and verifies each receipt. It needs Node.js 20 or later and no API key.
 
 In your own server, it is one wrapper around the tool:
 
@@ -158,7 +156,7 @@ node /path/to/dcp-ai/cli/bin/dcp-ai.js init
 
 `init` asks for the name of the responsible person or organization and for a jurisdiction, and writes `.dcp/`: Ed25519 and ML-DSA-65 keys, and a Responsible Principal Record and an Agent Passport signed with them. `dcp-ai sign` signs a bundle with that identity, and `dcp-ai verify` checks one. The [CLI guide](cli/README.md) has the details.
 
-This needs a checkout as above, or `@dcp-ai/cli` 2.3.0, which is not published yet. The `init` of 2.2.0 and earlier writes simulated ML-DSA-65 keys and unsigned records: do not use them.
+This needs a checkout as above, or `@dcp-ai/cli` 2.3.0 or later. The `init` of 2.2.0 and earlier writes simulated ML-DSA-65 keys and unsigned records: do not use them.
 
 The lower-level reference CLI, `bin/dcp.js` at the root of the checkout, serves scripting and CI pipelines. It
 reads and writes only inside the current directory:
@@ -178,10 +176,10 @@ Install one of the two:
   npm install /path/to/dcp-ai/sdks/typescript
   ```
 
-- or the published SDK 2.5.0, which includes these fixes and features:
+- or the published SDK 2.6.0, which includes these fixes and features:
 
   ```bash
-  npm install @dcp-ai/sdk@^2.5.0
+  npm install @dcp-ai/sdk@^2.6.0
   ```
 
 Verify a signed V2 bundle with the current V2 bundle verifier of `main` (signatures, hashes, session binding, the
@@ -332,7 +330,7 @@ Drop-in DCP governance for popular AI and web frameworks.
 
 ## Templates
 
-Starter projects for common frameworks. The LangChain, OpenAI and CrewAI ones sign every tool call with new keys and verify what they signed; the Express one verifies the bundles it receives. None needs an API key. That holds from version 2.1.0 of each `@dcp-ai/create-*` package, not published yet; the versions before it only show the flow, with placeholder keys and signatures.
+Starter projects for common frameworks. The LangChain, OpenAI and CrewAI ones sign every tool call with new keys and verify what they signed; the Express one verifies the bundles it receives. None needs an API key. That holds from version 2.1.0 of each `@dcp-ai/create-*` package; the versions before it only show the flow, with placeholder keys and signatures.
 
 | Template | Description | Command |
 |----------|-------------|---------|

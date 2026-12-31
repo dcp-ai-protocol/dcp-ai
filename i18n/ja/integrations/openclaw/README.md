@@ -41,7 +41,7 @@ DCP-01 から DCP-09。部分的なもので、以下のツールはこれらの
 
 **npm 公開済み（2026 年 10 月 26 日）。** `@dcp-ai/openclaw` 2.1.0 は `@dcp-ai/sdk` `^2.2.0` に依存します。以下で説明する機能は npm から利用できます。
 
-**`@dcp-ai/openclaw` 2.2.0。** レジストリでの提供状況は[公開済みバージョン](../../../../docs/README.md#published-versions)を参照してください。2.1.0 との違い：
+**`@dcp-ai/openclaw` 2.2.0。** 31/12/2026 に npm で公開しました（[公開済みバージョン](../../../../docs/README.md#published-versions)）。2.1.0 との違い：
 
 - **修正：PQ チェックポイントを持つバンドルが検証に通ります。** これまで `verifySignedBundleV2` は、`dcp_sign_bundle` が署名したこのようなバンドルをすべて拒否していました。elevated と maximum の階層では常に、standard の階層では 10 番目のアクションからです。**動作の変更：** それぞれの意図は、`GENESIS` から始まる独自の監査チェーンを持ちます。`dcp_log_action` の `chain_length` はその意図のエントリーを数え、どのバンドルも少なくとも 1 つのチェックポイントを持ちます。
 - **動作の変更：オーディエンスの結び付けには `verifier_id` が必要です。** `require_audience_binding` があって `verifier_id` のない検証ポリシーは、どの検証器に結び付けられたバンドルも受け入れていました。今後は、そのような設定は、設定した時点でエラーを投げます。
@@ -51,7 +51,7 @@ DCP-01 から DCP-09。部分的なもので、以下のツールはこれらの
 **2.0.0 から更新してください。** そのバージョンは署名を検証せず V2 の構造だけを確認します。修正済み検証器、受け入れ判定、ソースの監督には 2.1.0 を使用してください。[SECURITY.md](../../../../SECURITY.md) を参照してください。
 
 ```bash
-npm install @dcp-ai/openclaw@^2.1.0
+npm install @dcp-ai/openclaw@^2.2.0
 ```
 
 全パッケージのバージョンは [npm リリース一覧](../../../../docs/NPM_RELEASES.md)を参照してください。

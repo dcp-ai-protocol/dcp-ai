@@ -8,7 +8,7 @@
 
 本文是 `main` 上的 TypeScript SDK `@dcp-ai/sdk`（软件包版本 2.6.0，协议 DCP v2.0）的参考文档。
 
-> **npm 版本（2026 年 11 月 30 日）。** 本 TypeScript 参考文档适用于已发布的 `@dcp-ai/sdk` 2.5.0，包括委托人信任、`strict-v1` 和需显式启用的候选实验性 API。见[已发布的 npm 软件包](../../../docs/NPM_RELEASES.md)与 SDK [安装说明](../../../sdks/typescript/README.md#installation)。`dcp-jcs-v1` 仍是规范性默认配置。
+> **npm 版本（2026 年 12 月 31 日）。** 本 TypeScript 参考文档适用于已发布的 `@dcp-ai/sdk` 2.6.0，包括委托人信任、`strict-v1` 和需显式启用的候选实验性 API。见[已发布的 npm 软件包](../../../docs/NPM_RELEASES.md)与 SDK [安装说明](../../../sdks/typescript/README.md#installation)。`dcp-jcs-v1` 仍是规范性默认配置。
 
 本页的代码块是声明或片段，而不是完整的程序：`registry`、`keys`、
 `payloadBytes` 或 `signedBundle` 等名称代表按照 TypeScript SDK 的
@@ -743,7 +743,7 @@ interface SignBundleV2Options {
 }
 ```
 
-默认情况下会话会过期（从各 SDK 的下一个次版本开始；更早的版本除非传入过期时间，否则不会添加）。没有 `session_expires_at` 的清单会得到签名时刻加上该 bundle 安全等级的默认时长，这一等级就是验证器根据意图和策略决定计算出的等级（`computeSecurityTier`，而不是护照的 `risk_tier`）：
+默认情况下会话会过期（从 `@dcp-ai/sdk` 2.6.0、PyPI 上的 `dcp-ai` 2.13.0、Go v2.16.0、Rust `dcp-ai` 2.16.0 和 `@dcp-ai/wasm` 2.3.0 开始；更早的版本除非传入过期时间，否则不会添加）。没有 `session_expires_at` 的清单会得到签名时刻加上该 bundle 安全等级的默认时长，这一等级就是验证器根据意图和策略决定计算出的等级（`computeSecurityTier`，而不是护照的 `risk_tier`）：
 
 | 等级 | 默认会话时长 |
 |------|-----------------|

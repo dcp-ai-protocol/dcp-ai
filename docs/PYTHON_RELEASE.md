@@ -1,23 +1,23 @@
 # Published Python package
 
-Verified on 30/11/2026: [`dcp-ai` 2.12.0](https://pypi.org/project/dcp-ai/2.12.0/) is available on PyPI ([what changed](#what-changed-in-2120)). This Python package version is independent of the DCP wire/specification version. The Python package is published independently of Go, Rust, npm packages and containers. The previous releases, [2.11.0](https://pypi.org/project/dcp-ai/2.11.0/), verified on 09/11/2026, [2.10.2](https://pypi.org/project/dcp-ai/2.10.2/), verified on 05/11/2026, [2.10.1](https://pypi.org/project/dcp-ai/2.10.1/), verified on 28/10/2026, and [2.10.0](https://pypi.org/project/dcp-ai/2.10.0/), verified on 26/10/2026, keep their notes below.
+Verified on 31/12/2026: [`dcp-ai` 2.13.0](https://pypi.org/project/dcp-ai/2.13.0/) is available on PyPI ([what changed](#what-changed-in-2130)). This Python package version is independent of the DCP wire/specification version. The Python package is published independently of Go, Rust, npm packages and containers. The previous releases, [2.12.0](https://pypi.org/project/dcp-ai/2.12.0/), verified on 30/11/2026, [2.11.0](https://pypi.org/project/dcp-ai/2.11.0/), verified on 09/11/2026, [2.10.2](https://pypi.org/project/dcp-ai/2.10.2/), verified on 05/11/2026, [2.10.1](https://pypi.org/project/dcp-ai/2.10.1/), verified on 28/10/2026, and [2.10.0](https://pypi.org/project/dcp-ai/2.10.0/), verified on 26/10/2026, keep their notes below.
 
 ## Install
 
 Python 3.10 or later is required. Update your environment or lockfile. Optional integration extras remain separate from the protocol core:
 
 ```bash
-pip install --upgrade "dcp-ai>=2.12.0,<3"
-pip install "dcp-ai[fastapi]>=2.12.0,<3"
-pip install "dcp-ai[langchain]>=2.12.0,<3"
-pip install "dcp-ai[openai]>=2.12.0,<3"
-pip install "dcp-ai[crewai]>=2.12.0,<3"
-pip install "dcp-ai[otlp]>=2.12.0,<3"
+pip install --upgrade "dcp-ai>=2.13.0,<3"
+pip install "dcp-ai[fastapi]>=2.13.0,<3"
+pip install "dcp-ai[langchain]>=2.13.0,<3"
+pip install "dcp-ai[openai]>=2.13.0,<3"
+pip install "dcp-ai[crewai]>=2.13.0,<3"
+pip install "dcp-ai[otlp]>=2.13.0,<3"
 ```
 
-## Prepared, not published: 2.13.0
+## What changed in 2.13.0
 
-Prepared on 31/12/2026 and not published; the installation commands above stay on 2.12.0 until 2.13.0 is published and checked. It changes what verifies and how long a session lasts: read [what changes](../CHANGELOG.md#prepared-not-published-thirteen-packages) before you update.
+2.13.0 was published on PyPI on 31/12/2026 by the release workflow, from `main` (`3b2f682f`). The package files of the wheel and the files of the source distribution are, byte for byte, those of that commit; the build adds only the wheel’s metadata and, in the source distribution, `PKG-INFO` and `.gitignore`. It changes what verifies and how long a session lasts: read [what changed](../CHANGELOG.md#2026-12-31-thirteen-packages) before you update.
 
 ## What changed in 2.10.1
 
@@ -73,4 +73,4 @@ The wire format, the signatures, the profiles, `dcp-jcs-v1` as the normative def
 
 ## Related releases
 
-The current versions in every registry are listed in [Published versions](README.md#published-versions). Other release notes: [npm packages](NPM_RELEASES.md), [Go v2.15.0](GO_RELEASE.md) and [Rust 2.15.0](RUST_RELEASE.md).
+The current versions in every registry are listed in [Published versions](README.md#published-versions). Other release notes: [npm packages](NPM_RELEASES.md), [Go v2.16.0](GO_RELEASE.md) and [Rust 2.16.0](RUST_RELEASE.md).

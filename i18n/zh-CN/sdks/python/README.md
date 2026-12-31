@@ -36,7 +36,7 @@ Digital Citizenship Protocol（DCP v2.0）的官方 Python SDK。提供 Pydantic
 
 传输格式、签名、现有的配置文件、`dcp-jcs-v1` 和实验性显式启用的 `dcp-jcs-v2` API 均不变。
 
-**Python SDK 2.13.0。** 下面的安装命令指定的是此版本；它在注册表中的可用情况见[已发布版本](../../../../docs/README.md#published-versions)。与 2.12.0 相比：
+**Python SDK 2.13.0。** 已于 31/12/2026 在 PyPI 上发布（[已发布版本](../../../../docs/README.md#published-versions)）。与 2.12.0 相比：
 
 - **行为变更：会话默认会过期。** 如果清单中没有 `session_expires_at`，`sign_bundle_v2` 和 `sign_bundle_v2_classical_only` 现在会写入签名时间加上 bundle 所属安全等级的默认时长：`routine` 为 24 小时，`standard` 为 4 小时，`elevated` 为 1 小时，`maximum` 为 15 分钟。此后验证器会拒绝该 bundle；以前它没有期限。如果要签署以后才验证的证据，例如回执，请指定不过期：`session_expires_at=None`。已签发的 bundle 仍像以前一样通过验证。
 - **接受范围变化：超出 ±(2^53 − 1) 的整数。** `canonicalize_v2` 和验证器会拒绝它们，就像拒绝小数一样（`dcp-jcs-v1` 的[勘误 1](../../../../spec/CANONICALIZATION_PROFILE.md#8-errata)）。以前每种语言读取这类整数的方式不同，因此用一个 SDK 生成的签名可能在另一个 SDK 中失败。以前签署的、含有这类整数的制品不再通过验证；请用十进制字符串携带更大的整数。其他规范化字节均不变。
@@ -329,7 +329,7 @@ result = await verify_signed_bundle_v2(signed, registry)  # DEFAULT_VERIFIER_POL
 # {"verified": bool, "errors": [...], "warnings": [...], "details": {...}}
 ```
 
-**会话过期（下一个次版本）。** 未传入 `session_expires_at` 时，`sign_bundle_v2` 和 `sign_bundle_v2_classical_only` 会给没有 `session_expires_at` 的清单设定签名时刻加上该 bundle 安全等级默认时长的值，等级即验证器根据意图和策略决定计算出的等级：routine 为 86400 s，standard 为 14400 s，elevated 为 3600 s，maximum 为 900 s（`session_issued_at` 为签名时刻）。清单中已有的过期时间保持不变；`session_expires_at="<RFC 3339>"` 设定另一个过期时间；`session_expires_at=None` 则不带过期时间签名，与以前传入 `None` 时相同，因此把自身默认值 `None` 原样传下去的包装器也会不带过期时间签名。`strict-v1` 最多允许 300 s，在其下请显式传入过期时间。
+**会话过期（2.13.0 及更高版本）。** 未传入 `session_expires_at` 时，`sign_bundle_v2` 和 `sign_bundle_v2_classical_only` 会给没有 `session_expires_at` 的清单设定签名时刻加上该 bundle 安全等级默认时长的值，等级即验证器根据意图和策略决定计算出的等级：routine 为 86400 s，standard 为 14400 s，elevated 为 3600 s，maximum 为 900 s（`session_issued_at` 为签名时刻）。清单中已有的过期时间保持不变；`session_expires_at="<RFC 3339>"` 设定另一个过期时间；`session_expires_at=None` 则不带过期时间签名，与以前传入 `None` 时相同，因此把自身默认值 `None` 原样传下去的包装器也会不带过期时间签名。`strict-v1` 最多允许 300 s，在其下请显式传入过期时间。
 
 验证器还会检查每个构件自身的复合签名（RPR 用委托人的 `binding_keys`，其余用护照密钥），并在所有策略模式下拒绝存在但无效的 PQ 签名。模式取策略模式与安全等级模式中较严格者（规范 §14.3），`details["resolved_tier"]` 报告该等级。
 

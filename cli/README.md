@@ -9,7 +9,7 @@ npm install -g @dcp-ai/cli@^2.3.0
 dcp-ai --version
 ```
 
-Version 2.3.0 requires `@dcp-ai/sdk` `^2.4.0`, which npm installs with it. [Published versions](../docs/README.md#published-versions) lists the versions available in the registry; until 2.3.0 is there, install the one it names.
+Version 2.3.0 requires `@dcp-ai/sdk` `^2.4.0`, which npm installs with it. [Published versions](../docs/README.md#published-versions) lists the versions available in the registry.
 
 ## Commands
 
@@ -44,7 +44,7 @@ It creates Ed25519 and ML-DSA-65 keys with `@dcp-ai/sdk` and writes:
 
 The principal and the agent share the keys, and the records carry one session nonce, so an identity serves one session. `init` never replaces an existing one.
 
-`dcp-ai sign` takes a bundle that `BundleBuilderV2` of `@dcp-ai/sdk` built from those two records, adds the composite signature of the manifest, verifies the result and writes it over the file. It writes nothing if the signed bundle would not verify. Without an expiry in the manifest, `@dcp-ai/sdk` releases after 2.5.0 add the default one of the security tier (4 hours for `standard`); `sign` prints it.
+`dcp-ai sign` takes a bundle that `BundleBuilderV2` of `@dcp-ai/sdk` built from those two records, adds the composite signature of the manifest, verifies the result and writes it over the file. It writes nothing if the signed bundle would not verify. Without an expiry in the manifest, `@dcp-ai/sdk` 2.6.0 and later add the default one of the security tier (4 hours for `standard`); `sign` prints it.
 
 **Versions.** This section describes 2.3.0 and later. The `init` of 2.2.0 and earlier writes simulated ML-DSA-65 keys and unsigned records that are not V2 artifacts, and its `sign` writes a signature that no DCP verifier accepts. Do not reuse that `.dcp/`: move it away and run `init` again.
 

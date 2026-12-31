@@ -39,9 +39,7 @@
 Um agente de IA chama uma ferramenta e o resultado volta com um recibo assinado: quem responde pelo agente, o que ele declarou, o que a política decidiu e um hash dos argumentos e do resultado. Qualquer pessoa pode conferi-lo offline.
 
 ```bash
-git clone https://github.com/dcp-ai-protocol/dcp-ai.git
-cd dcp-ai/cli && npm install
-node bin/dcp-ai.js demo
+npx @dcp-ai/cli demo
 ```
 
 ```
@@ -53,7 +51,7 @@ delete_account({"id":"42"}) -> DCP policy blocked the call to delete_account: ri
   ✓ receipt verified: outcome "blocked"
 ```
 
-`demo` cria um servidor [MCP](https://modelcontextprotocol.io) em `dcp-mcp-demo/`, instala os pacotes publicados, chama suas duas ferramentas e verifica cada recibo. Precisa de Node.js 20 ou posterior e de nenhuma chave de API. A partir do `@dcp-ai/cli` 2.3.0 (ainda não publicado), `npx @dcp-ai/cli demo` faz o mesmo sem clonar o repositório.
+`demo` cria um servidor [MCP](https://modelcontextprotocol.io) em `dcp-mcp-demo/`, instala os pacotes publicados, chama suas duas ferramentas e verifica cada recibo. Precisa de Node.js 20 ou posterior e de nenhuma chave de API.
 
 No seu próprio servidor, é um único invólucro em torno da ferramenta:
 
@@ -181,7 +179,7 @@ node /path/to/dcp-ai/cli/bin/dcp-ai.js init
 
 `init` pede o nome da pessoa ou organização responsável e uma jurisdição, e grava `.dcp/`: chaves Ed25519 e ML-DSA-65, e um Responsible Principal Record e um Agent Passport assinados com elas. `dcp-ai sign` assina um bundle com essa identidade e `dcp-ai verify` confere um. Os detalhes estão no [guia da CLI](cli/README.md).
 
-É preciso ter uma cópia do repositório como a de cima, ou o `@dcp-ai/cli` 2.3.0, que ainda não foi publicado. O `init` da 2.2.0 e anteriores grava chaves ML-DSA-65 simuladas e registros sem assinatura: não os use.
+É preciso ter uma cópia do repositório como a de cima, ou o `@dcp-ai/cli` 2.3.0 ou posterior. O `init` da 2.2.0 e anteriores grava chaves ML-DSA-65 simuladas e registros sem assinatura: não os use.
 
 A CLI de referência de mais baixo nível, `bin/dcp.js` na raiz da cópia, serve para scripts e pipelines de CI. Ela
 só lê e grava dentro do diretório atual:
@@ -203,10 +201,10 @@ Instale uma das duas:
   npm install /path/to/dcp-ai/sdks/typescript
   ```
 
-- ou o SDK 2.5.0 publicado, que inclui essas correções e funcionalidades:
+- ou o SDK 2.6.0 publicado, que inclui essas correções e funcionalidades:
 
   ```bash
-  npm install @dcp-ai/sdk@^2.5.0
+  npm install @dcp-ai/sdk@^2.6.0
   ```
 
 Verifique um bundle V2 assinado com o verificador de bundles V2 atual de `main` (assinaturas, hashes, vinculação de sessão,
@@ -363,7 +361,7 @@ Governança DCP pronta para usar com frameworks populares de IA e web.
 
 ## Templates
 
-Projetos iniciais para frameworks comuns. Os de LangChain, OpenAI e CrewAI assinam cada chamada a uma ferramenta com chaves novas e verificam o que assinaram; o do Express verifica os bundles que recebe. Nenhum precisa de chave de API. Isso vale a partir da versão 2.1.0 de cada pacote `@dcp-ai/create-*`, ainda não publicada; as anteriores só mostram o fluxo, com chaves e assinaturas de preenchimento.
+Projetos iniciais para frameworks comuns. Os de LangChain, OpenAI e CrewAI assinam cada chamada a uma ferramenta com chaves novas e verificam o que assinaram; o do Express verifica os bundles que recebe. Nenhum precisa de chave de API. Isso vale a partir da versão 2.1.0 de cada pacote `@dcp-ai/create-*`; as anteriores só mostram o fluxo, com chaves e assinaturas de preenchimento.
 
 | Template | Descrição | Comando |
 |----------|-------------|---------|

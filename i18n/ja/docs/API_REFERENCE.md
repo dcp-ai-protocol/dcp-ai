@@ -8,7 +8,7 @@
 
 `main` にある TypeScript SDK `@dcp-ai/sdk`（パッケージのバージョン 2.6.0、プロトコル DCP v2.0）のリファレンスです。
 
-> **npm バージョン（2026 年 11 月 30 日）。** この TypeScript リファレンスは公開済みの `@dcp-ai/sdk` 2.5.0 に適用され、プリンシパルの信頼、`strict-v1`、明示的な選択が必要な候補の実験的 API を含みます。[公開済み npm パッケージ](../../../docs/NPM_RELEASES.md)と SDK の[インストール手順](../../../sdks/typescript/README.md#installation)を参照してください。`dcp-jcs-v1` が規範的な既定のままです。
+> **npm バージョン（2026 年 12 月 31 日）。** この TypeScript リファレンスは公開済みの `@dcp-ai/sdk` 2.6.0 に適用され、プリンシパルの信頼、`strict-v1`、明示的な選択が必要な候補の実験的 API を含みます。[公開済み npm パッケージ](../../../docs/NPM_RELEASES.md)と SDK の[インストール手順](../../../sdks/typescript/README.md#installation)を参照してください。`dcp-jcs-v1` が規範的な既定のままです。
 
 このページのコードブロックは宣言や断片であり、完全なプログラムではありません。`registry`、`keys`、
 `payloadBytes`、`signedBundle` などの名前は、TypeScript SDK の
@@ -745,7 +745,7 @@ interface SignBundleV2Options {
 }
 ```
 
-既定ではセッションに有効期限が付きます（各 SDK の次のマイナーバージョンから。それより前のバージョンは、渡されない限り有効期限を付けません）。`session_expires_at` のないマニフェストには、署名時刻にバンドルのセキュリティティアの既定の期間を加えた値が設定されます。このティアは、検証器が意図とポリシー判断から計算するものです（`computeSecurityTier`。パスポートの `risk_tier` ではありません）：
+既定ではセッションに有効期限が付きます（`@dcp-ai/sdk` 2.6.0、PyPI の `dcp-ai` 2.13.0、Go v2.16.0、Rust `dcp-ai` 2.16.0、`@dcp-ai/wasm` 2.3.0 から。それより前のバージョンは、渡されない限り有効期限を付けません）。`session_expires_at` のないマニフェストには、署名時刻にバンドルのセキュリティティアの既定の期間を加えた値が設定されます。このティアは、検証器が意図とポリシー判断から計算するものです（`computeSecurityTier`。パスポートの `risk_tier` ではありません）：
 
 | ティア | 既定のセッション |
 |------|-----------------|

@@ -44,7 +44,7 @@ Digital Citizenship Protocol（DCP v2.0）向けの公式 Rust SDK。Serde ベ�
 
 2.15.0 では、テレメトリーは `2.15.0` を報告します。ワイヤーフォーマット、署名、既存のプロファイル、`dcp-jcs-v1`、実験的なオプトイン `dcp-jcs-v2` API は変わりません。
 
-**Rust SDK 2.16.0。** 以下のインストールコマンドはこのバージョンを指定しています。レジストリでの提供状況は[公開済みバージョン](../../../../docs/README.md#published-versions)を参照してください。2.15.0 との違い：
+**Rust SDK 2.16.0。** 31/12/2026 に crates.io で公開しました（[公開済みバージョン](../../../../docs/README.md#published-versions)）。2.15.0 との違い：
 
 - **動作の変更：セッションは既定で期限切れになります。** マニフェストに `session_expires_at` がない場合、`sign_bundle_v2` は、署名の時刻にバンドルのセキュリティ階層の既定の期間を足した値を書き込みます。`routine` は 24 時間、`standard` は 4 時間、`elevated` は 1 時間、`maximum` は 15 分です。その後、検証器はバンドルを拒否します。これまでは終わりがありませんでした。受領書のように後で検証する証拠に署名するときは、期限なしを指定してください：`sign_bundle_v2_without_session_expiry`。発行済みのバンドルは、これまでどおり検証されます。
 - **受理の変更：±(2^53 − 1) を超える整数。** `canonicalize_v2` と検証器は、小数と同じようにこれを拒否します（`dcp-jcs-v1` の[正誤表 1](../../../../spec/CANONICALIZATION_PROFILE.md#8-errata)）。このような整数の読み方は言語ごとに異なっていたため、ある SDK で作った署名が別の SDK で失敗することがありました。以前にこのような整数を含めて署名した成果物は、検証に通らなくなります。大きな整数は 10 進の文字列で運んでください。ほかの正規化されたバイトは変わりません。
@@ -238,8 +238,8 @@ V2 には、DCP-05 から DCP-09 までのすべてのアーティファクト�
 | 関数 | 説明 |
 |----------|-------------|
 | `build_bundle_v2(&rpr, &passport, &intent, &policy, &audit_entries, session_nonce)` | 4 つの `SignedPayload` と監査証跡から V2 バンドルを構築する。各 `payload_hash` と、すべてのアーティファクトおよび監査エントリーの `session_nonce` を確認し、両方の監査 Merkle ルートをマニフェストに書き込む。証跡が空の場合、ルートは64個のゼロになる |
-| `sign_bundle_v2(bundle, &classical, &pq)` | `CTX_BUNDLE` の下でマニフェストに複合署名し、`{bundle, signature}` を返す。`signer.id` は RPR の `human_id`。署名前に `session_expires_at` または `intended_verifier` をマニフェストに設定する。`session_expires_at` があり `session_issued_at` がない場合、`session_issued_at` を署名時刻に設定する。次のマイナーバージョン：`session_expires_at` のないマニフェストには、署名時刻にバンドルのセキュリティ階層のデフォルトの期間を加えた値が設定される（階層は検証器が意図とポリシー判断から計算するとおりで、routine は 86400 s、standard は 14400 s、elevated は 3600 s、maximum は 900 s）。`strict-v1`（最大 300 s）のもとでは自分で設定すること |
-| `sign_bundle_v2_without_session_expiry(bundle, &classical, &pq)` | デフォルトの有効期限を付けない `sign_bundle_v2`。`session_expires_at` のないマニフェストは有効期限なしで署名される（マニフェストにすでにある有効期限は保持される）。次のマイナーバージョン |
+| `sign_bundle_v2(bundle, &classical, &pq)` | `CTX_BUNDLE` の下でマニフェストに複合署名し、`{bundle, signature}` を返す。`signer.id` は RPR の `human_id`。署名前に `session_expires_at` または `intended_verifier` をマニフェストに設定する。`session_expires_at` があり `session_issued_at` がない場合、`session_issued_at` を署名時刻に設定する。2.16.0 以降：`session_expires_at` のないマニフェストには、署名時刻にバンドルのセキュリティ階層のデフォルトの期間を加えた値が設定される（階層は検証器が意図とポリシー判断から計算するとおりで、routine は 86400 s、standard は 14400 s、elevated は 3600 s、maximum は 900 s）。`strict-v1`（最大 300 s）のもとでは自分で設定すること |
+| `sign_bundle_v2_without_session_expiry(bundle, &classical, &pq)` | デフォルトの有効期限を付けない `sign_bundle_v2`。`session_expires_at` のないマニフェストは有効期限なしで署名される（マニフェストにすでにある有効期限は保持される）。2.16.0 以降 |
 
 **スキーマ検証（V2-2。2.13.0 以降）。** `verify_signed_bundle_v2`、`…_with_policy`、`…_at`は、ポリシーと時計の確認の後、検証器がマニフェスト、ペイロードのハッシュ、鍵、署名を確認する前に、まず署名済み bundle のエンベロープと四つのペイロードを `schemas/v2` に照らして検証します。最初に検証を行う `admit_signed_bundle_v2` と実験的な候補の検証器も同じゲートを通りますが、`evaluate_admission_v2` は以前の結果を受け取り、このゲートを実行しません。失敗した bundle は `verified: false` と `schema: <JSON pointer> <keyword>[ <member>]` のエラー（最大 16 件、その後に `schema: further errors not listed`）を返し、暗号に関する詳細は返しません。閉じたオブジェクトの未知のメンバーは拒否されます。intent の `target` のような開いたオブジェクトでは、宣言されたメンバーは制約を保ち、追加のメンバーだけが検査されません。マニフェストの `session_issued_at` と `session_expires_at` は、存在する場合は `null` ではなく文字列でなければなりません。`date-time` は参照検証器の ajv-formats 3.0.1 による確認に従い、これは厳密な RFC 3339 ではありません。これらはパース済みの `serde_json::Value` を受け取るため、serde_json がパースを拒否するもの（孤立サロゲート、`1e400`）は呼び出し側のパースエラーです。**受理の変更：** 以前は検証に成功していたスキーマ上無効な bundle は、今は拒否されます。スキーマだけの API はありません。[カバレッジマップ](../../docs/conformance/SECURITY_COVERAGE.md#schema-and-cryptographic-api-boundary)を参照してください。
 

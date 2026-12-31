@@ -4,31 +4,31 @@
 
 > Tradução informativa do [original em inglês](../../../docs/RUST_RELEASE.md), revisada em 31/12/2026. Os identificadores e exemplos de código são preservados sem tradução.
 
-Verificado em 30/11/2026: [`dcp-ai` 2.15.0](https://crates.io/crates/dcp-ai/2.15.0) está disponível no crates.io ([o que mudou](#what-changed-in-2150)). As versões anteriores, [2.14.0](https://crates.io/crates/dcp-ai/2.14.0), verificada em 09/11/2026, [2.13.0](https://crates.io/crates/dcp-ai/2.13.0), verificada em 05/11/2026, [2.11.1](https://crates.io/crates/dcp-ai/2.11.1), verificada em 28/10/2026, e [2.11.0](https://crates.io/crates/dcp-ai/2.11.0), verificada em 26/10/2026, mantêm suas notas abaixo. A versão do crate é independente da versão do formato de transmissão e da especificação do DCP. O crate Rust é publicado independentemente de npm, Python, Go e contêineres.
+Verificado em 31/12/2026: [`dcp-ai` 2.16.0](https://crates.io/crates/dcp-ai/2.16.0) está disponível no crates.io ([o que mudou](#what-changed-in-2160)). As versões anteriores, [2.15.0](https://crates.io/crates/dcp-ai/2.15.0), verificada em 30/11/2026, [2.14.0](https://crates.io/crates/dcp-ai/2.14.0), verificada em 09/11/2026, [2.13.0](https://crates.io/crates/dcp-ai/2.13.0), verificada em 05/11/2026, [2.11.1](https://crates.io/crates/dcp-ai/2.11.1), verificada em 28/10/2026, e [2.11.0](https://crates.io/crates/dcp-ai/2.11.0), verificada em 26/10/2026, mantêm suas notas abaixo. A versão do crate é independente da versão do formato de transmissão e da especificação do DCP. O crate Rust é publicado independentemente de npm, Python, Go e contêineres.
 
 <a id="install"></a>
 
 ## Instalação
 
-Execute no crate da aplicação com uma versão estável atual do Rust. Registre as alterações em `Cargo.toml` e `Cargo.lock`. Estes exemplos permitem atualizações compatíveis 2.x; use `=2.15.0` no manifest se precisar fixar a versão exata.
+Execute no crate da aplicação com uma versão estável atual do Rust. Registre as alterações em `Cargo.toml` e `Cargo.lock`. Estes exemplos permitem atualizações compatíveis 2.x; use `=2.16.0` no manifest se precisar fixar a versão exata.
 
 ```bash
-cargo add dcp-ai@2.15.0
+cargo add dcp-ai@2.16.0
 cargo check --locked
 ```
 
 ```toml
 [dependencies]
-dcp-ai = "2.15.0"
+dcp-ai = "2.16.0"
 ```
 
 A exportação OTLP e os bindings WebAssembly opcionais são selecionados com `otlp` e `wasm`. Ative apenas as funcionalidades necessárias ao destino. Esta versão Rust não republica o pacote WASM separado do npm.
 
-<a id="prepared-not-published-2160"></a>
+<a id="what-changed-in-2160"></a>
 
-## Preparada, não publicada: 2.16.0
+## O que mudou na 2.16.0
 
-Preparada em 31/12/2026 e não publicada; os comandos de instalação acima continuam na 2.15.0 até que a 2.16.0 seja publicada e verificada. Muda o que é verificado e quanto dura uma sessão: leia [o que muda](../CHANGELOG.md#prepared-not-published-thirteen-packages) antes de atualizar.
+A 2.16.0 foi publicada no crates.io em 31/12/2026 pelo workflow de publicação, a partir da `main` (`3b2f682f`), o commit que o seu `.cargo_vcs_info.json` indica. Os seus arquivos são, byte a byte, os desse commit, exceto o `Cargo.toml` que o Cargo reescreve; o original está no crate como `Cargo.toml.orig`. Muda o que é verificado e quanto dura uma sessão: leia [o que mudou](../CHANGELOG.md#2026-12-31-thirteen-packages) antes de atualizar.
 
 <a id="what-changed-in-2111"></a>
 
@@ -105,4 +105,4 @@ A 2.15.0 foi publicada no crates.io em 30/11/2026 pelo workflow de publicação,
 
 ## Publicações relacionadas
 
-As versões atuais em cada registro estão em [Versões publicadas](../../../docs/README.md#published-versions). Outras notas de publicação: [pacotes npm](../../../docs/NPM_RELEASES.md), [Python 2.12.0](../../../docs/PYTHON_RELEASE.md) e [Go v2.15.0](../../../docs/GO_RELEASE.md).
+As versões atuais em cada registro estão em [Versões publicadas](../../../docs/README.md#published-versions). Outras notas de publicação: [pacotes npm](../../../docs/NPM_RELEASES.md), [Python 2.13.0](../../../docs/PYTHON_RELEASE.md) e [Go v2.16.0](../../../docs/GO_RELEASE.md).

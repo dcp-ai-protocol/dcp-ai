@@ -17,10 +17,10 @@
 
 本指南使用 **OpenAI Node SDK**。如果你使用 Python，请跳到末尾的 Python 一节。
 
-从注册表安装时，V1 和 V2 示例均使用 `@dcp-ai/sdk` 2.5.0；源码检出是可选方式（见[安装说明](../../../sdks/typescript/README.md#installation)）。示例使用 OpenAI Node SDK 的 Chat Completions API（`openai` v4 或更高；近期版本增加了自定义工具调用，本循环会拒绝此类调用）。运行示例会调用 OpenAI API，并需要 `OPENAI_API_KEY`。
+从注册表安装时，V1 和 V2 示例均使用 `@dcp-ai/sdk` 2.6.0；源码检出是可选方式（见[安装说明](../../../sdks/typescript/README.md#installation)）。示例使用 OpenAI Node SDK 的 Chat Completions API（`openai` v4 或更高；近期版本增加了自定义工具调用，本循环会拒绝此类调用）。运行示例会调用 OpenAI API，并需要 `OPENAI_API_KEY`。
 
 ```bash
-npm install @dcp-ai/sdk@^2.5.0 openai
+npm install @dcp-ai/sdk@^2.6.0 openai
 ```
 
 <a id="zero-config-scaffold-alternative"></a>
@@ -34,7 +34,7 @@ npm install
 npm start
 ```
 
-生成一个 OpenAI 函数调用示例，每次调用都会留下签名收据，并验证这些收据。有没有 API 密钥都能运行（见 [templates/openai](../templates/openai/README.md)）。`@dcp-ai/create-openai` 2.1.0 之前的版本生成的则是使用占位密钥和签名的演练。2.1.0 尚未发布；在此之前，请从检出的仓库中复制该模板。
+生成一个 OpenAI 函数调用示例，每次调用都会留下签名收据，并验证这些收据。有没有 API 密钥都能运行（见 [templates/openai](../templates/openai/README.md)）。`@dcp-ai/create-openai` 2.1.0 之前的版本生成的则是使用占位密钥和签名的演练。
 
 ---
 
@@ -232,7 +232,7 @@ const intent: Intent = {
 
 ## 升级到 V2.0
 
-DCP v2.0 增加后量子复合签名、自适应安全等级和会话绑定。本节适用于已发布的 `@dcp-ai/sdk` 2.5.0（见安装说明）。
+DCP v2.0 增加后量子复合签名、自适应安全等级和会话绑定。本节适用于已发布的 `@dcp-ai/sdk` 2.6.0（见安装说明）。
 
 <a id="v2-identity"></a>
 
@@ -326,7 +326,7 @@ bundle 必须带有两种签名（规范 §14.3）。
 检出副本安装时为 `pip install -e "/path/to/dcp-ai/sdks/python[openai]"`）：
 
 ```bash
-pip install "dcp-ai[openai]>=2.12.0,<3"
+pip install "dcp-ai[openai]>=2.13.0,<3"
 ```
 
 ```python

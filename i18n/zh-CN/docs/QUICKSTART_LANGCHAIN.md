@@ -18,10 +18,10 @@
 本指南使用 **LangChain.js v1**（TypeScript/Node，Node.js 22 或更高版本）。如果你使用的是 **Python 版 LangChain**，
 请跳到末尾的 Python 一节。
 
-从注册表安装使用 `@dcp-ai/sdk` 2.5.0。以下 DCP 示例可使用该已发布 SDK 运行；检出源码是开发时的可选方式。见 TypeScript SDK 的[发布状态](../../../sdks/typescript/README.md#installation)。
+从注册表安装使用 `@dcp-ai/sdk` 2.6.0。以下 DCP 示例可使用该已发布 SDK 运行；检出源码是开发时的可选方式。见 TypeScript SDK 的[发布状态](../../../sdks/typescript/README.md#installation)。
 
 ```bash
-npm install @dcp-ai/sdk@^2.5.0 langchain @langchain/core @langchain/openai zod
+npm install @dcp-ai/sdk@^2.6.0 langchain @langchain/core @langchain/openai zod
 ```
 
 <a id="zero-config-scaffold-alternative"></a>
@@ -35,7 +35,7 @@ npm install
 npm start
 ```
 
-生成一个 LangChain.js v1 智能体，其工具每次调用都会留下签名收据，并验证这些收据。有没有 API 密钥都能运行（见 [templates/langchain](../templates/langchain/README.md)）。`@dcp-ai/create-langchain` 2.1.0 之前的版本生成的则是使用占位密钥和签名的 LangChain.js 0.3 演练。2.1.0 尚未发布；在此之前，请从检出的仓库中复制该模板。本指南遵循 v1 API。
+生成一个 LangChain.js v1 智能体，其工具每次调用都会留下签名收据，并验证这些收据。有没有 API 密钥都能运行（见 [templates/langchain](../templates/langchain/README.md)）。`@dcp-ai/create-langchain` 2.1.0 之前的版本生成的则是使用占位密钥和签名的 LangChain.js 0.3 演练。本指南遵循 v1 API。
 
 ---
 
@@ -212,7 +212,7 @@ const registry = getDefaultRegistry();
 如果你的 LangChain 技术栈是 Python 而不是 Node，请改用 Python SDK 内置的桥接：
 
 ```bash
-pip install "dcp-ai[langchain]>=2.12.0,<3"
+pip install "dcp-ai[langchain]>=2.13.0,<3"
 ```
 
 ```python

@@ -1,7 +1,7 @@
 // An Express API that lets in only agents whose principal it trusts. @dcp-ai/express verifies the signed bundle.
 import { readFileSync } from 'node:fs';
 import express from 'express';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import { dcpVerify } from '@dcp-ai/express';
 
 const app = express();

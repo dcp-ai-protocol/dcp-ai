@@ -6,7 +6,7 @@
 
 Quatro projetos iniciais, um por framework. Os de LangChain, OpenAI e CrewAI assinam cada chamada a uma ferramenta com chaves novas, verificam o que assinaram e saem com 1 se isso falhar; o do Express verifica os bundles que recebe. Nenhum precisa de chave de API.
 
-Os mesmos templates são distribuídos como `npm create @dcp-ai/<name>` (`packages/create-*`), a partir da versão 2.1.0 de cada pacote (ainda não publicada); as anteriores só mostram o fluxo, com chaves e assinaturas de preenchimento.
+Os mesmos templates são distribuídos como `npm create @dcp-ai/<name>` (`packages/create-*`), a partir da versão 2.1.0 de cada pacote; as anteriores só mostram o fluxo, com chaves e assinaturas de preenchimento.
 
 <a id="available-templates"></a>
 

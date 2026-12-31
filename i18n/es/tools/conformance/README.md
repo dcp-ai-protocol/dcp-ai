@@ -4,7 +4,7 @@
 
 # Kit de conformidad de DCP-AI
 
-> Traducción informativa de [la versión en inglés](../../../../tools/conformance/README.md), actualizada el 04/12/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
+> Traducción informativa de [la versión en inglés](../../../../tools/conformance/README.md), actualizada el 31/12/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
 
 `tools/conformance.js` ejecuta las suites declaradas en [`catalog.json`](../../../../tools/conformance/catalog.json) contra los fixtures y
 vectores del repositorio. El catálogo está versionado (`kit_version`) y fija, para cada suite, los IDs exactos
@@ -107,7 +107,7 @@ implementación puede estar escrita en cualquier lenguaje: lee una petición JSO
 JSON por stdout. El runner necesita Node 20 o posterior y solo usa módulos integrados. El comando, el catálogo y el
 informe anteriores no cambian.
 
-La versión 1.0.0 (38 casos), anterior a la fe de erratas 1 de `dcp-jcs-v1`, está archivada byte a byte como [`external-catalog-1.0.0.json`](../../../../tools/conformance/external-catalog-1.0.0.json) y sigue ejecutándose por su ruta (`--catalog tools/conformance/external-catalog-1.0.0.json`); la validación de las versiones publicadas (`tools/release-validation`) la ejecuta contra las versiones publicadas antes de la fe de erratas.
+La versión 1.0.0 (38 casos), anterior a la fe de erratas 1 de `dcp-jcs-v1`, está archivada byte a byte como [`external-catalog-1.0.0.json`](../../../../tools/conformance/external-catalog-1.0.0.json) y sigue ejecutándose por su ruta (`--catalog tools/conformance/external-catalog-1.0.0.json`); la validación de las versiones publicadas (`tools/release-validation`) la ejecutó contra las versiones publicadas antes de la fe de erratas y usa el catálogo actual desde las del 31/12/2026, las primeras que la incluyen.
 
 ```bash
 node tools/conformance-external.js --list

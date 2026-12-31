@@ -1,26 +1,26 @@
 # Published Rust crate
 
-Verified on 30/11/2026: [`dcp-ai` 2.15.0](https://crates.io/crates/dcp-ai/2.15.0) is available on crates.io ([what changed](#what-changed-in-2150)). The previous releases, [2.14.0](https://crates.io/crates/dcp-ai/2.14.0), verified on 09/11/2026, [2.13.0](https://crates.io/crates/dcp-ai/2.13.0), verified on 05/11/2026, [2.11.1](https://crates.io/crates/dcp-ai/2.11.1), verified on 28/10/2026, and [2.11.0](https://crates.io/crates/dcp-ai/2.11.0), verified on 26/10/2026, keep their notes below. The crate version is independent of the DCP wire/specification version. The Rust crate is published independently of npm, Python, Go and containers.
+Verified on 31/12/2026: [`dcp-ai` 2.16.0](https://crates.io/crates/dcp-ai/2.16.0) is available on crates.io ([what changed](#what-changed-in-2160)). The previous releases, [2.15.0](https://crates.io/crates/dcp-ai/2.15.0), verified on 30/11/2026, [2.14.0](https://crates.io/crates/dcp-ai/2.14.0), verified on 09/11/2026, [2.13.0](https://crates.io/crates/dcp-ai/2.13.0), verified on 05/11/2026, [2.11.1](https://crates.io/crates/dcp-ai/2.11.1), verified on 28/10/2026, and [2.11.0](https://crates.io/crates/dcp-ai/2.11.0), verified on 26/10/2026, keep their notes below. The crate version is independent of the DCP wire/specification version. The Rust crate is published independently of npm, Python, Go and containers.
 
 ## Install
 
-Run from your application crate using a current stable Rust toolchain. Commit the resulting `Cargo.toml` and `Cargo.lock`. These examples allow compatible 2.x updates; use `=2.15.0` in the manifest if an exact version is required.
+Run from your application crate using a current stable Rust toolchain. Commit the resulting `Cargo.toml` and `Cargo.lock`. These examples allow compatible 2.x updates; use `=2.16.0` in the manifest if an exact version is required.
 
 ```bash
-cargo add dcp-ai@2.15.0
+cargo add dcp-ai@2.16.0
 cargo check --locked
 ```
 
 ```toml
 [dependencies]
-dcp-ai = "2.15.0"
+dcp-ai = "2.16.0"
 ```
 
 Optional OTLP export and WebAssembly bindings are selected with `otlp` and `wasm`. Enable only the features your target needs. The separate npm WASM package is not republished by this Rust release.
 
-## Prepared, not published: 2.16.0
+## What changed in 2.16.0
 
-Prepared on 31/12/2026 and not published; the installation commands above stay on 2.15.0 until 2.16.0 is published and checked. It changes what verifies and how long a session lasts: read [what changes](../CHANGELOG.md#prepared-not-published-thirteen-packages) before you update.
+2.16.0 was published on crates.io on 31/12/2026 by the release workflow, from `main` (`3b2f682f`), the commit that its `.cargo_vcs_info.json` names. Its files are, byte for byte, those of that commit, except the `Cargo.toml` that Cargo rewrites; the original is in the crate as `Cargo.toml.orig`. It changes what verifies and how long a session lasts: read [what changed](../CHANGELOG.md#2026-12-31-thirteen-packages) before you update.
 
 ## What changed in 2.11.1
 
@@ -81,4 +81,4 @@ The other APIs, `dcp-jcs-v1` and the experimental opt-in `dcp-jcs-v2` APIs are u
 
 ## Related releases
 
-The current versions in every registry are listed in [Published versions](README.md#published-versions). Other release notes: [npm packages](NPM_RELEASES.md), [Python 2.12.0](PYTHON_RELEASE.md) and [Go v2.15.0](GO_RELEASE.md).
+The current versions in every registry are listed in [Published versions](README.md#published-versions). Other release notes: [npm packages](NPM_RELEASES.md), [Python 2.13.0](PYTHON_RELEASE.md) and [Go v2.16.0](GO_RELEASE.md).
