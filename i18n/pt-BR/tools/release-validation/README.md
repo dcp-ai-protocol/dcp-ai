@@ -105,7 +105,7 @@ Um único consumidor (`consumers/npm`) com os três pacotes em versões exatas e
 
 `@dcp-ai/wasm` 2.3.0 contém `pkg/package.json` com o nome e a versão do crate Rust a partir do qual foi compilado (`dcp-ai` 2.16.0). O relatório registra as duas identidades e nunca espera que sejam iguais.
 
-- **`npm-cli`.** As quatro suítes de `cli/__tests__` e o `negative-control.mjs` do kit são executados contra a CLI instalada (`DCP_CLI_ROOT`): seu binário, seu `lib/` e suas dependências tal como o npm as instalou. Antes, a ferramenta verifica que a CLI instalada carregaria o único `@dcp-ai/sdk`
+- **`npm-cli`.** Quatro das cinco suítes de `cli/__tests__` (não `init-sign.test.mjs`) e o `negative-control.mjs` do kit são executados contra a CLI instalada (`DCP_CLI_ROOT`): seu binário, seu `lib/` e suas dependências tal como o npm as instalou. Antes, a ferramenta verifica que a CLI instalada carregaria o único `@dcp-ai/sdk`
   verificado. O veredito do próprio controle negativo não é aceito sem verificação: sua saída deve
   mostrar exatamente os quatro casos invertidos falhando, cada um em uma asserção, e os outros 214
   passando.

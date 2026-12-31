@@ -27,7 +27,7 @@
 
 - **60 个目录单元。** [一致性工具包](../../../../tools/conformance/README.md)的八个外部目录在六条通道上运行（SDK、两条 Python 通道、Go 和两条 Rust 通道），适用于 WebAssembly API 的六个目录在它的两条通道上运行。CLI 通道没有目录。按本修订版的目录计算，共 6254 个用例。默认目录为 1.1.0 版，它检验 `dcp-jcs-v1` 勘误 1；针对更早版本的完整验证使用的是其 1.0.0 版。
 - 浏览器中公开 API `DcpWasm` 的 **103 个直接用例**。
-- 针对已安装 CLI 的 **四个 CLI 套件**（218 个测试），以及它们的阴性对照。
+- 针对已安装 CLI 的 **五个 CLI 套件中的四个**（218 个测试），以及它们的阴性对照。
 - 同一次运行中的 **58 个对照**。其中一些是必须通过的阳性对照；其余的是对真实报告做了改动的副本、反转的预期、注入的故障、超时和本地来源，每一个都必须按照对它要求的方式被拒绝。
 
 本工具不增加任何自己的目录或预期。预期来自工具包，并已提交在本仓库中。
@@ -132,6 +132,7 @@ node tools/release-validation/run.mjs --python "/path/to/python3.12" --go "/path
 ## 不涵盖的内容
 
 - 上述六个版本之外的任何版本，以及任何未发布到这些注册表的内容：框架集成、Docker 镜像、项目模板、服务和合约。
+- CLI 的 `init`、`sign` 和 `demo` 命令，它们在 2.3.0 中新增或重写。前两个命令的套件 `cli/__tests__/init-sign.test.mjs` 不在验证范围内。
 - 未运行过的操作系统、架构、解释器和浏览器。具体来说：没有 Windows，没有 Chrome 之外的浏览器。
 - 主机自身的工具。npm、pip、Go、cargo、rustc、C 编译器和 Chrome 都按主机上现有的版本使用并加以记录，不作固定。
 - 目录本身不涵盖的性质。它们的限制见[一致性工具包](../../../../tools/conformance/README.md)和[审计档案](../../../../docs/conformance/AUDIT_DOSSIER.md#known-limits-and-exclusions)。

@@ -27,7 +27,7 @@ Cada lane instala su paquete en un directorio temporal con un entorno construido
 
 - **60 celdas de catálogo.** Los ocho catálogos externos del [kit de conformidad](../../../../tools/conformance/README.md) en seis lanes (el SDK, los dos lanes de Python, Go y los dos lanes de Rust), y los seis que se aplican a la API de WebAssembly en sus dos lanes. El lane de la CLI no tiene catálogo. Son 6254 casos con los catálogos de esta revisión. El catálogo predeterminado es la versión 1.1.0, que comprueba la fe de erratas 1 de `dcp-jcs-v1`; las campañas de las versiones anteriores usaron su versión 1.0.0.
 - **103 casos directos** de la API pública `DcpWasm` en el navegador.
-- **Las cuatro suites de la CLI** (218 pruebas) contra la CLI instalada, y su control negativo.
+- **Cuatro de las cinco suites de la CLI** (218 pruebas) contra la CLI instalada, y su control negativo.
 - **58 controles** en la misma ejecución. Algunos son positivos que deben pasar; los demás son copias alteradas de los informes reales, expectativas invertidas, fallos inyectados, plazos vencidos y orígenes locales, cada uno de los cuales debe rechazarse de la manera que se le exige.
 
 No añade ningún catálogo ni ninguna expectativa propia. Las expectativas son las del kit, versionadas en este repositorio.
@@ -132,6 +132,7 @@ Las dependencias de terceros salen de locks versionados (`locked`, el valor por 
 ## Qué no cubre
 
 - Ninguna versión distinta de las seis anteriores, ni nada que no esté publicado en esos registros: las integraciones con frameworks, las imágenes Docker, las plantillas de proyecto, los servicios y los contratos.
+- Los comandos `init`, `sign` y `demo` de la CLI, nuevos o reescritos en la 2.3.0. La suite de los dos primeros, `cli/__tests__/init-sign.test.mjs`, no está en la campaña.
 - Sistemas operativos, arquitecturas, intérpretes y navegadores que no se ejecutaron. En particular: ni Windows ni ningún navegador distinto de Chrome.
 - Las herramientas propias del host. npm, pip, Go, cargo, rustc, el compilador de C y Chrome se usan tal como están y se registran, no se fijan.
 - Las propiedades que los propios catálogos no cubren. Sus límites están en el [kit de conformidad](../../../../tools/conformance/README.md) y en el [dossier de auditoría](../../../../docs/conformance/AUDIT_DOSSIER.md#known-limits-and-exclusions).

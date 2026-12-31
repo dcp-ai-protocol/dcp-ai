@@ -40,7 +40,7 @@ O verificador de referência e o playground têm os seus próprios testes do int
 
 ## Contra um pacote instalado
 
-`DCP_CLI_ROOT` aponta as mesmas quatro suítes e o controle negativo para um `@dcp-ai/cli` instalado, em vez do `cli/` deste checkout:
+`DCP_CLI_ROOT` aponta as suítes e o controle negativo para um `@dcp-ai/cli` instalado, em vez do `cli/` deste checkout:
 
 ```bash
 cd cli

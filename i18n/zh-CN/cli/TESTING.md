@@ -42,7 +42,7 @@ npm run test:negative-control   # must print "failed as required"
 
 ## 针对已安装的包运行
 
-设置 `DCP_CLI_ROOT` 后，同样的四个测试套件和阴性对照会针对已安装的 `@dcp-ai/cli` 运行，而不是本检出中的 `cli/`：
+设置 `DCP_CLI_ROOT` 后，测试套件和阴性对照会针对已安装的 `@dcp-ai/cli` 运行，而不是本检出中的 `cli/`：
 
 ```bash
 cd cli

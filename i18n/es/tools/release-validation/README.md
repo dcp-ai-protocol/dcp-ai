@@ -104,7 +104,7 @@ Un solo consumidor (`consumers/npm`) con los tres paquetes en versiones exactas 
 
 `@dcp-ai/wasm` 2.3.0 contiene `pkg/package.json` con el nombre y la versión del crate de Rust del que se compiló (`dcp-ai` 2.16.0). El informe registra las dos identidades y nunca espera que sean iguales.
 
-- **`npm-cli`.** Las cuatro suites de `cli/__tests__` y el `negative-control.mjs` del kit se ejecutan contra la CLI instalada (`DCP_CLI_ROOT`): su binario, su `lib/` y sus dependencias tal como npm las instaló. La herramienta comprueba antes que la CLI instalada cargaría el único `@dcp-ai/sdk`
+- **`npm-cli`.** Cuatro de las cinco suites de `cli/__tests__` (no `init-sign.test.mjs`) y el `negative-control.mjs` del kit se ejecutan contra la CLI instalada (`DCP_CLI_ROOT`): su binario, su `lib/` y sus dependencias tal como npm las instaló. La herramienta comprueba antes que la CLI instalada cargaría el único `@dcp-ai/sdk`
   verificado. El veredicto del propio control negativo no se acepta sin más: su salida debe mostrar
   exactamente los cuatro casos invertidos fallando, cada uno en una aserción, y los otros 214 pasando.
 - **`npm-wasm-browser`.** El `wasm-browser.mjs` del kit maneja la API pública `DcpWasm` en un Chrome real con un perfil temporal. Los archivos que sirve quedan fijados a un `SHA256SUMS` que la

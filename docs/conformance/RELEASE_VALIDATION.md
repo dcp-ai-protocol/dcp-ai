@@ -29,7 +29,7 @@ bytes, and only then runs the evidence:
   has no catalog. That is 6254 cases with the catalogs at this revision. The default catalog is version 1.1.0, which
   checks `dcp-jcs-v1` Erratum 1; the campaigns for earlier versions used its version 1.0.0.
 - **103 direct cases** of the public `DcpWasm` API in the browser.
-- **The four CLI suites** (218 tests) against the installed CLI, and their negative control.
+- **Four of the five CLI suites** (218 tests) against the installed CLI, and their negative control.
 - **58 controls** in the same run. Some are positives that must pass; the others are altered copies of
   the real reports, inverted expectations, injected faults, timeouts and local origins, each of which
   must be refused in the way required of it.
@@ -163,6 +163,8 @@ other interpreter or platform the Python lanes need `fresh`.
 
 - Any version other than the six above, and anything not published to those registries: the framework
   integrations, the Docker images, the project templates, the services and the contracts.
+- The `init`, `sign` and `demo` commands of the CLI, new or rewritten in 2.3.0. The suite of the first two,
+  `cli/__tests__/init-sign.test.mjs`, is not in the campaign.
 - Operating systems, architectures, interpreters and browsers that were not run. In particular: no
   Windows and no browser other than Chrome.
 - The host's own tools. npm, pip, Go, cargo, rustc, the C compiler and Chrome are used as found and

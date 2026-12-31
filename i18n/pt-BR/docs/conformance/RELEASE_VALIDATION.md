@@ -27,7 +27,7 @@ Cada lane instala seu pacote em um diretório temporário com um ambiente constr
 
 - **60 células de catálogo.** Os oito catálogos externos do [kit de conformidade](../../../../tools/conformance/README.md) em seis lanes (o SDK, os dois lanes de Python, Go e os dois lanes de Rust), e os seis que se aplicam à API de WebAssembly em seus dois lanes. O lane da CLI não tem catálogo. São 6254 casos com os catálogos desta revisão. O catálogo padrão é a versão 1.1.0, que verifica a errata 1 de `dcp-jcs-v1`; as campanhas das versões anteriores usaram a sua versão 1.0.0.
 - **103 casos diretos** da API pública `DcpWasm` no navegador.
-- **As quatro suítes da CLI** (218 testes) contra a CLI instalada, e seu controle negativo.
+- **Quatro das cinco suítes da CLI** (218 testes) contra a CLI instalada, e seu controle negativo.
 - **58 controles** na mesma execução. Alguns são positivos que devem passar; os demais são cópias alteradas dos relatórios reais, expectativas invertidas, falhas injetadas, prazos esgotados e origens locais, cada um dos quais deve ser recusado da maneira que lhe é exigida.
 
 Não acrescenta nenhum catálogo nem nenhuma expectativa própria. As expectativas são as do kit, versionadas neste repositório.
@@ -132,6 +132,7 @@ As dependências de terceiros vêm de locks versionados (`locked`, o padrão) ou
 ## O que não é coberto
 
 - Nenhuma versão além das seis acima, nem nada que não esteja publicado nesses registros: as integrações com frameworks, as imagens Docker, os templates de projeto, os serviços e os contratos.
+- Os comandos `init`, `sign` e `demo` da CLI, novos ou reescritos na 2.3.0. A suíte dos dois primeiros, `cli/__tests__/init-sign.test.mjs`, não está na campanha.
 - Sistemas operacionais, arquiteturas, interpretadores e navegadores que não foram executados. Em particular: nem Windows, nem nenhum navegador além do Chrome.
 - As ferramentas do próprio host. npm, pip, Go, cargo, rustc, o compilador C e o Chrome são usados como estão e registrados, não fixados.
 - As propriedades que os próprios catálogos não cobrem. Seus limites estão no [kit de conformidade](../../../../tools/conformance/README.md) e no [dossiê de auditoria](../../../../docs/conformance/AUDIT_DOSSIER.md#known-limits-and-exclusions).

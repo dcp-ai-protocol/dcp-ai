@@ -77,7 +77,7 @@ Python、Go、Rust 和 Chrome 是主机上的工具：使用 `--python`、`--go`
 
 `@dcp-ai/wasm` 2.3.0 包含 `pkg/package.json`，其中记录了它编译自的 Rust crate 的名称和版本（`dcp-ai` 2.16.0）。报告会同时记录这两个身份，并且从不期望它们相同。
 
-- **`npm-cli`。** `cli/__tests__` 的四个套件和工具包的 `negative-control.mjs` 针对已安装的 CLI（`DCP_CLI_ROOT`）运行：使用它的二进制文件、它的 `lib/`，以及 npm 为它安装的依赖项。工具会先检查已安装的 CLI 将加载的是那个唯一经过验证的 `@dcp-ai/sdk`。阴性对照自己给出的结论不会被直接采信：它的输出必须表明，恰好是那四个被反转的用例失败，每个都失败于断言，而其余 214 个通过。
+- **`npm-cli`。** `cli/__tests__` 五个套件中的四个（不含 `init-sign.test.mjs`）和工具包的 `negative-control.mjs` 针对已安装的 CLI（`DCP_CLI_ROOT`）运行：使用它的二进制文件、它的 `lib/`，以及 npm 为它安装的依赖项。工具会先检查已安装的 CLI 将加载的是那个唯一经过验证的 `@dcp-ai/sdk`。阴性对照自己给出的结论不会被直接采信：它的输出必须表明，恰好是那四个被反转的用例失败，每个都失败于断言，而其余 214 个通过。
 - **`npm-wasm-browser`。** 工具包的 `wasm-browser.mjs` 在带有临时配置文件的真实 Chrome 中驱动公开 API `DcpWasm`。它提供的文件被固定到一份 `SHA256SUMS` 上，该文件由工具根据已安装的文件树写出。每个单元和直接测试部分都必须附带包装器自己为该次运行写出的浏览器记录：它是新的，带有该次运行的标识符，位于观测到的时间区间内，提供的是已安装的文件，并且浏览器作出了回答、已经退出、其配置文件已被删除。它的导出与固定在 `manifest.json`（`packages.npm-wasm.api`）中的已发布版本的公开 API 比较，而不是与检出代码中的 `browser/expected-api.json` 比较：源代码中新增的导出不会使尚未包含它的版本的验证失败，而改变 API 的发布会随版本一起更新这一固定值。
 
 <a id="python-pypi-wheel-pypi-sdist"></a>

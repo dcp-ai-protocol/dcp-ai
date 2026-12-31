@@ -42,7 +42,7 @@ npm run test:negative-control   # must print "failed as required"
 
 ## インストール済みパッケージに対する実行
 
-`DCP_CLI_ROOT` を指定すると、同じ 4 つのスイートとネガティブコントロールが、このチェックアウトの `cli/` ではなくインストール済みの `@dcp-ai/cli` を対象にします。
+`DCP_CLI_ROOT` を指定すると、スイートとネガティブコントロールが、このチェックアウトの `cli/` ではなくインストール済みの `@dcp-ai/cli` を対象にします。
 
 ```bash
 cd cli

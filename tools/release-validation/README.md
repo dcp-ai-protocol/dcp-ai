@@ -113,7 +113,7 @@ against the installed tree.
 `@dcp-ai/wasm` 2.3.0 contains `pkg/package.json` with the name and version of the Rust crate it was
 compiled from (`dcp-ai` 2.16.0). The report records both identities and never expects them to be equal.
 
-- **`npm-cli`.** The four suites of `cli/__tests__` and the kit's `negative-control.mjs` run against
+- **`npm-cli`.** Four of the five suites of `cli/__tests__` (not `init-sign.test.mjs`) and the kit's `negative-control.mjs` run against
   the installed CLI (`DCP_CLI_ROOT`): its binary, its `lib/` and its dependencies as npm installed
   them. The tool first checks that the installed CLI would load the one verified `@dcp-ai/sdk`. The
   negative control's own verdict is not taken on trust: its output must show exactly the four inverted

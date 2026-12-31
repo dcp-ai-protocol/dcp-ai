@@ -40,7 +40,7 @@ El verificador de referencia y el playground tienen sus propias pruebas del rang
 
 ## Contra un paquete instalado
 
-`DCP_CLI_ROOT` dirige las mismas cuatro suites y el control negativo a un `@dcp-ai/cli` instalado, en lugar del `cli/` de este checkout:
+`DCP_CLI_ROOT` dirige las suites y el control negativo a un `@dcp-ai/cli` instalado, en lugar del `cli/` de este checkout:
 
 ```bash
 cd cli

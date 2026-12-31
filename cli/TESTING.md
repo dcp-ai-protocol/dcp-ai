@@ -30,7 +30,7 @@ The reference verifier and the playground have their own S range tests (`tools/c
 
 ## Against an installed package
 
-`DCP_CLI_ROOT` points the same four suites and the negative control at an installed `@dcp-ai/cli` instead of this checkout's `cli/`:
+`DCP_CLI_ROOT` points the suites and the negative control at an installed `@dcp-ai/cli` instead of this checkout's `cli/`:
 
 ```bash
 cd cli
