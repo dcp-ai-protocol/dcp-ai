@@ -1346,6 +1346,12 @@ Published on 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/
 
 ### Fixed
 
+- **Go SDK: input of the wrong length is an error, not a panic** (source on `main`, not published; v2.15.0 and earlier
+  still panic; no version bump). `MlKem768Provider.Decapsulate` passed any valid Base64 ciphertext to `circl`, which
+  panics unless it is 1088 bytes long, and `SignObject` passed any secret key to `ed25519.Sign`, which panics unless
+  it is 64 bytes long. Both now return an error that names the length. The TypeScript, Python and Rust SDKs already
+  refused an ML-KEM-768 ciphertext of the wrong length. Reported in #167.
+
 - **CI: the PR labeler runs on `pull_request`** (CI only; no package or version change). GitHub now restricts
   `pull_request_target` on public repositories by default, so the labeler stopped at startup and no pull request
   got its `area/*` labels from 03/12/2026 on. It now runs on `pull_request`, which can label pull requests from

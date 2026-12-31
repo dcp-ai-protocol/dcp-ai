@@ -1403,6 +1403,13 @@ Publicado em 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 e `@dcp-ai/cl
 
 ### Corrigido
 
+- **SDK de Go: uma entrada de comprimento incorreto é um erro, não um pânico** (código-fonte em `main`, não publicado; a
+  v2.15.0 e anteriores continuam entrando em pânico; sem mudança de versão). `MlKem768Provider.Decapsulate` passava
+  qualquer texto cifrado em Base64 válido ao `circl`, que entra em pânico se ele não tiver 1088 bytes, e `SignObject`
+  passava qualquer chave secreta a `ed25519.Sign`, que entra em pânico se ela não tiver 64 bytes. Agora ambas retornam
+  um erro que indica o comprimento. Os SDKs de TypeScript, Python e Rust já recusavam um texto cifrado ML-KEM-768 de
+  comprimento incorreto. Relatado em #167.
+
 - **CI: o rotulador de PR roda com `pull_request`** (somente CI; nenhum pacote ou versão muda). O GitHub agora
   restringe por padrão `pull_request_target` em repositórios públicos, então o rotulador parava ao iniciar e desde
   03/12/2026 nenhum pull request recebia seus rótulos `area/*`. Agora roda com `pull_request`, que pode rotular os
