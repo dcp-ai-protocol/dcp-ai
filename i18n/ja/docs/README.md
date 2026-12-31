@@ -4,7 +4,7 @@
 
 # ドキュメント
 
-> [英語版](../../../docs/README.md)の参考訳です（01/12/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
+> [英語版](../../../docs/README.md)の参考訳です（31/12/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
 
 この索引は、DCP-AI のドキュメントを作業別（はじめに、アーキテクチャとセキュリティ、テスト、リファレンス、運用、仕様、
 提案）に整理したものです。各レジストリのパッケージの現在のバージョンは
@@ -85,6 +85,7 @@
 - [API_REFERENCE.md](../../../docs/API_REFERENCE.md) — `main` の状態の TypeScript SDK API リファレンス
 - [NIST_CONFORMITY.md](../../../docs/NIST_CONFORMITY.md) — NIST FIPS 203/204/205 への適合に関する声明
 - [EU_AI_ACT_MAPPING.md](../../../docs/EU_AI_ACT_MAPPING.md) — EU AI 法（規則 (EU) 2024/1689）のログ記録、人による監督、記録保持の義務と DCP アーティファクトの対応
+- [WIMSE_AIMS_MAPPING.md](../../../docs/WIMSE_AIMS_MAPPING.md) — IETF のドラフト WIMSE AIMS が求める監査記録のうち、DCP の受領書が満たすものと満たさないもの
 - [MIGRATION_V1_V2.md](../../../docs/MIGRATION_V1_V2.md) — DCP v1.0 から v2.0 への移行
 
 <a id="operations"></a>
