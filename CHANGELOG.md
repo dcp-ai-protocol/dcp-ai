@@ -38,7 +38,8 @@ Prepared in the repository on 31/12/2026 and **not published**. [Published versi
 - **Behaviour change: a policy of your own needs its hash (`@dcp-ai/anthropic-mcp`).** `withDcpReceipt` with its own `decide` and no `appliedPolicyHash` throws when the tool is wrapped. Before, its receipts named the default policy, which had not decided the call.
 - **Added: the recorded decision.** The Express and FastAPI middlewares and the OpenClaw verification tool expose the policy decision of a verified bundle (`recordedDecision`, `recorded_decision`) without an admission too: a verified bundle can record `block`.
 - **Fixed: `PQCheckpointManager` (TypeScript, Python)** covers each audit event with one checkpoint. Before, an event recorded while a checkpoint was being signed was left without one.
-- **Fixed: wrong lengths (Go).** `MlKem768Provider.Decapsulate` returns an error for a ciphertext that is not 1088 bytes long, and `SignObject` for a secret key that is not 64 bytes long. Before, both panicked.
+- **Fixed: wrong lengths (Go).** `MlKem768Provider.Decapsulate` returns an error for a ciphertext that is not 1088 bytes long, and `SignObject` for a secret key that is not 64 bytes long. `v2.DecryptMessage` returns an error for a message whose `iv` is not 12 bytes long. Before, the three panicked.
+- **Fixed: a rekeying secret inside a larger buffer (Go).** `v2.DeriveRekeyedSessionKey` no longer writes after the secret in the caller's buffer. The derived key is the same.
 - **Fixed: a short secret key (Rust).** `sign_object` returns an error for a secret key of fewer than 32 bytes. Before, it panicked.
 - **Dependencies (Go).** OpenTelemetry Go v1.48.0 fixes [GHSA-49pp-h3pg-v763](https://github.com/advisories/GHSA-49pp-h3pg-v763), [GHSA-fjhj-hvgg-j937](https://github.com/advisories/GHSA-fjhj-hvgg-j937) and [GHSA-g3pw-h497-xqr9](https://github.com/advisories/GHSA-g3pw-h497-xqr9) (all medium) in the OTLP HTTP exporters, which the SDK compiles only with the build tag `otlp`; `golang.org/x/crypto` moves to v0.59.0. The minimum Go version stays at 1.26.
 - **Dependencies (Python).** The `fastapi` extra excludes `opentelemetry-api` 1.46.0, with which every request to a FastAPI app answered 500.
@@ -1449,6 +1450,15 @@ Published on 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/
   checkpoint covers yet. `dcp_get_audit_trail` still returns every entry of the session. **Behaviour change:** the
   first entry of each intent has `prev_hash` `GENESIS`, the `chain_length` of `dcp_log_action` counts the entries of
   the intent, and every bundle carries at least one checkpoint.
+
+- **Go SDK: an A2A message whose `iv` has the wrong length is an error, not a panic** (source on `main`, prepared for
+  v2.16.0; the Go SDK v2.15.0 still panics). `v2.DecryptMessage` passed the `iv` of a message to AES-GCM without
+  checking its length, and Go's implementation panics unless it is 12 bytes long. It now returns an error, and the
+  session goes on. TypeScript and Python already answered with an error, and the Rust SDK has no such function.
+
+- **Go SDK: `v2.DeriveRekeyedSessionKey` leaves the caller's buffer alone** (source on `main`, prepared for v2.16.0). When
+  the new secret was a slice of a larger buffer with room after it, the function wrote its label and the session id
+  there. The derived key was right and does not change.
 
 - **Go and Rust SDKs: a secret key or an ML-KEM-768 ciphertext of the wrong length is an error, not a panic** (source on
   `main`, not published; the Go SDK v2.15.0 and the `dcp-ai` crate 2.15.0 still panic; no version bump). In Go,

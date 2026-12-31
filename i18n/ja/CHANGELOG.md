@@ -46,7 +46,8 @@
 - **動作の変更：独自のポリシーにはそのハッシュが必要です（`@dcp-ai/anthropic-mcp`）。** 独自の `decide` を使い、`appliedPolicyHash` を渡さない `withDcpReceipt` は、ツールをラップするときにエラーを投げます。これまでの受領書は、呼び出しを決定していない既定のポリシーを示していました。
 - **追加：記録された決定。** Express と FastAPI のミドルウェアと OpenClaw の検証ツールは、アドミッションを行わない場合も、検証済みバンドルのポリシー決定（`recordedDecision`、`recorded_decision`）を公開します。検証済みのバンドルが `block` を記録していることもあります。
 - **修正：`PQCheckpointManager`（TypeScript、Python）** は、それぞれの監査イベントを 1 つのチェックポイントで覆います。これまでは、チェックポイントの署名中に記録されたイベントは、どのチェックポイントにも覆われませんでした。
-- **修正：誤った長さ（Go）。** `MlKem768Provider.Decapsulate` は 1088 バイトでない暗号文に対して、`SignObject` は 64 バイトでない秘密鍵に対して、エラーを返します。これまでは、どちらも panic していました。
+- **修正：誤った長さ（Go）。** `MlKem768Provider.Decapsulate` は 1088 バイトでない暗号文に対して、`SignObject` は 64 バイトでない秘密鍵に対して、エラーを返します。`v2.DecryptMessage` は、`iv` が 12 バイトでないメッセージに対してエラーを返します。これまでは、3 つとも panic していました。
+- **修正：より大きなバッファの中にある鍵更新用の秘密（Go）。** `v2.DeriveRekeyedSessionKey` は、呼び出し元のバッファで秘密の後ろに書き込まなくなりました。導出される鍵は同じです。
 - **修正：短い秘密鍵（Rust）。** `sign_object` は 32 バイト未満の秘密鍵に対してエラーを返します。これまでは panic していました。
 - **依存関係（Go）。** OpenTelemetry Go v1.48.0 は、OTLP HTTP エクスポーターの [GHSA-49pp-h3pg-v763](https://github.com/advisories/GHSA-49pp-h3pg-v763)、[GHSA-fjhj-hvgg-j937](https://github.com/advisories/GHSA-fjhj-hvgg-j937) と [GHSA-g3pw-h497-xqr9](https://github.com/advisories/GHSA-g3pw-h497-xqr9)（いずれも中程度）を修正します。SDK がこれらをコンパイルするのは、ビルドタグ `otlp` を使うときだけです。`golang.org/x/crypto` は v0.59.0 になります。Go の最低バージョンは 1.26 のままです。
 - **依存関係（Python）。** `fastapi` extra は `opentelemetry-api` 1.46.0 を除外します。このバージョンでは、FastAPI アプリへのすべてのリクエストが 500 を返していました。
@@ -1358,6 +1359,14 @@
   どのチェックポイントの対象にもなっていないその意図のエントリーにチェックポイントを作ります。`dcp_get_audit_trail` はこれまで
   どおりセッションのすべてのエントリーを返します。**動作の変更：** 各意図の最初のエントリーの `prev_hash` は `GENESIS` になり、
   `dcp_log_action` の `chain_length` はその意図のエントリーを数え、すべての bundle に少なくとも 1 つのチェックポイントが入ります。
+
+- **Go SDK：`iv` の長さが正しくない A2A メッセージはパニックではなくエラーになります**（`main` のソースコード、v2.16.0 に向けて準備済み。Go SDK v2.15.0 は引き続きパニックします）。
+  `v2.DecryptMessage` はメッセージの `iv` を長さを確認せずに AES-GCM に渡していましたが、Go の実装は 12 バイトでない `iv` でパニックします。
+  現在はエラーを返し、セッションは継続します。TypeScript と Python は以前からエラーを返しており、Rust SDK にはこの関数がありません。
+
+- **Go SDK：`v2.DeriveRekeyedSessionKey` は呼び出し元のバッファに触れません**（`main` のソースコード、v2.16.0 に向けて準備済み）。
+  新しい秘密が、後ろに空きのあるより大きなバッファの一部だった場合、この関数はそこに自身のラベルとセッション ID を書き込んでいました。
+  導出された鍵は正しく、変わりません。
 
 - **Go と Rust の SDK：長さの正しくない秘密鍵や ML-KEM-768 暗号文はパニックではなくエラーになります**（`main` のソースコード、未公開。Go SDK v2.15.0 と `dcp-ai` クレート 2.15.0 は引き続きパニックします。バージョンの変更はありません）。
   Go では、`MlKem768Provider.Decapsulate` は有効な Base64 であればどの暗号文も `circl` に渡していましたが、`circl` は 1088 バイトでない暗号文でパニックします。
