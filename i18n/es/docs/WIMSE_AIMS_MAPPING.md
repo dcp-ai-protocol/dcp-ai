@@ -19,21 +19,27 @@ AIMS describe cómo se identifica, se autentica y se autoriza a un agente de IA 
 | Identificador autenticado del agente | `agent_id` en el pasaporte, la intención y la entrada de auditoría. Es una cadena libre, así que puede ser el identificador WIMSE del agente, incluido un SPIFFE ID. El recibo va firmado con las claves del pasaporte | Cubierto si el verificador fija las claves en las que confía para ese agente. Sin ellas, el recibo solo prueba que quien tiene sus claves escribió ese identificador |
 | Sujeto que delega, cuando lo hay | `human_id` y el Responsible Principal Record: la persona u organización que responde por el agente | Parcial. No es el usuario de la claim `sub` de un token de acceso: si el agente actúa en nombre de otro usuario, ningún campo del recibo dice cuál |
 | Recurso o herramienta | `target` en la intención y `evidence.tool` en la entrada de auditoría | Cubierto |
-| Acción solicitada y decisión de autorización | `action_type`, `data_classes` y `estimated_impact` en la intención; `decision`, `risk_score`, `reasons` y `applied_policy_hash` en la decisión de política. Una llamada rechazada también tiene recibo | Cubierto para la política que aplica el servidor. La decisión de un servidor de autorización OAuth no se registra |
+| Acción solicitada y decisión de autorización | `action_type`, `data_classes` y `estimated_impact` en la intención; `decision`, `risk_score`, `reasons` y `applied_policy_hash` en la decisión de política. Una llamada rechazada también tiene recibo. El hash solo identifica tu propia política si lo pasas como `appliedPolicyHash` | Cubierto para la política que aplica el servidor. La decisión de un servidor de autorización OAuth no se registra |
 | Marca de tiempo e identificador de correlación | `timestamp` en la intención, la decisión y la entrada de auditoría; `intent_id`, `audit_id` y `evidence.request_id`, el id de la petición MCP | Cubierto dentro de una conexión MCP. No hay ningún campo definido para el identificador de una transacción que cruza servicios |
 | Evaluación de la postura o estado de riesgo | `risk_score`, `reasons` y `resolved_tier` | Parcial. No hay un campo para la evidencia de la postura en sí, como una atestación de hardware |
-| Eventos de remediación o revocación y su causa | Fuera del recibo: un registro de revocación aparte y firmado, con su `reason`, que publica el [servicio de revocaciones](../../../services/revocation/README.md) | Parcial. DCP no envía ni recibe eventos de Shared Signals |
+| Eventos de remediación o revocación y su causa | Fuera del recibo: el [servicio de revocaciones](../../../services/revocation/README.md) guarda un registro de cada revocación, con su `reason`. Va firmado, salvo el de una revocación de emergencia, que se autoriza con un secreto | Parcial. No hay un registro para otras remediaciones, como reducir el acceso, y DCP no envía ni recibe eventos de Shared Signals |
 
 La sección también exige que los registros sean:
 
-- **A prueba de manipulación.** Cada recibo lleva firmas Ed25519 y ML-DSA-65 y se verifica sin conexión: si se cambia un campo, la verificación falla. **Quitar un recibo entero no deja rastro**, porque cada uno es un bundle independiente con una sola entrada de auditoría. Para detectarlo, cuéntalos o registra sus hashes en un registro de solo adición, como el [registro de transparencia](../../../services/transparency-log/README.md) de referencia.
+- **Con evidencia de manipulación.** Cada recibo lleva firmas Ed25519 y ML-DSA-65 y se verifica sin conexión: si se cambia el contenido del bundle, la verificación falla. Las firmas no cubren los campos descriptivos que las acompañan, como `created_at` en `signature`. **Quitar un recibo entero no deja rastro**, porque cada uno es un bundle independiente con una sola entrada de auditoría. Para detectarlo, cuéntalos o registra sus hashes en un registro de solo adición, como el [registro de transparencia](../../../services/transparency-log/README.md) de referencia.
 - **Duraderos y conservados según la política.** El recibo viaja en el resultado de la llamada. Guardarlo, y durante cuánto tiempo, depende del despliegue.
+
+Y pide tres cosas que un recibo no da por sí solo:
+
+- **Reconstruir una tarea entera**, con la autoridad delegada y las llamadas intermedias. Cada recibo describe una llamada y no apunta a ninguna otra. Unirlos, por `agent_id`, `evidence.request_id` y hora, depende del despliegue.
+- **Correlacionar eventos** entre agentes, herramientas, servicios y modelos.
+- **Aplicar una revocación sin demora indebida**, y no reutilizar una decisión en caché que ya no es válida. Un recibo registra una decisión; no la retira.
 
 <a id="what-a-receipt-adds"></a>
 
 ## Qué añade un recibo
 
-- **Quién responde.** AIMS identifica la carga de trabajo y al usuario que delega. El Responsible Principal Record nombra a la persona u organización responsable del agente, con su `legal_name`, `entity_type` y `jurisdiction`, y va firmado.
+- **Quién responde.** AIMS identifica la carga de trabajo y al usuario que delega. El Responsible Principal Record nombra a la persona u organización responsable del agente, con su `legal_name`, `entity_type` y `jurisdiction`, y va firmado. Igual que con `agent_id`, el nombre solo queda probado si el verificador fija las claves que lo firmaron.
 - **Verificación por un tercero.** Quien recibe el recibo lo comprueba sin acceso a los sistemas que lo emitieron.
 - **Firmas poscuánticas**, para registros que deben mantenerse durante años.
 

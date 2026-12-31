@@ -19,21 +19,27 @@ AIMS 描述如何用现有标准（WIMSE、SPIFFE、OAuth 2.0、Shared Signals�
 | 经过认证的代理标识符 | 护照、意图和审计条目中的 `agent_id`。它是自由字符串，因此可以是该代理的 WIMSE 标识符，包括 SPIFFE ID。回执由护照中的密钥签名 | 如果验证器固定了它为该代理信任的密钥，则已涵盖。否则，回执只能证明持有其密钥的一方写下了该标识符 |
 | 委托主体（如有） | `human_id` 和 Responsible Principal Record：对该代理负责的个人或组织 | 部分涵盖。它不是访问令牌 `sub` 声明中的用户：如果代理代表另一位用户行事，回执中没有字段说明是哪一位 |
 | 资源或工具 | 意图中的 `target` 和审计条目中的 `evidence.tool` | 已涵盖 |
-| 请求的操作和授权决定 | 意图中的 `action_type`、`data_classes` 和 `estimated_impact`；策略决定中的 `decision`、`risk_score`、`reasons` 和 `applied_policy_hash`。被拒绝的调用同样有回执 | 对服务器所应用的策略已涵盖。不记录 OAuth 授权服务器的决定 |
+| 请求的操作和授权决定 | 意图中的 `action_type`、`data_classes` 和 `estimated_impact`；策略决定中的 `decision`、`risk_score`、`reasons` 和 `applied_policy_hash`。被拒绝的调用同样有回执。只有当你以 `appliedPolicyHash` 传入时，该哈希才标识你自己的策略 | 对服务器所应用的策略已涵盖。不记录 OAuth 授权服务器的决定 |
 | 时间戳和关联标识符 | 意图、决定和审计条目中的 `timestamp`；`intent_id`、`audit_id`，以及作为 MCP 请求 ID 的 `evidence.request_id` | 在一个 MCP 连接内已涵盖。没有为跨服务事务的标识符定义字段 |
 | 态势评估或风险状态 | `risk_score`、`reasons` 和 `resolved_tier` | 部分涵盖。没有用于态势证据本身（例如硬件证明）的字段 |
-| 补救或撤销事件及其原因 | 在回执之外：一条单独签名的撤销记录，带有 `reason`，由[撤销服务](../../../services/revocation/README.md)发布 | 部分涵盖。DCP 既不发送也不接收 Shared Signals 事件 |
+| 补救或撤销事件及其原因 | 在回执之外：[撤销服务](../../../services/revocation/README.md)保存每次撤销的记录及其 `reason`。记录带有签名，但紧急撤销除外，它由一个秘密授权 | 部分涵盖。没有针对其他补救措施（例如缩减访问权限）的记录，而且 DCP 既不发送也不接收 Shared Signals 事件 |
 
 该节还要求记录：
 
-- **防篡改。** 每份回执都带有 Ed25519 和 ML-DSA-65 签名，并可离线验证：更改任何字段都会使验证失败。**移除整份回执不会留下痕迹**，因为每份回执都是独立的 bundle，只含一个审计条目。要发现这种情况，请对回执计数，或把它们的哈希记录到仅追加的日志中，例如参考实现的[透明日志](../../../services/transparency-log/README.md)。
+- **可检测篡改。** 每份回执都带有 Ed25519 和 ML-DSA-65 签名，并可离线验证：更改 bundle 的内容会使验证失败。签名不覆盖附在其旁的描述性字段，例如 `signature` 中的 `created_at`。**移除整份回执不会留下痕迹**，因为每份回执都是独立的 bundle，只含一个审计条目。要发现这种情况，请对回执计数，或把它们的哈希记录到仅追加的日志中，例如参考实现的[透明日志](../../../services/transparency-log/README.md)。
 - **持久，并按策略保留。** 回执随调用结果一起传递。是否存储以及存储多久，由部署方决定。
+
+它还要求三件单靠回执无法做到的事：
+
+- **重建整个任务**，包括委托的权限和中间调用。每份回执只描述一次调用，不指向任何其他回执。按 `agent_id`、`evidence.request_id` 和时间把它们联系起来，由部署方负责。
+- **关联事件**，跨越代理、工具、服务和模型。
+- **不无故拖延地执行撤销**，并且不再使用已失效的缓存决定。回执记录决定，但不会撤回决定。
 
 <a id="what-a-receipt-adds"></a>
 
 ## 回执增加了什么
 
-- **由谁负责。** AIMS 标识工作负载和进行委托的用户。Responsible Principal Record 指明对该代理负责的个人或组织，包含其 `legal_name`、`entity_type` 和 `jurisdiction`，并带有签名。
+- **由谁负责。** AIMS 标识工作负载和进行委托的用户。Responsible Principal Record 指明对该代理负责的个人或组织，包含其 `legal_name`、`entity_type` 和 `jurisdiction`，并带有签名。与 `agent_id` 一样，只有当验证器固定了签名所用的密钥时，该名称才得到证明。
 - **第三方可以验证。** 收到回执的一方无需访问签发它的系统即可核对。
 - **后量子签名**，用于必须多年有效的记录。
 
