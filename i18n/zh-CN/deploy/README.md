@@ -4,7 +4,7 @@
 
 # 部署 DCP-AI 服务
 
-> 本文是[英文版](../../../deploy/README.md)的参考译文，更新于 07/11/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
+> 本文是[英文版](../../../deploy/README.md)的参考译文，更新于 31/12/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
 
 本仓库提供的四个服务——**verification**、**anchor**、**transparency-log**、
 **revocation**——以预构建的 Docker 镜像形式发布在 GitHub Container Registry（GHCR）上。
@@ -164,6 +164,6 @@ gcloud run deploy dcp-ai-verification \
 
 ## CI/CD
 
-仓库的 [`publish-docker.yml`](../../../.github/workflows/publish-docker.yml) 工作流会在每次发布版本、手动触发，以及每次推送到 `main` 且涉及 `server/`、`services/`、`lib/`、`tools/`、`schemas/`、`docker/Dockerfile` 或该工作流本身时，重新构建并推送这些镜像。镜像也会构建工作区中的 SDK（`sdks/typescript/`），但只修改 SDK 的推送不会触发重新构建。
+仓库的 [`publish-docker.yml`](../../../.github/workflows/publish-docker.yml) 工作流会在每次发布版本和手动触发时重新构建并推送这些镜像。推送到 `main` 且涉及 `server/`、`services/`、`lib/`、`tools/`、`schemas/`、`docker/Dockerfile` 或该工作流本身时，只构建镜像，不发布。镜像也会构建工作区中的 SDK（`sdks/typescript/`），但只修改 SDK 的推送不会触发重新构建。
 
 部署之前，请把你要运行的镜像的摘要追溯到针对所选提交的一次成功的发布工作流运行。`:latest` 是可变的，不能保证对应该版本。如果所选提交没有镜像，请从该检出代码构建（在仓库根目录运行 `docker build -f docker/Dockerfile --target <service> .`）。

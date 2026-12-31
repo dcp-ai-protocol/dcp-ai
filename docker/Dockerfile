@@ -8,23 +8,30 @@
 #   - Algorithm advisory system
 #   - Audit trail compaction
 
+# npm runs on the build machine, not on the target platform: emulated, Node.js crashes now and then and
+# the build hangs. What it installs is plain JavaScript, the same on every platform.
+
 # The services depend on the workspace SDK until @dcp-ai/sdk 2.2.0 is on npm.
-FROM node:20-alpine AS sdk
+FROM --platform=$BUILDPLATFORM node:20-alpine AS sdk
 WORKDIR /app/sdks/typescript
 COPY sdks/typescript/package.json sdks/typescript/package-lock.json ./
 RUN npm ci
 COPY sdks/typescript/ ./
 RUN npm run build
 
+FROM --platform=$BUILDPLATFORM node:20-alpine AS deps
+WORKDIR /app
+COPY --from=sdk /app/sdks/typescript/package.json ./sdks/typescript/package.json
+COPY --from=sdk /app/sdks/typescript/dist ./sdks/typescript/dist
+COPY package.json ./
+RUN npm install --omit=dev --install-links
+
 FROM node:20-alpine AS base
 WORKDIR /app
 
 RUN apk add --no-cache wget
 
-COPY --from=sdk /app/sdks/typescript/package.json ./sdks/typescript/package.json
-COPY --from=sdk /app/sdks/typescript/dist ./sdks/typescript/dist
-COPY package.json ./
-RUN npm install --omit=dev --install-links
+COPY --from=deps /app ./
 
 COPY lib/ ./lib/
 COPY tools/ ./tools/
