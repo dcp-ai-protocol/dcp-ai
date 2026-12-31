@@ -108,6 +108,7 @@ export async function createPQCheckpoint(
 export class PQCheckpointManager {
   private pendingEvents: AuditEventV2[] = [];
   private checkpoints: PQCheckpoint[] = [];
+  private signing: Promise<unknown> = Promise.resolve();
   private _interval: number;
   private _tier: SecurityTier | undefined;
 
@@ -152,10 +153,7 @@ export class PQCheckpointManager {
    */
   async recordEvent(event: AuditEventV2): Promise<PQCheckpoint | null> {
     this.pendingEvents.push(event);
-    if (this.pendingEvents.length >= this._interval) {
-      return this.flush();
-    }
-    return null;
+    return this.checkpoint(this._interval);
   }
 
   /**
@@ -163,18 +161,31 @@ export class PQCheckpointManager {
    * Returns null if no events are pending.
    */
   async flush(): Promise<PQCheckpoint | null> {
-    if (this.pendingEvents.length === 0) return null;
+    return this.checkpoint(1);
+  }
 
-    const checkpoint = await createPQCheckpoint(
-      this.registry,
-      this.pendingEvents,
-      this.sessionNonce,
-      this.keys,
-    );
-
-    this.checkpoints.push(checkpoint);
-    this.pendingEvents = [];
-    return checkpoint;
+  /**
+   * A checkpoint over all pending events, if there are at least `min`. One is signed at a time: the events recorded
+   * while it is being signed stay pending, so each event is covered by exactly one checkpoint.
+   * A signature that never settles holds back the later ones: give a remote signer a timeout.
+   */
+  private async checkpoint(min: number): Promise<PQCheckpoint | null> {
+    if (this.pendingEvents.length < min) return null;
+    const turn = this.signing.then(async () => {
+      const events = this.pendingEvents.slice();
+      if (events.length < min) return null;
+      const checkpoint = await createPQCheckpoint(
+        this.registry,
+        events,
+        this.sessionNonce,
+        this.keys,
+      );
+      this.checkpoints.push(checkpoint);
+      this.pendingEvents = this.pendingEvents.slice(events.length);
+      return checkpoint;
+    });
+    this.signing = turn.catch(() => null); // the caller gets the error, and the events stay pending
+    return turn;
   }
 
   /** Get all checkpoints produced so far. */

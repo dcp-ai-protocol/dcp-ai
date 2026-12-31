@@ -1434,6 +1434,14 @@ Publicado el 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 y `@dcp-ai/cl
 
 ### Corregido
 
+- **SDK de TypeScript y de Python: el gestor de checkpoints cubre cada evento de auditoría una vez** (código fuente en
+  `main`, no publicado; `@dcp-ai/sdk` 2.5.0 y `dcp-ai` 2.12.0 mantienen el defecto; sin cambio de versión).
+  `PQCheckpointManager` firma un checkpoint de forma asíncrona y después descartaba todos los eventos pendientes,
+  también los registrados mientras firmaba, así que ningún checkpoint los cubría; dos llamadas a la vez también podían
+  cubrir un evento dos veces. Ahora firma un checkpoint cada vez y descarta solo los eventos que ese checkpoint cubre.
+  Las llamadas hechas una tras otra dan los mismos checkpoints que antes. Los gestores de Go y de Rust firman de forma
+  síncrona y no cambian.
+
 - **`@dcp-ai/openclaw`: los bundles con checkpoints PQ verifican** (código fuente en `main`, no publicado;
   `@dcp-ai/openclaw` 2.1.0 y anteriores mantienen los defectos; sin cambio de versión). Ningún bundle con checkpoints
   PQ firmado por `dcp_sign_bundle` pasaba `verifySignedBundleV2`, por tres motivos. `dcp_log_action` escribía el id de
