@@ -21,7 +21,7 @@ Do DCP-01 ao DCP-09, de forma parcial: a verificação de bundles e a admissão 
 
 **Publicado no npm (26/10/2026).** `@dcp-ai/express` 2.1.0 depende de `@dcp-ai/sdk` `^2.2.0`. As funcionalidades descritas abaixo estão disponíveis no npm.
 
-**`@dcp-ai/express` 2.2.0.** Para a disponibilidade dela no registro, veja [Versões publicadas](../../../../docs/README.md#published-versions). Em comparação com a 2.1.0:
+**`@dcp-ai/express` 2.2.0.** Publicada no npm em 31/12/2026 ([versões publicadas](../../../../docs/README.md#published-versions)). Em comparação com a 2.1.0:
 
 - **Mudança de comportamento: a vinculação de audiência precisa de `verifier_id`.** Com `require_audience_binding` e sem `verifier_id`, uma política de verificação aceitava um bundle vinculado a qualquer verificador. Agora uma configuração assim lança um erro ao ser definida.
 - **Adicionado: a decisão registrada.** Um bundle verificado pode registrar `block`, e verificar não é autorizar. O middleware agora expõe essa decisão (`req.dcpAgent.recordedDecision`) também quando só verifica o bundle, não apenas na admissão.
@@ -30,7 +30,7 @@ Do DCP-01 ao DCP-09, de forma parcial: a verificação de bundles e a admissão 
 **Atualize da 2.0.0:** essa versão verifica a estrutura V2 sem verificar assinaturas. Use 2.1.0 para o verificador corrigido, a admissão e a supervisão de fontes. Veja [SECURITY.md](../../../../SECURITY.md).
 
 ```bash
-npm install @dcp-ai/express@^2.1.0 express
+npm install @dcp-ai/express@^2.2.0 express
 ```
 
 **Dependência peer:** Express 4.18+ ou 5.x

@@ -7,18 +7,17 @@ been run so far, and what it does not cover. The tool's README is the reference 
 
 ## What it covers
 
-Six versions, through nine lanes: the four SDK versions published on 30/11/2026
-([audit dossier](AUDIT_DOSSIER.md#publication-of-30112026)) and the WebAssembly package and the CLI,
-unchanged since 09/11/2026 ([audit dossier](AUDIT_DOSSIER.md#publication-of-09112026)):
+Six versions, through nine lanes: the four SDKs, the WebAssembly package and the CLI published on
+31/12/2026 ([audit dossier](AUDIT_DOSSIER.md#publication-of-31122026)):
 
 | Published version | Lanes |
 |---|---|
-| npm `@dcp-ai/sdk` 2.5.0 | `npm-sdk` |
-| npm `@dcp-ai/wasm` 2.2.0 | `npm-wasm-node` (Node) and `npm-wasm-browser` (a real Chrome) |
-| npm `@dcp-ai/cli` 2.2.0 | `npm-cli` |
-| PyPI `dcp-ai` 2.12.0 | `pypi-wheel` (the wheel) and `pypi-sdist` (the sdist, built from source) |
-| Go module `sdks/go/v2` v2.15.0 | `go` |
-| crates.io `dcp-ai` 2.15.0 | `crates-default` and `crates-otlp` (with the `otlp` feature) |
+| npm `@dcp-ai/sdk` 2.6.0 | `npm-sdk` |
+| npm `@dcp-ai/wasm` 2.3.0 | `npm-wasm-node` (Node) and `npm-wasm-browser` (a real Chrome) |
+| npm `@dcp-ai/cli` 2.3.0 | `npm-cli` |
+| PyPI `dcp-ai` 2.13.0 | `pypi-wheel` (the wheel) and `pypi-sdist` (the sdist, built from source) |
+| Go module `sdks/go/v2` v2.16.0 | `go` |
+| crates.io `dcp-ai` 2.16.0 | `crates-default` and `crates-otlp` (with the `otlp` feature) |
 
 Each lane installs its package into a temporary directory with an environment built for it, checks
 that the bytes downloaded are the published ones and that what is installed or compiled is those
@@ -27,8 +26,8 @@ bytes, and only then runs the evidence:
 - **60 catalog cells.** The eight external catalogs of the
   [conformance kit](../../tools/conformance/README.md) on six lanes (the SDK, the two Python lanes, Go
   and the two Rust lanes), and the six that apply to the WebAssembly API on its two lanes. The CLI lane
-  has no catalog. That is 6142 cases with the catalogs at this revision. The default catalog is version 1.0.0, archived as
-  `tools/conformance/external-catalog-1.0.0.json`: these versions predate `dcp-jcs-v1` Erratum 1, which version 1.1.0 checks.
+  has no catalog. That is 6254 cases with the catalogs at this revision. The default catalog is version 1.1.0, which
+  checks `dcp-jcs-v1` Erratum 1; the campaigns for earlier versions used its version 1.0.0.
 - **103 direct cases** of the public `DcpWasm` API in the browser.
 - **The four CLI suites** (218 tests) against the installed CLI, and their negative control.
 - **58 controls** in the same run. Some are positives that must pass; the others are altered copies of
@@ -58,7 +57,28 @@ SDKs and the catalogs are used as they are.
 
 ## What has been run
 
-For the four SDK versions published on 30/11/2026 and the two unchanged since 09/11/2026, the
+For the six versions published on 31/12/2026, one complete campaign, on 31/12/2026, after the
+publication:
+
+| Item | Observed |
+|---|---|
+| Result | PASS: 60 cells (6254 of 6254 cases), 103 direct cases, 218 CLI tests, the negative control, 58 controls |
+| Mode | `locked` (the committed locks) |
+| Host | macOS on Apple silicon (arm64), Node 22.15.0, npm 11.3.0 |
+| Python | CPython 3.12.2, arm64 |
+| Go | go1.27.5 darwin/arm64 |
+| Rust | cargo and rustc 1.93.1, aarch64 |
+| Browser | Google Chrome 159.0.8154.113 |
+| Report | run `d8f9388a-279a-4f9c-8c29-c0309c9a16f6`, `report.json` SHA-256 `adafe9ae31ef29442c08ab3c827a83609e20c34a6e89aa308c64894fe088df14` |
+
+It ran from `main` at `ceed930f` with the manifest, the consumers and the locks of these versions. The
+locks were resolved just before, in `fresh` mode from the registries: on that host, and the Linux x86_64
+Python locks in a container on the same host (Ubuntu 24.04, CPython 3.12.3, emulated), where the two Python
+lanes gave 16 of 16 cells and 1682 cases (PARTIAL; run `35fcd879-73fd-4b78-a915-7548ecee9dbe`, `report.json` SHA-256
+`4418ac071d5dee9d24de45255af08d0ac45b2873120249db1f19338878645deb`). That is one
+environment: this page records no GitHub campaign for these versions.
+
+For the four SDK versions published on 30/11/2026 and the two published on 09/11/2026, the
 complete campaign passed on GitHub on 01/12/2026: the workflow ran all nine lanes in `locked` mode
 on an Ubuntu 24.04 x86_64 GitHub-hosted runner.
 
@@ -144,7 +164,7 @@ other interpreter or platform the Python lanes need `fresh`.
 - Any version other than the six above, and anything not published to those registries: the framework
   integrations, the Docker images, the project templates, the services and the contracts.
 - Operating systems, architectures, interpreters and browsers that were not run. In particular: no
-  Windows, no Go binary for arm64, no browser other than Chrome.
+  Windows and no browser other than Chrome.
 - The host's own tools. npm, pip, Go, cargo, rustc, the C compiler and Chrome are used as found and
   recorded, not pinned.
 - The properties the catalogs themselves do not cover. Their limits are in the

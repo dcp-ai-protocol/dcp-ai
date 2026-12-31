@@ -15,7 +15,7 @@ Recibos firmados de DCP para las llamadas a herramientas de MCP, además de herr
 
 **Publicado en npm (26/10/2026).** `@dcp-ai/anthropic-mcp` 2.1.0 depende de `@dcp-ai/sdk` `^2.2.0`. Las funciones descritas abajo están disponibles en npm.
 
-**`@dcp-ai/anthropic-mcp` 2.2.0.** Para su disponibilidad en el registro, véase [Versiones publicadas](../../../../docs/README.md#published-versions). Frente a 2.1.0:
+**`@dcp-ai/anthropic-mcp` 2.2.0.** Publicada en npm el 31/12/2026 ([versiones publicadas](../../../../docs/README.md#published-versions)). Frente a 2.1.0:
 
 - **Los recibos siguen sin caducar con `@dcp-ai/sdk` 2.6.0.** Desde la 2.6.0, el SDK da a una sesión una caducidad por defecto, y esta versión pide que no la haya. La 2.1.0 no lo pide, así que con ese SDK, que npm instala con ella, sus recibos dejan de verificarse entre 15 minutos y 24 horas después, según el nivel. Actualiza este paquete antes que el SDK, o junto con él.
 - **Cambio de comportamiento: una política propia necesita su hash.** Con un `decide` propio, `withDcpReceipt` lanza un error si no pasas `appliedPolicyHash`. La 2.1.0 firmaba el hash de la política por defecto, que no había decidido la llamada.
@@ -24,7 +24,7 @@ Recibos firmados de DCP para las llamadas a herramientas de MCP, además de herr
 Incluye recibos firmados (`withDcpReceipt`, `createReceiptIdentity`, `verifyDcpReceipt`). Los ejemplos también necesitan `@modelcontextprotocol/sdk` y `zod`; instálalos por separado.
 
 ```bash
-npm install @dcp-ai/anthropic-mcp@^2.1.0
+npm install @dcp-ai/anthropic-mcp@^2.2.0
 ```
 
 Consulta el [inventario de publicaciones npm](../../../../docs/NPM_RELEASES.md) para ver todas las versiones.

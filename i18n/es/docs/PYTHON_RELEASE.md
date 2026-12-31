@@ -4,7 +4,7 @@
 
 > Traducción informativa de [la versión en inglés](../../../docs/PYTHON_RELEASE.md), actualizada el 31/12/2026. Si difieren, prevalece la versión en inglés.
 
-Verificado el 30/11/2026: [`dcp-ai` 2.12.0](https://pypi.org/project/dcp-ai/2.12.0/) está disponible en PyPI ([qué cambió](#what-changed-in-2120)). Esta versión del paquete de Python es independiente de la versión del formato de intercambio y de la especificación de DCP. El paquete de Python se publica de forma independiente de Go, Rust, los paquetes npm y los contenedores. Las versiones anteriores, [2.11.0](https://pypi.org/project/dcp-ai/2.11.0/), verificada el 09/11/2026, [2.10.2](https://pypi.org/project/dcp-ai/2.10.2/), verificada el 05/11/2026, [2.10.1](https://pypi.org/project/dcp-ai/2.10.1/), verificada el 28/10/2026, y [2.10.0](https://pypi.org/project/dcp-ai/2.10.0/), verificada el 26/10/2026, conservan sus notas más abajo.
+Verificado el 31/12/2026: [`dcp-ai` 2.13.0](https://pypi.org/project/dcp-ai/2.13.0/) está disponible en PyPI ([qué cambió](#what-changed-in-2130)). Esta versión del paquete de Python es independiente de la versión del formato de intercambio y de la especificación de DCP. El paquete de Python se publica de forma independiente de Go, Rust, los paquetes npm y los contenedores. Las versiones anteriores, [2.12.0](https://pypi.org/project/dcp-ai/2.12.0/), verificada el 30/11/2026, [2.11.0](https://pypi.org/project/dcp-ai/2.11.0/), verificada el 09/11/2026, [2.10.2](https://pypi.org/project/dcp-ai/2.10.2/), verificada el 05/11/2026, [2.10.1](https://pypi.org/project/dcp-ai/2.10.1/), verificada el 28/10/2026, y [2.10.0](https://pypi.org/project/dcp-ai/2.10.0/), verificada el 26/10/2026, conservan sus notas más abajo.
 
 <a id="install"></a>
 
@@ -13,19 +13,19 @@ Verificado el 30/11/2026: [`dcp-ai` 2.12.0](https://pypi.org/project/dcp-ai/2.12
 Requiere Python 3.10 o posterior. Actualiza tu entorno o archivo de bloqueo. Los extras opcionales de integración siguen separados del núcleo del protocolo:
 
 ```bash
-pip install --upgrade "dcp-ai>=2.12.0,<3"
-pip install "dcp-ai[fastapi]>=2.12.0,<3"
-pip install "dcp-ai[langchain]>=2.12.0,<3"
-pip install "dcp-ai[openai]>=2.12.0,<3"
-pip install "dcp-ai[crewai]>=2.12.0,<3"
-pip install "dcp-ai[otlp]>=2.12.0,<3"
+pip install --upgrade "dcp-ai>=2.13.0,<3"
+pip install "dcp-ai[fastapi]>=2.13.0,<3"
+pip install "dcp-ai[langchain]>=2.13.0,<3"
+pip install "dcp-ai[openai]>=2.13.0,<3"
+pip install "dcp-ai[crewai]>=2.13.0,<3"
+pip install "dcp-ai[otlp]>=2.13.0,<3"
 ```
 
-<a id="prepared-not-published-2130"></a>
+<a id="what-changed-in-2130"></a>
 
-## Preparada, no publicada: 2.13.0
+## Qué cambió en la 2.13.0
 
-Preparada el 31/12/2026 y no publicada; los comandos de instalación de arriba siguen en la 2.12.0 hasta que la 2.13.0 se publique y se compruebe. Cambia qué se verifica y cuánto dura una sesión: lee [qué cambia](../CHANGELOG.md#prepared-not-published-thirteen-packages) antes de actualizar.
+La 2.13.0 se publicó en PyPI el 31/12/2026 con el workflow de publicación, desde `main` (`3b2f682f`). Los archivos del paquete en el wheel y los de la distribución de código fuente son, byte a byte, los de ese commit; la compilación solo añade los metadatos del wheel y, en la distribución de código fuente, `PKG-INFO` y `.gitignore`. Cambia qué se verifica y cuánto dura una sesión: lee [qué cambió](../CHANGELOG.md#2026-12-31-thirteen-packages) antes de actualizar.
 
 <a id="what-changed-in-2101"></a>
 
@@ -95,4 +95,4 @@ La 2.12.0 se publicó en PyPI el 30/11/2026 mediante el workflow de publicación
 
 ## Publicaciones relacionadas
 
-Las versiones actuales en cada registro están en [Versiones publicadas](../../../docs/README.md#published-versions). Otras notas de publicación: [paquetes npm](../../../docs/NPM_RELEASES.md), [Go v2.15.0](../../../docs/GO_RELEASE.md) y [Rust 2.15.0](../../../docs/RUST_RELEASE.md).
+Las versiones actuales en cada registro están en [Versiones publicadas](../../../docs/README.md#published-versions). Otras notas de publicación: [paquetes npm](../../../docs/NPM_RELEASES.md), [Go v2.16.0](../../../docs/GO_RELEASE.md) y [Rust 2.16.0](../../../docs/RUST_RELEASE.md).

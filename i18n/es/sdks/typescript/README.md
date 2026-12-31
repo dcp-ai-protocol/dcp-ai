@@ -40,7 +40,7 @@ No cambian el formato de transmisión, las firmas, los perfiles, `dcp-jcs-v1` ni
 
 No cambian el formato de transmisión, las firmas, los perfiles existentes, `dcp-jcs-v1` ni las API experimentales de activación explícita `dcp-jcs-v2`.
 
-**`@dcp-ai/sdk` 2.6.0.** Los comandos de instalación de abajo indican esta versión; para su disponibilidad en el registro, véase [Versiones publicadas](../../../../docs/README.md#published-versions). Frente a 2.5.0:
+**`@dcp-ai/sdk` 2.6.0.** Publicada en npm el 31/12/2026 ([versiones publicadas](../../../../docs/README.md#published-versions)). Frente a 2.5.0:
 
 - **Cambio de comportamiento: una sesión caduca por defecto.** Sin un `session_expires_at` en el manifiesto, `signBundleV2` y `signBundleV2ClassicalOnly` escriben ahora la hora de la firma más la duración por defecto del nivel de seguridad del bundle: 24 horas en `routine`, 4 horas en `standard`, 1 hora en `elevated` y 15 minutos en `maximum`. Después, un verificador rechaza el bundle; antes no tenía fin. Para firmar evidencia que se verifica más tarde, como un recibo, pide que no caduque: `sessionExpiresAt: null`. Los bundles ya emitidos se verifican como antes.
 - **Cambio de aceptación: enteros más allá de ±(2^53 − 1).** `canonicalizeV2` y los verificadores los rechazan, como rechazan un número con decimales ([fe de erratas 1](../../../../spec/CANONICALIZATION_PROFILE.md#8-errata) de `dcp-jcs-v1`). Cada lenguaje leía un entero así a su manera, de modo que una firma hecha con un SDK podía fallar en otro. Un artefacto firmado antes con un entero así deja de verificarse; lleva los enteros mayores como cadenas decimales. No cambia ningún otro byte canónico.
@@ -210,7 +210,7 @@ const result = await verifySignedBundleV2(signedBundle, registry);
 console.log(result.verified, result.errors); // true []
 ```
 
-**Caducidad de la sesión (siguiente versión menor).** Sin `sessionExpiresAt`, `signBundleV2` y `signBundleV2ClassicalOnly` dan a un manifiesto que no tiene `session_expires_at` el momento de la firma más la duración predeterminada del nivel de seguridad del bundle, tal como lo calcula el verificador a partir de la intención y de la decisión de política: 86400 s routine, 14400 s standard, 3600 s elevated, 900 s maximum (`session_issued_at` es el momento de la firma). Una caducidad que ya esté en el manifiesto se conserva; `sessionExpiresAt: '<RFC 3339>'` fija otra; `sessionExpiresAt: null` firma sin ella. Con `strict-v1`, que permite 300 s como máximo, pasa la caducidad de forma explícita.
+**Caducidad de la sesión (2.6.0 y posteriores).** Sin `sessionExpiresAt`, `signBundleV2` y `signBundleV2ClassicalOnly` dan a un manifiesto que no tiene `session_expires_at` el momento de la firma más la duración predeterminada del nivel de seguridad del bundle, tal como lo calcula el verificador a partir de la intención y de la decisión de política: 86400 s routine, 14400 s standard, 3600 s elevated, 900 s maximum (`session_issued_at` es el momento de la firma). Una caducidad que ya esté en el manifiesto se conserva; `sessionExpiresAt: '<RFC 3339>'` fija otra; `sessionExpiresAt: null` firma sin ella. Con `strict-v1`, que permite 300 s como máximo, pasa la caducidad de forma explícita.
 
 <a id="api-reference"></a>
 

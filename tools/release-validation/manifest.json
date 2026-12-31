@@ -1,30 +1,30 @@
 {
   "schema": "dcp-ai-release-validation-manifest/1",
-  "source": "docs/conformance/AUDIT_DOSSIER.md, Publications of 09/11/2026 and 30/11/2026",
+  "source": "docs/conformance/AUDIT_DOSSIER.md, Publication of 31/12/2026",
   "packages": {
     "npm-sdk": {
       "ecosystem": "npm",
       "registry": "https://registry.npmjs.org/",
       "name": "@dcp-ai/sdk",
-      "version": "2.5.0",
-      "integrity": "sha512-eqd4WyOeNZ51+O0d5I19y+G2M5omyzLZ/OSe4GgKRo2nrtCAUad+O5SOOIq+blYEAQim3/HfvOYTAg5xGgomsw=="
+      "version": "2.6.0",
+      "integrity": "sha512-eUKHzwNyMVzSXhMoOjzmfy3tu+q5uqgzM3IWlkJUzlw9l1P3P9V1G67rdn2kBqGGZ+4jYJkkWiJPYk1k+V9PQw=="
     },
     "npm-wasm": {
       "ecosystem": "npm",
       "registry": "https://registry.npmjs.org/",
       "name": "@dcp-ai/wasm",
-      "version": "2.2.0",
-      "integrity": "sha512-eu9NiNXl99hCKz/xpUPteaZGF+ea0+WTQ/6mZu2RIkuP2eTMsym0Bbp7gTbqB1LaaGMGuRFYAjK8wSVIGt/AAA==",
+      "version": "2.3.0",
+      "integrity": "sha512-+8oKD28qs/PKW1VY3YRdRwMIgF9ndEiejjwb22QexhdBqr/HeqD4q7UelzyGGKiCIUni4GAkJP3ngdB9m6I0Xg==",
       "api": {
         "meaning": "The public API of this published version, as the browser lane checks it (the module, DcpWasm prototype and raw wasm-bindgen exports; tools/conformance/wrappers/browser/expected-api.json at the commit that was published). It is the published API, not the checkout's: a release that changes the API updates it with the version.",
         "module": ["DcpWasm", "ExperimentalWasmCandidateAdapterError", "ExperimentalWasmCandidateConfigError", "ExperimentalWasmCandidateProduceError", "experimentalWasmHistoricalAdapters", "initDcp"],
         "prototype": ["buildBundle", "canonicalize", "classicalOnlySign", "compositeSign", "compositeVerify", "computeSecurityTier", "constructor", "createExperimentalCandidateRouter", "createExperimentalCandidateVerifier", "deriveKid", "detectVersion", "domainSeparatedMessage", "dualHash", "dualMerkleRoot", "experimentalCandidateExtractUnit", "experimentalCandidateIngress", "experimentalCandidateSignBundle", "experimentalCandidateSignPayload", "generateEd25519Keypair", "generateHybridKeypair", "generateMlDsa65Keypair", "generateRegistrationPop", "generateSessionNonce", "generateSlhDsa192fKeypair", "hashObject", "mlKem768Decapsulate", "mlKem768Encapsulate", "mlKem768Keygen", "preparePayload", "sha3_256", "signBundle", "signPayload", "verifyBundle", "verifyRegistrationPop", "verifySessionBinding"],
-        "raw": ["default", "initSync", "wasm_build_bundle", "wasm_canonicalize_v2", "wasm_canonicalize_v2_result", "wasm_classical_only_sign", "wasm_composite_sign", "wasm_composite_verify", "wasm_compute_security_tier", "wasm_derive_kid", "wasm_detect_version", "wasm_domain_separated_message", "wasm_dual_hash", "wasm_dual_merkle_root", "wasm_experimental_candidate_config", "wasm_experimental_candidate_extract", "wasm_experimental_candidate_ingress", "wasm_experimental_candidate_resume", "wasm_experimental_candidate_route", "wasm_experimental_candidate_sign_bundle", "wasm_experimental_candidate_sign_payload", "wasm_experimental_candidate_verify", "wasm_generate_hybrid_keypair", "wasm_generate_keypair", "wasm_generate_ml_dsa_65_keypair", "wasm_generate_registration_pop", "wasm_generate_session_nonce", "wasm_generate_slh_dsa_192f_keypair", "wasm_hash_object", "wasm_ml_kem_768_decapsulate", "wasm_ml_kem_768_encapsulate", "wasm_ml_kem_768_keygen", "wasm_prepare_payload", "wasm_sha3_256", "wasm_sign_bundle", "wasm_sign_payload", "wasm_verify_registration_pop", "wasm_verify_session_binding", "wasm_verify_signed_bundle", "wasm_verify_signed_bundle_v2"]
+        "raw": ["default", "initSync", "wasm_build_bundle", "wasm_canonicalize_v2", "wasm_canonicalize_v2_result", "wasm_classical_only_sign", "wasm_composite_sign", "wasm_composite_verify", "wasm_compute_security_tier", "wasm_derive_kid", "wasm_detect_version", "wasm_domain_separated_message", "wasm_dual_hash", "wasm_dual_merkle_root", "wasm_experimental_candidate_config", "wasm_experimental_candidate_extract", "wasm_experimental_candidate_ingress", "wasm_experimental_candidate_resume", "wasm_experimental_candidate_route", "wasm_experimental_candidate_sign_bundle", "wasm_experimental_candidate_sign_payload", "wasm_experimental_candidate_verify", "wasm_generate_hybrid_keypair", "wasm_generate_keypair", "wasm_generate_ml_dsa_65_keypair", "wasm_generate_registration_pop", "wasm_generate_session_nonce", "wasm_generate_slh_dsa_192f_keypair", "wasm_hash_object", "wasm_ml_kem_768_decapsulate", "wasm_ml_kem_768_encapsulate", "wasm_ml_kem_768_keygen", "wasm_prepare_payload", "wasm_sha3_256", "wasm_sign_bundle", "wasm_sign_bundle_without_session_expiry", "wasm_sign_payload", "wasm_verify_registration_pop", "wasm_verify_session_binding", "wasm_verify_signed_bundle", "wasm_verify_signed_bundle_v2"]
       },
       "inner": {
         "file": "pkg/package.json",
         "name": "dcp-ai",
-        "version": "2.14.0",
+        "version": "2.16.0",
         "meaning": "Metadata of the Rust crate the WebAssembly build was compiled from, as wasm-pack wrote it. It is not the npm identity and is not expected to equal the npm version."
       }
     },
@@ -32,45 +32,45 @@
       "ecosystem": "npm",
       "registry": "https://registry.npmjs.org/",
       "name": "@dcp-ai/cli",
-      "version": "2.2.0",
-      "integrity": "sha512-/UR5K7/PctZX8Do6CULz1ua1eEwt19Jo/Q/adkMq806uRjZ2gh10W0FnfrzJVJPjskadK/tma2aXisU+z1Hx7Q=="
+      "version": "2.3.0",
+      "integrity": "sha512-AFnwEnho6WrE1K8fyY9vKh8Z7fbVfIAVTWhisnanjL0CHnHEfzZz7yHrWGBL3ZAS6VZW6MBETVXdO3ztUuTLrA=="
     },
     "pypi-wheel": {
       "ecosystem": "pypi",
       "registry": "https://pypi.org/simple/",
       "name": "dcp-ai",
-      "version": "2.12.0",
+      "version": "2.13.0",
       "files": "https://files.pythonhosted.org/",
-      "file": "dcp_ai-2.12.0-py3-none-any.whl",
-      "sha256": "3a20034541d08cf5a8fc6971b49ec59c92c8ce40db96a6f737103b9c9ba47e2b"
+      "file": "dcp_ai-2.13.0-py3-none-any.whl",
+      "sha256": "e73282b1b893bd19683eb88642f3555fb762ca3c086cc7e39144c0fd419a722f"
     },
     "pypi-sdist": {
       "ecosystem": "pypi",
       "registry": "https://pypi.org/simple/",
       "name": "dcp-ai",
-      "version": "2.12.0",
+      "version": "2.13.0",
       "files": "https://files.pythonhosted.org/",
-      "file": "dcp_ai-2.12.0.tar.gz",
-      "sha256": "57f07b501f8e177acf846c665ff8f82005d617d5fe7407a1973fed1824755eb9"
+      "file": "dcp_ai-2.13.0.tar.gz",
+      "sha256": "11393db5bf79474fe555f786c0e8fc1568b9cb81e7009061ee7b7a9a5e5f332b"
     },
     "crates": {
       "ecosystem": "crates.io",
       "registry": "https://crates.io/",
       "name": "dcp-ai",
-      "version": "2.15.0",
-      "sha256": "9523a6b88899f9dfd51e52171f437b822a0a2ae1dd4ff8af05d2524e5b5572d0"
+      "version": "2.16.0",
+      "sha256": "cfbad70687d70b4e69a8bd0e07fda54606af5ce0dc7eb7d51ddc14b8bc5a5a23"
     },
     "go": {
       "ecosystem": "go",
       "registry": "https://proxy.golang.org/",
       "name": "github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2",
-      "version": "v2.15.0",
-      "h1": "h1:YFiBPh95Tzf3J4rFSTA9ptr/h6Kq7Jdj+BGS5p8xn6k="
+      "version": "v2.16.0",
+      "h1": "h1:Co7Jq3dbeAkRongkF4mGWXGPGnOmtEzZoZHvk5GJUzc="
     }
   },
   "catalogs": {
     "default": {
-      "file": "tools/conformance/external-catalog-1.0.0.json"
+      "file": "tools/conformance/external-catalog.json"
     },
     "evidence": {
       "file": "tools/conformance/external-evidence-catalog.json",

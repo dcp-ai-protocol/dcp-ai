@@ -35,7 +35,7 @@ npm install @dcp-ai/wasm@^2.3.0
 
 アドミッション、委任状チェーン、アクティベーションの API は追加されません。ワイヤーフォーマット、署名、プロファイル、`dcp-jcs-v1`、実験的なオプトイン `dcp-jcs-v2` API は変わりません。WebAssembly は Rust `dcp-ai` 2.14.0 のソースから生成されます。
 
-**`@dcp-ai/wasm` 2.3.0。** 上記のインストールコマンドはこのバージョンを指定しています。レジストリでの提供状況は[公開済みバージョン](../../../../docs/README.md#published-versions)を参照してください。2.2.0 との違い：
+**`@dcp-ai/wasm` 2.3.0。** 31/12/2026 に npm で公開しました（[公開済みバージョン](../../../../docs/README.md#published-versions)）。2.2.0 との違い：
 
 - **動作の変更：セッションは既定で期限切れになります。** マニフェストに `session_expires_at` がない場合、`signBundle` と `wasm_sign_bundle` は、署名の時刻にバンドルのセキュリティ階層の既定の期間を足した値を書き込みます。`routine` は 24 時間、`standard` は 4 時間、`elevated` は 1 時間、`maximum` は 15 分です。その後、検証器はバンドルを拒否します。これまでは終わりがありませんでした。受領書のように後で検証する証拠に署名するときは、期限なしを指定してください：`sessionExpiresAt: null` または `wasm_sign_bundle_without_session_expiry`。発行済みのバンドルは、これまでどおり検証されます。
 - **受理の変更：±(2^53 − 1) を超える整数。** `canonicalize` と検証器は、小数と同じようにこれを拒否します（`dcp-jcs-v1` の[正誤表 1](../../../../spec/CANONICALIZATION_PROFILE.md#8-errata)）。このような整数の読み方は言語ごとに異なっていたため、ある SDK で作った署名が別の SDK で失敗することがありました。以前にこのような整数を含めて署名した成果物は、検証に通らなくなります。大きな整数は 10 進の文字列で運んでください。ほかの正規化されたバイトは変わりません。
@@ -263,7 +263,7 @@ WASM モジュールを初期化します。各 API を使う前に一度呼び�
 | メソッド | 戻り値 | 説明 |
 |--------|---------|-------------|
 | `buildBundle(opts)` | `CitizenshipBundleV2` | `signPayload` で署名されたアーティファクトから、マニフェスト付き V2 バンドルを構築。`sessionNonce` の既定値は RPR の `session_nonce` |
-| `signBundle(bundle, classicalSk, classicalKid, pqSk, pqKid, options?)` | `SignedBundleV2` | 複合署名でバンドルに署名。`signer.id` は RPR の `human_id`。マニフェストに `session_expires_at` があり `session_issued_at` がない場合、`session_issued_at` を署名時刻に設定。次のマイナーバージョン：`session_expires_at` のないマニフェストには、署名時刻にバンドルのセキュリティ階層の既定の期間を加えた値を設定（階層は検証器が計算するとおりで、routine は 86400 s、standard は 14400 s、elevated は 3600 s、maximum は 900 s）。マニフェストにすでにある有効期限は保持。`options.sessionExpiresAt` で別の有効期限を設定し、`null` なら有効期限なしで署名（`wasm_sign_bundle_without_session_expiry`）。生のエクスポート `wasm_sign_bundle` も同じ既定に従う。`strict-v1`（最大 300 s）のもとでは有効期限を渡すこと。渡したバンドルは変更されない |
+| `signBundle(bundle, classicalSk, classicalKid, pqSk, pqKid, options?)` | `SignedBundleV2` | 複合署名でバンドルに署名。`signer.id` は RPR の `human_id`。マニフェストに `session_expires_at` があり `session_issued_at` がない場合、`session_issued_at` を署名時刻に設定。2.3.0 以降：`session_expires_at` のないマニフェストには、署名時刻にバンドルのセキュリティ階層の既定の期間を加えた値を設定（階層は検証器が計算するとおりで、routine は 86400 s、standard は 14400 s、elevated は 3600 s、maximum は 900 s）。マニフェストにすでにある有効期限は保持。`options.sessionExpiresAt` で別の有効期限を設定し、`null` なら有効期限なしで署名（`wasm_sign_bundle_without_session_expiry`）。生のエクスポート `wasm_sign_bundle` も同じ既定に従う。`strict-v1`（最大 300 s）のもとでは有効期限を渡すこと。渡したバンドルは変更されない |
 
 <a id="proof-of-possession"></a>
 

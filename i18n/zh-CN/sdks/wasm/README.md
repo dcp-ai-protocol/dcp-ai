@@ -35,7 +35,7 @@ npm install @dcp-ai/wasm@^2.3.0
 
 不新增准入、委托书链或激活 API。传输格式、签名、配置文件、`dcp-jcs-v1` 和实验性显式启用的 `dcp-jcs-v2` API 均不变。WebAssembly 来自 Rust `dcp-ai` 2.14.0 源代码。
 
-**`@dcp-ai/wasm` 2.3.0。** 上面的安装命令指定的是此版本；它在注册表中的可用情况见[已发布版本](../../../../docs/README.md#published-versions)。与 2.2.0 相比：
+**`@dcp-ai/wasm` 2.3.0。** 已于 31/12/2026 在 npm 上发布（[已发布版本](../../../../docs/README.md#published-versions)）。与 2.2.0 相比：
 
 - **行为变更：会话默认会过期。** 如果清单中没有 `session_expires_at`，`signBundle` 和 `wasm_sign_bundle` 现在会写入签名时间加上 bundle 所属安全等级的默认时长：`routine` 为 24 小时，`standard` 为 4 小时，`elevated` 为 1 小时，`maximum` 为 15 分钟。此后验证器会拒绝该 bundle；以前它没有期限。如果要签署以后才验证的证据，例如回执，请指定不过期：`sessionExpiresAt: null` 或 `wasm_sign_bundle_without_session_expiry`。已签发的 bundle 仍像以前一样通过验证。
 - **接受范围变化：超出 ±(2^53 − 1) 的整数。** `canonicalize` 和验证器会拒绝它们，就像拒绝小数一样（`dcp-jcs-v1` 的[勘误 1](../../../../spec/CANONICALIZATION_PROFILE.md#8-errata)）。以前每种语言读取这类整数的方式不同，因此用一个 SDK 生成的签名可能在另一个 SDK 中失败。以前签署的、含有这类整数的制品不再通过验证；请用十进制字符串携带更大的整数。其他规范化字节均不变。
@@ -263,7 +263,7 @@ console.log(result.verified, result.classical_valid, result.pq_valid); // true t
 | 方法 | 返回值 | 描述 |
 |--------|---------|-------------|
 | `buildBundle(opts)` | `CitizenshipBundleV2` | 从使用 `signPayload` 签名的工件构建带清单的 V2 bundle；`sessionNonce` 默认取 RPR 的 `session_nonce` |
-| `signBundle(bundle, classicalSk, classicalKid, pqSk, pqKid, options?)` | `SignedBundleV2` | 使用复合签名签署 bundle；`signer.id` 为 RPR 的 `human_id`。若清单有 `session_expires_at` 而没有 `session_issued_at`，则将 `session_issued_at` 设为签名时刻。下一个次版本：没有 `session_expires_at` 的清单会得到签名时刻加上该 bundle 安全等级默认时长的值（等级即验证器计算出的等级：routine 为 86400 s，standard 为 14400 s，elevated 为 3600 s，maximum 为 900 s）；清单中已有的过期时间保持不变；`options.sessionExpiresAt` 设定另一个过期时间，`null` 则不带过期时间签名（`wasm_sign_bundle_without_session_expiry`）；原始导出 `wasm_sign_bundle` 也遵循同样的默认值。在 `strict-v1`（最多 300 s）下请传入过期时间。传入的 bundle 不会被修改 |
+| `signBundle(bundle, classicalSk, classicalKid, pqSk, pqKid, options?)` | `SignedBundleV2` | 使用复合签名签署 bundle；`signer.id` 为 RPR 的 `human_id`。若清单有 `session_expires_at` 而没有 `session_issued_at`，则将 `session_issued_at` 设为签名时刻。自 2.3.0 起：没有 `session_expires_at` 的清单会得到签名时刻加上该 bundle 安全等级默认时长的值（等级即验证器计算出的等级：routine 为 86400 s，standard 为 14400 s，elevated 为 3600 s，maximum 为 900 s）；清单中已有的过期时间保持不变；`options.sessionExpiresAt` 设定另一个过期时间，`null` 则不带过期时间签名（`wasm_sign_bundle_without_session_expiry`）；原始导出 `wasm_sign_bundle` 也遵循同样的默认值。在 `strict-v1`（最多 300 s）下请传入过期时间。传入的 bundle 不会被修改 |
 
 <a id="proof-of-possession"></a>
 

@@ -8,7 +8,7 @@
 
 Cuatro proyectos iniciales, uno por framework. Los de LangChain, OpenAI y CrewAI firman cada llamada a una herramienta con claves nuevas, verifican lo que firmaron y salen con 1 si falla; el de Express verifica los bundles que recibe. Ninguno necesita una clave de API.
 
-Las mismas plantillas se distribuyen como `npm create @dcp-ai/<name>` (`packages/create-*`), desde la versión 2.1.0 de cada paquete (aún sin publicar); las anteriores solo muestran el flujo, con claves y firmas de relleno.
+Las mismas plantillas se distribuyen como `npm create @dcp-ai/<name>` (`packages/create-*`), desde la versión 2.1.0 de cada paquete; las anteriores solo muestran el flujo, con claves y firmas de relleno.
 
 <a id="available-templates"></a>
 

@@ -1,6 +1,6 @@
 # Testing `@dcp-ai/cli`
 
-CLI 2.2.0 requires `@dcp-ai/sdk` `^2.4.0`. These repository tests deliberately use the SDK built from the same checkout to cover source changes before a release.
+CLI 2.3.0 requires `@dcp-ai/sdk` `^2.4.0`. These repository tests deliberately use the SDK built from the same checkout to cover source changes before a release.
 
 ```bash
 cd sdks/typescript && npm install && npm run build

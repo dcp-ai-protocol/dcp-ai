@@ -4,7 +4,7 @@
 
 # Política de segurança
 
-> Tradução informativa da [versão em inglês](../../SECURITY.md), atualizada em 30/11/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
+> Tradução informativa da [versão em inglês](../../SECURITY.md), atualizada em 31/12/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
 
 <a id="reporting-a-vulnerability"></a>
 
@@ -77,9 +77,10 @@ Relatórios são recebidos para qualquer versão publicada e para a `main`. Rece
 
 | Versão | Situação |
 |---------|--------|
-| Últimas publicadas: `@dcp-ai/sdk` 2.5.0, `dcp-ai` 2.12.0 (PyPI), Go `v2.15.0` e Rust `dcp-ai` 2.15.0 (30/11/2026), com `@dcp-ai/wasm` 2.2.0 e `@dcp-ai/cli` 2.2.0 (09/11/2026) | Atuais. Os quatro SDKs incluem a correção da rotação de chaves ([GHSA-678r-m295-m7r5](https://github.com/dcp-ai-protocol/dcp-ai/security/advisories/GHSA-678r-m295-m7r5); `@dcp-ai/wasm` e `@dcp-ai/cli` não expõem essas funções; veja a nota abaixo). As seis incluem as correções do verificador de 26/10/2026, as verificações secundárias SHA3-256 de 28/10/2026, as correções listadas no [dossiê de auditoria](../../docs/conformance/AUDIT_DOSSIER.md#artifacts) e a mudança de aceitação Ed25519 P-ED-1 (veja a nota abaixo) |
+| Últimas publicadas (31/12/2026): `@dcp-ai/sdk` 2.6.0, `dcp-ai` 2.13.0 (PyPI), Go `v2.16.0`, Rust `dcp-ai` 2.16.0, `@dcp-ai/wasm` 2.3.0 e `@dcp-ai/cli` 2.3.0 | Atuais. Os quatro SDKs incluem a correção da rotação de chaves ([GHSA-678r-m295-m7r5](https://github.com/dcp-ai-protocol/dcp-ai/security/advisories/GHSA-678r-m295-m7r5); `@dcp-ai/wasm` e `@dcp-ai/cli` não expõem essas funções; veja a nota abaixo). As seis incluem as correções do verificador de 26/10/2026, as verificações secundárias SHA3-256 de 28/10/2026, as correções listadas no [dossiê de auditoria](../../docs/conformance/AUDIT_DOSSIER.md#artifacts) e a mudança de aceitação Ed25519 P-ED-1 (veja a nota abaixo), além das mudanças de [31/12/2026](CHANGELOG.md#2026-12-31-thirteen-packages) |
+| Publicadas em 30/11/2026: `@dcp-ai/sdk` 2.5.0, `dcp-ai` 2.12.0 (PyPI), Go `v2.15.0` e Rust `dcp-ai` 2.15.0; e em 09/11/2026: `@dcp-ai/wasm` 2.2.0 e `@dcp-ai/cli` 2.2.0 | Substituídas: não têm as mudanças de [31/12/2026](CHANGELOG.md#2026-12-31-thirteen-packages), então aceitam entradas que as últimas versões rejeitam, como inteiros além de ±(2^53 − 1); atualize |
 | Publicadas em 09/11/2026: `@dcp-ai/sdk` 2.4.0, `dcp-ai` 2.11.0 (PyPI), Go `v2.14.0`, Rust `dcp-ai` 2.14.0 | Substituídas: os verificadores de rotação de chaves delas aceitam uma chave nova que a chave anterior nunca autorizou ([GHSA-678r-m295-m7r5](https://github.com/dcp-ai-protocol/dcp-ai/security/advisories/GHSA-678r-m295-m7r5)); atualize |
-| Os adaptadores que dependem do SDK: `@dcp-ai/express`, `@dcp-ai/openclaw` e `@dcp-ai/anthropic-mcp` 2.1.0, não republicados, e `@dcp-ai/google-a2a` 2.1.1, publicado em 30/11/2026 sem mudanças no seu JavaScript | Atuais. Recebem as verificações de 30/11/2026 somente quando a instalação resolve `@dcp-ai/sdk` 2.5.0; um lockfile que mantém um SDK anterior não as recebe até que você o atualize |
+| Os adaptadores que dependem do SDK: `@dcp-ai/express`, `@dcp-ai/openclaw` e `@dcp-ai/anthropic-mcp` 2.2.0, publicados em 31/12/2026, e `@dcp-ai/google-a2a` 2.1.1, publicado em 30/11/2026 | Atuais. Recebem as verificações do SDK mais recente somente quando a instalação resolve `@dcp-ai/sdk` 2.6.0; um lockfile que mantém um SDK anterior não as recebe até que você o atualize |
 | Publicações anteriores, vigentes em 05/11/2026: `@dcp-ai/sdk` 2.3.0, `@dcp-ai/wasm` 2.1.3, `dcp-ai` 2.10.2 (PyPI), Go `v2.13.0` e Rust `dcp-ai` 2.13.0, publicadas em 05/11/2026, e `@dcp-ai/cli` 2.1.1, publicada em 28/10/2026 | Substituídas: não aplicam P-ED-1, então a verificação delas em TypeScript, Go, Rust, WASM e na CLI aceita assinaturas Ed25519 que as últimas versões rejeitam (a build oficial do PyNaCl usada pelo SDK Python já as rejeitava); atualize |
 | Publicadas em 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1, `dcp-ai` 2.10.1 (PyPI), Go `v2.11.1`, Rust `dcp-ai` 2.11.1 | Substituídas: não executam a validação de esquemas V2-2, então aceitam bundles inválidos pelo esquema que as últimas versões rejeitam; atualize |
 | Versões mínimas publicadas com as correções do verificador de 26/10/2026: `@dcp-ai/sdk` 2.2.0, `@dcp-ai/wasm` e `@dcp-ai/cli` 2.1.0, `dcp-ai` 2.10.0 (PyPI), Go `v2.11.0`, Rust `dcp-ai` 2.11.0 | Substituídas: não verificam os campos secundários SHA3-256, que as últimas versões verificam; atualize |
@@ -87,7 +88,7 @@ Relatórios são recebidos para qualquer versão publicada e para a `main`. Rece
 | `@dcp-ai/express` e `@dcp-ai/openclaw` 2.0.0 | Afetadas: aceitam bundles V2 com estrutura válida sem verificar as suas assinaturas; não as use para verificar bundles V2. Corrigido em 2.1.0 |
 | Integração FastAPI do `dcp-ai` 2.9.0 (PyPI) | Afetada para V2; corrigida em 2.10.0 |
 | Outras versões publicadas anteriores | Não avaliadas frente a essas correções: nenhuma cobertura é declarada para elas. Relatórios são recebidos |
-| Outros adaptadores e geradores npm: `@dcp-ai/anthropic-mcp` 2.1.0 e `@dcp-ai/google-a2a` 2.1.1; `@dcp-ai/autogen`, `@dcp-ai/w3c-did` e os geradores `create-*` 2.0.1, exceto `@dcp-ai/create-langchain` e `@dcp-ai/create-openai` 2.0.2 | Opcionais e fora do núcleo do protocolo; os seus limites estão nos seus READMEs e no [inventário npm](../../docs/NPM_RELEASES.md) |
+| Outros adaptadores e geradores npm: `@dcp-ai/anthropic-mcp` 2.2.0 e `@dcp-ai/google-a2a` 2.1.1; `@dcp-ai/autogen` e `@dcp-ai/w3c-did` 2.0.1; os quatro geradores `create-*` 2.1.0 | Opcionais e fora do núcleo do protocolo; os seus limites estão nos seus READMEs e no [inventário npm](../../docs/NPM_RELEASES.md) |
 | 1.0.x | Linha anterior: relatórios são recebidos; nenhuma versão de manutenção está programada ou prometida |
 | < 1.0 | Sem suporte |
 

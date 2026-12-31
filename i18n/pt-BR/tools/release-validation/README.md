@@ -4,7 +4,7 @@
 
 # Validação de publicações
 
-> Tradução informativa da [versão em inglês](../../../../tools/release-validation/README.md), atualizada em 04/12/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
+> Tradução informativa da [versão em inglês](../../../../tools/release-validation/README.md), atualizada em 31/12/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
 
 Instala os pacotes DCP publicados a partir de seus registros oficiais em consumidores temporários,
 verifica sua identidade e sua origem e executa o kit externo de conformidade já existente
@@ -50,20 +50,20 @@ Python, Go, Rust e Chrome são ferramentas do host: o caminho indicado com `--py
 
 | Lane | Artefato publicado | Evidência |
 |---|---|---|
-| `npm-sdk` | npm `@dcp-ai/sdk` 2.5.0 | 8 catálogos |
-| `npm-wasm-node` | npm `@dcp-ai/wasm` 2.2.0, no Node | 6 catálogos |
+| `npm-sdk` | npm `@dcp-ai/sdk` 2.6.0 | 8 catálogos |
+| `npm-wasm-node` | npm `@dcp-ai/wasm` 2.3.0, no Node | 6 catálogos |
 | `npm-wasm-browser` | o mesmo pacote, API pública em um Chrome real | 6 catálogos e o bloco `direct-sections` (103 casos) |
-| `npm-cli` | npm `@dcp-ai/cli` 2.2.0 | sem catálogo: os blocos `cli-suites` (218 testes) e `cli-negative-control` |
-| `pypi-wheel` | PyPI `dcp-ai` 2.12.0, wheel | 8 catálogos |
-| `pypi-sdist` | PyPI `dcp-ai` 2.12.0, sdist, construído aqui | 8 catálogos |
-| `go` | módulo Go `sdks/go/v2` v2.15.0 | 8 catálogos |
-| `crates-default` | crates.io `dcp-ai` 2.15.0, features padrão | 8 catálogos |
+| `npm-cli` | npm `@dcp-ai/cli` 2.3.0 | sem catálogo: os blocos `cli-suites` (218 testes) e `cli-negative-control` |
+| `pypi-wheel` | PyPI `dcp-ai` 2.13.0, wheel | 8 catálogos |
+| `pypi-sdist` | PyPI `dcp-ai` 2.13.0, sdist, construído aqui | 8 catálogos |
+| `go` | módulo Go `sdks/go/v2` v2.16.0 | 8 catálogos |
+| `crates-default` | crates.io `dcp-ai` 2.16.0, features padrão | 8 catálogos |
 | `crates-otlp` | o mesmo crate com a feature `otlp` | 8 catálogos |
 
 Seis versões publicadas e nove lanes. Seis lanes executam 8 catálogos e os dois lanes de WebAssembly
 executam 6: 60 células de catálogo, mais 3 blocos. `manifest.json` contém as identidades esperadas (as do dossiê de auditoria), os catálogos e os lanes; `expected-blocks.json`
 contém os identificadores que cada bloco deve informar.
-O catálogo `default` é a versão 1.0.0 do kit, arquivada como `tools/conformance/external-catalog-1.0.0.json`: estas versões são anteriores à errata 1 de `dcp-jcs-v1`, que a 1.1.0 verifica. Um manifesto para versões com a errata aponta `default` para `tools/conformance/external-catalog.json`.
+O catálogo `default` é o atual do kit, `tools/conformance/external-catalog.json` (versão 1.1.0), que verifica a errata 1 de `dcp-jcs-v1`. Um manifesto para versões anteriores à errata (as publicadas até 30/11/2026) aponta `default` para a versão 1.0.0 arquivada, `tools/conformance/external-catalog-1.0.0.json`.
 
 <a id="what-a-run-does"></a>
 
@@ -103,7 +103,7 @@ grupos de processos.
 
 Um único consumidor (`consumers/npm`) com os três pacotes em versões exatas e um lock. Verificação estática do consumidor e do lock (versões exatas, todas as entradas de `registry.npmjs.org` com integridade sha512, sem links, cada pacote DCP uma única vez); `npm pack` em um cache vazio, com o hash calculado pela ferramenta; `npm ci --ignore-scripts` (`locked`) ou `npm install --ignore-scripts` (`fresh`); e depois o arquivo contra a árvore instalada.
 
-`@dcp-ai/wasm` 2.2.0 contém `pkg/package.json` com o nome e a versão do crate Rust a partir do qual foi compilado (`dcp-ai` 2.14.0). O relatório registra as duas identidades e nunca espera que sejam iguais.
+`@dcp-ai/wasm` 2.3.0 contém `pkg/package.json` com o nome e a versão do crate Rust a partir do qual foi compilado (`dcp-ai` 2.16.0). O relatório registra as duas identidades e nunca espera que sejam iguais.
 
 - **`npm-cli`.** As quatro suítes de `cli/__tests__` e o `negative-control.mjs` do kit são executados contra a CLI instalada (`DCP_CLI_ROOT`): seu binário, seu `lib/` e suas dependências tal como o npm as instalou. Antes, a ferramenta verifica que a CLI instalada carregaria o único `@dcp-ai/sdk`
   verificado. O veredito do próprio controle negativo não é aceito sem verificação: sua saída deve

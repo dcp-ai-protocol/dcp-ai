@@ -6,7 +6,7 @@
 
 > 本文是[英文版](../../CHANGELOG.md)的参考译文，更新于 31/12/2026。每个条目（包括 `[Unreleased]` 下的条目）描述的是当时所作的变更，并不保证当前行为；已发布的各版本是**带日期的历史记录**。如有出入，以英文版为准。
 
-**已发布版本（2026 年 10 月 26 日）。** npm（13 个软件包，包括 `@dcp-ai/sdk` 2.2.0）、Python `dcp-ai` 2.10.0、Go `v2.11.0` 和 Rust `dcp-ai` 2.11.0 均已发布，包含验证器修复、准入功能和实验性的选择启用 API；`dcp-jcs-v1` 仍是规范性默认值。见[已发布版本](../../docs/README.md#published-versions)。以下条目保留开发历史；`[Unreleased]` 不表示这些功能尚未发布。2026 年 10 月 28 日的六个修复版本见[单独的章节](#2026-10-28-sha3-patch-releases)。05/11/2026 的五个版本见[其单独的章节](#2026-11-05-auditable-releases)。09/11/2026 的六个版本见[其单独的章节](#2026-11-09-six-releases)。30/11/2026 的安全版本见[其单独的章节](#2026-11-30-security-releases)。
+**已发布版本（2026 年 10 月 26 日）。** npm（13 个软件包，包括 `@dcp-ai/sdk` 2.2.0）、Python `dcp-ai` 2.10.0、Go `v2.11.0` 和 Rust `dcp-ai` 2.11.0 均已发布，包含验证器修复、准入功能和实验性的选择启用 API；`dcp-jcs-v1` 仍是规范性默认值。见[已发布版本](../../docs/README.md#published-versions)。以下条目保留开发历史；`[Unreleased]` 不表示这些功能尚未发布。2026 年 10 月 28 日的六个修复版本见[单独的章节](#2026-10-28-sha3-patch-releases)。05/11/2026 的五个版本见[其单独的章节](#2026-11-05-auditable-releases)。09/11/2026 的六个版本见[其单独的章节](#2026-11-09-six-releases)。30/11/2026 的安全版本见[其单独的章节](#2026-11-30-security-releases)。31/12/2026 的十三个软件包见[其单独的章节](#2026-12-31-thirteen-packages)。
 
 本项目的所有重要变更都会记录在此文件中。
 
@@ -17,13 +17,13 @@
 > 当前行为，请参阅 [README](../../README.md)、[文档](../../docs/README.md)、[规范](../../spec/README.md)和
 > [API 参考](../../docs/API_REFERENCE.md)。
 
-<a id="prepared-not-published-thirteen-packages"></a>
+<a id="2026-12-31-thirteen-packages"></a>
 
-## 已准备、未发布：十三个软件包
+## [2026-12-31] 十三个软件包
 
-于 31/12/2026 在仓库中准备，**未发布**。在每个包发布并核对其注册表之前，[已发布版本](../../docs/README.md#published-versions)仍列出注册表中的版本。每项变更的完整说明见 `[Unreleased]`。
+于 31/12/2026 从 `main` 发布：十个 npm 软件包、PyPI 软件包和 crate 来自 `3b2f682f`，Go 模块为 `ceed930f`（#202）上的 `sdks/go/v2.16.0` 标签。npm tarball 就是发布前测试过的文件。PyPI 文件和 crate 由发布工作流构建，包含该提交中的文件。当前版本见[已发布版本](../../docs/README.md#published-versions)，注册表标识符见[审计资料](../../docs/conformance/AUDIT_DOSSIER.md#publication-of-31122026)。每项变更的完整说明见 `[Unreleased]`，其中的条目写于发布之前：凡称这些软件包的某项变更已准备或未发布之处，这些版本均已包含该变更。
 
-| 包 | 已准备 | 当前已发布 |
+| 包 | 已发布 | 上一版本 |
 |---|---|---|
 | `@dcp-ai/sdk` | 2.6.0 | 2.5.0 |
 | `dcp-ai` (PyPI) | 2.13.0 | 2.12.0 |
@@ -52,7 +52,7 @@
 - **依赖项（Python）。** `fastapi` extra 排除了 `opentelemetry-api` 1.46.0；使用该版本时，对 FastAPI 应用的每个请求都会返回 500。
 - **CLI 和起步项目。** `dcp-ai init` 创建真实的 Ed25519 和 ML-DSA-65 密钥以及已签名的记录，`dcp-ai sign` 签署的 bundle 能被验证器接受，新的 `dcp-ai demo` 会创建、运行并验证一个每次调用都签署回执的 MCP 服务器。四个 `@dcp-ai/create-*` 软件包生成的项目使用真实密钥签名和验证，而不是占位值。
 - **`@dcp-ai/openclaw`。** `dcp_sign_bundle` 签署的带有 PQ 检查点的 bundle 可以通过验证；此前没有一个能通过。每个意图都有自己的审计链。
-- **发布顺序。** 首先发布 `@dcp-ai/anthropic-mcp` 2.2.0：使用 `@dcp-ai/sdk` 2.6.0 时，其 2.1.0 版本的回执会在所属等级的默认时长后过期。
+- **请同时更新 `@dcp-ai/anthropic-mcp`。** 2.2.0 最先发布：使用 `@dcp-ai/sdk` 2.6.0 时，其 2.1.0 版本的回执会在所属等级的默认时长后过期。
 - **不变。** 传输格式、签名、现有的配置文件和实验性显式启用的 `dcp-jcs-v2` API。`@dcp-ai/google-a2a`、`@dcp-ai/autogen` 和 `@dcp-ai/w3c-did` 没有新版本。
 
 <a id="2026-11-30-security-releases"></a>
@@ -1102,6 +1102,10 @@
 <a id="fixed"></a>
 
 ### 修复
+
+- **Express 起步项目：按名称导入 `express-rate-limit`**（仅 `main` 上的源代码，未发布；`@dcp-ai/create-express` 2.1.0
+  仍使用默认导入）。`express-rate-limit` 8 弃用了其默认导出，因此模板的服务器启动时会显示警告
+  `WRN_ERL_DEPRECATED_DEFAULT_EXPORT`。限制值不变。
 
 - **MCP 回执：使用自己的策略时需要其哈希**（`@dcp-ai/anthropic-mcp`，仅为 `main` 上的源代码，不在任何已发布版本中；2.1.0 仍有此缺陷）。
   `withDcpReceipt` 在使用自己的 `decide` 且未传入 `appliedPolicyHash` 时，签署的回执中 `applied_policy_hash` 是默认策略的

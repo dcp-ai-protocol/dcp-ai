@@ -15,10 +15,10 @@
 
 ## 安装
 
-> **版本（2026 年 11 月 30 日）。** 请使用已发布的 `@dcp-ai/express` 2.1.0 与 `@dcp-ai/sdk` 2.5.0。它们包含修复后的验证器，以及受信任委托人和 `strict-v1` 准入功能；无需构建检出源码。见 [Express README](../../../integrations/express/README.md)。
+> **版本（2026 年 12 月 31 日）。** 请使用已发布的 `@dcp-ai/express` 2.2.0 与 `@dcp-ai/sdk` 2.6.0。它们包含修复后的验证器，以及受信任委托人和 `strict-v1` 准入功能；无需构建检出源码。见 [Express README](../../../integrations/express/README.md)。
 
 ```bash
-npm install @dcp-ai/express@^2.1.0 @dcp-ai/sdk@^2.5.0 express
+npm install @dcp-ai/express@^2.2.0 @dcp-ai/sdk@^2.6.0 express
 ```
 
 <a id="zero-config-scaffold-alternative"></a>
@@ -33,16 +33,16 @@ npm start          # the API
 npm run client     # in another terminal
 ```
 
-生成一个用 `@dcp-ai/express` 验证签名 bundle、只放行其信任文件中主体的 API，以及一个分别用受信任、被改动和未知的 bundle 调用它的客户端（见 [templates/express](../templates/express/README.md)）。`@dcp-ai/create-express` 2.1.0 之前的版本只检查 bundle 的结构，因此伪造的 bundle 也能通过。2.1.0 尚未发布；在此之前，请从检出的仓库中复制该模板。
+生成一个用 `@dcp-ai/express` 验证签名 bundle、只放行其信任文件中主体的 API，以及一个分别用受信任、被改动和未知的 bundle 调用它的客户端（见 [templates/express](../templates/express/README.md)）。`@dcp-ai/create-express` 2.1.0 之前的版本只检查 bundle 的结构，因此伪造的 bundle 也能通过。
 
 <a id="python-equivalent-fastapi"></a>
 
 ### Python 中的等效做法（FastAPI）
 
-FastAPI 服务请从 PyPI 2.12.0 安装 Python 桥接，其中包含 V2 签名验证和 [FastAPI README](../../../integrations/fastapi/README.md) 中的准入/资源控制。旧版 2.9.0 仅检查 V2 结构而不验证签名；用于 V2 之前请升级。
+FastAPI 服务请从 PyPI 2.13.0 安装 Python 桥接，其中包含 V2 签名验证和 [FastAPI README](../../../integrations/fastapi/README.md) 中的准入/资源控制。旧版 2.9.0 仅检查 V2 结构而不验证签名；用于 V2 之前请升级。
 
 ```bash
-pip install "dcp-ai[fastapi]>=2.12.0,<3"
+pip install "dcp-ai[fastapi]>=2.13.0,<3"
 ```
 
 ```python

@@ -46,7 +46,7 @@
 
 ## 公開パッケージとこのガイド
 
-TypeScript の例は公開済みの `@dcp-ai/sdk` 2.5.0、npm CLI は `@dcp-ai/cli` 2.2.0、Python は PyPI の `dcp-ai` 2.12.0 を使います。[npm](../../../docs/NPM_RELEASES.md)、[Python](../../../docs/PYTHON_RELEASE.md)、[SECURITY.md](../../../SECURITY.md#supported-versions) を参照してください。Go と Rust の公開は別です。ソース開発には次を使います。
+TypeScript の例は公開済みの `@dcp-ai/sdk` 2.6.0、npm CLI は `@dcp-ai/cli` 2.3.0、Python は PyPI の `dcp-ai` 2.13.0 を使います。[npm](../../../docs/NPM_RELEASES.md)、[Python](../../../docs/PYTHON_RELEASE.md)、[SECURITY.md](../../../SECURITY.md#supported-versions) を参照してください。Go と Rust の公開は別です。ソース開発には次を使います。
 
 ```bash
 git clone https://github.com/dcp-ai-protocol/dcp-ai.git
@@ -69,7 +69,7 @@ pip install -e /path/to/dcp-ai/sdks/python                                  # Py
 - **雛形のスターター：** `npm create @dcp-ai/langchain my-app`（または `/crewai`、`/openai`、`/express`）を実行すると、スタータープロジェクトが生成されます。
 - **Docker の 1 行コマンド：** `docker run -p 3000:3000 ghcr.io/dcp-ai-protocol/dcp-ai/verification:latest` で、何もクローンせずにリファレンス検証サーバーを起動できます。
 
-[プレイグラウンド](../../../playground/README.md)はデモです。PQ 署名はシミュレーションで、正規化と Merkle の処理も簡略化されているため、そのバンドルは SDK で検証するための証拠にはなりません。[スターターテンプレート](../../../templates/README.md)は、各 `@dcp-ai/create-*` パッケージの 2.1.0 以降（未公開）で実際の鍵を使って署名します。それより前の版はプレースホルダーの鍵と署名を使い、Express のテンプレートは構造だけを確認します。
+[プレイグラウンド](../../../playground/README.md)はデモです。PQ 署名はシミュレーションで、正規化と Merkle の処理も簡略化されているため、そのバンドルは SDK で検証するための証拠にはなりません。[スターターテンプレート](../../../templates/README.md)は、各 `@dcp-ai/create-*` パッケージの 2.1.0 以降で実際の鍵を使って署名します。それより前の版はプレースホルダーの鍵と署名を使い、Express のテンプレートは構造だけを確認します。
 
 ---
 
@@ -77,14 +77,14 @@ pip install -e /path/to/dcp-ai/sdks/python                                  # Py
 
 ## 1. CLI をインストールする
 
-`@dcp-ai/cli` は署名付きのアイデンティティを作り、それでバンドルに署名し、検証します（[CLI ガイド](../cli/README.md)）。ここで説明する `init`、`sign`、`demo` にはチェックアウト、またはまだ公開されていない 2.3.0 が必要です。2.2.0 以前の `init` は、シミュレーションの鍵と署名のないレコードを書き出します（[エージェントの作成](AGENT_CREATION_AND_CERTIFICATION.md#identity-with-the-command-line)）。
+`@dcp-ai/cli` は署名付きのアイデンティティを作り、それでバンドルに署名し、検証します（[CLI ガイド](../cli/README.md)）。ここで説明する `init`、`sign`、`demo` にはチェックアウト、または 2.3.0 以降が必要です。2.2.0 以前の `init` は、シミュレーションの鍵と署名のないレコードを書き出します（[エージェントの作成](AGENT_CREATION_AND_CERTIFICATION.md#identity-with-the-command-line)）。
 
 ```bash
 npm install -g @dcp-ai/cli
 dcp-ai --version
 ```
 
-チェックアウトでは、`cli/` で `npm install` を実行した後、`node /path/to/dcp-ai/cli/bin/dcp-ai.js` が同じコマンドになります。2.3.0 が公開されるまでは、以降の手順でこの形を使ってください。
+チェックアウトでは、`cli/` で `npm install` を実行した後、`node /path/to/dcp-ai/cli/bin/dcp-ai.js` が同じコマンドになります。
 
 まず署名付きレシートを見るには、デモを実行してください。Node.js 20 以降が必要です。
 
@@ -116,7 +116,7 @@ dcp-ai init   # or: node /path/to/dcp-ai/cli/bin/dcp-ai.js init
 
 ## 3. TypeScript SDK
 
-以下の TypeScript の例は npm SDK 2.5.0 または開発用チェックアウトで動作します（[公開パッケージとこのガイド](#published-packages-and-this-guide)を参照）。
+以下の TypeScript の例は npm SDK 2.6.0 または開発用チェックアウトで動作します（[公開パッケージとこのガイド](#published-packages-and-this-guide)を参照）。
 
 次のどちらかをインストールします。
 
@@ -126,10 +126,10 @@ dcp-ai init   # or: node /path/to/dcp-ai/cli/bin/dcp-ai.js init
   npm install /path/to/dcp-ai/sdks/typescript
   ```
 
-- または、これらの修正と機能を含む公開済み SDK 2.5.0：
+- または、これらの修正と機能を含む公開済み SDK 2.6.0：
 
   ```bash
-  npm install @dcp-ai/sdk@^2.5.0
+  npm install @dcp-ai/sdk@^2.6.0
   ```
 
 <a id="create-and-sign-a-bundle-v1--ed25519"></a>
@@ -299,10 +299,10 @@ console.log(result.verified, result.errors); // true []
   pip install -e /path/to/dcp-ai/sdks/python
   ```
 
-- または、ここで説明する修正と API を含む公開済みの 2.12.0：
+- または、ここで説明する修正と API を含む公開済みの 2.13.0：
 
   ```bash
-  pip install "dcp-ai>=2.12.0,<3"
+  pip install "dcp-ai>=2.13.0,<3"
   ```
 
 <a id="create-and-verify-a-bundle"></a>
@@ -467,7 +467,7 @@ const encrypted = encryptMessage(session, { action: 'transfer', amount: 100 });
 ### Go
 
 ```bash
-go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.15.0
+go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.16.0
 ```
 
 ```go
@@ -480,7 +480,7 @@ canonical, _ := dcp.Canonicalize(map[string]string{"b": "2", "a": "1"})
 ### Rust
 
 ```bash
-cargo add dcp-ai@2.15.0
+cargo add dcp-ai@2.16.0
 ```
 
 ML-DSA-65、ML-KEM-768、SLH-DSA-192f、Ed25519 のプロバイダーは `dcp_ai::providers::*` にあります。すべての API は [docs.rs の `dcp-ai` クレートのドキュメント](https://docs.rs/dcp-ai)を参照してください。
@@ -490,7 +490,7 @@ ML-DSA-65、ML-KEM-768、SLH-DSA-192f、Ed25519 のプロバイダーは `dcp_ai
 ### WebAssembly（ブラウザー）
 
 ```bash
-npm install @dcp-ai/wasm@^2.2.0   # the published version; for main, see the WASM SDK's Release status
+npm install @dcp-ai/wasm@^2.3.0   # the published version; for main, see the WASM SDK's Release status
 ```
 
 Rust SDK の基本機能をブラウザーと Node.js に公開します。Node.js では、`initDcp()` は `.wasm` ファイルを `data:` URL として必要とします。[初期化](../../../sdks/wasm/README.md#initialization-browser-and-nodejs)を参照してください。

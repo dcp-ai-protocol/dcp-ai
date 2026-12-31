@@ -86,7 +86,7 @@ implementation can be written in any language: it reads one JSON request on stdi
 on stdout. The runner needs Node 20 or later and uses only built-in modules. The command, catalog and report above
 are unchanged.
 
-Version 1.0.0 (38 cases), from before `dcp-jcs-v1` Erratum 1, is archived byte for byte as [`external-catalog-1.0.0.json`](external-catalog-1.0.0.json) and still runs by its path (`--catalog tools/conformance/external-catalog-1.0.0.json`); release validation (`tools/release-validation`) runs it against the versions published before the erratum.
+Version 1.0.0 (38 cases), from before `dcp-jcs-v1` Erratum 1, is archived byte for byte as [`external-catalog-1.0.0.json`](external-catalog-1.0.0.json) and still runs by its path (`--catalog tools/conformance/external-catalog-1.0.0.json`); release validation (`tools/release-validation`) ran it against the versions published before the erratum and uses the current catalog since those of 31/12/2026, the first that have it.
 
 ```bash
 node tools/conformance-external.js --list

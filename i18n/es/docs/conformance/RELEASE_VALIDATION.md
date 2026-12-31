@@ -4,7 +4,7 @@
 
 # Validación de publicaciones
 
-> Traducción informativa de [la versión en inglés](../../../../docs/conformance/RELEASE_VALIDATION.md), actualizada el 01/12/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
+> Traducción informativa de [la versión en inglés](../../../../docs/conformance/RELEASE_VALIDATION.md), actualizada el 31/12/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
 
 Después de publicar una versión, [`tools/release-validation`](../../../../tools/release-validation/README.md) instala los paquetes publicados desde sus registros oficiales, como lo haría un consumidor nuevo, y ejecuta los catálogos externos de conformidad contra lo instalado. Esta página explica qué demuestra eso, qué se ha ejecutado hasta ahora y qué no cubre. El README de la herramienta es la referencia para ejecutarla.
 
@@ -12,20 +12,20 @@ Después de publicar una versión, [`tools/release-validation`](../../../../tool
 
 ## Qué cubre
 
-Seis versiones, a través de nueve lanes: las cuatro versiones de los SDK publicadas el 30/11/2026 ([dossier de auditoría](../../../../docs/conformance/AUDIT_DOSSIER.md#publication-of-30112026)) y el paquete de WebAssembly y la CLI, sin cambios desde el 09/11/2026 ([dossier de auditoría](../../../../docs/conformance/AUDIT_DOSSIER.md#publication-of-09112026)):
+Seis versiones, a través de nueve lanes: los cuatro SDK, el paquete de WebAssembly y la CLI publicados el 31/12/2026 ([dossier de auditoría](../../../../docs/conformance/AUDIT_DOSSIER.md#publication-of-31122026)):
 
 | Versión publicada | Lanes |
 |---|---|
-| npm `@dcp-ai/sdk` 2.5.0 | `npm-sdk` |
-| npm `@dcp-ai/wasm` 2.2.0 | `npm-wasm-node` (Node) y `npm-wasm-browser` (un Chrome real) |
-| npm `@dcp-ai/cli` 2.2.0 | `npm-cli` |
-| PyPI `dcp-ai` 2.12.0 | `pypi-wheel` (el wheel) y `pypi-sdist` (el sdist, construido desde el código fuente) |
-| Módulo Go `sdks/go/v2` v2.15.0 | `go` |
-| crates.io `dcp-ai` 2.15.0 | `crates-default` y `crates-otlp` (con la feature `otlp`) |
+| npm `@dcp-ai/sdk` 2.6.0 | `npm-sdk` |
+| npm `@dcp-ai/wasm` 2.3.0 | `npm-wasm-node` (Node) y `npm-wasm-browser` (un Chrome real) |
+| npm `@dcp-ai/cli` 2.3.0 | `npm-cli` |
+| PyPI `dcp-ai` 2.13.0 | `pypi-wheel` (el wheel) y `pypi-sdist` (el sdist, construido desde el código fuente) |
+| Módulo Go `sdks/go/v2` v2.16.0 | `go` |
+| crates.io `dcp-ai` 2.16.0 | `crates-default` y `crates-otlp` (con la feature `otlp`) |
 
 Cada lane instala su paquete en un directorio temporal con un entorno construido para él, comprueba que los bytes descargados son los publicados y que lo que se instala o se compila son esos bytes, y solo entonces ejecuta la evidencia:
 
-- **60 celdas de catálogo.** Los ocho catálogos externos del [kit de conformidad](../../../../tools/conformance/README.md) en seis lanes (el SDK, los dos lanes de Python, Go y los dos lanes de Rust), y los seis que se aplican a la API de WebAssembly en sus dos lanes. El lane de la CLI no tiene catálogo. Son 6142 casos con los catálogos de esta revisión. El catálogo predeterminado es la versión 1.0.0, archivada como `tools/conformance/external-catalog-1.0.0.json`: estas versiones son anteriores a la fe de erratas 1 de `dcp-jcs-v1`, que la 1.1.0 comprueba.
+- **60 celdas de catálogo.** Los ocho catálogos externos del [kit de conformidad](../../../../tools/conformance/README.md) en seis lanes (el SDK, los dos lanes de Python, Go y los dos lanes de Rust), y los seis que se aplican a la API de WebAssembly en sus dos lanes. El lane de la CLI no tiene catálogo. Son 6254 casos con los catálogos de esta revisión. El catálogo predeterminado es la versión 1.1.0, que comprueba la fe de erratas 1 de `dcp-jcs-v1`; las campañas de las versiones anteriores usaron su versión 1.0.0.
 - **103 casos directos** de la API pública `DcpWasm` en el navegador.
 - **Las cuatro suites de la CLI** (218 pruebas) contra la CLI instalada, y su control negativo.
 - **58 controles** en la misma ejecución. Algunos son positivos que deben pasar; los demás son copias alteradas de los informes reales, expectativas invertidas, fallos inyectados, plazos vencidos y orígenes locales, cada uno de los cuales debe rechazarse de la manera que se le exige.
@@ -49,7 +49,22 @@ La herramienta no cambia nada en el protocolo: el perfil de canonicalización `d
 
 ## Qué se ha ejecutado
 
-Para las cuatro versiones de los SDK publicadas el 30/11/2026 y las dos sin cambios desde el 09/11/2026, la campaña completa pasó en GitHub el 01/12/2026: el workflow ejecutó los nueve lanes en modo `locked` en un runner de GitHub con Ubuntu 24.04 x86_64.
+Para las seis versiones publicadas el 31/12/2026, una campaña completa, el 31/12/2026, tras la publicación:
+
+| Elemento | Observado |
+|---|---|
+| Resultado | PASS: 60 celdas (6254 de 6254 casos), 103 casos directos, 218 pruebas de la CLI, el control negativo, 58 controles |
+| Modo | `locked` (los locks versionados) |
+| Equipo | macOS en Apple silicon (arm64), Node 22.15.0, npm 11.3.0 |
+| Python | CPython 3.12.2, arm64 |
+| Go | go1.27.5 darwin/arm64 |
+| Rust | cargo y rustc 1.93.1, aarch64 |
+| Navegador | Google Chrome 159.0.8154.113 |
+| Informe | run `d8f9388a-279a-4f9c-8c29-c0309c9a16f6`, SHA-256 de `report.json` `adafe9ae31ef29442c08ab3c827a83609e20c34a6e89aa308c64894fe088df14` |
+
+Se ejecutó desde `main` en `ceed930f` con el manifiesto, los consumidores y los locks de estas versiones. Los locks se resolvieron justo antes, en modo `fresh` desde los registros: en ese equipo, y los de Python para Linux x86_64 en un contenedor del mismo equipo (Ubuntu 24.04, CPython 3.12.3, emulado), donde los dos lanes de Python dieron 16 de 16 celdas y 1682 casos (PARTIAL; run `35fcd879-73fd-4b78-a915-7548ecee9dbe`, SHA-256 de `report.json` `4418ac071d5dee9d24de45255af08d0ac45b2873120249db1f19338878645deb`). Es un solo entorno: esta página no recoge ninguna campaña en GitHub para estas versiones.
+
+Para las cuatro versiones de los SDK publicadas el 30/11/2026 y las dos publicadas el 09/11/2026, la campaña completa pasó en GitHub el 01/12/2026: el workflow ejecutó los nueve lanes en modo `locked` en un runner de GitHub con Ubuntu 24.04 x86_64.
 
 | Elemento | Observado |
 |---|---|
@@ -117,6 +132,6 @@ Las dependencias de terceros salen de locks versionados (`locked`, el valor por 
 ## Qué no cubre
 
 - Ninguna versión distinta de las seis anteriores, ni nada que no esté publicado en esos registros: las integraciones con frameworks, las imágenes Docker, las plantillas de proyecto, los servicios y los contratos.
-- Sistemas operativos, arquitecturas, intérpretes y navegadores que no se ejecutaron. En particular: ni Windows, ni un binario de Go para arm64, ni ningún navegador distinto de Chrome.
+- Sistemas operativos, arquitecturas, intérpretes y navegadores que no se ejecutaron. En particular: ni Windows ni ningún navegador distinto de Chrome.
 - Las herramientas propias del host. npm, pip, Go, cargo, rustc, el compilador de C y Chrome se usan tal como están y se registran, no se fijan.
 - Las propiedades que los propios catálogos no cubren. Sus límites están en el [kit de conformidad](../../../../tools/conformance/README.md) y en el [dossier de auditoría](../../../../docs/conformance/AUDIT_DOSSIER.md#known-limits-and-exclusions).

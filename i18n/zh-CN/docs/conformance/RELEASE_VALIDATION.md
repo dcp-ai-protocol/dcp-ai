@@ -4,7 +4,7 @@
 
 # 发布验证
 
-> 本文是[英文版](../../../../docs/conformance/RELEASE_VALIDATION.md)的参考译文，更新于 01/12/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
+> 本文是[英文版](../../../../docs/conformance/RELEASE_VALIDATION.md)的参考译文，更新于 31/12/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
 
 一次发布完成之后，[`tools/release-validation`](../../../../tools/release-validation/README.md) 会像一个新的消费者那样，从官方注册表安装已发布的包，并针对安装结果运行外部一致性目录。本页说明这能证明什么、到目前为止运行了什么，以及它不涵盖什么。如何运行该工具，请参阅它的 README。
 
@@ -12,20 +12,20 @@
 
 ## 涵盖范围
 
-六个版本，通过九条通道进行验证：30/11/2026 发布的四个 SDK 版本（[审计档案](../../../../docs/conformance/AUDIT_DOSSIER.md#publication-of-30112026)），以及自 09/11/2026 起未变的 WebAssembly 包和 CLI（[审计档案](../../../../docs/conformance/AUDIT_DOSSIER.md#publication-of-09112026)）：
+六个版本，通过九条通道进行验证：31/12/2026 发布的四个 SDK、WebAssembly 包和 CLI（[审计档案](../../../../docs/conformance/AUDIT_DOSSIER.md#publication-of-31122026)）：
 
 | 已发布的版本 | 通道 |
 |---|---|
-| npm `@dcp-ai/sdk` 2.5.0 | `npm-sdk` |
-| npm `@dcp-ai/wasm` 2.2.0 | `npm-wasm-node`（Node）和 `npm-wasm-browser`（真实的 Chrome） |
-| npm `@dcp-ai/cli` 2.2.0 | `npm-cli` |
-| PyPI `dcp-ai` 2.12.0 | `pypi-wheel`（wheel）和 `pypi-sdist`（从源码构建的 sdist） |
-| Go 模块 `sdks/go/v2` v2.15.0 | `go` |
-| crates.io `dcp-ai` 2.15.0 | `crates-default` 和 `crates-otlp`（启用 `otlp` feature） |
+| npm `@dcp-ai/sdk` 2.6.0 | `npm-sdk` |
+| npm `@dcp-ai/wasm` 2.3.0 | `npm-wasm-node`（Node）和 `npm-wasm-browser`（真实的 Chrome） |
+| npm `@dcp-ai/cli` 2.3.0 | `npm-cli` |
+| PyPI `dcp-ai` 2.13.0 | `pypi-wheel`（wheel）和 `pypi-sdist`（从源码构建的 sdist） |
+| Go 模块 `sdks/go/v2` v2.16.0 | `go` |
+| crates.io `dcp-ai` 2.16.0 | `crates-default` 和 `crates-otlp`（启用 `otlp` feature） |
 
 每条通道都把它的包安装到一个临时目录中，并使用专门为它构建的环境；先检查下载的字节就是已发布的字节，以及安装或编译所用的正是这些字节，然后才运行以下证据：
 
-- **60 个目录单元。** [一致性工具包](../../../../tools/conformance/README.md)的八个外部目录在六条通道上运行（SDK、两条 Python 通道、Go 和两条 Rust 通道），适用于 WebAssembly API 的六个目录在它的两条通道上运行。CLI 通道没有目录。按本修订版的目录计算，共 6142 个用例。默认目录为存档的 1.0.0 版（`tools/conformance/external-catalog-1.0.0.json`）：这些版本早于 1.1.0 所检验的 `dcp-jcs-v1` 勘误 1。
+- **60 个目录单元。** [一致性工具包](../../../../tools/conformance/README.md)的八个外部目录在六条通道上运行（SDK、两条 Python 通道、Go 和两条 Rust 通道），适用于 WebAssembly API 的六个目录在它的两条通道上运行。CLI 通道没有目录。按本修订版的目录计算，共 6254 个用例。默认目录为 1.1.0 版，它检验 `dcp-jcs-v1` 勘误 1；针对更早版本的完整验证使用的是其 1.0.0 版。
 - 浏览器中公开 API `DcpWasm` 的 **103 个直接用例**。
 - 针对已安装 CLI 的 **四个 CLI 套件**（218 个测试），以及它们的阴性对照。
 - 同一次运行中的 **58 个对照**。其中一些是必须通过的阳性对照；其余的是对真实报告做了改动的副本、反转的预期、注入的故障、超时和本地来源，每一个都必须按照对它要求的方式被拒绝。
@@ -49,7 +49,22 @@
 
 ## 已运行的内容
 
-对于 30/11/2026 发布的四个 SDK 版本以及自 09/11/2026 起未变的两个版本，完整验证于 01/12/2026 在 GitHub 上通过：工作流在 GitHub 的 Ubuntu 24.04 x86_64 运行器上以 `locked` 模式运行了全部九条通道。
+对于 31/12/2026 发布的六个版本，在发布之后于 31/12/2026 运行了一次完整验证：
+
+| 项目 | 观测结果 |
+|---|---|
+| 结果 | PASS：60 个单元（6254 个用例全部通过）、103 个直接用例、218 个 CLI 测试、阴性对照、58 个对照 |
+| 模式 | `locked`（已提交的锁文件） |
+| 主机 | Apple silicon（arm64）上的 macOS，Node 22.15.0，npm 11.3.0 |
+| Python | CPython 3.12.2，arm64 |
+| Go | go1.27.5 darwin/arm64 |
+| Rust | cargo 和 rustc 1.93.1，aarch64 |
+| 浏览器 | Google Chrome 159.0.8154.113 |
+| 报告 | run `d8f9388a-279a-4f9c-8c29-c0309c9a16f6`，`report.json` 的 SHA-256 `adafe9ae31ef29442c08ab3c827a83609e20c34a6e89aa308c64894fe088df14` |
+
+运行时使用的是 `main` 的 `ceed930f`，加上这些版本的清单、使用方和锁文件。锁文件在此之前不久以 `fresh` 模式从注册表解析：在该主机上解析；Linux x86_64 的 Python 锁文件则在同一主机的容器（Ubuntu 24.04，CPython 3.12.3，模拟运行）中解析，两条 Python 通道在其中得到 16/16 个单元、1682 个用例（PARTIAL；run `35fcd879-73fd-4b78-a915-7548ecee9dbe`，`report.json` 的 SHA-256 `4418ac071d5dee9d24de45255af08d0ac45b2873120249db1f19338878645deb`）。这只是一个环境：本页没有记录这些版本在 GitHub 上的完整验证。
+
+对于 30/11/2026 发布的四个 SDK 版本以及 09/11/2026 发布的两个版本，完整验证于 01/12/2026 在 GitHub 上通过：工作流在 GitHub 的 Ubuntu 24.04 x86_64 运行器上以 `locked` 模式运行了全部九条通道。
 
 | 项目 | 观测结果 |
 |---|---|
@@ -117,6 +132,6 @@ node tools/release-validation/run.mjs --python "/path/to/python3.12" --go "/path
 ## 不涵盖的内容
 
 - 上述六个版本之外的任何版本，以及任何未发布到这些注册表的内容：框架集成、Docker 镜像、项目模板、服务和合约。
-- 未运行过的操作系统、架构、解释器和浏览器。具体来说：没有 Windows，没有 arm64 的 Go 二进制文件，没有 Chrome 之外的浏览器。
+- 未运行过的操作系统、架构、解释器和浏览器。具体来说：没有 Windows，没有 Chrome 之外的浏览器。
 - 主机自身的工具。npm、pip、Go、cargo、rustc、C 编译器和 Chrome 都按主机上现有的版本使用并加以记录，不作固定。
 - 目录本身不涵盖的性质。它们的限制见[一致性工具包](../../../../tools/conformance/README.md)和[审计档案](../../../../docs/conformance/AUDIT_DOSSIER.md#known-limits-and-exclusions)。

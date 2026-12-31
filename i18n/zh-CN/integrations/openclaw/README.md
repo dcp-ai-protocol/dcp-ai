@@ -41,7 +41,7 @@ DCP-01 至 DCP-09，部分支持：下面的工具会创建采用这些规范形
 
 **已发布到 npm（2026 年 10 月 26 日）。** `@dcp-ai/openclaw` 2.1.0 依赖 `@dcp-ai/sdk` `^2.2.0`。以下描述的功能已可从 npm 获取。
 
-**`@dcp-ai/openclaw` 2.2.0。** 它在注册表中的可用情况见[已发布版本](../../../../docs/README.md#published-versions)。与 2.1.0 相比：
+**`@dcp-ai/openclaw` 2.2.0。** 已于 31/12/2026 在 npm 上发布（[已发布版本](../../../../docs/README.md#published-versions)）。与 2.1.0 相比：
 
 - **修复：带有 PQ 检查点的 bundle 可以通过验证。** 以前，`verifySignedBundleV2` 会拒绝 `dcp_sign_bundle` 签署的所有这类 bundle：在 elevated 和 maximum 等级中始终如此，在 standard 等级中则从第十个动作开始。**行为变更：** 每个意图都有自己的审计链，从 `GENESIS` 开始；`dcp_log_action` 的 `chain_length` 统计该意图的条目，每个 bundle 至少带有一个检查点。
 - **行为变更：受众绑定需要 `verifier_id`。** 设置了 `require_audience_binding` 而没有 `verifier_id` 的验证策略，以前会接受绑定到任何验证器的 bundle。现在，这样的配置在设置时就会抛出异常。
@@ -51,7 +51,7 @@ DCP-01 至 DCP-09，部分支持：下面的工具会创建采用这些规范形
 **请从 2.0.0 升级：** 该版本仅检查 V2 结构，不验证签名。请使用 2.1.0 获取修复后的验证器、准入和来源监管功能。见 [SECURITY.md](../../../../SECURITY.md)。
 
 ```bash
-npm install @dcp-ai/openclaw@^2.1.0
+npm install @dcp-ai/openclaw@^2.2.0
 ```
 
 所有软件包版本见 [npm 发布清单](../../../../docs/NPM_RELEASES.md)。

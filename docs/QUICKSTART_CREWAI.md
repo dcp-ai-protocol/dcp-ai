@@ -7,7 +7,7 @@ Add cryptographic identity, policy gating, and audit trails to your CrewAI multi
 ## Installation
 
 ```bash
-pip install "dcp-ai[crewai]>=2.12.0,<3"
+pip install "dcp-ai[crewai]>=2.13.0,<3"
 ```
 
 The `[crewai]` extra installs the `crewai` runtime. The examples below use the core SDK directly; the SDK's own CrewAI helpers, `DCPCrewAgent` and `DCPCrew` in `dcp_ai.crewai`, are described in [integrations/crewai](../integrations/crewai/README.md).
@@ -21,7 +21,7 @@ pip install -r requirements.txt
 python main.py
 ```
 
-Produces a two-member crew whose tool calls leave signed bundles, and verifies them. It runs with or without an API key (see [templates/crewai](../templates/crewai/README.md)). Versions of `@dcp-ai/create-crewai` before 2.1.0 produce a simulation with placeholder keys and signatures instead. 2.1.0 is not published yet; until it is, copy the template from a checkout.
+Produces a two-member crew whose tool calls leave signed bundles, and verifies them. It runs with or without an API key (see [templates/crewai](../templates/crewai/README.md)). Versions of `@dcp-ai/create-crewai` before 2.1.0 produce a simulation with placeholder keys and signatures instead.
 
 ---
 
@@ -262,7 +262,7 @@ DCP v2.0 adds post-quantum composite signatures, adaptive security tiers, and se
 ### Installation (V2)
 
 ```bash
-pip install "dcp-ai[crewai]>=2.12.0,<3"
+pip install "dcp-ai[crewai]>=2.13.0,<3"
 ```
 
 ### V2 Crew Setup with Security Tiers

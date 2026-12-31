@@ -4,7 +4,7 @@
 
 > Tradução informativa da [versão em inglês](../../../docs/GO_RELEASE.md), atualizada em 31/12/2026. Em caso de divergência, prevalece a versão em inglês.
 
-Verificado em 30/11/2026: o SDK Go `v2.15.0` está publicado pela [tag `sdks/go/v2.15.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.15.0/sdks/go), e o proxy público de módulos e o banco de dados de checksums o servem ([o que mudou](#what-changed-in-v2150)). As versões anteriores, `v2.14.0` ([`sdks/go/v2.14.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.14.0/sdks/go)), verificada em 09/11/2026, `v2.13.0` ([`sdks/go/v2.13.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.13.0/sdks/go)), verificada em 05/11/2026, `v2.11.1` ([`sdks/go/v2.11.1`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.11.1/sdks/go)), verificada em 28/10/2026, e `v2.11.0` ([`sdks/go/v2.11.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.11.0/sdks/go)), verificada em 26/10/2026, mantêm suas notas abaixo. O módulo e seus caminhos de importação mantêm `/v2`. A versão do SDK é independente da versão do formato de transmissão e da especificação do DCP. Go não exige um token de registro separado: os consumidores resolvem a tag do repositório pelo sistema de módulos do Go.
+Verificado em 31/12/2026: o SDK Go `v2.16.0` está publicado pela [tag `sdks/go/v2.16.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.16.0/sdks/go), e o proxy público de módulos e o banco de dados de checksums o servem ([o que mudou](#what-changed-in-v2160)). As versões anteriores, `v2.15.0` ([`sdks/go/v2.15.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.15.0/sdks/go)), verificada em 30/11/2026, `v2.14.0` ([`sdks/go/v2.14.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.14.0/sdks/go)), verificada em 09/11/2026, `v2.13.0` ([`sdks/go/v2.13.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.13.0/sdks/go)), verificada em 05/11/2026, `v2.11.1` ([`sdks/go/v2.11.1`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.11.1/sdks/go)), verificada em 28/10/2026, e `v2.11.0` ([`sdks/go/v2.11.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.11.0/sdks/go)), verificada em 26/10/2026, mantêm suas notas abaixo. O módulo e seus caminhos de importação mantêm `/v2`. A versão do SDK é independente da versão do formato de transmissão e da especificação do DCP. Go não exige um token de registro separado: os consumidores resolvem a tag do repositório pelo sistema de módulos do Go.
 
 <a id="install"></a>
 
@@ -13,15 +13,15 @@ Verificado em 30/11/2026: o SDK Go `v2.15.0` está publicado pela [tag `sdks/go/
 Requer Go 1.26+ (a v2.14.0 e as versões anteriores: Go 1.25+). Execute no módulo da sua aplicação. Atualize e versione seus arquivos `go.mod` e `go.sum`:
 
 ```bash
-go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.15.0
+go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.16.0
 go mod verify
 ```
 
-<a id="prepared-not-published-v2160"></a>
+<a id="what-changed-in-v2160"></a>
 
-## Preparada, não publicada: v2.16.0
+## O que mudou na v2.16.0
 
-Preparada em 31/12/2026 e não publicada; os comandos de instalação acima continuam na v2.15.0 até que a v2.16.0 seja publicada e verificada. Muda o que é verificado e quanto dura uma sessão: leia [o que muda](../CHANGELOG.md#prepared-not-published-thirteen-packages) antes de atualizar.
+A v2.16.0 foi publicada em 31/12/2026 pela tag `sdks/go/v2.16.0` na `main` (`ceed930f`). O módulo que o proxy público serve tem os arquivos de `sdks/go` nesse commit, mais o `LICENSE` da raiz do repositório, que o Go acrescenta; o banco de dados de checksums registra `h1:Co7Jq3dbeAkRongkF4mGWXGPGnOmtEzZoZHvk5GJUzc=`. `SDKVersion` é `2.16.0`, e a versão mínima do Go continua sendo a 1.26. Muda o que é verificado e quanto dura uma sessão: leia [o que mudou](../CHANGELOG.md#2026-12-31-thirteen-packages) antes de atualizar.
 
 <a id="what-changed-in-v2111"></a>
 
@@ -98,4 +98,4 @@ A v2.15.0 foi publicada em 30/11/2026 pela tag `sdks/go/v2.15.0` na `main` (`c2c
 
 ## Publicações relacionadas
 
-As versões atuais em cada registro estão em [Versões publicadas](../../../docs/README.md#published-versions). Outras notas de publicação: [pacotes npm](../../../docs/NPM_RELEASES.md), [Python 2.12.0](../../../docs/PYTHON_RELEASE.md) e [Rust 2.15.0](../../../docs/RUST_RELEASE.md).
+As versões atuais em cada registro estão em [Versões publicadas](../../../docs/README.md#published-versions). Outras notas de publicação: [pacotes npm](../../../docs/NPM_RELEASES.md), [Python 2.13.0](../../../docs/PYTHON_RELEASE.md) e [Rust 2.16.0](../../../docs/RUST_RELEASE.md).

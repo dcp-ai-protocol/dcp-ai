@@ -53,7 +53,7 @@ delete_account({"id":"42"}) -> DCP policy blocked the call to delete_account: ri
   ✓ receipt verified: outcome "blocked"
 ```
 
-`demo` は `dcp-mcp-demo/` に [MCP](https://modelcontextprotocol.io) サーバーを作り、公開済みのパッケージをインストールし、2 つのツールを呼び出して、それぞれのレシートを検証します。Node.js 20 以降が必要で、API キーは不要です。`@dcp-ai/cli` 2.3.0 以降（未公開）では、`npx @dcp-ai/cli demo` がクローンなしで同じことをします。
+`demo` は `dcp-mcp-demo/` に [MCP](https://modelcontextprotocol.io) サーバーを作り、公開済みのパッケージをインストールし、2 つのツールを呼び出して、それぞれのレシートを検証します。Node.js 20 以降が必要で、API キーは不要です。`@dcp-ai/cli` 2.3.0 以降では、`npx @dcp-ai/cli demo` がクローンなしで同じことをします。
 
 自分のサーバーでは、ツールを 1 つの関数で包むだけです。
 
@@ -181,7 +181,7 @@ node /path/to/dcp-ai/cli/bin/dcp-ai.js init
 
 `init` は責任を負う個人または組織の名前と法域を尋ね、`.dcp/` を書き出します。Ed25519 と ML-DSA-65 の鍵、そしてその鍵で署名した Responsible Principal Record と Agent Passport です。`dcp-ai sign` はそのアイデンティティでバンドルに署名し、`dcp-ai verify` はバンドルを確認します。詳しくは [CLI ガイド](cli/README.md)を参照してください。
 
-上記のようなチェックアウト、または `@dcp-ai/cli` 2.3.0（未公開）が必要です。2.2.0 以前の `init` はシミュレーションの ML-DSA-65 鍵と署名のないレコードを書き出すため、使わないでください。
+上記のようなチェックアウト、または `@dcp-ai/cli` 2.3.0 以降が必要です。2.2.0 以前の `init` はシミュレーションの ML-DSA-65 鍵と署名のないレコードを書き出すため、使わないでください。
 
 より低レベルのリファレンス CLI であるチェックアウトのルートの `bin/dcp.js` は、スクリプトや CI パイプラインのためのものです。
 読み書きするのは現在のディレクトリの中だけです。
@@ -203,10 +203,10 @@ node /path/to/dcp-ai/bin/dcp.js verify-bundle --policy hybrid_preferred bundle.s
   npm install /path/to/dcp-ai/sdks/typescript
   ```
 
-- または、これらの修正と機能を含む公開済み SDK 2.5.0：
+- または、これらの修正と機能を含む公開済み SDK 2.6.0：
 
   ```bash
-  npm install @dcp-ai/sdk@^2.5.0
+  npm install @dcp-ai/sdk@^2.6.0
   ```
 
 `main` の現行の V2 バンドル検証器（署名、ハッシュ、セッションバインディング、セキュリティティア）で、署名済みの V2 バンドルを
@@ -367,7 +367,7 @@ graph TB
 
 ## テンプレート
 
-よく使われるフレームワーク向けのスタータープロジェクトです。LangChain、OpenAI、CrewAI のものは新しい鍵でツールの呼び出しごとに署名し、署名したものを検証します。Express のものは受け取ったバンドルを検証します。どれも API キーは不要です。これは各 `@dcp-ai/create-*` パッケージの 2.1.0 以降（未公開）に当てはまります。それより前の版は、プレースホルダーの鍵と署名で流れを示すだけです。
+よく使われるフレームワーク向けのスタータープロジェクトです。LangChain、OpenAI、CrewAI のものは新しい鍵でツールの呼び出しごとに署名し、署名したものを検証します。Express のものは受け取ったバンドルを検証します。どれも API キーは不要です。これは各 `@dcp-ai/create-*` パッケージの 2.1.0 以降に当てはまります。それより前の版は、プレースホルダーの鍵と署名で流れを示すだけです。
 
 | テンプレート | 説明 | コマンド |
 |----------|-------------|---------|

@@ -47,7 +47,7 @@ Solo necesitas el lenguaje con el que vayas a trabajar. Todos los SDK implementa
 
 ## Paquetes publicados y esta guía
 
-Los ejemplos TypeScript usan `@dcp-ai/sdk` 2.5.0 publicado, el CLI npm es `@dcp-ai/cli` 2.2.0 y Python es `dcp-ai` 2.12.0 en PyPI. Véanse [npm](../../../docs/NPM_RELEASES.md), [Python](../../../docs/PYTHON_RELEASE.md) y [SECURITY.md](../../../SECURITY.md#supported-versions). Go y Rust se publican por separado. Para desarrollar desde el código fuente, utiliza:
+Los ejemplos TypeScript usan `@dcp-ai/sdk` 2.6.0 publicado, el CLI npm es `@dcp-ai/cli` 2.3.0 y Python es `dcp-ai` 2.13.0 en PyPI. Véanse [npm](../../../docs/NPM_RELEASES.md), [Python](../../../docs/PYTHON_RELEASE.md) y [SECURITY.md](../../../SECURITY.md#supported-versions). Go y Rust se publican por separado. Para desarrollar desde el código fuente, utiliza:
 
 ```bash
 git clone https://github.com/dcp-ai-protocol/dcp-ai.git
@@ -70,7 +70,7 @@ Estos atajos usan paquetes e imágenes publicados, no `main`. El playground es u
 - **Proyecto inicial con scaffold:** ejecuta `npm create @dcp-ai/langchain my-app` (o `/crewai`, `/openai`, `/express`) para generar un proyecto inicial.
 - **Docker en una línea:** `docker run -p 3000:3000 ghcr.io/dcp-ai-protocol/dcp-ai/verification:latest` arranca el servidor de verificación de referencia sin clonar nada.
 
-El [playground](../../../playground/README.md) es una demostración: sus firmas PQ están simuladas y su canonicalización y manejo de Merkle están simplificados, así que sus bundles no son evidencia para la verificación de los SDK. Las [plantillas iniciales](../../../templates/README.md) firman con claves reales desde la versión 2.1.0 de cada paquete `@dcp-ai/create-*` (aún sin publicar); las anteriores usan claves y firmas de relleno, y su plantilla de Express solo comprueba la estructura.
+El [playground](../../../playground/README.md) es una demostración: sus firmas PQ están simuladas y su canonicalización y manejo de Merkle están simplificados, así que sus bundles no son evidencia para la verificación de los SDK. Las [plantillas iniciales](../../../templates/README.md) firman con claves reales desde la versión 2.1.0 de cada paquete `@dcp-ai/create-*`; las anteriores usan claves y firmas de relleno, y su plantilla de Express solo comprueba la estructura.
 
 ---
 
@@ -78,14 +78,14 @@ El [playground](../../../playground/README.md) es una demostración: sus firmas 
 
 ## 1. Instalar la CLI
 
-`@dcp-ai/cli` crea una identidad firmada, firma bundles con ella y los verifica ([guía de la CLI](../cli/README.md)). `init`, `sign` y `demo`, tal como se describen aquí, necesitan una copia del repositorio o la versión 2.3.0, que aún no está publicada: en la 2.2.0 y anteriores, `init` escribe claves simuladas y registros sin firmar ([Creación de agentes](AGENT_CREATION_AND_CERTIFICATION.md#identity-with-the-command-line)).
+`@dcp-ai/cli` crea una identidad firmada, firma bundles con ella y los verifica ([guía de la CLI](../cli/README.md)). `init`, `sign` y `demo`, tal como se describen aquí, necesitan una copia del repositorio o la versión 2.3.0 o posterior: en la 2.2.0 y anteriores, `init` escribe claves simuladas y registros sin firmar ([Creación de agentes](AGENT_CREATION_AND_CERTIFICATION.md#identity-with-the-command-line)).
 
 ```bash
 npm install -g @dcp-ai/cli
 dcp-ai --version
 ```
 
-Desde una copia del repositorio, `node /path/to/dcp-ai/cli/bin/dcp-ai.js` es el mismo comando, después de `npm install` en `cli/`. Mientras no se publique la 2.3.0, usa esta forma en los pasos siguientes.
+Desde una copia del repositorio, `node /path/to/dcp-ai/cli/bin/dcp-ai.js` es el mismo comando, después de `npm install` en `cli/`.
 
 Para ver recibos firmados antes que nada, ejecuta la demo. Necesita Node.js 20 o posterior:
 
@@ -119,7 +119,7 @@ Los archivos de las claves secretas solo los puedes leer tú (modo `0600`, que W
 
 ## 3. SDK de TypeScript
 
-Los ejemplos TypeScript siguientes funcionan con npm SDK 2.5.0 o con un checkout de desarrollo (véase [Paquetes publicados y esta guía](#published-packages-and-this-guide)).
+Los ejemplos TypeScript siguientes funcionan con npm SDK 2.6.0 o con un checkout de desarrollo (véase [Paquetes publicados y esta guía](#published-packages-and-this-guide)).
 
 Instala una de las dos:
 
@@ -129,10 +129,10 @@ Instala una de las dos:
   npm install /path/to/dcp-ai/sdks/typescript
   ```
 
-- o el SDK 2.5.0 publicado, que incluye estas correcciones y funciones:
+- o el SDK 2.6.0 publicado, que incluye estas correcciones y funciones:
 
   ```bash
-  npm install @dcp-ai/sdk@^2.5.0
+  npm install @dcp-ai/sdk@^2.6.0
   ```
 
 <a id="create-and-sign-a-bundle-v1--ed25519"></a>
@@ -304,10 +304,10 @@ Instala una de las dos:
   pip install -e /path/to/dcp-ai/sdks/python
   ```
 
-- o la versión publicada 2.12.0, incluidas las correcciones y API descritas aquí:
+- o la versión publicada 2.13.0, incluidas las correcciones y API descritas aquí:
 
   ```bash
-  pip install "dcp-ai>=2.12.0,<3"
+  pip install "dcp-ai>=2.13.0,<3"
   ```
 
 <a id="create-and-verify-a-bundle"></a>
@@ -472,7 +472,7 @@ const encrypted = encryptMessage(session, { action: 'transfer', amount: 100 });
 ### Go
 
 ```bash
-go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.15.0
+go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.16.0
 ```
 
 ```go
@@ -485,7 +485,7 @@ canonical, _ := dcp.Canonicalize(map[string]string{"b": "2", "a": "1"})
 ### Rust
 
 ```bash
-cargo add dcp-ai@2.15.0
+cargo add dcp-ai@2.16.0
 ```
 
 Los proveedores de ML-DSA-65, ML-KEM-768, SLH-DSA-192f y Ed25519 están en `dcp_ai::providers::*`. Consulta la [documentación del crate `dcp-ai` en docs.rs](https://docs.rs/dcp-ai) para ver toda la superficie.
@@ -495,7 +495,7 @@ Los proveedores de ML-DSA-65, ML-KEM-768, SLH-DSA-192f y Ed25519 están en `dcp_
 ### WebAssembly (navegador)
 
 ```bash
-npm install @dcp-ai/wasm@^2.2.0   # the published version; for main, see the WASM SDK's Release status
+npm install @dcp-ai/wasm@^2.3.0   # the published version; for main, see the WASM SDK's Release status
 ```
 
 Expone las primitivas del SDK de Rust a navegadores y a Node.js. En Node.js, `initDcp()` necesita el archivo `.wasm` como URL `data:`: véase [Inicialización](../../../sdks/wasm/README.md#initialization-browser-and-nodejs).

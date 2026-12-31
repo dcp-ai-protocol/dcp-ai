@@ -6,7 +6,7 @@
 
 > Tradução informativa da [versão em inglês](../../CHANGELOG.md), atualizada em 31/12/2026. Cada entrada, inclusive as de `[Unreleased]`, descreve uma mudança no momento em que foi feita e não garante o comportamento atual; as versões publicadas são **registro histórico datado**. Em caso de divergência, prevalece a versão em inglês.
 
-**Versões publicadas (26/10/2026).** Estão publicados npm (13 pacotes, incluindo `@dcp-ai/sdk` 2.2.0), Python `dcp-ai` 2.10.0, Go `v2.11.0` e Rust `dcp-ai` 2.11.0, com as correções do verificador, a admissão e as APIs experimentais opt-in; `dcp-jcs-v1` continua sendo o padrão normativo. Veja [Versões publicadas](../../docs/README.md#published-versions). As entradas abaixo mantêm seu histórico de desenvolvimento; `[Unreleased]` não significa que essas funcionalidades não estejam publicadas. As seis publicações de correção de 28/10/2026 estão em [sua própria seção](#2026-10-28-sha3-patch-releases). As cinco publicações de 05/11/2026 estão na [delas](#2026-11-05-auditable-releases), as seis de 09/11/2026, na [delas](#2026-11-09-six-releases), e as de segurança de 30/11/2026, na [delas](#2026-11-30-security-releases).
+**Versões publicadas (26/10/2026).** Estão publicados npm (13 pacotes, incluindo `@dcp-ai/sdk` 2.2.0), Python `dcp-ai` 2.10.0, Go `v2.11.0` e Rust `dcp-ai` 2.11.0, com as correções do verificador, a admissão e as APIs experimentais opt-in; `dcp-jcs-v1` continua sendo o padrão normativo. Veja [Versões publicadas](../../docs/README.md#published-versions). As entradas abaixo mantêm seu histórico de desenvolvimento; `[Unreleased]` não significa que essas funcionalidades não estejam publicadas. As seis publicações de correção de 28/10/2026 estão em [sua própria seção](#2026-10-28-sha3-patch-releases). As cinco publicações de 05/11/2026 estão na [delas](#2026-11-05-auditable-releases), as seis de 09/11/2026, na [delas](#2026-11-09-six-releases), as de segurança de 30/11/2026, na [delas](#2026-11-30-security-releases), e os treze pacotes de 31/12/2026, na [deles](#2026-12-31-thirteen-packages).
 
 Todas as alterações relevantes deste projeto serão documentadas neste arquivo.
 
@@ -18,13 +18,13 @@ O formato se baseia no [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 > atual, consulte o [README](../../README.md), a [documentação](../../docs/README.md), as [especificações](../../spec/README.md) e a
 > [referência da API](../../docs/API_REFERENCE.md).
 
-<a id="prepared-not-published-thirteen-packages"></a>
+<a id="2026-12-31-thirteen-packages"></a>
 
-## Preparados, não publicados: treze pacotes
+## [2026-12-31] Treze pacotes
 
-Preparados no repositório em 31/12/2026 e **não publicados**. [Versões publicadas](../../docs/README.md#published-versions) continua indicando as versões do registro até que cada pacote seja publicado e o registro dele verificado. Cada mudança está descrita por inteiro em `[Unreleased]`.
+Publicados em 31/12/2026 a partir da `main`: os dez pacotes npm, o pacote do PyPI e o crate, a partir de `3b2f682f`, e o módulo Go, como a tag `sdks/go/v2.16.0` em `ceed930f` (#202). Os tarballs do npm são os arquivos testados antes da publicação. Os workflows de publicação compilaram os arquivos do PyPI e o crate, que contêm os arquivos desse commit. [Versões publicadas](../../docs/README.md#published-versions) lista as versões atuais, e o [dossiê de auditoria](../../docs/conformance/AUDIT_DOSSIER.md#publication-of-31122026), os identificadores dos registros. Cada mudança está descrita por inteiro em `[Unreleased]`, em entradas escritas antes da publicação: onde elas dizem que uma mudança destes pacotes está preparada ou não está publicada, estas versões já a têm.
 
-| Pacote | Preparada | Publicada agora |
+| Pacote | Publicada | Anterior |
 |---|---|---|
 | `@dcp-ai/sdk` | 2.6.0 | 2.5.0 |
 | `dcp-ai` (PyPI) | 2.13.0 | 2.12.0 |
@@ -53,7 +53,7 @@ Preparados no repositório em 31/12/2026 e **não publicados**. [Versões public
 - **Dependências (Python).** O extra `fastapi` exclui o `opentelemetry-api` 1.46.0, com o qual toda requisição a um aplicativo FastAPI respondia 500.
 - **CLI e projetos iniciais.** `dcp-ai init` cria chaves Ed25519 e ML-DSA-65 reais e registros assinados, `dcp-ai sign` assina um bundle que os verificadores aceitam, e o novo `dcp-ai demo` cria, executa e verifica um servidor MCP que assina um recibo por chamada. Os quatro pacotes `@dcp-ai/create-*` geram projetos que assinam e verificam com chaves reais em vez de valores de preenchimento.
 - **`@dcp-ai/openclaw`.** Os bundles com checkpoints PQ que `dcp_sign_bundle` assina são verificados; até agora nenhum era. Cada intenção tem a sua própria cadeia de auditoria.
-- **Ordem de publicação.** `@dcp-ai/anthropic-mcp` 2.2.0 vai primeiro: com `@dcp-ai/sdk` 2.6.0, os recibos da sua versão 2.1.0 expirariam depois da duração padrão do seu nível.
+- **Atualize também `@dcp-ai/anthropic-mcp`.** A 2.2.0 foi publicada primeiro: com `@dcp-ai/sdk` 2.6.0, os recibos da sua versão 2.1.0 expiram depois da duração padrão do seu nível.
 - **Sem mudanças.** O formato de transmissão, as assinaturas, os perfis existentes e as APIs experimentais de adesão explícita `dcp-jcs-v2`. `@dcp-ai/google-a2a`, `@dcp-ai/autogen` e `@dcp-ai/w3c-did` não têm versão nova.
 
 <a id="2026-11-30-security-releases"></a>
@@ -1474,6 +1474,10 @@ Publicado em 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 e `@dcp-ai/cl
 <a id="fixed"></a>
 
 ### Corrigido
+
+- **Projeto inicial do Express: `express-rate-limit` é importado pelo nome** (código-fonte na `main`, não publicado;
+  `@dcp-ai/create-express` 2.1.0 mantém a importação padrão). O `express-rate-limit` 8 declara obsoleta a sua exportação
+  padrão, então o servidor do template iniciava com o aviso `WRN_ERL_DEPRECATED_DEFAULT_EXPORT`. Os limites não mudam.
 
 - **Recibos MCP: uma política própria precisa do seu hash** (`@dcp-ai/anthropic-mcp`, código-fonte na `main`, não está em
   nenhuma versão publicada; a 2.1.0 mantém o defeito). `withDcpReceipt` com um `decide` próprio e sem `appliedPolicyHash` assinava recibos cujo

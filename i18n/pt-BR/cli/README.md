@@ -15,7 +15,7 @@ npm install -g @dcp-ai/cli@^2.3.0
 dcp-ai --version
 ```
 
-A versão 2.3.0 requer `@dcp-ai/sdk` `^2.4.0`, que o npm instala junto. [Versões publicadas](../../../docs/README.md#published-versions) lista as versões disponíveis no registro; enquanto a 2.3.0 não estiver lá, instale a que ela indica.
+A versão 2.3.0 requer `@dcp-ai/sdk` `^2.4.0`, que o npm instala junto. [Versões publicadas](../../../docs/README.md#published-versions) lista as versões disponíveis no registro.
 
 <a id="commands"></a>
 
@@ -56,7 +56,7 @@ Ele cria chaves Ed25519 e ML-DSA-65 com `@dcp-ai/sdk` e grava:
 
 O principal e o agente compartilham as chaves, e os registros levam um único nonce de sessão, então uma identidade serve para uma sessão. `init` nunca substitui uma existente.
 
-`dcp-ai sign` recebe um bundle que o `BundleBuilderV2` do `@dcp-ai/sdk` construiu com esses dois registros, adiciona a assinatura composta do manifesto, verifica o resultado e o grava sobre o arquivo. Não grava nada se o bundle assinado não fosse verificado. Se o manifesto não traz validade, as versões do `@dcp-ai/sdk` posteriores à 2.5.0 acrescentam a padrão do nível de segurança (4 horas para `standard`); `sign` a mostra.
+`dcp-ai sign` recebe um bundle que o `BundleBuilderV2` do `@dcp-ai/sdk` construiu com esses dois registros, adiciona a assinatura composta do manifesto, verifica o resultado e o grava sobre o arquivo. Não grava nada se o bundle assinado não fosse verificado. Se o manifesto não traz validade, o `@dcp-ai/sdk` 2.6.0 e posteriores acrescentam a padrão do nível de segurança (4 horas para `standard`); `sign` a mostra.
 
 **Versões.** Esta seção descreve a 2.3.0 e posteriores. O `init` da 2.2.0 e anteriores grava chaves ML-DSA-65 simuladas e registros sem assinatura que não são artefatos V2, e seu `sign` grava uma assinatura que nenhum verificador DCP aceita. Não reutilize esse `.dcp/`: mova-o e execute `init` de novo.
 

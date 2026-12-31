@@ -41,7 +41,7 @@ Do DCP-01 ao DCP-09, de forma parcial: as ferramentas abaixo criam registros nos
 
 **Publicado no npm (26/10/2026).** `@dcp-ai/openclaw` 2.1.0 depende de `@dcp-ai/sdk` `^2.2.0`. As funcionalidades descritas abaixo estão disponíveis no npm.
 
-**`@dcp-ai/openclaw` 2.2.0.** Para a disponibilidade dela no registro, veja [Versões publicadas](../../../../docs/README.md#published-versions). Em comparação com a 2.1.0:
+**`@dcp-ai/openclaw` 2.2.0.** Publicada no npm em 31/12/2026 ([versões publicadas](../../../../docs/README.md#published-versions)). Em comparação com a 2.1.0:
 
 - **Corrigido: os bundles com checkpoints PQ são verificados.** Antes, `verifySignedBundleV2` rejeitava todos os que `dcp_sign_bundle` assinava: sempre nos níveis elevated e maximum, e a partir da décima ação no nível standard. **Mudança de comportamento:** cada intenção tem a sua própria cadeia de auditoria, que começa em `GENESIS`; o `chain_length` de `dcp_log_action` conta as entradas da intenção, e cada bundle leva pelo menos um checkpoint.
 - **Mudança de comportamento: a vinculação de audiência precisa de `verifier_id`.** Com `require_audience_binding` e sem `verifier_id`, uma política de verificação aceitava um bundle vinculado a qualquer verificador. Agora uma configuração assim lança um erro ao ser definida.
@@ -51,7 +51,7 @@ Do DCP-01 ao DCP-09, de forma parcial: as ferramentas abaixo criam registros nos
 **Atualize da 2.0.0:** essa versão verifica a estrutura V2 sem verificar assinaturas. Use 2.1.0 para o verificador corrigido, a admissão e a supervisão de fontes. Veja [SECURITY.md](../../../../SECURITY.md).
 
 ```bash
-npm install @dcp-ai/openclaw@^2.1.0
+npm install @dcp-ai/openclaw@^2.2.0
 ```
 
 Veja o [inventário de publicações npm](../../../../docs/NPM_RELEASES.md) para todas as versões.

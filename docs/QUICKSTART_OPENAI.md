@@ -8,10 +8,10 @@ Add cryptographic identity, policy gating, and audit trails to OpenAI function-c
 
 This guide uses the **OpenAI Node SDK**. If you use Python instead, skip to the Python section at the bottom.
 
-The registry install uses `@dcp-ai/sdk` 2.5.0 for both V1 and V2 examples; a source checkout is optional (see [installation](../sdks/typescript/README.md#installation)). The examples use the Chat Completions API of the OpenAI Node SDK (`openai` v4 or later; recent versions add custom tool calls, which the loop refuses). Running them calls the OpenAI API and needs `OPENAI_API_KEY`.
+The registry install uses `@dcp-ai/sdk` 2.6.0 for both V1 and V2 examples; a source checkout is optional (see [installation](../sdks/typescript/README.md#installation)). The examples use the Chat Completions API of the OpenAI Node SDK (`openai` v4 or later; recent versions add custom tool calls, which the loop refuses). Running them calls the OpenAI API and needs `OPENAI_API_KEY`.
 
 ```bash
-npm install @dcp-ai/sdk@^2.5.0 openai
+npm install @dcp-ai/sdk@^2.6.0 openai
 ```
 
 ### Zero-config scaffold (alternative)
@@ -23,7 +23,7 @@ npm install
 npm start
 ```
 
-Produces an OpenAI function-calling example where every call leaves a signed receipt, and verifies the receipts. It runs with or without an API key (see [templates/openai](../templates/openai/README.md)). Versions of `@dcp-ai/create-openai` before 2.1.0 produce a walkthrough with placeholder keys and signatures instead. 2.1.0 is not published yet; until it is, copy the template from a checkout.
+Produces an OpenAI function-calling example where every call leaves a signed receipt, and verifies the receipts. It runs with or without an API key (see [templates/openai](../templates/openai/README.md)). Versions of `@dcp-ai/create-openai` before 2.1.0 produce a walkthrough with placeholder keys and signatures instead.
 
 ---
 
@@ -211,7 +211,7 @@ sealed bundle records `escalated` and `awaiting_human_approval` until your appli
 
 ## V2.0 Upgrade
 
-DCP v2.0 adds post-quantum composite signatures, adaptive security tiers and session binding. This section works with published `@dcp-ai/sdk` 2.5.0 (see Installation).
+DCP v2.0 adds post-quantum composite signatures, adaptive security tiers and session binding. This section works with published `@dcp-ai/sdk` 2.6.0 (see Installation).
 
 ### V2 identity
 
@@ -297,7 +297,7 @@ If your agent is written with the OpenAI Python SDK, use the Python bridge (the 
 checkout, `pip install -e "/path/to/dcp-ai/sdks/python[openai]"`):
 
 ```bash
-pip install "dcp-ai[openai]>=2.12.0,<3"
+pip install "dcp-ai[openai]>=2.13.0,<3"
 ```
 
 ```python

@@ -21,7 +21,7 @@ DCP-01 至 DCP-09，属于部分支持：下面描述的 bundle 验证和准入�
 
 **已发布到 npm（2026 年 10 月 26 日）。** `@dcp-ai/express` 2.1.0 依赖 `@dcp-ai/sdk` `^2.2.0`。以下描述的功能已可从 npm 获取。
 
-**`@dcp-ai/express` 2.2.0。** 它在注册表中的可用情况见[已发布版本](../../../../docs/README.md#published-versions)。与 2.1.0 相比：
+**`@dcp-ai/express` 2.2.0。** 已于 31/12/2026 在 npm 上发布（[已发布版本](../../../../docs/README.md#published-versions)）。与 2.1.0 相比：
 
 - **行为变更：受众绑定需要 `verifier_id`。** 设置了 `require_audience_binding` 而没有 `verifier_id` 的验证策略，以前会接受绑定到任何验证器的 bundle。现在，这样的配置在设置时就会抛出异常。
 - **新增：记录的决定。** 通过验证的 bundle 可能记录的是 `block`，而验证并不等于授权。中间件现在不仅在准入时，而且在只验证 bundle 时也会给出该决定（`req.dcpAgent.recordedDecision`）。
@@ -30,7 +30,7 @@ DCP-01 至 DCP-09，属于部分支持：下面描述的 bundle 验证和准入�
 **请从 2.0.0 升级：** 该版本仅检查 V2 结构，不验证签名。请使用 2.1.0 获取修复后的验证器、准入和来源监管功能。见 [SECURITY.md](../../../../SECURITY.md)。
 
 ```bash
-npm install @dcp-ai/express@^2.1.0 express
+npm install @dcp-ai/express@^2.2.0 express
 ```
 
 **对等依赖：** Express 4.18+ 或 5.x

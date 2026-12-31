@@ -6,7 +6,7 @@
 
 > Traducción informativa de [la versión en inglés](../../../cli/TESTING.md), actualizada el 31/12/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
 
-La CLI 2.2.0 requiere `@dcp-ai/sdk` `^2.4.0`. Estas pruebas del repositorio usan deliberadamente el SDK compilado desde el mismo checkout para cubrir los cambios de código antes de una publicación.
+La CLI 2.3.0 requiere `@dcp-ai/sdk` `^2.4.0`. Estas pruebas del repositorio usan deliberadamente el SDK compilado desde el mismo checkout para cubrir los cambios de código antes de una publicación.
 
 ```bash
 cd sdks/typescript && npm install && npm run build

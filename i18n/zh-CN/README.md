@@ -53,7 +53,7 @@ delete_account({"id":"42"}) -> DCP policy blocked the call to delete_account: ri
   ✓ receipt verified: outcome "blocked"
 ```
 
-`demo` 会在 `dcp-mcp-demo/` 中创建一个 [MCP](https://modelcontextprotocol.io) 服务器，安装已发布的软件包，调用其中的两个工具，并验证每份收据。它需要 Node.js 20 或更高版本，不需要 API 密钥。从 `@dcp-ai/cli` 2.3.0（尚未发布）起，`npx @dcp-ai/cli demo` 无需克隆仓库即可完成同样的事。
+`demo` 会在 `dcp-mcp-demo/` 中创建一个 [MCP](https://modelcontextprotocol.io) 服务器，安装已发布的软件包，调用其中的两个工具，并验证每份收据。它需要 Node.js 20 或更高版本，不需要 API 密钥。从 `@dcp-ai/cli` 2.3.0 起，`npx @dcp-ai/cli demo` 无需克隆仓库即可完成同样的事。
 
 在你自己的服务器中，只需给工具加一层包装：
 
@@ -181,7 +181,7 @@ node /path/to/dcp-ai/cli/bin/dcp-ai.js init
 
 `init` 会询问负责的个人或组织的名称以及司法管辖区，并写出 `.dcp/`：Ed25519 和 ML-DSA-65 密钥，以及用它们签名的 Responsible Principal Record 和 Agent Passport。`dcp-ai sign` 用该身份签署 bundle，`dcp-ai verify` 核验 bundle。详情见 [CLI 指南](cli/README.md)。
 
-这需要上面那样的检出副本，或尚未发布的 `@dcp-ai/cli` 2.3.0。2.2.0 及更早版本的 `init` 写出的是模拟的 ML-DSA-65 密钥和未签名的记录：请勿使用。
+这需要上面那样的检出副本，或 `@dcp-ai/cli` 2.3.0 及更高版本。2.2.0 及更早版本的 `init` 写出的是模拟的 ML-DSA-65 密钥和未签名的记录：请勿使用。
 
 更底层的参考 CLI，即检出副本根目录下的 `bin/dcp.js`，用于脚本和 CI 流水线。它
 只在当前目录内读写：
@@ -203,10 +203,10 @@ node /path/to/dcp-ai/bin/dcp.js verify-bundle --policy hybrid_preferred bundle.s
   npm install /path/to/dcp-ai/sdks/typescript
   ```
 
-- 或已发布的 SDK 2.5.0，其中包含这些修复和功能：
+- 或已发布的 SDK 2.6.0，其中包含这些修复和功能：
 
   ```bash
-  npm install @dcp-ai/sdk@^2.5.0
+  npm install @dcp-ai/sdk@^2.6.0
   ```
 
 用 `main` 当前的 V2 bundle 验证器（签名、哈希、会话绑定、安全
@@ -367,7 +367,7 @@ graph TB
 
 ## 模板
 
-常用框架的起步项目。LangChain、OpenAI 和 CrewAI 项目用新密钥为每次工具调用签名，并验证自己签署的内容；Express 项目验证它收到的 bundle。都不需要 API 密钥。这一点从各 `@dcp-ai/create-*` 软件包的 2.1.0 版（尚未发布）起成立；更早的版本只用占位密钥和签名展示流程。
+常用框架的起步项目。LangChain、OpenAI 和 CrewAI 项目用新密钥为每次工具调用签名，并验证自己签署的内容；Express 项目验证它收到的 bundle。都不需要 API 密钥。这一点从各 `@dcp-ai/create-*` 软件包的 2.1.0 版起成立；更早的版本只用占位密钥和签名展示流程。
 
 | 模板 | 说明 | 命令 |
 |----------|-------------|---------|

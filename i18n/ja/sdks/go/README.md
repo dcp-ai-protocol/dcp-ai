@@ -48,7 +48,7 @@ v2.14.0 では `SDKVersion` は `2.14.0` です。ワイヤーフォーマット
 
 v2.15.0 では `SDKVersion` は `2.15.0` です。ワイヤーフォーマット、署名、既存のプロファイル、`dcp-jcs-v1`、実験的なオプトイン `dcp-jcs-v2` API は変わりません。
 
-**Go SDK v2.16.0。** 以下のインストールコマンドはこのバージョンを指定しています。レジストリでの提供状況は[公開済みバージョン](../../../../docs/README.md#published-versions)を参照してください。v2.15.0 との違い：
+**Go SDK v2.16.0。** 31/12/2026 に `sdks/go/v2.16.0` タグで公開されました（[公開済みバージョン](../../../../docs/README.md#published-versions)）。v2.15.0 との違い：
 
 - **動作の変更：セッションは既定で期限切れになります。** マニフェストに `session_expires_at` がない場合、`v2.SignBundleV2` は、署名の時刻にバンドルのセキュリティ階層の既定の期間を足した値を書き込みます。`routine` は 24 時間、`standard` は 4 時間、`elevated` は 1 時間、`maximum` は 15 分です。その後、検証器はバンドルを拒否します。これまでは終わりがありませんでした。受領書のように後で検証する証拠に署名するときは、期限なしを指定してください：`v2.WithoutSessionExpiry()`。発行済みのバンドルは、これまでどおり検証されます。`v2.SignBundleV2` はオプションを受け取るようになったため、以前の型の関数値は合わなくなりました。
 - **受理の変更：±(2^53 − 1) を超える整数。** `v2.CanonicalizeV2` と検証器は、小数と同じようにこれを拒否します（`dcp-jcs-v1` の[正誤表 1](../../../../spec/CANONICALIZATION_PROFILE.md#8-errata)）。このような整数の読み方は言語ごとに異なっていたため、ある SDK で作った署名が別の SDK で失敗することがありました。以前にこのような整数を含めて署名した成果物は、検証に通らなくなります。大きな整数は 10 進の文字列で運んでください。ほかの正規化されたバイトは変わりません。
@@ -240,7 +240,7 @@ sharedSecret, _ := kem.Decapsulate(result.CiphertextB64, kp.SecretKeyB64)
 | `v2.PreparePayload(payload)` | `dcp-jcs-v1` の正規バイト列と、その SHA-256（接頭辞なしの小文字 16 進数）を返す。`payload_hash` フィールドは `"sha256:"` の後にそのダイジェストを続けたもの |
 | `v2.VerifyPayloadHash(signed)` | `payload_hash` が `"sha256:"` の後に正規ペイロードの SHA-256 を続けた値と完全に一致する場合にだけ `true`。接頭辞のないダイジェストを含め、それ以外の値は `false`。確認するのはハッシュの整合性だけで、署名、鍵、ポリシー、受け入れは確認しない。v2.13.0 以降。v2.11.1 は接頭辞のないダイジェストと比較するため、`SignPayload` の出力を拒否し、接頭辞のない形を受け入れる |
 | `v2.BuildBundleV2(input)` | 署名済みアーティファクトから V2 バンドルを組み立て、マニフェストのハッシュと二重 Merkle ルートを含める |
-| `v2.SignBundleV2(reg, bundle, classicalKey, pqKey, opts...)` | バンドルに複合署名または古典署名のみで署名する。署名者はバンドルの責任主体（`signer.id` = RPR の `human_id`）。次のマイナーバージョン：`SessionExpiresAt` のないマニフェストには、署名時刻にバンドルのセキュリティ階層のデフォルトの期間を加えた値が設定され（階層は検証器が意図とポリシー判断から計算するとおりで、routine は 86400 s、standard は 14400 s、elevated は 3600 s、maximum は 900 s）、`SessionIssuedAt` には署名時刻が設定される。マニフェストにすでにある有効期限は保持される。`v2.WithoutSessionExpiry()` は有効期限なしで署名する。`strict-v1`（最大 300 s）のもとでは `SessionExpiresAt` を自分で設定すること。呼び出し元のバンドルは変更されない |
+| `v2.SignBundleV2(reg, bundle, classicalKey, pqKey, opts...)` | バンドルに複合署名または古典署名のみで署名する。署名者はバンドルの責任主体（`signer.id` = RPR の `human_id`）。v2.16.0 以降：`SessionExpiresAt` のないマニフェストには、署名時刻にバンドルのセキュリティ階層のデフォルトの期間を加えた値が設定され（階層は検証器が意図とポリシー判断から計算するとおりで、routine は 86400 s、standard は 14400 s、elevated は 3600 s、maximum は 900 s）、`SessionIssuedAt` には署名時刻が設定される。マニフェストにすでにある有効期限は保持される。`v2.WithoutSessionExpiry()` は有効期限なしで署名する。`strict-v1`（最大 300 s）のもとでは `SessionExpiresAt` を自分で設定すること。呼び出し元のバンドルは変更されない |
 | `v2.VerifySignedBundleV2(reg, jsonBytes)` | `DefaultVerifierPolicy` の下で V2 バンドルを検証する（構造、ハッシュ、署名、主監査チェーン）。ポリシーモードとセキュリティ階層のモードのうち厳しい方を適用する（仕様 §14.3）。`ResolvedTier` と `VerificationMode` を報告する |
 | `v2.VerifySignedBundleV2WithPolicy(reg, jsonBytes, policy)` | 独自の `VerifierPolicy` を使う同等の処理。`DefaultVerifierPolicy()` から変更できるのは `DefaultMode`、`RiskOverrides`、`AcceptedClassicalAlgs`、`AcceptedPQAlgs`、`AllowV1Bundles`（ここでは V1 バンドルは検証に成功しない）、`MaxSessionDurationSeconds`、`RequireSessionExpiry`、`RequireAudienceBinding`、`VerifierID`、およびフェーズ3のフィールド（`AdvisoryRejectedAlgs`、`WarnClassicalOnlyDeprecated`、`AllowClassicalFallbackDisable`。TypeScript と同様）のみ。それ以外の変更は検証失敗となる |
 | `v2.VerifySignedBundleV2At(reg, jsonBytes, policy, now)` | 時刻 `now` での同等の処理。セッションウィンドウ、RPR の有効期限、鍵の有効期限を、その時刻とミリ秒精度で比較する。上の2関数は `time.Now()` を指定してこの関数を呼び出す |
