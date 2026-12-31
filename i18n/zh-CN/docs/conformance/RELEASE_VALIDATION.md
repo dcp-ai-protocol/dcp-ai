@@ -62,7 +62,9 @@
 | 浏览器 | Google Chrome 159.0.8154.113 |
 | 报告 | run `d8f9388a-279a-4f9c-8c29-c0309c9a16f6`，`report.json` 的 SHA-256 `adafe9ae31ef29442c08ab3c827a83609e20c34a6e89aa308c64894fe088df14` |
 
-运行时使用的是 `main` 的 `ceed930f`，加上这些版本的清单、使用方和锁文件。锁文件在此之前不久以 `fresh` 模式从注册表解析：在该主机上解析；Linux x86_64 的 Python 锁文件则在同一主机的容器（Ubuntu 24.04，CPython 3.12.3，模拟运行）中解析，两条 Python 通道在其中得到 16/16 个单元、1682 个用例（PARTIAL；run `35fcd879-73fd-4b78-a915-7548ecee9dbe`，`report.json` 的 SHA-256 `4418ac071d5dee9d24de45255af08d0ac45b2873120249db1f19338878645deb`）。这只是一个环境：本页没有记录这些版本在 GitHub 上的完整验证。
+运行时使用的是 `main` 的 `ceed930f`，加上这些版本的清单、使用方和锁文件。锁文件在此之前不久以 `fresh` 模式从注册表解析：在该主机上解析；Linux x86_64 的 Python 锁文件则在同一主机的容器（Ubuntu 24.04，CPython 3.12.3，模拟运行）中解析，两条 Python 通道在其中得到 16/16 个单元、1682 个用例（PARTIAL；run `35fcd879-73fd-4b78-a915-7548ecee9dbe`，`report.json` 的 SHA-256 `4418ac071d5dee9d24de45255af08d0ac45b2873120249db1f19338878645deb`）。
+
+完整验证也于 31/12/2026 在 GitHub 上通过，各项计数相同：从添加这些版本的拉取请求（#203）出发，在 GitHub 的 Ubuntu 24.04 x86_64 运行器上以 `locked` 模式运行：[Release validation #53004515765](https://github.com/dcp-ai-protocol/dcp-ai/actions/runs/53004515765)。
 
 对于 30/11/2026 发布的四个 SDK 版本以及 09/11/2026 发布的两个版本，完整验证于 01/12/2026 在 GitHub 上通过：工作流在 GitHub 的 Ubuntu 24.04 x86_64 运行器上以 `locked` 模式运行了全部九条通道。
 

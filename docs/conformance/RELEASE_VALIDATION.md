@@ -75,8 +75,11 @@ It ran from `main` at `ceed930f` with the manifest, the consumers and the locks 
 locks were resolved just before, in `fresh` mode from the registries: on that host, and the Linux x86_64
 Python locks in a container on the same host (Ubuntu 24.04, CPython 3.12.3, emulated), where the two Python
 lanes gave 16 of 16 cells and 1682 cases (PARTIAL; run `35fcd879-73fd-4b78-a915-7548ecee9dbe`, `report.json` SHA-256
-`4418ac071d5dee9d24de45255af08d0ac45b2873120249db1f19338878645deb`). That is one
-environment: this page records no GitHub campaign for these versions.
+`4418ac071d5dee9d24de45255af08d0ac45b2873120249db1f19338878645deb`).
+
+The complete campaign also passed on GitHub on 31/12/2026, with the same counts, in `locked` mode on an
+Ubuntu 24.04 x86_64 GitHub-hosted runner, from the pull request that added these versions (#203):
+[Release validation #53004515765](https://github.com/dcp-ai-protocol/dcp-ai/actions/runs/53004515765).
 
 For the four SDK versions published on 30/11/2026 and the two published on 09/11/2026, the
 complete campaign passed on GitHub on 01/12/2026: the workflow ran all nine lanes in `locked` mode

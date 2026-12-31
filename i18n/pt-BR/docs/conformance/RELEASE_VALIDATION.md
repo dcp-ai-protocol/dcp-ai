@@ -62,7 +62,9 @@ Para as seis versões publicadas em 31/12/2026, uma campanha completa, em 31/12/
 | Navegador | Google Chrome 159.0.8154.113 |
 | Relatório | run `d8f9388a-279a-4f9c-8c29-c0309c9a16f6`, SHA-256 de `report.json` `adafe9ae31ef29442c08ab3c827a83609e20c34a6e89aa308c64894fe088df14` |
 
-Foi executada a partir da `main` em `ceed930f` com o manifesto, os consumidores e os locks destas versões. Os locks foram resolvidos pouco antes, em modo `fresh` a partir dos registros: nesse host, e os de Python para Linux x86_64 em um contêiner no mesmo host (Ubuntu 24.04, CPython 3.12.3, emulado), onde os dois lanes de Python deram 16 de 16 células e 1682 casos (PARTIAL; run `35fcd879-73fd-4b78-a915-7548ecee9dbe`, SHA-256 de `report.json` `4418ac071d5dee9d24de45255af08d0ac45b2873120249db1f19338878645deb`). É um único ambiente: esta página não registra nenhuma campanha no GitHub para estas versões.
+Foi executada a partir da `main` em `ceed930f` com o manifesto, os consumidores e os locks destas versões. Os locks foram resolvidos pouco antes, em modo `fresh` a partir dos registros: nesse host, e os de Python para Linux x86_64 em um contêiner no mesmo host (Ubuntu 24.04, CPython 3.12.3, emulado), onde os dois lanes de Python deram 16 de 16 células e 1682 casos (PARTIAL; run `35fcd879-73fd-4b78-a915-7548ecee9dbe`, SHA-256 de `report.json` `4418ac071d5dee9d24de45255af08d0ac45b2873120249db1f19338878645deb`).
+
+A campanha completa também passou no GitHub em 31/12/2026, com as mesmas contagens, em modo `locked` em um runner do GitHub com Ubuntu 24.04 x86_64, a partir do pull request que adicionou estas versões (#203): [Release validation #53004515765](https://github.com/dcp-ai-protocol/dcp-ai/actions/runs/53004515765).
 
 Para as quatro versões dos SDKs publicadas em 30/11/2026 e as duas publicadas em 09/11/2026, a campanha completa passou no GitHub em 01/12/2026: o workflow executou os nove lanes em modo `locked` em um runner do GitHub com Ubuntu 24.04 x86_64.
 
