@@ -945,8 +945,8 @@ Publicado el 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 y `@dcp-ai/cl
 
 ### Añadido
 
-- **Revisión 2 del handshake de DCP-04 (`dcp-a2a/r2`) en los cuatro SDK.** Es código fuente en `main`, no está en
-  ninguna versión publicada, sin cambio de versión. DCP-04 §3 sigue en revisión y se aplica su aviso. `dcp-jcs-v1` y
+- **Revisión 2 del handshake de DCP-04 (`dcp-a2a/r2`) en los cuatro SDK.** Es código fuente en `main`, añadido
+  después de las publicaciones del 31/12/2026 y que no está en ellas, sin cambio de versión. DCP-04 §3 sigue en revisión y se aplica su aviso. `dcp-jcs-v1` y
   los KAT del NIST no cambian. La propuesta no es normativa, y con esta API no se puede declarar conformidad con
   DCP-04.
 
