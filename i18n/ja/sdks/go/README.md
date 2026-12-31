@@ -6,7 +6,7 @@
 
 **Go の公開 (26/10/2026).** Go SDK `v2.11.0` はモジュールタグ `sdks/go/v2.11.0` から利用でき、検証器の修正、受け入れ、実験的なオプトイン API を含みます。Rust の公開は別です。参照： [Go v2.11.0](../../../../docs/GO_RELEASE.md).
 
-> [英語版 README](../../../../sdks/go/README.md)の参考訳です。更新日：02/12/2026。検証済みの例を維持するため、識別子とコードブロック（コメントを含む）は原文のままにしています。
+> [英語版 README](../../../../sdks/go/README.md)の参考訳です。更新日：31/12/2026。検証済みの例を維持するため、識別子とコードブロック（コメントを含む）は原文のままにしています。
 
 Digital Citizenship Protocol（DCP）v1.0 および v2.0 向けの公式 Go SDK。Ed25519、ML-DSA-65、SLH-DSA-192f、ML-KEM-768、複合署名、二重ハッシュチェーン、バンドル検証をサポートします。
 
@@ -46,10 +46,24 @@ v2.14.0 では `SDKVersion` は `2.14.0` です。ワイヤーフォーマット
 - **修正と受理の変更：鍵のローテーションのレコード。** `v2.VerifyKeyRotation` は、鍵が正規の base64 で、署名された kid がその鍵から導出されている場合にだけそれぞれの鍵を有効とし、レコードの `new_key` は検証した鍵と一致する場合にだけ有効とします。渡すプロバイダーは、それぞれ対応する署名のアルゴリズムのものでなければなりません。`v2.CreateKeyRotation` は、新しいプロバイダーのものではない新しい鍵のアルゴリズムを拒否します。v2.14.0 以前では、`new_key` を別の鍵に差し替え、その鍵で署名した所持証明を付けたレコードが検証を通っていました。kid が鍵から導出されていないレコード、および `new_key` がない、または検証した鍵と一致しないレコードは、有効ではなくなりました。`v2.CreateKeyRotation` で、鍵から導出した kid を使って作成したレコードには影響しません。
 - **非推奨：`v2.VerifyMultiPartyAuthorization`。** パラメーターと結果はそのままです。レコードの形を確認するだけで、署名を 1 つも検証しません。
 
-`SDKVersion` は `2.15.0` です。ワイヤーフォーマット、署名、既存のプロファイル、`dcp-jcs-v1`、実験的なオプトイン `dcp-jcs-v2` API は変わりません。
+v2.15.0 では `SDKVersion` は `2.15.0` です。ワイヤーフォーマット、署名、既存のプロファイル、`dcp-jcs-v1`、実験的なオプトイン `dcp-jcs-v2` API は変わりません。
+
+**Go SDK v2.16.0。** 31/12/2026 に `sdks/go/v2.16.0` タグで公開されました（[公開済みバージョン](../../../../docs/README.md#published-versions)）。v2.15.0 との違い：
+
+- **動作の変更：セッションは既定で期限切れになります。** マニフェストに `session_expires_at` がない場合、`v2.SignBundleV2` は、署名の時刻にバンドルのセキュリティ階層の既定の期間を足した値を書き込みます。`routine` は 24 時間、`standard` は 4 時間、`elevated` は 1 時間、`maximum` は 15 分です。その後、検証器はバンドルを拒否します。これまでは終わりがありませんでした。受領書のように後で検証する証拠に署名するときは、期限なしを指定してください：`v2.WithoutSessionExpiry()`。発行済みのバンドルは、これまでどおり検証されます。`v2.SignBundleV2` はオプションを受け取るようになったため、以前の型の関数値は合わなくなりました。
+- **受理の変更：±(2^53 − 1) を超える整数。** `v2.CanonicalizeV2` と検証器は、小数と同じようにこれを拒否します（`dcp-jcs-v1` の[正誤表 1](../../../../spec/CANONICALIZATION_PROFILE.md#8-errata)）。このような整数の読み方は言語ごとに異なっていたため、ある SDK で作った署名が別の SDK で失敗することがありました。以前にこのような整数を含めて署名した成果物は、検証に通らなくなります。大きな整数は 10 進の文字列で運んでください。ほかの正規化されたバイトは変わりません。
+- **受理の変更：委任状チェーン。** `v2.VerifyMandateChain` は、委任状、その `sub_delegation`、または `authority_scope` のエントリーに、スキーマが定義しないメンバーがあるチェーンを拒否します。これまでは無視されていたため、別の名前で書かれた制限は誰も拘束しませんでした。スキーマに従うチェーンに影響はありません。
+- **動作の変更：未知の階層名。** `v2.GenerateSessionExpiry` は、14400 秒ではなく `elevated` の期間（3600 秒）を与えます。
+- **動作の変更：オーディエンスの結び付けには `verifier_id` が必要です。** `require_audience_binding` があって `verifier_id` のない検証ポリシーは、どの検証器に結び付けられたバンドルも受け入れていました。今後は、検証器は、そのエラーとともに、バンドルが検証されていないと答えます。
+- **受理の変更：緊急失効の秘密。** `v2.VerifyEmergencyRevocationSecret` は、生成関数が書き出す 64 文字の小文字の 16 進数だけを受け入れます。これまでは、同じ秘密の別の書き方も受け入れていました。
+- **修正：誤った長さ。** `MlKem768Provider.Decapsulate` は 1088 バイトでない暗号文に対して、`SignObject` は 64 バイトでない秘密鍵に対して、エラーを返します。`v2.DecryptMessage` は、`iv` が 12 バイトでないメッセージに対してエラーを返します。これまでは、3 つとも panic していました。
+- **修正：より大きなバッファの中にある鍵更新用の秘密。** `v2.DeriveRekeyedSessionKey` は、呼び出し元のバッファで秘密の後ろに書き込まなくなりました。導出される鍵は同じです。
+- **依存関係。** OpenTelemetry Go v1.48.0 は、OTLP HTTP エクスポーターの [GHSA-49pp-h3pg-v763](https://github.com/advisories/GHSA-49pp-h3pg-v763)、[GHSA-fjhj-hvgg-j937](https://github.com/advisories/GHSA-fjhj-hvgg-j937) と [GHSA-g3pw-h497-xqr9](https://github.com/advisories/GHSA-g3pw-h497-xqr9)（いずれも中程度）を修正します。SDK がこれらをコンパイルするのは、ビルドタグ `otlp` を使うときだけです。`golang.org/x/crypto` は v0.59.0 になります。Go の最低バージョンは 1.26 のままです。
+
+`SDKVersion` は `2.16.0` です。ワイヤーフォーマット、署名、既存のプロファイル、実験的なオプトイン `dcp-jcs-v2` API は変わりません。
 
 ```bash
-go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.15.0
+go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.16.0
 ```
 
 v2.10.0 から更新すると検証が厳密になり、以前受け入れられた不正形式や不整合の証拠が拒否される場合があります。V1 公開鍵の長さが不正な場合は panic せずエラーを返します。過去の証拠は保存してください。`dcp-jcs-v1` は規範的な既定値のままで、候補 API は実験的かつオプトインです。受け入れにはオペレーターの信頼設定が必要であり、行為を認可しません。
@@ -227,7 +241,7 @@ sharedSecret, _ := kem.Decapsulate(result.CiphertextB64, kp.SecretKeyB64)
 | `v2.PreparePayload(payload)` | `dcp-jcs-v1` の正規バイト列と、その SHA-256（接頭辞なしの小文字 16 進数）を返す。`payload_hash` フィールドは `"sha256:"` の後にそのダイジェストを続けたもの |
 | `v2.VerifyPayloadHash(signed)` | `payload_hash` が `"sha256:"` の後に正規ペイロードの SHA-256 を続けた値と完全に一致する場合にだけ `true`。接頭辞のないダイジェストを含め、それ以外の値は `false`。確認するのはハッシュの整合性だけで、署名、鍵、ポリシー、受け入れは確認しない。v2.13.0 以降。v2.11.1 は接頭辞のないダイジェストと比較するため、`SignPayload` の出力を拒否し、接頭辞のない形を受け入れる |
 | `v2.BuildBundleV2(input)` | 署名済みアーティファクトから V2 バンドルを組み立て、マニフェストのハッシュと二重 Merkle ルートを含める |
-| `v2.SignBundleV2(reg, bundle, classicalKey, pqKey, opts...)` | バンドルに複合署名または古典署名のみで署名する。署名者はバンドルの責任主体（`signer.id` = RPR の `human_id`）。次のマイナーバージョン：`SessionExpiresAt` のないマニフェストには、署名時刻にバンドルのセキュリティ階層のデフォルトの期間を加えた値が設定され（階層は検証器が意図とポリシー判断から計算するとおりで、routine は 86400 s、standard は 14400 s、elevated は 3600 s、maximum は 900 s）、`SessionIssuedAt` には署名時刻が設定される。マニフェストにすでにある有効期限は保持される。`v2.WithoutSessionExpiry()` は有効期限なしで署名する。`strict-v1`（最大 300 s）のもとでは `SessionExpiresAt` を自分で設定すること。呼び出し元のバンドルは変更されない |
+| `v2.SignBundleV2(reg, bundle, classicalKey, pqKey, opts...)` | バンドルに複合署名または古典署名のみで署名する。署名者はバンドルの責任主体（`signer.id` = RPR の `human_id`）。v2.16.0 以降：`SessionExpiresAt` のないマニフェストには、署名時刻にバンドルのセキュリティ階層のデフォルトの期間を加えた値が設定され（階層は検証器が意図とポリシー判断から計算するとおりで、routine は 86400 s、standard は 14400 s、elevated は 3600 s、maximum は 900 s）、`SessionIssuedAt` には署名時刻が設定される。マニフェストにすでにある有効期限は保持される。`v2.WithoutSessionExpiry()` は有効期限なしで署名する。`strict-v1`（最大 300 s）のもとでは `SessionExpiresAt` を自分で設定すること。呼び出し元のバンドルは変更されない |
 | `v2.VerifySignedBundleV2(reg, jsonBytes)` | `DefaultVerifierPolicy` の下で V2 バンドルを検証する（構造、ハッシュ、署名、主監査チェーン）。ポリシーモードとセキュリティ階層のモードのうち厳しい方を適用する（仕様 §14.3）。`ResolvedTier` と `VerificationMode` を報告する |
 | `v2.VerifySignedBundleV2WithPolicy(reg, jsonBytes, policy)` | 独自の `VerifierPolicy` を使う同等の処理。`DefaultVerifierPolicy()` から変更できるのは `DefaultMode`、`RiskOverrides`、`AcceptedClassicalAlgs`、`AcceptedPQAlgs`、`AllowV1Bundles`（ここでは V1 バンドルは検証に成功しない）、`MaxSessionDurationSeconds`、`RequireSessionExpiry`、`RequireAudienceBinding`、`VerifierID`、およびフェーズ3のフィールド（`AdvisoryRejectedAlgs`、`WarnClassicalOnlyDeprecated`、`AllowClassicalFallbackDisable`。TypeScript と同様）のみ。それ以外の変更は検証失敗となる |
 | `v2.VerifySignedBundleV2At(reg, jsonBytes, policy, now)` | 時刻 `now` での同等の処理。セッションウィンドウ、RPR の有効期限、鍵の有効期限を、その時刻とミリ秒精度で比較する。上の2関数は `time.Now()` を指定してこの関数を呼び出す |

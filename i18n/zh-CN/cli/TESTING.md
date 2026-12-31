@@ -6,7 +6,7 @@
 
 > 本文是[英文版](../../../cli/TESTING.md)的参考译文，更新于 31/12/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
 
-CLI 2.2.0 需要 `@dcp-ai/sdk` `^2.4.0`。本仓库测试有意使用从同一检出代码构建的 SDK，以在发布前覆盖源码变更。
+CLI 2.3.0 需要 `@dcp-ai/sdk` `^2.4.0`。本仓库测试有意使用从同一检出代码构建的 SDK，以在发布前覆盖源码变更。
 
 ```bash
 cd sdks/typescript && npm install && npm run build
@@ -42,7 +42,7 @@ npm run test:negative-control   # must print "failed as required"
 
 ## 针对已安装的包运行
 
-设置 `DCP_CLI_ROOT` 后，同样的四个测试套件和阴性对照会针对已安装的 `@dcp-ai/cli` 运行，而不是本检出中的 `cli/`：
+设置 `DCP_CLI_ROOT` 后，测试套件和阴性对照会针对已安装的 `@dcp-ai/cli` 运行，而不是本检出中的 `cli/`：
 
 ```bash
 cd cli
@@ -50,4 +50,4 @@ DCP_CLI_ROOT="/path/to/consumer/node_modules/@dcp-ai/cli" npm test
 DCP_CLI_ROOT="/path/to/consumer/node_modules/@dcp-ai/cli" npm run test:negative-control
 ```
 
-此时，二进制文件、`lib/` 和依赖项都取自该已安装的包：`__tests__/cli-under-test.mjs` 从该包解析它们，并拒绝位于本检出内的路径或依赖项。测试夹具和预期结果仍使用本检出中的文件。有两个用例会相应调整：独立副本用例从该包所安装到的 `node_modules` 目录取得依赖项；打包测试改为检查这两个文件是否存在于已安装的包中，而不再查询 `npm pack --dry-run`，因为后者描述的是源码树。不设置该变量时，一切照旧。[发布验证](../../../tools/release-validation/README.md)即以这种方式针对已发布的包运行这些套件。
+此时，二进制文件、`lib/` 和依赖项都取自该已安装的包：`__tests__/cli-under-test.mjs` 从该包解析它们，并拒绝位于本检出内的路径或依赖项。测试夹具和预期结果仍使用本检出中的文件。有两个用例会相应调整：独立副本用例从该包所安装到的 `node_modules` 目录取得依赖项；打包测试改为检查这两个文件是否存在于已安装的包中，而不再查询 `npm pack --dry-run`，因为后者描述的是源码树。不设置该变量时，一切照旧。[发布验证](../../../tools/release-validation/README.md)即以这种方式针对已发布的包运行五个套件中的四个。

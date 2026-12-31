@@ -16,7 +16,7 @@ CrewAI のマルチエージェントのクルーに、暗号学的なアイデ�
 ## インストール
 
 ```bash
-pip install "dcp-ai[crewai]>=2.12.0,<3"
+pip install "dcp-ai[crewai]>=2.13.0,<3"
 ```
 
 `[crewai]` の extra は `crewai` のランタイムをインストールします。以下の例ではコア SDK を直接使います。SDK 独自の CrewAI 用ヘルパーである `dcp_ai.crewai` の `DCPCrewAgent` と `DCPCrew` については、[integrations/crewai](../../../integrations/crewai/README.md) で説明しています。
@@ -32,7 +32,7 @@ pip install -r requirements.txt
 python main.py
 ```
 
-ツールの呼び出しごとに署名付きバンドルを残す 2 人のクルーを生成し、バンドルを検証します。API キーの有無にかかわらず動きます（[templates/crewai](../templates/crewai/README.md) を参照）。2.1.0 より前の `@dcp-ai/create-crewai` が生成するのは、プレースホルダーの鍵と署名を使うシミュレーションです。2.1.0 はまだ公開されていません。公開されるまでは、チェックアウトからテンプレートをコピーしてください。
+ツールの呼び出しごとに署名付きバンドルを残す 2 人のクルーを生成し、バンドルを検証します。API キーの有無にかかわらず動きます（[templates/crewai](../templates/crewai/README.md) を参照）。2.1.0 より前の `@dcp-ai/create-crewai` が生成するのは、プレースホルダーの鍵と署名を使うシミュレーションです。
 
 ---
 
@@ -285,7 +285,7 @@ DCP v2.0 は、CrewAI のクルーにポスト量子の複合署名、適応型�
 ### インストール（V2）
 
 ```bash
-pip install "dcp-ai[crewai]>=2.12.0,<3"
+pip install "dcp-ai[crewai]>=2.13.0,<3"
 ```
 
 <a id="v2-crew-setup-with-security-tiers"></a>

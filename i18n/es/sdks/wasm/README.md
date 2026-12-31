@@ -4,7 +4,7 @@
 
 # @dcp-ai/wasm — SDK WebAssembly v2.0
 
-> Traducción informativa del [README en inglés](../../../../sdks/wasm/README.md), actualizada el 09/11/2026. Los identificadores y los bloques de código, incluidos sus comentarios, se conservan para mantener los ejemplos probados.
+> Traducción informativa del [README en inglés](../../../../sdks/wasm/README.md), actualizada el 31/12/2026. Los identificadores y los bloques de código, incluidos sus comentarios, se conservan para mantener los ejemplos probados.
 
 Módulo WebAssembly para el Digital Citizenship Protocol (DCP) v2.0, compilado a partir del SDK de Rust. Ofrece firmas compuestas poscuánticas, generación de claves híbridas, encapsulación de claves ML-KEM-768, hashes duales, construcción y verificación de bundles y cálculo del nivel de seguridad. Se ejecuta directamente en el navegador o en Node.js, sin servidor.
 
@@ -17,7 +17,7 @@ Módulo WebAssembly para el Digital Citizenship Protocol (DCP) v2.0, compilado a
 **`@dcp-ai/wasm` 2.1.1.** Esta versión también verifica los campos secundarios SHA3-256 de [VERIFICATION.md V2-11](../../../../spec/VERIFICATION.md#step-v2-11-verify-dual-hash-audit-chain-if-present) cuando están presentes: `audit_merkle_root_secondary`, cada `prev_hash_secondary` y cada `intent_hash_secondary`. Los campos ausentes no se exigen, así que un bundle verificado puede no tener una cadena secundaria completa; un campo presente que sea `null`, no sea una cadena o sea incoherente se rechaza. No cambian las API, los campos de resultado, `dcp-jcs-v1` ni el tratamiento de `hash_alg`. La versión 2.1.0 no comprueba estos campos.
 
 ```bash
-npm install @dcp-ai/wasm@^2.2.0
+npm install @dcp-ai/wasm@^2.3.0
 ```
 
 Consulta el [inventario de publicaciones npm](../../../../docs/NPM_RELEASES.md) para ver todas las versiones.
@@ -29,13 +29,21 @@ Consulta el [inventario de publicaciones npm](../../../../docs/NPM_RELEASES.md) 
 
 La 2.1.3 no añade ninguna API de JavaScript. No cambian el formato de transmisión, las firmas, los perfiles, `dcp-jcs-v1` ni las API experimentales de activación explícita `dcp-jcs-v2`. El WebAssembly procede del código fuente de Rust `dcp-ai` 2.13.0, también publicado el 05/11/2026. Véanse los [paquetes npm](../../../../docs/NPM_RELEASES.md). El README del tarball de la 2.1.3 es el que se preparó antes de su publicación y dice «prepared, not published»; los tarballs publicados no pueden cambiar.
 
-**`@dcp-ai/wasm` 2.2.0.** El comando de instalación de arriba indica esta versión; para su disponibilidad en el registro, véase [Versiones publicadas](../../../../docs/README.md#published-versions). Frente a 2.1.3:
+**`@dcp-ai/wasm` 2.2.0.** Publicada en npm el 09/11/2026. Frente a 2.1.3:
 
 - **Errores distinguidos de los valores.** `canonicalize` lee la nueva exportación cruda `wasm_canonicalize_v2_result`, así que un valor como `{ error: 'x' }` se canonicaliza en lugar de lanzar un error; `hashObject` y `deriveKid` lanzan un `Error` en lugar de devolver un sobre de error como hash o como identificador de clave; el `{"error": …}` de las exportaciones crudas es JSON escapado.
 - **Cambio de aceptación: Ed25519 P-ED-1.** `compositeVerify` y `verifyBundle` usan el proveedor de Rust, que rechaza además una clave pública o una R que no sea una codificación canónica o que sea de orden divisor de 8.
 - **Empaquetado.** `pkg/dcp_ai_bg.wasm` se compila sin las rutas locales de quien compila, y una puerta de publicación revisa los archivos empaquetados.
 
 No se añade ninguna API de admisión, de cadena de mandatos ni de activación. No cambian el formato de transmisión, las firmas, los perfiles, `dcp-jcs-v1` ni las API experimentales de activación explícita `dcp-jcs-v2`. El WebAssembly procede del código fuente de Rust `dcp-ai` 2.14.0.
+
+**`@dcp-ai/wasm` 2.3.0.** Publicada en npm el 31/12/2026 ([versiones publicadas](../../../../docs/README.md#published-versions)). Frente a 2.2.0:
+
+- **Cambio de comportamiento: una sesión caduca por defecto.** Sin un `session_expires_at` en el manifiesto, `signBundle` y `wasm_sign_bundle` escriben ahora la hora de la firma más la duración por defecto del nivel de seguridad del bundle: 24 horas en `routine`, 4 horas en `standard`, 1 hora en `elevated` y 15 minutos en `maximum`. Después, un verificador rechaza el bundle; antes no tenía fin. Para firmar evidencia que se verifica más tarde, como un recibo, pide que no caduque: `sessionExpiresAt: null` o `wasm_sign_bundle_without_session_expiry`. Los bundles ya emitidos se verifican como antes.
+- **Cambio de aceptación: enteros más allá de ±(2^53 − 1).** `canonicalize` y los verificadores los rechazan, como rechazan un número con decimales ([fe de erratas 1](../../../../spec/CANONICALIZATION_PROFILE.md#8-errata) de `dcp-jcs-v1`). Cada lenguaje leía un entero así a su manera, de modo que una firma hecha con un SDK podía fallar en otro. Un artefacto firmado antes con un entero así deja de verificarse; lleva los enteros mayores como cadenas decimales. No cambia ningún otro byte canónico.
+- **Cambio de comportamiento: la vinculación de audiencia necesita `verifier_id`.** Con `require_audience_binding` y sin `verifier_id`, una política de verificación aceptaba un bundle vinculado a cualquier verificador. Ahora los verificadores responden que el bundle no está verificado, con ese error.
+
+No cambian el formato de transmisión, las firmas, los perfiles existentes ni las API experimentales de activación explícita `dcp-jcs-v2`. El WebAssembly procede del código fuente de Rust `dcp-ai` 2.16.0.
 
 Para desarrollar con una copia del repositorio, compila e instala el paquete local:
 
@@ -257,7 +265,7 @@ La verificación no otorga confianza en el principal, admisión ni autorización
 | Método | Devuelve | Descripción |
 |--------|---------|-------------|
 | `buildBundle(opts)` | `CitizenshipBundleV2` | Construye un bundle V2 con manifiesto a partir de artefactos firmados con `signPayload`; `sessionNonce` usa por defecto el `session_nonce` del RPR |
-| `signBundle(bundle, classicalSk, classicalKid, pqSk, pqKid, options?)` | `SignedBundleV2` | Firma un bundle con firma compuesta; `signer.id` es el `human_id` del RPR. Si el manifiesto tiene `session_expires_at` pero no `session_issued_at`, establece `session_issued_at` en el instante de firma. Siguiente versión menor: un manifiesto sin `session_expires_at` recibe el instante de firma más la duración predeterminada del nivel de seguridad del bundle, tal como lo calcula el verificador (86400 s routine, 14400 s standard, 3600 s elevated, 900 s maximum); una caducidad que ya esté en el manifiesto se conserva; `options.sessionExpiresAt` fija otra, y `null` firma sin ella (`wasm_sign_bundle_without_session_expiry`); la exportación cruda `wasm_sign_bundle` sigue la misma caducidad predeterminada. Con `strict-v1` (300 s como máximo), pasa la caducidad. El bundle recibido no se modifica |
+| `signBundle(bundle, classicalSk, classicalKid, pqSk, pqKid, options?)` | `SignedBundleV2` | Firma un bundle con firma compuesta; `signer.id` es el `human_id` del RPR. Si el manifiesto tiene `session_expires_at` pero no `session_issued_at`, establece `session_issued_at` en el instante de firma. Desde la 2.3.0, un manifiesto sin `session_expires_at` recibe el instante de firma más la duración predeterminada del nivel de seguridad del bundle, tal como lo calcula el verificador (86400 s routine, 14400 s standard, 3600 s elevated, 900 s maximum); una caducidad que ya esté en el manifiesto se conserva; `options.sessionExpiresAt` fija otra, y `null` firma sin ella (`wasm_sign_bundle_without_session_expiry`); la exportación cruda `wasm_sign_bundle` sigue la misma caducidad predeterminada. Con `strict-v1` (300 s como máximo), pasa la caducidad. El bundle recibido no se modifica |
 
 <a id="proof-of-possession"></a>
 

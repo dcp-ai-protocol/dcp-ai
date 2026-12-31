@@ -14,25 +14,26 @@ operaciones, especificaciones y propuestas. Las versiones actuales de los paquet
 
 ## Versiones publicadas
 
-Verificadas el 30/11/2026. Las versiones de los paquetes son independientes de la versión del formato de intercambio y de la especificación de DCP (2.0).
+Verificadas el 31/12/2026. Las versiones de los paquetes son independientes de la versión del formato de intercambio y de la especificación de DCP (2.0).
 
 | Registro | Paquete | Versión | Notas de publicación |
 |---|---|---|---|
-| npm | [`@dcp-ai/sdk`](https://www.npmjs.com/package/@dcp-ai/sdk) (SDK de TypeScript) | 2.5.0 | [paquetes npm](../../../docs/NPM_RELEASES.md) |
-| npm | [`@dcp-ai/wasm`](https://www.npmjs.com/package/@dcp-ai/wasm) | 2.2.0 | [paquetes npm](../../../docs/NPM_RELEASES.md) |
-| npm | [`@dcp-ai/cli`](https://www.npmjs.com/package/@dcp-ai/cli) | 2.2.0 | [paquetes npm](../../../docs/NPM_RELEASES.md) |
-| PyPI | [`dcp-ai`](https://pypi.org/project/dcp-ai/2.12.0/) (SDK de Python) | 2.12.0 | [publicación de Python](../../../docs/PYTHON_RELEASE.md) |
-| Go modules | `github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2` | v2.15.0 | [publicación de Go](../../../docs/GO_RELEASE.md) |
-| crates.io | [`dcp-ai`](https://crates.io/crates/dcp-ai/2.15.0) (SDK de Rust) | 2.15.0 | [publicación de Rust](../../../docs/RUST_RELEASE.md) |
+| npm | [`@dcp-ai/sdk`](https://www.npmjs.com/package/@dcp-ai/sdk) (SDK de TypeScript) | 2.6.0 | [paquetes npm](../../../docs/NPM_RELEASES.md) |
+| npm | [`@dcp-ai/wasm`](https://www.npmjs.com/package/@dcp-ai/wasm) | 2.3.0 | [paquetes npm](../../../docs/NPM_RELEASES.md) |
+| npm | [`@dcp-ai/cli`](https://www.npmjs.com/package/@dcp-ai/cli) | 2.3.0 | [paquetes npm](../../../docs/NPM_RELEASES.md) |
+| PyPI | [`dcp-ai`](https://pypi.org/project/dcp-ai/2.13.0/) (SDK de Python) | 2.13.0 | [publicación de Python](../../../docs/PYTHON_RELEASE.md) |
+| Go modules | `github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2` | v2.16.0 | [publicación de Go](../../../docs/GO_RELEASE.md) |
+| crates.io | [`dcp-ai`](https://crates.io/crates/dcp-ai/2.16.0) (SDK de Rust) | 2.16.0 | [publicación de Rust](../../../docs/RUST_RELEASE.md) |
 
-- Publicadas el 30/11/2026 desde `main` (`c2cce54d`): `@dcp-ai/sdk` 2.5.0, `dcp-ai` 2.12.0, Go v2.15.0 y Rust `dcp-ai` 2.15.0, con `@dcp-ai/google-a2a` 2.1.1 y `@dcp-ai/create-langchain` y `@dcp-ai/create-openai` 2.0.2. Los cuatro SDK corrigen los verificadores de rotación de claves ([GHSA-678r-m295-m7r5](https://github.com/dcp-ai-protocol/dcp-ai/security/advisories/GHSA-678r-m295-m7r5)), un cambio de aceptación, y añaden la autorización multiparte bajo el perfil `mpa-v1`, de activación explícita; Go v2.15.0 exige Go 1.26. `@dcp-ai/wasm` y `@dcp-ai/cli` siguen en 2.2.0, y en una instalación nueva la CLI y los demás adaptadores resuelven `@dcp-ai/sdk` 2.5.0. Véanse el [registro de cambios](../../../CHANGELOG.md#2026-11-30-security-releases) y las notas de publicación.
+- Publicadas el 31/12/2026: desde `main` (`3b2f682f`), `@dcp-ai/sdk` 2.6.0, `@dcp-ai/wasm` y `@dcp-ai/cli` 2.3.0, `dcp-ai` 2.13.0 (PyPI), Rust `dcp-ai` 2.16.0, `@dcp-ai/anthropic-mcp`, `@dcp-ai/express` y `@dcp-ai/openclaw` 2.2.0 y los cuatro `@dcp-ai/create-*` 2.1.0; y Go v2.16.0, la etiqueta `sdks/go/v2.16.0` en `main` (`ceed930f`). Ahora una sesión caduca por defecto, y los SDK rechazan los enteros más allá de ±(2^53 − 1) y las cadenas de mandatos con miembros que el esquema no define: lee el [registro de cambios](../CHANGELOG.md#2026-12-31-thirteen-packages) antes de actualizar. En una instalación nueva, la CLI y los adaptadores resuelven `@dcp-ai/sdk` 2.6.0.
+- Publicadas el 30/11/2026 desde `main` (`c2cce54d`): `@dcp-ai/sdk` 2.5.0, `dcp-ai` 2.12.0, Go v2.15.0 y Rust `dcp-ai` 2.15.0, con `@dcp-ai/google-a2a` 2.1.1 y `@dcp-ai/create-langchain` y `@dcp-ai/create-openai` 2.0.2. Los cuatro SDK corrigen los verificadores de rotación de claves ([GHSA-678r-m295-m7r5](https://github.com/dcp-ai-protocol/dcp-ai/security/advisories/GHSA-678r-m295-m7r5)), un cambio de aceptación, y añaden la autorización multiparte bajo el perfil `mpa-v1`, de activación explícita; Go v2.15.0 exige Go 1.26. `@dcp-ai/wasm` y `@dcp-ai/cli` siguieron en 2.2.0. Véanse el [registro de cambios](../../../CHANGELOG.md#2026-11-30-security-releases) y las notas de publicación.
 - Publicadas el 09/11/2026 desde `main` (`cdb7099b`): `@dcp-ai/sdk` 2.4.0, `@dcp-ai/wasm` 2.2.0, `@dcp-ai/cli` 2.2.0,
   `dcp-ai` 2.11.0, Go v2.14.0 y Rust `dcp-ai` 2.14.0. Los cuatro SDK añaden la admisión delegada, la admisión desde
   bytes y el acuse de mandato, de activación explícita, y todos los verificadores Ed25519 aplican P-ED-1, un cambio de
   aceptación que rechaza las codificaciones no canónicas y los puntos de orden pequeño. Conservan la validación de
   esquemas V2-2 del 05/11/2026 y, como las versiones desde el 28/10/2026, verifican los campos secundarios SHA3-256
   opcionales de V2-11 cuando están presentes. Véanse el [registro de cambios](../../../CHANGELOG.md#2026-11-09-six-releases) y las notas de publicación.
-- `@dcp-ai/cli` 2.2.0 requiere `@dcp-ai/sdk` `^2.4.0`. El 09/11/2026 los adaptadores npm no se republicaron: sus rangos `^2.2.0`
+- `@dcp-ai/cli` 2.2.0 y posteriores requieren `@dcp-ai/sdk` `^2.4.0`. El 09/11/2026 los adaptadores npm no se republicaron: sus rangos `^2.2.0`
   (`@dcp-ai/express`, `@dcp-ai/openclaw`, `@dcp-ai/anthropic-mcp` y `@dcp-ai/google-a2a`) aceptan `@dcp-ai/sdk`
   2.4.0 y posteriores, y obtienen sus comprobaciones, P-ED-1 incluido, solo cuando la instalación lo resuelve; un lockfile existente
   mantiene su resolución anterior hasta que lo actualices.

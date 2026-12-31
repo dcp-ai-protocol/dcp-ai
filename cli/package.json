@@ -1,6 +1,6 @@
 {
   "name": "@dcp-ai/cli",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Interactive CLI for DCP-AI Digital Citizenship Protocol",
   "type": "module",
   "bin": {

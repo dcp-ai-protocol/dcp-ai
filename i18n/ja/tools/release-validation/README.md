@@ -4,7 +4,7 @@
 
 # リリース検証
 
-> [英語版](../../../../tools/release-validation/README.md)の参考訳です（04/12/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
+> [英語版](../../../../tools/release-validation/README.md)の参考訳です（31/12/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
 
 公開済みの DCP パッケージを公式レジストリから一時的なコンシューマーにインストールし、その同一性と取得元を確認したうえで、既存の外部適合性キット（[`tools/conformance`](../../../../tools/conformance/README.md)）をインストールされたものに対して実行します。カタログ、オラクル、適合性モデルは一切追加しません。読者向けのガイドは [docs/conformance/RELEASE_VALIDATION.md](../../../../docs/conformance/RELEASE_VALIDATION.md) です。このファイルは、ツールを実行・保守するためのリファレンスです。
 
@@ -43,17 +43,17 @@ Python、Go、Rust、Chrome はホストのツールです。`--python`、`--go`
 
 | レーン | 公開済みアーティファクト | 証拠 |
 |---|---|---|
-| `npm-sdk` | npm `@dcp-ai/sdk` 2.5.0 | 8 カタログ |
-| `npm-wasm-node` | npm `@dcp-ai/wasm` 2.2.0（Node 上） | 6 カタログ |
+| `npm-sdk` | npm `@dcp-ai/sdk` 2.6.0 | 8 カタログ |
+| `npm-wasm-node` | npm `@dcp-ai/wasm` 2.3.0（Node 上） | 6 カタログ |
 | `npm-wasm-browser` | 同じパッケージ。実際の Chrome 上の公開 API | 6 カタログとブロック `direct-sections`（103 ケース） |
-| `npm-cli` | npm `@dcp-ai/cli` 2.2.0 | カタログなし：ブロック `cli-suites`（218 テスト）と `cli-negative-control` |
-| `pypi-wheel` | PyPI `dcp-ai` 2.12.0、wheel | 8 カタログ |
-| `pypi-sdist` | PyPI `dcp-ai` 2.12.0、sdist（ここでビルド） | 8 カタログ |
-| `go` | Go モジュール `sdks/go/v2` v2.15.0 | 8 カタログ |
-| `crates-default` | crates.io `dcp-ai` 2.15.0、デフォルトの feature | 8 カタログ |
+| `npm-cli` | npm `@dcp-ai/cli` 2.3.0 | カタログなし：ブロック `cli-suites`（218 テスト）と `cli-negative-control` |
+| `pypi-wheel` | PyPI `dcp-ai` 2.13.0、wheel | 8 カタログ |
+| `pypi-sdist` | PyPI `dcp-ai` 2.13.0、sdist（ここでビルド） | 8 カタログ |
+| `go` | Go モジュール `sdks/go/v2` v2.16.0 | 8 カタログ |
+| `crates-default` | crates.io `dcp-ai` 2.16.0、デフォルトの feature | 8 カタログ |
 | `crates-otlp` | 同じクレート、`otlp` feature 付き | 8 カタログ |
 
-公開済みバージョンは 6 つ、レーンは 9 つです。6 つのレーンが 8 カタログを、WebAssembly の 2 つのレーンが 6 カタログを実行するため、カタログセルは 60、これにブロックが 3 つ加わります。`manifest.json` には、期待される同一性（監査ドシエのもの）、カタログ、レーンが記載されています。`expected-blocks.json` には、各ブロックが報告すべき識別子が記載されています。`default` カタログは、`tools/conformance/external-catalog-1.0.0.json` として保管されたキットのバージョン 1.0.0 です。これらのバージョンは、1.1.0 が確認する `dcp-jcs-v1` の正誤表 1 より前のものだからです。正誤表を含むバージョンの manifest では、`default` は `tools/conformance/external-catalog.json` を指します。
+公開済みバージョンは 6 つ、レーンは 9 つです。6 つのレーンが 8 カタログを、WebAssembly の 2 つのレーンが 6 カタログを実行するため、カタログセルは 60、これにブロックが 3 つ加わります。`manifest.json` には、期待される同一性（監査ドシエのもの）、カタログ、レーンが記載されています。`expected-blocks.json` には、各ブロックが報告すべき識別子が記載されています。`default` カタログは、キットの現在のもの、`tools/conformance/external-catalog.json`（バージョン 1.1.0）で、`dcp-jcs-v1` の正誤表 1 を確認します。正誤表より前のバージョン（30/11/2026 までに公開されたもの）のマニフェストは、`default` を保管されたバージョン 1.0.0、`tools/conformance/external-catalog-1.0.0.json` に向けます。
 
 <a id="what-a-run-does"></a>
 
@@ -75,9 +75,9 @@ Python、Go、Rust、Chrome はホストのツールです。`--python`、`--go`
 
 3 つのパッケージを正確なバージョンで指定し、ロックを持つ 1 つのコンシューマー（`consumers/npm`）を使用します。コンシューマーとロックの静的チェック（正確なバージョン、すべてのエントリーが `registry.npmjs.org` 由来で sha512 の integrity を持つこと、リンクがないこと、各 DCP パッケージが 1 回だけであること）、空のキャッシュへの `npm pack` とツールによるハッシュ計算、`npm ci --ignore-scripts`（`locked`）または `npm install --ignore-scripts`（`fresh`）、その後アーカイブとインストール済みツリーの比較を行います。
 
-`@dcp-ai/wasm` 2.2.0 には、コンパイル元の Rust クレートの名前とバージョン（`dcp-ai` 2.14.0）を記した `pkg/package.json` が含まれます。レポートは両方の同一性を記録し、両者が等しいことは決して期待しません。
+`@dcp-ai/wasm` 2.3.0 には、コンパイル元の Rust クレートの名前とバージョン（`dcp-ai` 2.16.0）を記した `pkg/package.json` が含まれます。レポートは両方の同一性を記録し、両者が等しいことは決して期待しません。
 
-- **`npm-cli`。** `cli/__tests__` の 4 つのスイートとキットの `negative-control.mjs` を、インストール済みの CLI（`DCP_CLI_ROOT`）に対して実行します。対象は、その CLI のバイナリ、`lib/`、npm がインストールしたとおりの依存パッケージです。ツールは事前に、インストール済みの CLI が、検証済みの唯一の `@dcp-ai/sdk` を読み込むことを確認します。ネガティブコントロール自身の判定をそのまま信用することはありません。その出力は、反転した 4 つのケースだけがそれぞれアサーションで失敗し、残りの 214 件が合格していることを示さなければなりません。
+- **`npm-cli`。** `cli/__tests__` の 5 つのスイートのうち 4 つ（`init-sign.test.mjs` を除く）とキットの `negative-control.mjs` を、インストール済みの CLI（`DCP_CLI_ROOT`）に対して実行します。対象は、その CLI のバイナリ、`lib/`、npm がインストールしたとおりの依存パッケージです。ツールは事前に、インストール済みの CLI が、検証済みの唯一の `@dcp-ai/sdk` を読み込むことを確認します。ネガティブコントロール自身の判定をそのまま信用することはありません。その出力は、反転した 4 つのケースだけがそれぞれアサーションで失敗し、残りの 214 件が合格していることを示さなければなりません。
 - **`npm-wasm-browser`。** キットの `wasm-browser.mjs` が、一時プロファイルを使った実際の Chrome 上で公開 API `DcpWasm` を操作します。配信されるファイルは、ツールがインストール済みツリーから書き出す `SHA256SUMS` に固定されます。各セルと直接セクションには、ラッパー自身がその実行について書き出すブラウザー記録が必要です。その記録は、新しく、その実行の識別子を持ち、観測された時間区間内にあり、インストール済みファイルを配信しており、ブラウザーが応答して終了し、プロファイルが削除されたことを示していなければなりません。エクスポートは、チェックアウトの `browser/expected-api.json` ではなく、`manifest.json`（`packages.npm-wasm.api`）に固定された公開済みバージョンの公開 API と比較されます。ソースに新しいエクスポートが加わっても、それをまだ持たないバージョンの検証は失敗しません。API を変えるリリースは、バージョンとともにこの固定値を更新します。
 
 <a id="python-pypi-wheel-pypi-sdist"></a>

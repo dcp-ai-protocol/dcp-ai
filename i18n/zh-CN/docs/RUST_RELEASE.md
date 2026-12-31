@@ -2,27 +2,33 @@
 
 # 已发布的 Rust crate
 
-> [英文原文](../../../docs/RUST_RELEASE.md)的参考译文。更新于 30/11/2026；标识符与代码示例保持原样。
+> [英文原文](../../../docs/RUST_RELEASE.md)的参考译文。更新于 31/12/2026；标识符与代码示例保持原样。
 
-于 30/11/2026 核实：[`dcp-ai` 2.15.0](https://crates.io/crates/dcp-ai/2.15.0) 已在 crates.io 上提供（[更新内容](#what-changed-in-2150)）。之前的版本 [2.14.0](https://crates.io/crates/dcp-ai/2.14.0)（09/11/2026 核实）、[2.13.0](https://crates.io/crates/dcp-ai/2.13.0)（05/11/2026 核实）、[2.11.1](https://crates.io/crates/dcp-ai/2.11.1)（28/10/2026 核实）和 [2.11.0](https://crates.io/crates/dcp-ai/2.11.0)（26/10/2026 核实）的说明保留在下方。crate 版本独立于 DCP 传输格式/规范版本。Rust crate 独立于 npm、Python、Go 和容器发布。
+于 31/12/2026 核实：[`dcp-ai` 2.16.0](https://crates.io/crates/dcp-ai/2.16.0) 已在 crates.io 上提供（[更新内容](#what-changed-in-2160)）。之前的版本 [2.15.0](https://crates.io/crates/dcp-ai/2.15.0)（30/11/2026 核实）、[2.14.0](https://crates.io/crates/dcp-ai/2.14.0)（09/11/2026 核实）、[2.13.0](https://crates.io/crates/dcp-ai/2.13.0)（05/11/2026 核实）、[2.11.1](https://crates.io/crates/dcp-ai/2.11.1)（28/10/2026 核实）和 [2.11.0](https://crates.io/crates/dcp-ai/2.11.0)（26/10/2026 核实）的说明保留在下方。crate 版本独立于 DCP 传输格式/规范版本。Rust crate 独立于 npm、Python、Go 和容器发布。
 
 <a id="install"></a>
 
 ## 安装
 
-请使用当前稳定版 Rust 工具链，在应用 crate 中运行，并提交更新后的 `Cargo.toml` 和 `Cargo.lock`。这些示例允许兼容的 2.x 更新；如需精确固定版本，请在 manifest 中使用 `=2.15.0`。
+请使用当前稳定版 Rust 工具链，在应用 crate 中运行，并提交更新后的 `Cargo.toml` 和 `Cargo.lock`。这些示例允许兼容的 2.x 更新；如需精确固定版本，请在 manifest 中使用 `=2.16.0`。
 
 ```bash
-cargo add dcp-ai@2.15.0
+cargo add dcp-ai@2.16.0
 cargo check --locked
 ```
 
 ```toml
 [dependencies]
-dcp-ai = "2.15.0"
+dcp-ai = "2.16.0"
 ```
 
 可选 OTLP 导出和 WebAssembly 绑定分别通过 `otlp` 和 `wasm` 启用。仅启用目标所需的功能。本次 Rust 发布不会重新发布独立的 npm WASM 包。
+
+<a id="what-changed-in-2160"></a>
+
+## 2.16.0 的更新内容
+
+2.16.0 于 31/12/2026 由发布工作流从 `main`（`3b2f682f`）发布到 crates.io，其 `.cargo_vcs_info.json` 指明的就是该提交。除 Cargo 重写的 `Cargo.toml` 外，其文件与该提交中的文件逐字节相同；原文件以 `Cargo.toml.orig` 的名称保留在 crate 中。它会改变哪些内容能通过验证以及会话持续多久：更新前请阅读[变更内容](../CHANGELOG.md#2026-12-31-thirteen-packages)。
 
 <a id="what-changed-in-2111"></a>
 
@@ -99,4 +105,4 @@ dcp-ai = "2.15.0"
 
 ## 相关发布
 
-各注册表中的当前版本见[已发布版本](../../../docs/README.md#published-versions)。其他发布说明：[npm 软件包](../../../docs/NPM_RELEASES.md)、[Python 2.12.0](../../../docs/PYTHON_RELEASE.md)、[Go v2.15.0](../../../docs/GO_RELEASE.md)。
+各注册表中的当前版本见[已发布版本](../../../docs/README.md#published-versions)。其他发布说明：[npm 软件包](../../../docs/NPM_RELEASES.md)、[Python 2.13.0](../../../docs/PYTHON_RELEASE.md)、[Go v2.16.0](../../../docs/GO_RELEASE.md)。

@@ -4,11 +4,11 @@
 
 # Referencia de la API de DCP-AI
 
-> Traducción informativa de [la versión en inglés](../../../docs/API_REFERENCE.md), actualizada el 02/12/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
+> Traducción informativa de [la versión en inglés](../../../docs/API_REFERENCE.md), actualizada el 31/12/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
 
-Referencia del SDK de TypeScript `@dcp-ai/sdk` tal como está en `main` (versión del paquete 2.5.0, protocolo DCP v2.0).
+Referencia del SDK de TypeScript `@dcp-ai/sdk` tal como está en `main` (versión del paquete 2.6.0, protocolo DCP v2.0).
 
-> **Versiones npm (30/11/2026).** Esta referencia de TypeScript se aplica a `@dcp-ai/sdk` 2.5.0 publicado, incluida la confianza en el principal, `strict-v1` y las API experimentales opt-in del candidato. Véanse los [paquetes npm publicados](../../../docs/NPM_RELEASES.md) y las [instrucciones de instalación](../../../sdks/typescript/README.md#installation). `dcp-jcs-v1` sigue siendo el predeterminado normativo.
+> **Versiones npm (31/12/2026).** Esta referencia de TypeScript se aplica a `@dcp-ai/sdk` 2.6.0 publicado, incluida la confianza en el principal, `strict-v1` y las API experimentales opt-in del candidato. Véanse los [paquetes npm publicados](../../../docs/NPM_RELEASES.md) y las [instrucciones de instalación](../../../sdks/typescript/README.md#installation). `dcp-jcs-v1` sigue siendo el predeterminado normativo.
 
 Los bloques de código de esta página son declaraciones o fragmentos, no programas completos: nombres como `registry`, `keys`,
 `payloadBytes` o `signedBundle` representan valores construidos como en el
@@ -746,7 +746,7 @@ interface SignBundleV2Options {
 }
 ```
 
-De forma predeterminada, la sesión caduca (a partir de la siguiente versión menor de cada SDK; las versiones anteriores no añaden ninguna caducidad salvo que se les dé una). Un manifiesto sin `session_expires_at` recibe el momento de la firma más la duración predeterminada del nivel de seguridad del bundle, el nivel que un verificador calcula a partir de la intención y de la decisión de política (`computeSecurityTier`, no el `risk_tier` del pasaporte):
+De forma predeterminada, la sesión caduca (a partir de `@dcp-ai/sdk` 2.6.0, `dcp-ai` 2.13.0 en PyPI, Go v2.16.0, Rust `dcp-ai` 2.16.0 y `@dcp-ai/wasm` 2.3.0; las versiones anteriores no añaden ninguna caducidad salvo que se les dé una). Un manifiesto sin `session_expires_at` recibe el momento de la firma más la duración predeterminada del nivel de seguridad del bundle, el nivel que un verificador calcula a partir de la intención y de la decisión de política (`computeSecurityTier`, no el `risk_tier` del pasaporte):
 
 | Nivel | Sesión predeterminada |
 |------|-----------------|

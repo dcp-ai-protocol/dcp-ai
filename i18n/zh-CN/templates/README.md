@@ -8,7 +8,7 @@
 
 四个起步项目，每个框架一个。LangChain、OpenAI 和 CrewAI 项目用新密钥为每次工具调用签名，验证自己签署的内容，失败时以 1 退出；Express 项目验证它收到的 bundle。都不需要 API 密钥。
 
-同样的模板也以 `npm create @dcp-ai/<name>`（`packages/create-*`）的形式发布，从各软件包的 2.1.0 版（尚未发布）开始；更早的版本只用占位密钥和签名展示流程。
+同样的模板也以 `npm create @dcp-ai/<name>`（`packages/create-*`）的形式发布，从各软件包的 2.1.0 版开始；更早的版本只用占位密钥和签名展示流程。
 
 <a id="available-templates"></a>
 

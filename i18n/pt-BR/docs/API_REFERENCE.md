@@ -4,11 +4,11 @@
 
 # Referência da API do DCP-AI
 
-> Tradução informativa da [versão em inglês](../../../docs/API_REFERENCE.md), atualizada em 02/12/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
+> Tradução informativa da [versão em inglês](../../../docs/API_REFERENCE.md), atualizada em 31/12/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
 
-Referência do SDK TypeScript `@dcp-ai/sdk` como está em `main` (versão do pacote 2.5.0, protocolo DCP v2.0).
+Referência do SDK TypeScript `@dcp-ai/sdk` como está em `main` (versão do pacote 2.6.0, protocolo DCP v2.0).
 
-> **Versões npm (30/11/2026).** Esta referência de TypeScript se aplica ao `@dcp-ai/sdk` 2.5.0 publicado, incluindo confiança no principal, `strict-v1` e as APIs experimentais opt-in do candidato. Veja os [pacotes npm publicados](../../../docs/NPM_RELEASES.md) e as [instruções de instalação](../../../sdks/typescript/README.md#installation). `dcp-jcs-v1` continua sendo o padrão normativo.
+> **Versões npm (31/12/2026).** Esta referência de TypeScript se aplica ao `@dcp-ai/sdk` 2.6.0 publicado, incluindo confiança no principal, `strict-v1` e as APIs experimentais opt-in do candidato. Veja os [pacotes npm publicados](../../../docs/NPM_RELEASES.md) e as [instruções de instalação](../../../sdks/typescript/README.md#installation). `dcp-jcs-v1` continua sendo o padrão normativo.
 
 Os blocos de código desta página são declarações ou fragmentos, não programas completos: nomes como `registry`, `keys`,
 `payloadBytes` ou `signedBundle` representam valores construídos como no
@@ -746,7 +746,7 @@ interface SignBundleV2Options {
 }
 ```
 
-Por padrão, a sessão expira (a partir da próxima versão menor de cada SDK; as versões anteriores não adicionam nenhuma expiração, a menos que recebam uma). Um manifesto sem `session_expires_at` recebe o instante da assinatura mais a duração padrão do nível de segurança do bundle, o nível que um verificador calcula a partir da intenção e da decisão de política (`computeSecurityTier`, não o `risk_tier` do passaporte):
+Por padrão, a sessão expira (a partir de `@dcp-ai/sdk` 2.6.0, `dcp-ai` 2.13.0 no PyPI, Go v2.16.0, Rust `dcp-ai` 2.16.0 e `@dcp-ai/wasm` 2.3.0; as versões anteriores não adicionam nenhuma expiração, a menos que recebam uma). Um manifesto sem `session_expires_at` recebe o instante da assinatura mais a duração padrão do nível de segurança do bundle, o nível que um verificador calcula a partir da intenção e da decisão de política (`computeSecurityTier`, não o `risk_tier` do passaporte):
 
 | Nível | Sessão padrão |
 |------|-----------------|

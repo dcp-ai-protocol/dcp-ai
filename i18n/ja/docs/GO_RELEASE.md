@@ -2,9 +2,9 @@
 
 # 公開済み Go モジュール
 
-> [英語版](../../../docs/GO_RELEASE.md)の参考訳。30/11/2026 更新。相違がある場合は英語版が優先されます。
+> [英語版](../../../docs/GO_RELEASE.md)の参考訳。31/12/2026 更新。相違がある場合は英語版が優先されます。
 
-30/11/2026 に確認：Go SDK `v2.15.0` は [`sdks/go/v2.15.0` タグ](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.15.0/sdks/go)で公開され、公開モジュールプロキシとチェックサムデータベースがそれを提供しています（[変更点](#what-changed-in-v2150)）。以前のリリースである `v2.14.0`（[`sdks/go/v2.14.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.14.0/sdks/go)、09/11/2026 に確認）、`v2.13.0`（[`sdks/go/v2.13.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.13.0/sdks/go)、05/11/2026 に確認）、`v2.11.1`（[`sdks/go/v2.11.1`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.11.1/sdks/go)、28/10/2026 に確認）、`v2.11.0`（[`sdks/go/v2.11.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.11.0/sdks/go)、26/10/2026 に確認）の注記は下に残しています。モジュールとそのインポートパスは `/v2` を維持します。SDK のバージョンは DCP のワイヤー／仕様のバージョンとは独立しています。Go には別のレジストリトークンは不要で、利用側は Go モジュールシステムを通じてリポジトリのタグを解決します。
+31/12/2026 に確認：Go SDK `v2.16.0` は [`sdks/go/v2.16.0` タグ](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.16.0/sdks/go)で公開され、公開モジュールプロキシとチェックサムデータベースがそれを提供しています（[変更点](#what-changed-in-v2160)）。以前のリリースである `v2.15.0`（[`sdks/go/v2.15.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.15.0/sdks/go)、30/11/2026 に確認）、`v2.14.0`（[`sdks/go/v2.14.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.14.0/sdks/go)、09/11/2026 に確認）、`v2.13.0`（[`sdks/go/v2.13.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.13.0/sdks/go)、05/11/2026 に確認）、`v2.11.1`（[`sdks/go/v2.11.1`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.11.1/sdks/go)、28/10/2026 に確認）、`v2.11.0`（[`sdks/go/v2.11.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.11.0/sdks/go)、26/10/2026 に確認）の注記は下に残しています。モジュールとそのインポートパスは `/v2` を維持します。SDK のバージョンは DCP のワイヤー／仕様のバージョンとは独立しています。Go には別のレジストリトークンは不要で、利用側は Go モジュールシステムを通じてリポジトリのタグを解決します。
 
 <a id="install"></a>
 
@@ -13,9 +13,15 @@
 Go 1.26 以降が必要です（v2.14.0 とそれ以前のリリースは Go 1.25 以降）。アプリケーションのモジュールで実行し、その `go.mod` と `go.sum` を更新して保存してください。
 
 ```bash
-go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.15.0
+go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.16.0
 go mod verify
 ```
+
+<a id="what-changed-in-v2160"></a>
+
+## v2.16.0 の変更点
+
+v2.16.0 は 31/12/2026 に `main`（`ceed930f`）の `sdks/go/v2.16.0` タグで公開されました。公開プロキシが配信するモジュールには、そのコミットの `sdks/go` のファイルと、Go が追加するリポジトリのルートの `LICENSE` が含まれます。チェックサムデータベースの記録は `h1:Co7Jq3dbeAkRongkF4mGWXGPGnOmtEzZoZHvk5GJUzc=` です。`SDKVersion` は `2.16.0` で、必要な Go の最低バージョンは 1.26 のままです。何が検証に通るか、セッションがどれだけ続くかが変わるため、更新の前に[変更点](../CHANGELOG.md#2026-12-31-thirteen-packages)を読んでください。
 
 <a id="what-changed-in-v2111"></a>
 
@@ -92,4 +98,4 @@ v2.15.0 は 30/11/2026 に、`main`（`c2cce54d`）上の `sdks/go/v2.15.0` タ�
 
 ## 関連するリリース
 
-各レジストリの現在のバージョンは[公開済みバージョン](../../../docs/README.md#published-versions)にあります。その他のリリースノート：[npm パッケージ](../../../docs/NPM_RELEASES.md)、[Python 2.12.0](../../../docs/PYTHON_RELEASE.md)、[Rust 2.15.0](../../../docs/RUST_RELEASE.md)。
+各レジストリの現在のバージョンは[公開済みバージョン](../../../docs/README.md#published-versions)にあります。その他のリリースノート：[npm パッケージ](../../../docs/NPM_RELEASES.md)、[Python 2.13.0](../../../docs/PYTHON_RELEASE.md)、[Rust 2.16.0](../../../docs/RUST_RELEASE.md)。

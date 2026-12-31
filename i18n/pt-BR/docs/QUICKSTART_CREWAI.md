@@ -16,7 +16,7 @@ Adicione identidade criptográfica, controle por política e trilhas de auditori
 ## Instalação
 
 ```bash
-pip install "dcp-ai[crewai]>=2.12.0,<3"
+pip install "dcp-ai[crewai]>=2.13.0,<3"
 ```
 
 O extra `[crewai]` instala o runtime do `crewai`. Os exemplos abaixo usam diretamente o SDK principal; os utilitários de CrewAI do próprio SDK, `DCPCrewAgent` e `DCPCrew` em `dcp_ai.crewai`, são descritos em [integrations/crewai](../../../integrations/crewai/README.md).
@@ -32,7 +32,7 @@ pip install -r requirements.txt
 python main.py
 ```
 
-Gera uma equipe de dois membros cujas chamadas a ferramentas deixam bundles assinados, e os verifica. Funciona com ou sem chave de API (veja [templates/crewai](../templates/crewai/README.md)). As versões do `@dcp-ai/create-crewai` anteriores à 2.1.0 geram, em vez disso, uma simulação com chaves e assinaturas de preenchimento. A 2.1.0 ainda não foi publicada; até lá, copie o template de uma cópia do repositório.
+Gera uma equipe de dois membros cujas chamadas a ferramentas deixam bundles assinados, e os verifica. Funciona com ou sem chave de API (veja [templates/crewai](../templates/crewai/README.md)). As versões do `@dcp-ai/create-crewai` anteriores à 2.1.0 geram, em vez disso, uma simulação com chaves e assinaturas de preenchimento.
 
 ---
 
@@ -285,7 +285,7 @@ O DCP v2.0 acrescenta às equipes do CrewAI assinaturas compostas pós-quântica
 ### Instalação (V2)
 
 ```bash
-pip install "dcp-ai[crewai]>=2.12.0,<3"
+pip install "dcp-ai[crewai]>=2.13.0,<3"
 ```
 
 <a id="v2-crew-setup-with-security-tiers"></a>

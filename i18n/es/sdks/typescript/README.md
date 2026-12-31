@@ -5,7 +5,7 @@
 
 # @dcp-ai/sdk — SDK de TypeScript para DCP-AI v2.0
 
-> Traducción informativa de [la versión en inglés](../../../../sdks/typescript/README.md), actualizada el 02/12/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
+> Traducción informativa de [la versión en inglés](../../../../sdks/typescript/README.md), actualizada el 31/12/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
 
 SDK oficial de TypeScript para el Digital Citizenship Protocol (DCP-AI). Crea, firma y verifica Citizenship Bundles con criptografía híbrida poscuántica (Ed25519 + ML-DSA-65), firmas compuestas, niveles de seguridad adaptativos, comunicación entre agentes (A2A), observabilidad integrada y refuerzo para producción.
 
@@ -40,8 +40,20 @@ No cambian el formato de transmisión, las firmas, los perfiles, `dcp-jcs-v1` ni
 
 No cambian el formato de transmisión, las firmas, los perfiles existentes, `dcp-jcs-v1` ni las API experimentales de activación explícita `dcp-jcs-v2`.
 
+**`@dcp-ai/sdk` 2.6.0.** Publicada en npm el 31/12/2026 ([versiones publicadas](../../../../docs/README.md#published-versions)). Frente a 2.5.0:
+
+- **Cambio de comportamiento: una sesión caduca por defecto.** Sin un `session_expires_at` en el manifiesto, `signBundleV2` y `signBundleV2ClassicalOnly` escriben ahora la hora de la firma más la duración por defecto del nivel de seguridad del bundle: 24 horas en `routine`, 4 horas en `standard`, 1 hora en `elevated` y 15 minutos en `maximum`. Después, un verificador rechaza el bundle; antes no tenía fin. Para firmar evidencia que se verifica más tarde, como un recibo, pide que no caduque: `sessionExpiresAt: null`. Los bundles ya emitidos se verifican como antes.
+- **Cambio de aceptación: enteros más allá de ±(2^53 − 1).** `canonicalizeV2` y los verificadores los rechazan, como rechazan un número con decimales ([fe de erratas 1](../../../../spec/CANONICALIZATION_PROFILE.md#8-errata) de `dcp-jcs-v1`). Cada lenguaje leía un entero así a su manera, de modo que una firma hecha con un SDK podía fallar en otro. Un artefacto firmado antes con un entero así deja de verificarse; lleva los enteros mayores como cadenas decimales. No cambia ningún otro byte canónico.
+- **Cambio de aceptación: cadenas de mandatos.** `verifyMandateChain` rechaza una cadena en la que un mandato, su `sub_delegation` o una entrada de `authority_scope` tiene un miembro que el esquema no define. Antes se ignoraba, así que un límite escrito con otro nombre no obligaba a nadie. Las cadenas que siguen el esquema no cambian.
+- **Cambio de comportamiento: la vinculación de audiencia necesita `verifier_id`.** Con `require_audience_binding` y sin `verifier_id`, una política de verificación aceptaba un bundle vinculado a cualquier verificador. Ahora `verifySignedBundleV2` lanza un `TypeError`.
+- **Cambio de aceptación: secretos de revocación de emergencia.** `verifyEmergencyRevocationSecret` solo admite los 64 caracteres hexadecimales en minúscula que escribe el generador; antes admitía también otras formas de escribir el mismo secreto.
+- **`shamirReconstruct` comprueba sus partes.** Lanza un error con un índice repetido o fuera de 1 a 255, con una parte vacía y con datos que no sean un `Uint8Array`, y, con el nuevo segundo argumento `threshold`, si hay menos partes que ese número.
+- **Corregido: `PQCheckpointManager`** cubre cada evento de auditoría con un punto de control. Antes, un evento registrado mientras se firmaba un punto de control se quedaba sin ninguno.
+
+No cambian el formato de transmisión, las firmas, los perfiles existentes ni las API experimentales de activación explícita `dcp-jcs-v2`.
+
 ```bash
-npm install @dcp-ai/sdk@^2.5.0
+npm install @dcp-ai/sdk@^2.6.0
 ```
 
 Consulta el [inventario de publicaciones npm](../../../../docs/NPM_RELEASES.md) para ver todas las versiones.
@@ -198,7 +210,7 @@ const result = await verifySignedBundleV2(signedBundle, registry);
 console.log(result.verified, result.errors); // true []
 ```
 
-**Caducidad de la sesión (siguiente versión menor).** Sin `sessionExpiresAt`, `signBundleV2` y `signBundleV2ClassicalOnly` dan a un manifiesto que no tiene `session_expires_at` el momento de la firma más la duración predeterminada del nivel de seguridad del bundle, tal como lo calcula el verificador a partir de la intención y de la decisión de política: 86400 s routine, 14400 s standard, 3600 s elevated, 900 s maximum (`session_issued_at` es el momento de la firma). Una caducidad que ya esté en el manifiesto se conserva; `sessionExpiresAt: '<RFC 3339>'` fija otra; `sessionExpiresAt: null` firma sin ella. Con `strict-v1`, que permite 300 s como máximo, pasa la caducidad de forma explícita.
+**Caducidad de la sesión (2.6.0 y posteriores).** Sin `sessionExpiresAt`, `signBundleV2` y `signBundleV2ClassicalOnly` dan a un manifiesto que no tiene `session_expires_at` el momento de la firma más la duración predeterminada del nivel de seguridad del bundle, tal como lo calcula el verificador a partir de la intención y de la decisión de política: 86400 s routine, 14400 s standard, 3600 s elevated, 900 s maximum (`session_issued_at` es el momento de la firma). Una caducidad que ya esté en el manifiesto se conserva; `sessionExpiresAt: '<RFC 3339>'` fija otra; `sessionExpiresAt: null` firma sin ella. Con `strict-v1`, que permite 300 s como máximo, pasa la caducidad de forma explícita.
 
 <a id="api-reference"></a>
 

@@ -1,24 +1,24 @@
 # Published npm packages
 
-Verified on 30/11/2026: `@dcp-ai/sdk` 2.5.0, `@dcp-ai/google-a2a` 2.1.1, `@dcp-ai/create-langchain` 2.0.2 and `@dcp-ai/create-openai` 2.0.2 are published with the `latest` tag; the other nine packages below are unchanged ([what changed](#what-changed-on-30112026)). On 09/11/2026, `@dcp-ai/sdk` 2.4.0, `@dcp-ai/wasm` 2.2.0 and `@dcp-ai/cli` 2.2.0 were published with the `latest` tag ([what changed](#what-changed-on-09112026)). On 05/11/2026, `@dcp-ai/sdk` 2.3.0 and `@dcp-ai/wasm` 2.1.3 were published with the `latest` tag ([what changed](#what-changed-on-05112026)), and on 28/10/2026, `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/cli` 2.1.1. Package versions are separate from the DCP wire/specification version and repository tags.
+Verified on 31/12/2026: the versions of the table below are published with the `latest` tag. Ten of them were published on that date ([what changed](#what-changed-on-31122026)); `@dcp-ai/google-a2a`, `@dcp-ai/autogen` and `@dcp-ai/w3c-did` are unchanged. On 30/11/2026, `@dcp-ai/sdk` 2.5.0, `@dcp-ai/google-a2a` 2.1.1, `@dcp-ai/create-langchain` 2.0.2 and `@dcp-ai/create-openai` 2.0.2 were published with the `latest` tag ([what changed](#what-changed-on-30112026)). On 09/11/2026, `@dcp-ai/sdk` 2.4.0, `@dcp-ai/wasm` 2.2.0 and `@dcp-ai/cli` 2.2.0 were published with the `latest` tag ([what changed](#what-changed-on-09112026)). On 05/11/2026, `@dcp-ai/sdk` 2.3.0 and `@dcp-ai/wasm` 2.1.3 were published with the `latest` tag ([what changed](#what-changed-on-05112026)), and on 28/10/2026, `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/cli` 2.1.1. Package versions are separate from the DCP wire/specification version and repository tags.
 
-On 26/10/2026, 13 versions were published with the `latest` tag: `@dcp-ai/sdk` 2.2.0, `@dcp-ai/wasm` 2.1.0, `@dcp-ai/cli` 2.1.0 and ten other packages of the table below, three of which have a later version since 30/11/2026. Their registry integrity matched the tested tarballs, and a fresh installation from npm passed 383 checks.
+On 26/10/2026, 13 versions were published with the `latest` tag: `@dcp-ai/sdk` 2.2.0, `@dcp-ai/wasm` 2.1.0, `@dcp-ai/cli` 2.1.0 and ten other packages of the table below, all of which except `@dcp-ai/autogen` and `@dcp-ai/w3c-did` have a later version now. Their registry integrity matched the tested tarballs, and a fresh installation from npm passed 383 checks.
 
 | Package | Version |
 |---|---|
-| [`@dcp-ai/sdk`](https://www.npmjs.com/package/@dcp-ai/sdk) | 2.5.0 |
-| [`@dcp-ai/wasm`](https://www.npmjs.com/package/@dcp-ai/wasm) | 2.2.0 |
-| [`@dcp-ai/cli`](https://www.npmjs.com/package/@dcp-ai/cli) | 2.2.0 |
-| [`@dcp-ai/anthropic-mcp`](https://www.npmjs.com/package/@dcp-ai/anthropic-mcp) | 2.1.0 |
+| [`@dcp-ai/sdk`](https://www.npmjs.com/package/@dcp-ai/sdk) | 2.6.0 |
+| [`@dcp-ai/wasm`](https://www.npmjs.com/package/@dcp-ai/wasm) | 2.3.0 |
+| [`@dcp-ai/cli`](https://www.npmjs.com/package/@dcp-ai/cli) | 2.3.0 |
+| [`@dcp-ai/anthropic-mcp`](https://www.npmjs.com/package/@dcp-ai/anthropic-mcp) | 2.2.0 |
 | [`@dcp-ai/autogen`](https://www.npmjs.com/package/@dcp-ai/autogen) | 2.0.1 |
-| [`@dcp-ai/express`](https://www.npmjs.com/package/@dcp-ai/express) | 2.1.0 |
+| [`@dcp-ai/express`](https://www.npmjs.com/package/@dcp-ai/express) | 2.2.0 |
 | [`@dcp-ai/google-a2a`](https://www.npmjs.com/package/@dcp-ai/google-a2a) | 2.1.1 |
-| [`@dcp-ai/openclaw`](https://www.npmjs.com/package/@dcp-ai/openclaw) | 2.1.0 |
+| [`@dcp-ai/openclaw`](https://www.npmjs.com/package/@dcp-ai/openclaw) | 2.2.0 |
 | [`@dcp-ai/w3c-did`](https://www.npmjs.com/package/@dcp-ai/w3c-did) | 2.0.1 |
-| [`@dcp-ai/create-crewai`](https://www.npmjs.com/package/@dcp-ai/create-crewai) | 2.0.1 |
-| [`@dcp-ai/create-express`](https://www.npmjs.com/package/@dcp-ai/create-express) | 2.0.1 |
-| [`@dcp-ai/create-langchain`](https://www.npmjs.com/package/@dcp-ai/create-langchain) | 2.0.2 |
-| [`@dcp-ai/create-openai`](https://www.npmjs.com/package/@dcp-ai/create-openai) | 2.0.2 |
+| [`@dcp-ai/create-crewai`](https://www.npmjs.com/package/@dcp-ai/create-crewai) | 2.1.0 |
+| [`@dcp-ai/create-express`](https://www.npmjs.com/package/@dcp-ai/create-express) | 2.1.0 |
+| [`@dcp-ai/create-langchain`](https://www.npmjs.com/package/@dcp-ai/create-langchain) | 2.1.0 |
+| [`@dcp-ai/create-openai`](https://www.npmjs.com/package/@dcp-ai/create-openai) | 2.1.0 |
 
 ## What changed on 28/10/2026
 
@@ -26,13 +26,17 @@ On 26/10/2026, 13 versions were published with the `latest` tag: `@dcp-ai/sdk` 2
 
 The three registry tarballs are byte-identical to the reviewed artifacts, with matching `sha512` integrity. A fresh consumer installing from npm, without local overrides, passed 411 secondary SHA3-256 verdicts and 87 controls, 340 regression checks and 80 CLI checks (`--version` 2.1.1); the `@dcp-ai/wasm` package from the registry passed 167 checks in a real browser.
 
+## What changed on 31/12/2026
+
+Ten packages were published on 31/12/2026 from the tarballs tested before publication, built from `main` (`3b2f682f`); their registry `sha512` integrity is the tested one: `@dcp-ai/sdk` 2.6.0, `@dcp-ai/wasm` and `@dcp-ai/cli` 2.3.0, `@dcp-ai/anthropic-mcp`, `@dcp-ai/express` and `@dcp-ai/openclaw` 2.2.0, and the four `@dcp-ai/create-*` 2.1.0. `@dcp-ai/google-a2a` 2.1.1, `@dcp-ai/autogen` 2.0.1 and `@dcp-ai/w3c-did` 2.0.1 were not republished. On a new installation, the `^2.4.0` range of the CLI and the `^2.2.0` ranges of the adapters resolve `@dcp-ai/sdk` 2.6.0. With it, the receipts of `@dcp-ai/anthropic-mcp` 2.1.0 expire after the default duration of their tier: use 2.2.0. The new versions change what verifies and how long a session lasts: read [what changed](../CHANGELOG.md#2026-12-31-thirteen-packages) before you update.
+
 ## Install the published versions
 
 ```bash
-npm install @dcp-ai/sdk@^2.5.0
-npm install @dcp-ai/wasm@^2.2.0
-npm install @dcp-ai/express@^2.1.0 express
-npx --package=@dcp-ai/cli@2.2.0 dcp-ai --help
+npm install @dcp-ai/sdk@^2.6.0
+npm install @dcp-ai/wasm@^2.3.0
+npm install @dcp-ai/express@^2.2.0 express
+npx --package=@dcp-ai/cli@2.3.0 dcp-ai --help
 ```
 
 Each npm publication covers npm only. It does not publish a Python package to PyPI, a Rust crate to crates.io, a Go module tag or a container image. Check each SDK’s release status before using source-checkout examples in those ecosystems. The repository root still uses a local SDK to test the checked-out source; this is a development choice, not an npm availability limitation.
@@ -108,4 +112,4 @@ It corrects `dualMerkleRoot` and the raw export `wasm_dual_merkle_root`: they no
 
 ## Related releases
 
-The current versions in every registry are listed in [Published versions](README.md#published-versions). Other release notes: [Python 2.12.0](PYTHON_RELEASE.md), [Go v2.15.0](GO_RELEASE.md) and [Rust 2.15.0](RUST_RELEASE.md).
+The current versions in every registry are listed in [Published versions](README.md#published-versions). Other release notes: [Python 2.13.0](PYTHON_RELEASE.md), [Go v2.16.0](GO_RELEASE.md) and [Rust 2.16.0](RUST_RELEASE.md).

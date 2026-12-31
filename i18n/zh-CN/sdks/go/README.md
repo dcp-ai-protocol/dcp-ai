@@ -6,7 +6,7 @@
 
 **Go 发布 (26/10/2026).** Go SDK `v2.11.0` 已通过模块标签 `sdks/go/v2.11.0` 发布，包含验证器修复、准入和实验性显式启用 API。Rust 仍独立发布。见 [Go v2.11.0](../../../../docs/GO_RELEASE.md).
 
-> 本文是[英文 README](../../../../sdks/go/README.md)的参考译文，更新于 02/12/2026。为保留经过验证的示例，标识符和代码块（包括注释）均保持原文。
+> 本文是[英文 README](../../../../sdks/go/README.md)的参考译文，更新于 31/12/2026。为保留经过验证的示例，标识符和代码块（包括注释）均保持原文。
 
 Digital Citizenship Protocol（DCP）v1.0 和 v2.0 的官方 Go SDK。支持 Ed25519、ML-DSA-65、SLH-DSA-192f、ML-KEM-768、复合签名、双哈希链和 bundle 验证。
 
@@ -46,10 +46,24 @@ Digital Citizenship Protocol（DCP）v1.0 和 v2.0 的官方 Go SDK。支持 Ed2
 - **修复与接受范围变化：密钥轮换记录。** 只有当某个密钥是规范 base64、且已签名的 kid 由它派生而来时，`v2.VerifyKeyRotation` 才接受该密钥；只有当记录中的 `new_key` 就是被验证的那个密钥时，才接受该 `new_key`。传入的每个提供方都必须是其签名所用算法的提供方；`v2.CreateKeyRotation` 拒绝与新提供方不一致的新密钥算法。在 v2.14.0 及更早版本中，`new_key` 被换成另一个密钥、并附上由该密钥签名的持有证明的记录也能通过验证。kid 不是由其密钥派生的记录，以及 `new_key` 缺失或不是被验证的那个密钥的记录，不再有效；用 `v2.CreateKeyRotation`、以密钥派生的 kid 创建的记录不受影响。
 - **已弃用：`v2.VerifyMultiPartyAuthorization`。** 参数和结果不变：它只检查记录的形式，不验证任何签名。
 
-`SDKVersion` 为 `2.15.0`。传输格式、签名、现有的配置文件、`dcp-jcs-v1` 和实验性显式启用的 `dcp-jcs-v2` API 均不变。
+在 v2.15.0 中，`SDKVersion` 为 `2.15.0`。传输格式、签名、现有的配置文件、`dcp-jcs-v1` 和实验性显式启用的 `dcp-jcs-v2` API 均不变。
+
+**Go SDK v2.16.0。** 已于 31/12/2026 通过 `sdks/go/v2.16.0` 标签发布（[已发布版本](../../../../docs/README.md#published-versions)）。与 v2.15.0 相比：
+
+- **行为变更：会话默认会过期。** 如果清单中没有 `session_expires_at`，`v2.SignBundleV2` 现在会写入签名时间加上 bundle 所属安全等级的默认时长：`routine` 为 24 小时，`standard` 为 4 小时，`elevated` 为 1 小时，`maximum` 为 15 分钟。此后验证器会拒绝该 bundle；以前它没有期限。如果要签署以后才验证的证据，例如回执，请指定不过期：`v2.WithoutSessionExpiry()`。已签发的 bundle 仍像以前一样通过验证。`v2.SignBundleV2` 现在接受选项，因此其旧类型的函数值不再适用。
+- **接受范围变化：超出 ±(2^53 − 1) 的整数。** `v2.CanonicalizeV2` 和验证器会拒绝它们，就像拒绝小数一样（`dcp-jcs-v1` 的[勘误 1](../../../../spec/CANONICALIZATION_PROFILE.md#8-errata)）。以前每种语言读取这类整数的方式不同，因此用一个 SDK 生成的签名可能在另一个 SDK 中失败。以前签署的、含有这类整数的制品不再通过验证；请用十进制字符串携带更大的整数。其他规范化字节均不变。
+- **接受范围变化：委托书链。** 如果链中某个委托书、其 `sub_delegation` 或某个 `authority_scope` 条目带有模式未定义的成员，`v2.VerifyMandateChain` 会拒绝该链。以前这类成员会被忽略，因此用其他名称书写的限制对任何人都没有约束力。遵循模式的链不受影响。
+- **行为变更：未知的等级名称。** `v2.GenerateSessionExpiry` 会给它 `elevated` 的时长（3600 秒），而不是 14400 秒。
+- **行为变更：受众绑定需要 `verifier_id`。** 设置了 `require_audience_binding` 而没有 `verifier_id` 的验证策略，以前会接受绑定到任何验证器的 bundle。现在，验证器会回答该 bundle 未通过验证，并给出该错误。
+- **接受范围变化：紧急吊销密钥。** `v2.VerifyEmergencyRevocationSecret` 只接受生成函数写出的 64 个小写十六进制字符；以前也接受同一密钥的其他写法。
+- **修复：长度错误。** 对于不是 1088 字节的密文，`MlKem768Provider.Decapsulate` 会返回错误；对于不是 64 字节的私钥，`SignObject` 会返回错误。对于 `iv` 不是 12 字节的消息，`v2.DecryptMessage` 会返回错误。以前三者都会 panic。
+- **修复：位于更大缓冲区中的换钥秘密。** `v2.DeriveRekeyedSessionKey` 不再在调用方的缓冲区中秘密之后的位置写入。派生的密钥相同。
+- **依赖项。** OpenTelemetry Go v1.48.0 修复了 OTLP HTTP 导出器中的 [GHSA-49pp-h3pg-v763](https://github.com/advisories/GHSA-49pp-h3pg-v763)、[GHSA-fjhj-hvgg-j937](https://github.com/advisories/GHSA-fjhj-hvgg-j937) 和 [GHSA-g3pw-h497-xqr9](https://github.com/advisories/GHSA-g3pw-h497-xqr9)（均为中等严重程度）；SDK 仅在使用构建标签 `otlp` 时才编译它们。`golang.org/x/crypto` 升级到 v0.59.0。Go 的最低版本仍为 1.26。
+
+`SDKVersion` 为 `2.16.0`。传输格式、签名、现有的配置文件和实验性显式启用的 `dcp-jcs-v2` API 均不变。
 
 ```bash
-go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.15.0
+go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.16.0
 ```
 
 从 v2.10.0 升级后验证更严格，之前接受的格式错误或不一致证据可能被拒绝。V1 公钥长度无效时返回错误而非 panic。请保留历史证据。`dcp-jcs-v1` 仍是规范性默认值；候选 API 仍为实验性且须显式启用。准入仍需运营方配置信任，不授权任何操作。
@@ -227,7 +241,7 @@ sharedSecret, _ := kem.Decapsulate(result.CiphertextB64, kp.SecretKeyB64)
 | `v2.PreparePayload(payload)` | 返回 `dcp-jcs-v1` 规范字节及其不带前缀的小写十六进制 SHA-256；`payload_hash` 字段是 `"sha256:"` 后接该摘要 |
 | `v2.VerifyPayloadHash(signed)` | 只有当 `payload_hash` 恰好是 `"sha256:"` 后接规范 payload 的 SHA-256 时才为 `true`；其他任何值（包括不带前缀的摘要）都为 `false`。只检查哈希一致性，不检查签名、密钥、策略或准入。自 v2.13.0 起：v2.11.1 与不带前缀的摘要比较，因此会拒绝 `SignPayload` 的输出并接受不带前缀的形式 |
 | `v2.BuildBundleV2(input)` | 从已签名产物组装 V2 bundle，包含清单哈希和双 Merkle 根 |
-| `v2.SignBundleV2(reg, bundle, classicalKey, pqKey, opts...)` | 使用复合签名或仅经典签名对 bundle 签名；签名者为 bundle 的责任主体（`signer.id` = RPR 的 `human_id`）。下一个次版本：没有 `SessionExpiresAt` 的清单会得到签名时刻加上该 bundle 安全等级默认时长的值（等级即验证器根据意图和策略决定计算出的等级：routine 为 86400 s，standard 为 14400 s，elevated 为 3600 s，maximum 为 900 s），`SessionIssuedAt` 则设为签名时刻；清单中已有的到期时间保持不变；`v2.WithoutSessionExpiry()` 不带到期时间签名。在 `strict-v1`（最多 300 s）下，请自行设置 `SessionExpiresAt`。调用方传入的 bundle 不会被修改 |
+| `v2.SignBundleV2(reg, bundle, classicalKey, pqKey, opts...)` | 使用复合签名或仅经典签名对 bundle 签名；签名者为 bundle 的责任主体（`signer.id` = RPR 的 `human_id`）。自 v2.16.0 起：没有 `SessionExpiresAt` 的清单会得到签名时刻加上该 bundle 安全等级默认时长的值（等级即验证器根据意图和策略决定计算出的等级：routine 为 86400 s，standard 为 14400 s，elevated 为 3600 s，maximum 为 900 s），`SessionIssuedAt` 则设为签名时刻；清单中已有的到期时间保持不变；`v2.WithoutSessionExpiry()` 不带到期时间签名。在 `strict-v1`（最多 300 s）下，请自行设置 `SessionExpiresAt`。调用方传入的 bundle 不会被修改 |
 | `v2.VerifySignedBundleV2(reg, jsonBytes)` | 遵循 `DefaultVerifierPolicy` 验证 V2 bundle（结构、哈希、签名、主审计链），采用策略模式和安全等级模式中更严格的模式（规范 §14.3）；报告 `ResolvedTier` 和 `VerificationMode` |
 | `v2.VerifySignedBundleV2WithPolicy(reg, jsonBytes, policy)` | 使用自定义 `VerifierPolicy` 的相同操作；只有 `DefaultMode`、`RiskOverrides`、`AcceptedClassicalAlgs`、`AcceptedPQAlgs`、`AllowV1Bundles`（V1 bundle 在此始终无法通过验证）、`MaxSessionDurationSeconds`、`RequireSessionExpiry`、`RequireAudienceBinding`、`VerifierID` 以及阶段3字段（`AdvisoryRejectedAlgs`、`WarnClassicalOnlyDeprecated`、`AllowClassicalFallbackDisable`，与 TypeScript 一致）可以不同于 `DefaultVerifierPolicy()`；任何其他更改都会导致验证失败 |
 | `v2.VerifySignedBundleV2At(reg, jsonBytes, policy, now)` | 在时刻 `now` 执行相同操作：会话窗口、RPR 到期时间和密钥到期时间均以毫秒精度与它比较。上面两个函数以 `time.Now()` 调用此函数 |

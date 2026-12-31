@@ -15,10 +15,10 @@ Verifique bundles assinados DCP nas suas APIs Express.js com o middleware `@dcp-
 
 ## Instalação
 
-> **Versões (30/11/2026).** Use `@dcp-ai/express` 2.1.0 publicado com `@dcp-ai/sdk` 2.5.0. Eles incluem o verificador corrigido e a admissão com principais confiáveis e `strict-v1`; não é necessário compilar um checkout. Veja o [README do Express](../../../integrations/express/README.md).
+> **Versões (31/12/2026).** Use `@dcp-ai/express` 2.2.0 publicado com `@dcp-ai/sdk` 2.6.0. Eles incluem o verificador corrigido e a admissão com principais confiáveis e `strict-v1`; não é necessário compilar um checkout. Veja o [README do Express](../../../integrations/express/README.md).
 
 ```bash
-npm install @dcp-ai/express@^2.1.0 @dcp-ai/sdk@^2.5.0 express
+npm install @dcp-ai/express@^2.2.0 @dcp-ai/sdk@^2.6.0 express
 ```
 
 <a id="zero-config-scaffold-alternative"></a>
@@ -33,16 +33,16 @@ npm start          # the API
 npm run client     # in another terminal
 ```
 
-Gera uma API que verifica bundles assinados com `@dcp-ai/express` e só deixa entrar os principais do seu arquivo de confiança, e um cliente que a chama com um bundle confiável, um alterado e um desconhecido (veja [templates/express](../templates/express/README.md)). As versões do `@dcp-ai/create-express` anteriores à 2.1.0 só conferem a estrutura de um bundle, então um falsificado passa. A 2.1.0 ainda não foi publicada; até lá, copie o template de uma cópia do repositório.
+Gera uma API que verifica bundles assinados com `@dcp-ai/express` e só deixa entrar os principais do seu arquivo de confiança, e um cliente que a chama com um bundle confiável, um alterado e um desconhecido (veja [templates/express](../templates/express/README.md)). As versões do `@dcp-ai/create-express` anteriores à 2.1.0 só conferem a estrutura de um bundle, então um falsificado passa.
 
 <a id="python-equivalent-fastapi"></a>
 
 ### Equivalente em Python (FastAPI)
 
-Para serviços FastAPI, instale a ponte Python do PyPI 2.12.0. Ela inclui verificação de assinaturas V2 e os controles de admissão/recursos do [README do FastAPI](../../../integrations/fastapi/README.md). O middleware antigo 2.9.0 verifica a estrutura V2 sem verificar assinaturas; atualize antes de usá-lo para V2.
+Para serviços FastAPI, instale a ponte Python do PyPI 2.13.0. Ela inclui verificação de assinaturas V2 e os controles de admissão/recursos do [README do FastAPI](../../../integrations/fastapi/README.md). O middleware antigo 2.9.0 verifica a estrutura V2 sem verificar assinaturas; atualize antes de usá-lo para V2.
 
 ```bash
-pip install "dcp-ai[fastapi]>=2.12.0,<3"
+pip install "dcp-ai[fastapi]>=2.13.0,<3"
 ```
 
 ```python

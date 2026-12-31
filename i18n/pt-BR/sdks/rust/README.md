@@ -6,7 +6,7 @@
 
 **Publicação Rust (26/10/2026).** Rust `dcp-ai` 2.11.0 está publicado no crates.io, incluindo correções do verificador, admissão e APIs experimentais opt-in. `dcp-jcs-v1` continua sendo o perfil normativo padrão. Veja [Rust 2.11.0](../../../../docs/RUST_RELEASE.md).
 
-> Tradução informativa do [README em inglês](../../../../sdks/rust/README.md), atualizada em 02/12/2026. Identificadores e blocos de código, incluindo comentários, são preservados no idioma original para manter os exemplos verificados.
+> Tradução informativa do [README em inglês](../../../../sdks/rust/README.md), atualizada em 31/12/2026. Identificadores e blocos de código, incluindo comentários, são preservados no idioma original para manter os exemplos verificados.
 
 SDK oficial em Rust para o Digital Citizenship Protocol (DCP v2.0). Oferece tipos baseados em Serde, criptografia pós-quântica híbrida (Ed25519 + ML-DSA-65 + SLH-DSA-192f + ML-KEM-768), assinaturas compostas com vinculação `pq_over_classical`, cadeias de hash duplas, observabilidade com OpenTelemetry, comportamento DCP-04..09 e suporte opcional a WebAssembly.
 
@@ -44,25 +44,36 @@ Na 2.14.0, a telemetria informa `2.14.0`. Não mudam o formato de transmissão, 
 - **Correção e mudança de aceitação: registros de rotação de chaves.** `verify_key_rotation` só aceita cada chave se estiver em base64 canônico e o kid assinado for derivado dela, e o `new_key` do registro só se for a chave verificada; cada provedor recebido deve ser o do algoritmo da sua assinatura, e `create_key_rotation` recusa um algoritmo da chave nova que não seja o do novo provedor. Na 2.14.0 e anteriores, um registro cujo `new_key` tivesse sido substituído por outra chave, com uma prova de posse assinada por essa chave, era verificado. Um registro cujos kids não são derivados das suas chaves, ou cujo `new_key` falta ou não é a chave verificada, deixa de ser válido; os registros criados com `create_key_rotation` com os kids derivados das chaves não mudam.
 - **Obsoleto: `verify_multi_party_authorization`.** Mantém os parâmetros e o resultado e leva `#[deprecated]`: verifica a forma de um registro e não verifica nenhuma assinatura.
 
-A telemetria informa `2.15.0`. Não mudam o formato de transmissão, as assinaturas, os perfis existentes, `dcp-jcs-v1` nem as APIs experimentais de adesão explícita `dcp-jcs-v2`.
+Na 2.15.0, a telemetria informa `2.15.0`. Não mudam o formato de transmissão, as assinaturas, os perfis existentes, `dcp-jcs-v1` nem as APIs experimentais de adesão explícita `dcp-jcs-v2`.
+
+**SDK Rust 2.16.0.** Publicada no crates.io em 31/12/2026 ([versões publicadas](../../../../docs/README.md#published-versions)). Em comparação com a 2.15.0:
+
+- **Mudança de comportamento: uma sessão expira por padrão.** Sem um `session_expires_at` no manifesto, `sign_bundle_v2` agora escreve a hora da assinatura mais a duração padrão do nível de segurança do bundle: 24 horas em `routine`, 4 horas em `standard`, 1 hora em `elevated` e 15 minutos em `maximum`. Depois disso, um verificador rejeita o bundle; antes ele não tinha fim. Para assinar evidência que é verificada mais tarde, como um recibo, peça que não expire: `sign_bundle_v2_without_session_expiry`. Os bundles já emitidos são verificados como antes.
+- **Mudança de aceitação: inteiros além de ±(2^53 − 1).** `canonicalize_v2` e os verificadores os rejeitam, como rejeitam um número com decimais ([Errata 1](../../../../spec/CANONICALIZATION_PROFILE.md#8-errata) de `dcp-jcs-v1`). Cada linguagem lia um inteiro assim à sua maneira, então uma assinatura feita com um SDK podia falhar em outro. Um artefato assinado antes com um inteiro assim deixa de ser verificado; leve os inteiros maiores como strings decimais. Nenhum outro byte canônico muda.
+- **Mudança de aceitação: cadeias de mandatos.** `verify_mandate_chain` rejeita uma cadeia em que um mandato, a sua `sub_delegation` ou uma entrada de `authority_scope` tem um membro que o esquema não define. Antes ele era ignorado, então um limite escrito com outro nome não obrigava ninguém. As cadeias que seguem o esquema não mudam.
+- **Mudança de comportamento: a vinculação de audiência precisa de `verifier_id`.** Com `require_audience_binding` e sem `verifier_id`, uma política de verificação aceitava um bundle vinculado a qualquer verificador. Agora os verificadores respondem que o bundle não está verificado, com esse erro.
+- **Mudança de aceitação: segredos de revogação de emergência.** `verify_emergency_revocation_secret` só aceita os 64 caracteres hexadecimais minúsculos que o gerador escreve; antes aceitava também outras grafias do mesmo segredo.
+- **Corrigido: uma chave secreta curta.** `sign_object` devolve um erro com uma chave secreta de menos de 32 bytes. Antes terminava em um panic.
+
+A telemetria informa `2.16.0`. Não mudam o formato de transmissão, as assinaturas, os perfis existentes nem as APIs experimentais de adesão explícita `dcp-jcs-v2`.
 
 ```toml
 [dependencies]
-dcp-ai = "2.15.0"
+dcp-ai = "2.16.0"
 ```
 
 Com exportação OpenTelemetry/OTLP:
 
 ```toml
 [dependencies]
-dcp-ai = { version = "2.15.0", features = ["otlp"] }
+dcp-ai = { version = "2.16.0", features = ["otlp"] }
 ```
 
 Para suporte a WebAssembly:
 
 ```toml
 [dependencies]
-dcp-ai = { version = "2.15.0", features = ["wasm"] }
+dcp-ai = { version = "2.16.0", features = ["wasm"] }
 ```
 
 <a id="features"></a>
@@ -229,8 +240,8 @@ Todas as estruturas derivam `Debug`, `Clone`, `Serialize` e `Deserialize`. As en
 | Função | Descrição |
 |----------|-------------|
 | `build_bundle_v2(&rpr, &passport, &intent, &policy, &audit_entries, session_nonce)` | Constrói o bundle V2 a partir dos quatro `SignedPayload` e da trilha de auditoria. Confere cada `payload_hash` e o `session_nonce` de cada artefato e entrada de auditoria e escreve o manifesto com ambas as raízes Merkle de auditoria; uma trilha vazia recebe raízes de 64 zeros |
-| `sign_bundle_v2(bundle, &classical, &pq)` | Aplica uma assinatura composta ao manifesto sob `CTX_BUNDLE` e retorna `{bundle, signature}`, com `signer.id` igual ao `human_id` da RPR. Coloque `session_expires_at` ou `intended_verifier` no manifesto antes de assinar; com `session_expires_at` e sem `session_issued_at`, define `session_issued_at` como o instante da assinatura. Próxima versão menor: um manifesto sem `session_expires_at` recebe o instante da assinatura mais a duração padrão do nível de segurança do bundle, tal como o verificador o calcula a partir da intenção e da decisão de política (86400 s routine, 14400 s standard, 3600 s elevated, 900 s maximum); sob o `strict-v1` (no máximo 300 s), defina-a você mesmo |
-| `sign_bundle_v2_without_session_expiry(bundle, &classical, &pq)` | `sign_bundle_v2` sem a expiração padrão: um manifesto sem `session_expires_at` é assinado sem ela (uma expiração que já esteja no manifesto é mantida). Próxima versão menor |
+| `sign_bundle_v2(bundle, &classical, &pq)` | Aplica uma assinatura composta ao manifesto sob `CTX_BUNDLE` e retorna `{bundle, signature}`, com `signer.id` igual ao `human_id` da RPR. Coloque `session_expires_at` ou `intended_verifier` no manifesto antes de assinar; com `session_expires_at` e sem `session_issued_at`, define `session_issued_at` como o instante da assinatura. A partir da 2.16.0, um manifesto sem `session_expires_at` recebe o instante da assinatura mais a duração padrão do nível de segurança do bundle, tal como o verificador o calcula a partir da intenção e da decisão de política (86400 s routine, 14400 s standard, 3600 s elevated, 900 s maximum); sob o `strict-v1` (no máximo 300 s), defina-a você mesmo |
+| `sign_bundle_v2_without_session_expiry(bundle, &classical, &pq)` | `sign_bundle_v2` sem a expiração padrão: um manifesto sem `session_expires_at` é assinado sem ela (uma expiração que já esteja no manifesto é mantida). A partir da 2.16.0 |
 
 **Validação de esquemas (V2-2; a partir da 2.13.0).** `verify_signed_bundle_v2`, `…_with_policy` e `…_at` validam primeiro o envelope do bundle assinado e os quatro payloads contra `schemas/v2`, depois das verificações de política e de relógio e antes de o verificador conferir o manifesto, os hashes dos payloads, as chaves e as assinaturas; `admit_signed_bundle_v2`, que verifica primeiro, e o verificador experimental do candidato passam pela mesma barreira, enquanto `evaluate_admission_v2` recebe um resultado anterior e não a executa. Um bundle que falha retorna `verified: false` com erros `schema: <JSON pointer> <keyword>[ <member>]` (no máximo 16, depois `schema: further errors not listed`) e sem detalhes criptográficos. Membros desconhecidos de objetos fechados são rejeitados; em objetos abertos, como o `target` do intent, os membros declarados mantêm suas restrições e apenas os adicionais não são inspecionados. `session_issued_at` e `session_expires_at` do manifesto devem ser strings quando presentes, não `null`. `date-time` segue a verificação do ajv-formats 3.0.1 do verificador de referência, que não é RFC 3339 estrito. Elas recebem um `serde_json::Value` já parseado: o que o serde_json se recusa a parsear (um surrogate isolado, `1e400`) é um erro de parsing de quem chama. **Mudança de aceitação:** bundles inválidos pelo esquema que antes eram verificados agora são rejeitados. Não há API só de esquema. Veja o [mapa de cobertura](../../docs/conformance/SECURITY_COVERAGE.md#schema-and-cryptographic-api-boundary).
 

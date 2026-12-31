@@ -38,25 +38,36 @@ In 2.14.0, telemetry reports `2.14.0`. The wire format, the signatures, the prof
 - **Fix and acceptance change: key rotation records.** `verify_key_rotation` takes each key only when it is canonical base64 and its signed kid is derived from it, and the record's `new_key` only when it is the key verified; each provider passed must be its signature's algorithm, and `create_key_rotation` refuses a new key algorithm that is not the new provider's. In 2.14.0 and earlier, a record whose `new_key` had been replaced by another key, with a proof of possession signed by that key, verified. A record whose kids are not derived from its keys, or whose `new_key` is missing or is not the key verified, is no longer valid; records built by `create_key_rotation` with the keys' derived kids are not affected.
 - **Deprecated: `verify_multi_party_authorization`.** It keeps its parameters and its result and is marked `#[deprecated]`: it checks the shape of a record and verifies no signature.
 
-Telemetry reports `2.15.0`. The wire format, the signatures, the existing profiles, `dcp-jcs-v1` and the experimental opt-in `dcp-jcs-v2` APIs are unchanged.
+In 2.15.0, telemetry reports `2.15.0`. The wire format, the signatures, the existing profiles, `dcp-jcs-v1` and the experimental opt-in `dcp-jcs-v2` APIs are unchanged.
+
+**Rust SDK 2.16.0.** Published on crates.io on 31/12/2026 ([published versions](../../docs/README.md#published-versions)). Compared with 2.15.0:
+
+- **Behaviour change: a session expires by default.** Without a `session_expires_at` in the manifest, `sign_bundle_v2` now writes the signing time plus the default duration of the bundle's security tier: 24 hours for `routine`, 4 hours for `standard`, 1 hour for `elevated` and 15 minutes for `maximum`. A verifier rejects the bundle after that; before, it had no end. To sign evidence that is verified later, such as a receipt, ask for no expiry: `sign_bundle_v2_without_session_expiry`. Bundles already issued verify as before.
+- **Acceptance change: integers past ±(2^53 − 1).** `canonicalize_v2` and the verifiers reject them, as they reject a fraction ([Erratum 1](../../spec/CANONICALIZATION_PROFILE.md#8-errata) of `dcp-jcs-v1`). Each language read such an integer in its own way, so a signature made with one SDK could fail in another. An artifact signed earlier with such an integer no longer verifies; carry larger integers as decimal strings. No other canonical byte changes.
+- **Acceptance change: mandate chains.** `verify_mandate_chain` rejects a chain in which a mandate, its `sub_delegation` or an `authority_scope` entry has a member that the schema does not define. Before, such a member was ignored, so a limit written under another name bound nobody. Chains that follow the schema are not affected.
+- **Behaviour change: audience binding needs `verifier_id`.** With `require_audience_binding` and no `verifier_id`, a verifier policy accepted a bundle bound to any verifier. Now the verifiers answer that the bundle is not verified, with that error.
+- **Acceptance change: emergency revocation secrets.** `verify_emergency_revocation_secret` takes only the 64 lowercase hexadecimal characters that the generator writes; before, it took other spellings of the same secret too.
+- **Fixed: a short secret key.** `sign_object` returns an error for a secret key of fewer than 32 bytes. Before, it panicked.
+
+Telemetry reports `2.16.0`. The wire format, the signatures, the existing profiles and the experimental opt-in `dcp-jcs-v2` APIs are unchanged.
 
 ```toml
 [dependencies]
-dcp-ai = "2.15.0"
+dcp-ai = "2.16.0"
 ```
 
 With OpenTelemetry/OTLP export:
 
 ```toml
 [dependencies]
-dcp-ai = { version = "2.15.0", features = ["otlp"] }
+dcp-ai = { version = "2.16.0", features = ["otlp"] }
 ```
 
 For WebAssembly support:
 
 ```toml
 [dependencies]
-dcp-ai = { version = "2.15.0", features = ["wasm"] }
+dcp-ai = { version = "2.16.0", features = ["wasm"] }
 ```
 
 ## Features
@@ -207,8 +218,8 @@ All structs derive `Debug`, `Clone`, `Serialize`, `Deserialize`. Enums use `#[se
 | Function | Description |
 |----------|-------------|
 | `build_bundle_v2(&rpr, &passport, &intent, &policy, &audit_entries, session_nonce)` | Builds the V2 bundle from the four `SignedPayload`s and the audit trail. It checks each `payload_hash` and the `session_nonce` of every artifact and audit entry, and writes the manifest with both audit Merkle roots; an empty trail gets roots of 64 zeros |
-| `sign_bundle_v2(bundle, &classical, &pq)` | Composite-signs the manifest under `CTX_BUNDLE` and returns `{bundle, signature}`, with `signer.id` the RPR's `human_id`. Put `session_expires_at` or `intended_verifier` in the manifest before signing; with `session_expires_at` and no `session_issued_at`, it sets `session_issued_at` to the signing time. Next minor version: a manifest without `session_expires_at` gets the signing time plus the default duration of the bundle's security tier, as the verifier computes it from the intent and the policy decision (86400 s routine, 14400 s standard, 3600 s elevated, 900 s maximum); under `strict-v1` (at most 300 s) set it yourself |
-| `sign_bundle_v2_without_session_expiry(bundle, &classical, &pq)` | `sign_bundle_v2` without the default expiry: a manifest without `session_expires_at` is signed without one (an expiry already in the manifest is kept). Next minor version |
+| `sign_bundle_v2(bundle, &classical, &pq)` | Composite-signs the manifest under `CTX_BUNDLE` and returns `{bundle, signature}`, with `signer.id` the RPR's `human_id`. Put `session_expires_at` or `intended_verifier` in the manifest before signing; with `session_expires_at` and no `session_issued_at`, it sets `session_issued_at` to the signing time. From 2.16.0 on, a manifest without `session_expires_at` gets the signing time plus the default duration of the bundle's security tier, as the verifier computes it from the intent and the policy decision (86400 s routine, 14400 s standard, 3600 s elevated, 900 s maximum); under `strict-v1` (at most 300 s) set it yourself |
+| `sign_bundle_v2_without_session_expiry(bundle, &classical, &pq)` | `sign_bundle_v2` without the default expiry: a manifest without `session_expires_at` is signed without one (an expiry already in the manifest is kept). From 2.16.0 on |
 
 **Schema validation (V2-2; from 2.13.0).** `verify_signed_bundle_v2`, `…_with_policy` and `…_at` first validate the signed bundle envelope and the four payloads against `schemas/v2`, after the policy and clock checks and before the verifier checks the manifest, payload hashes, keys and signatures; `admit_signed_bundle_v2`, which verifies first, and the experimental candidate verifier go through the same gate, while `evaluate_admission_v2` takes an earlier result and does not run it. A bundle that fails returns `verified: false` with `schema: <JSON pointer> <keyword>[ <member>]` errors (at most 16, then `schema: further errors not listed`) and no cryptographic details. Unknown members of closed objects are rejected; in open objects, such as the intent `target`, the declared members keep their constraints and only additional members are not inspected. The manifest's `session_issued_at` and `session_expires_at` must be strings when present, not `null`. `date-time` follows the ajv-formats 3.0.1 check of the reference verifier, which is not strict RFC 3339. They take a parsed `serde_json::Value`: what serde_json refuses to parse (a lone surrogate, `1e400`) is the caller's parse error. **Acceptance change:** schema-invalid bundles that verified before are now rejected. There is no schema-only API. See the [coverage map](../../docs/conformance/SECURITY_COVERAGE.md#schema-and-cryptographic-api-boundary).
 

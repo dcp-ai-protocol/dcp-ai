@@ -18,10 +18,10 @@ Integra el Digital Citizenship Protocol en tus agentes de LangChain para añadir
 Esta guía usa **LangChain.js v1** (TypeScript/Node, Node.js 22 o posterior). Si usas **LangChain para Python**,
 salta a la sección de Python al final.
 
-La instalación desde el registro usa `@dcp-ai/sdk` 2.5.0. Los ejemplos DCP siguientes funcionan con ese SDK publicado; el checkout es opcional para desarrollar. Véase el [estado de publicación](../../../sdks/typescript/README.md#installation) del SDK TypeScript.
+La instalación desde el registro usa `@dcp-ai/sdk` 2.6.0. Los ejemplos DCP siguientes funcionan con ese SDK publicado; el checkout es opcional para desarrollar. Véase el [estado de publicación](../../../sdks/typescript/README.md#installation) del SDK TypeScript.
 
 ```bash
-npm install @dcp-ai/sdk@^2.5.0 langchain @langchain/core @langchain/openai zod
+npm install @dcp-ai/sdk@^2.6.0 langchain @langchain/core @langchain/openai zod
 ```
 
 <a id="zero-config-scaffold-alternative"></a>
@@ -35,7 +35,7 @@ npm install
 npm start
 ```
 
-Genera un agente de LangChain.js v1 cuyas herramientas dejan un recibo firmado por cada llamada, y verifica los recibos. Funciona con o sin clave de API (véase [templates/langchain](../templates/langchain/README.md)). Las versiones de `@dcp-ai/create-langchain` anteriores a la 2.1.0 generan en su lugar un recorrido de LangChain.js 0.3 con claves y firmas de relleno. La 2.1.0 aún no está publicada; hasta entonces, copia la plantilla desde una copia del repositorio. Esta guía sigue la API v1.
+Genera un agente de LangChain.js v1 cuyas herramientas dejan un recibo firmado por cada llamada, y verifica los recibos. Funciona con o sin clave de API (véase [templates/langchain](../templates/langchain/README.md)). Las versiones de `@dcp-ai/create-langchain` anteriores a la 2.1.0 generan en su lugar un recorrido de LangChain.js 0.3 con claves y firmas de relleno. Esta guía sigue la API v1.
 
 ---
 
@@ -212,7 +212,7 @@ const registry = getDefaultRegistry();
 Si tu stack de LangChain es Python en lugar de Node, usa en su lugar el puente integrado del SDK de Python:
 
 ```bash
-pip install "dcp-ai[langchain]>=2.12.0,<3"
+pip install "dcp-ai[langchain]>=2.13.0,<3"
 ```
 
 ```python

@@ -10,7 +10,43 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 > [README](README.md), the [documentation](docs/README.md), the [specifications](spec/README.md) and the
 > [API reference](docs/API_REFERENCE.md).
 
-**Published versions (26/10/2026).** npm (13 packages, including `@dcp-ai/sdk` 2.2.0), Python `dcp-ai` 2.10.0, Go `v2.11.0` and Rust `dcp-ai` 2.11.0 are published, including the verifier fixes, admission and the experimental opt-in APIs; `dcp-jcs-v1` remains the normative default. See [Published versions](docs/README.md#published-versions). Entries below retain their development history; `[Unreleased]` does not mean these features are unpublished. The six patch releases of 28/10/2026 are in [their own section](#2026-10-28-sha3-patch-releases), the five releases of 05/11/2026 in [theirs](#2026-11-05-auditable-releases), the six releases of 09/11/2026 in [theirs](#2026-11-09-six-releases), and the security releases of 30/11/2026 in [theirs](#2026-11-30-security-releases).
+**Published versions (26/10/2026).** npm (13 packages, including `@dcp-ai/sdk` 2.2.0), Python `dcp-ai` 2.10.0, Go `v2.11.0` and Rust `dcp-ai` 2.11.0 are published, including the verifier fixes, admission and the experimental opt-in APIs; `dcp-jcs-v1` remains the normative default. See [Published versions](docs/README.md#published-versions). Entries below retain their development history; `[Unreleased]` does not mean these features are unpublished. The six patch releases of 28/10/2026 are in [their own section](#2026-10-28-sha3-patch-releases), the five releases of 05/11/2026 in [theirs](#2026-11-05-auditable-releases), the six releases of 09/11/2026 in [theirs](#2026-11-09-six-releases), the security releases of 30/11/2026 in [theirs](#2026-11-30-security-releases), and the thirteen packages of 31/12/2026 in [theirs](#2026-12-31-thirteen-packages).
+
+## [2026-12-31] Thirteen packages
+
+Published on 31/12/2026 from `main`: the ten npm packages, the PyPI package and the crate from `3b2f682f`, and the Go module as the `sdks/go/v2.16.0` tag on `ceed930f` (#202). The npm tarballs are the files tested before publication. The release workflows built the PyPI files and the crate, which contain the files of that commit. [Published versions](docs/README.md#published-versions) lists the current versions, and the [audit dossier](docs/conformance/AUDIT_DOSSIER.md#publication-of-31122026) the registry identifiers. Each change is described in full under `[Unreleased]`, in entries written before the publication: where they say that a change of these packages is prepared or not published, these versions have it.
+
+| Package | Published | Previous |
+|---|---|---|
+| `@dcp-ai/sdk` | 2.6.0 | 2.5.0 |
+| `dcp-ai` (PyPI) | 2.13.0 | 2.12.0 |
+| Go `sdks/go/v2` | v2.16.0 | v2.15.0 |
+| Rust `dcp-ai` | 2.16.0 | 2.15.0 |
+| `@dcp-ai/wasm` | 2.3.0 | 2.2.0 |
+| `@dcp-ai/cli` | 2.3.0 | 2.2.0 |
+| `@dcp-ai/anthropic-mcp`, `@dcp-ai/express`, `@dcp-ai/openclaw` | 2.2.0 | 2.1.0 |
+| `@dcp-ai/create-crewai`, `@dcp-ai/create-express` | 2.1.0 | 2.0.1 |
+| `@dcp-ai/create-langchain`, `@dcp-ai/create-openai` | 2.1.0 | 2.0.2 |
+
+- **Behaviour change: a session expires by default.** Without a `session_expires_at` in the manifest, the V2 bundle signers of the SDKs now write the signing time plus the default duration of the bundle's security tier: 24 hours for `routine`, 4 hours for `standard`, 1 hour for `elevated` and 15 minutes for `maximum`. A verifier rejects the bundle after that; before, it had no end. To sign evidence that is verified later, such as a receipt, ask for no expiry: `sessionExpiresAt: null` (TypeScript, WASM), `session_expires_at=None` (Python), `v2.WithoutSessionExpiry()` (Go) or `sign_bundle_v2_without_session_expiry` (Rust). Bundles already issued verify as before. In Go, `v2.SignBundleV2` takes options now, so a function value of its old type no longer fits.
+- **Acceptance change: integers past ±(2^53 − 1).** The canonicalizers of the SDKs and the verifiers reject them, as they reject a fraction ([Erratum 1](spec/CANONICALIZATION_PROFILE.md#8-errata) of `dcp-jcs-v1`). Each language read such an integer in its own way, so a signature made with one SDK could fail in another. An artifact signed earlier with such an integer no longer verifies; carry larger integers as decimal strings. No other canonical byte changes.
+- **Acceptance change: mandate chains.** `verifyMandateChain` (and its Python, Go and Rust ports) rejects a chain in which a mandate, its `sub_delegation` or an `authority_scope` entry has a member that the schema does not define. Before, such a member was ignored, so a limit written under another name bound nobody. Chains that follow the schema are not affected.
+- **Behaviour change: audience binding needs `verifier_id`.** With `require_audience_binding` and no `verifier_id`, a verifier policy accepted a bundle bound to any verifier. Now it is a configuration error.
+- **Acceptance change: emergency revocation secrets.** `verifyEmergencyRevocationSecret` (and its Python, Go and Rust ports) takes only the 64 lowercase hexadecimal characters that the generator writes; before, it took other spellings of the same secret too.
+- **Acceptance change: `shamirReconstruct` (TypeScript).** It throws for a repeated index or one outside 1 to 255, for an empty share, for data that is not a `Uint8Array` and, given the threshold as its new second argument, for fewer shares than that. Before, some of these gave a wrong secret.
+- **Behaviour change: an unknown tier name (Python, Go, Rust).** `generate_session_expiry` and `GenerateSessionExpiry` give it the elevated duration (3600 s) instead of 14400 s, as TypeScript already did.
+- **Behaviour change: a policy of your own needs its hash (`@dcp-ai/anthropic-mcp`).** `withDcpReceipt` with its own `decide` and no `appliedPolicyHash` throws when the tool is wrapped. Before, its receipts named the default policy, which had not decided the call.
+- **Added: the recorded decision.** The Express and FastAPI middlewares and the OpenClaw verification tool expose the policy decision of a verified bundle (`recordedDecision`, `recorded_decision`) without an admission too: a verified bundle can record `block`.
+- **Fixed: `PQCheckpointManager` (TypeScript, Python)** covers each audit event with one checkpoint. Before, an event recorded while a checkpoint was being signed was left without one.
+- **Fixed: wrong lengths (Go).** `MlKem768Provider.Decapsulate` returns an error for a ciphertext that is not 1088 bytes long, and `SignObject` for a secret key that is not 64 bytes long. `v2.DecryptMessage` returns an error for a message whose `iv` is not 12 bytes long. Before, the three panicked.
+- **Fixed: a rekeying secret inside a larger buffer (Go).** `v2.DeriveRekeyedSessionKey` no longer writes after the secret in the caller's buffer. The derived key is the same.
+- **Fixed: a short secret key (Rust).** `sign_object` returns an error for a secret key of fewer than 32 bytes. Before, it panicked.
+- **Dependencies (Go).** OpenTelemetry Go v1.48.0 fixes [GHSA-49pp-h3pg-v763](https://github.com/advisories/GHSA-49pp-h3pg-v763), [GHSA-fjhj-hvgg-j937](https://github.com/advisories/GHSA-fjhj-hvgg-j937) and [GHSA-g3pw-h497-xqr9](https://github.com/advisories/GHSA-g3pw-h497-xqr9) (all medium) in the OTLP HTTP exporters, which the SDK compiles only with the build tag `otlp`; `golang.org/x/crypto` moves to v0.59.0. The minimum Go version stays at 1.26.
+- **Dependencies (Python).** The `fastapi` extra excludes `opentelemetry-api` 1.46.0, with which every request to a FastAPI app answered 500.
+- **CLI and starters.** `dcp-ai init` creates real Ed25519 and ML-DSA-65 keys and signed records, `dcp-ai sign` signs a bundle that verifiers accept, and the new `dcp-ai demo` creates, runs and verifies an MCP server that signs a receipt per call. The four `@dcp-ai/create-*` packages produce projects that sign and verify with real keys instead of placeholders.
+- **`@dcp-ai/openclaw`.** The bundles with PQ checkpoints that `dcp_sign_bundle` signs verify; until now none did. Each intent has its own audit chain.
+- **Update `@dcp-ai/anthropic-mcp` too.** 2.2.0 was published first: with `@dcp-ai/sdk` 2.6.0, the receipts of its 2.1.0 expire after the default duration of their tier.
+- **Unchanged.** The wire format, the signatures, the existing profiles and the experimental opt-in `dcp-jcs-v2` APIs. `@dcp-ai/google-a2a`, `@dcp-ai/autogen` and `@dcp-ai/w3c-did` get no new version.
 
 ## [2026-11-30] Security releases
 
@@ -1418,6 +1454,10 @@ Published on 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/
 
 ### Fixed
 
+- **Express starter: `express-rate-limit` is imported by name** (source on `main`, not published; `@dcp-ai/create-express`
+  2.1.0 keeps the default import). `express-rate-limit` 8 deprecates its default export, so the server of the template
+  started with the warning `WRN_ERL_DEPRECATED_DEFAULT_EXPORT`. The limits do not change.
+
 - **MCP receipts: a policy of your own needs its hash** (`@dcp-ai/anthropic-mcp`, source on `main`, not in a published
   version; 2.1.0 keeps the defect). `withDcpReceipt` with its own `decide` and no `appliedPolicyHash` signed receipts whose `applied_policy_hash`
   was the hash of the default policy, which had not decided the call. It now throws when the tool is wrapped.
@@ -1454,6 +1494,15 @@ Published on 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/
   checkpoint covers yet. `dcp_get_audit_trail` still returns every entry of the session. **Behaviour change:** the
   first entry of each intent has `prev_hash` `GENESIS`, the `chain_length` of `dcp_log_action` counts the entries of
   the intent, and every bundle carries at least one checkpoint.
+
+- **Go SDK: an A2A message whose `iv` has the wrong length is an error, not a panic** (source on `main`, prepared for
+  v2.16.0; the Go SDK v2.15.0 still panics). `v2.DecryptMessage` passed the `iv` of a message to AES-GCM without
+  checking its length, and Go's implementation panics unless it is 12 bytes long. It now returns an error, and the
+  session goes on. TypeScript and Python already answered with an error, and the Rust SDK has no such function.
+
+- **Go SDK: `v2.DeriveRekeyedSessionKey` leaves the caller's buffer alone** (source on `main`, prepared for v2.16.0). When
+  the new secret was a slice of a larger buffer with room after it, the function wrote its label and the session id
+  there. The derived key was right and does not change.
 
 - **Go and Rust SDKs: a secret key or an ML-KEM-768 ciphertext of the wrong length is an error, not a panic** (source on
   `main`, not published; the Go SDK v2.15.0 and the `dcp-ai` crate 2.15.0 still panic; no version bump). In Go,

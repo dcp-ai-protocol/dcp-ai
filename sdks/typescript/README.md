@@ -33,8 +33,20 @@ The wire format, the signatures, the profiles, `dcp-jcs-v1` and the experimental
 
 The wire format, the signatures, the existing profiles, `dcp-jcs-v1` and the experimental opt-in `dcp-jcs-v2` APIs are unchanged.
 
+**`@dcp-ai/sdk` 2.6.0.** Published on npm on 31/12/2026 ([published versions](../../docs/README.md#published-versions)). Compared with 2.5.0:
+
+- **Behaviour change: a session expires by default.** Without a `session_expires_at` in the manifest, `signBundleV2` and `signBundleV2ClassicalOnly` now write the signing time plus the default duration of the bundle's security tier: 24 hours for `routine`, 4 hours for `standard`, 1 hour for `elevated` and 15 minutes for `maximum`. A verifier rejects the bundle after that; before, it had no end. To sign evidence that is verified later, such as a receipt, ask for no expiry: `sessionExpiresAt: null`. Bundles already issued verify as before.
+- **Acceptance change: integers past ±(2^53 − 1).** `canonicalizeV2` and the verifiers reject them, as they reject a fraction ([Erratum 1](../../spec/CANONICALIZATION_PROFILE.md#8-errata) of `dcp-jcs-v1`). Each language read such an integer in its own way, so a signature made with one SDK could fail in another. An artifact signed earlier with such an integer no longer verifies; carry larger integers as decimal strings. No other canonical byte changes.
+- **Acceptance change: mandate chains.** `verifyMandateChain` rejects a chain in which a mandate, its `sub_delegation` or an `authority_scope` entry has a member that the schema does not define. Before, such a member was ignored, so a limit written under another name bound nobody. Chains that follow the schema are not affected.
+- **Behaviour change: audience binding needs `verifier_id`.** With `require_audience_binding` and no `verifier_id`, a verifier policy accepted a bundle bound to any verifier. Now `verifySignedBundleV2` throws a `TypeError`.
+- **Acceptance change: emergency revocation secrets.** `verifyEmergencyRevocationSecret` takes only the 64 lowercase hexadecimal characters that the generator writes; before, it took other spellings of the same secret too.
+- **`shamirReconstruct` checks its shares.** It throws for a repeated index or one outside 1 to 255, for an empty share and for data that is not a `Uint8Array`, and, with the new second argument `threshold`, for fewer shares than that.
+- **Fixed: `PQCheckpointManager`** covers each audit event with one checkpoint. Before, an event recorded while a checkpoint was being signed was left without one.
+
+The wire format, the signatures, the existing profiles and the experimental opt-in `dcp-jcs-v2` APIs are unchanged.
+
 ```bash
-npm install @dcp-ai/sdk@^2.5.0
+npm install @dcp-ai/sdk@^2.6.0
 ```
 
 See the [npm release inventory](../../docs/NPM_RELEASES.md) for all package versions.
@@ -187,7 +199,7 @@ const result = await verifySignedBundleV2(signedBundle, registry);
 console.log(result.verified, result.errors); // true []
 ```
 
-**Session expiry (next minor version).** Without `sessionExpiresAt`, `signBundleV2` and `signBundleV2ClassicalOnly` give a manifest that has no `session_expires_at` the signing time plus the default duration of the bundle's security tier, as the verifier computes it from the intent and the policy decision: 86400 s routine, 14400 s standard, 3600 s elevated, 900 s maximum (`session_issued_at` is the signing time). An expiry already in the manifest is kept; `sessionExpiresAt: '<RFC 3339>'` sets another; `sessionExpiresAt: null` signs without one. Under `strict-v1`, which allows at most 300 s, pass the expiry explicitly.
+**Session expiry (2.6.0 and later).** Without `sessionExpiresAt`, `signBundleV2` and `signBundleV2ClassicalOnly` give a manifest that has no `session_expires_at` the signing time plus the default duration of the bundle's security tier, as the verifier computes it from the intent and the policy decision: 86400 s routine, 14400 s standard, 3600 s elevated, 900 s maximum (`session_issued_at` is the signing time). An expiry already in the manifest is kept; `sessionExpiresAt: '<RFC 3339>'` sets another; `sessionExpiresAt: null` signs without one. Under `strict-v1`, which allows at most 300 s, pass the expiry explicitly.
 
 ## API Reference
 

@@ -9,10 +9,10 @@ Integrate the Digital Citizenship Protocol into your LangChain agents to add cry
 This guide uses **LangChain.js v1** (TypeScript/Node, Node.js 22 or later). If you use **LangChain for Python**
 instead, skip to the Python section at the bottom.
 
-The registry install uses `@dcp-ai/sdk` 2.5.0. The DCP examples below work with that published SDK; a source checkout is optional for development. See the TypeScript SDK’s [release status](../sdks/typescript/README.md#installation).
+The registry install uses `@dcp-ai/sdk` 2.6.0. The DCP examples below work with that published SDK; a source checkout is optional for development. See the TypeScript SDK’s [release status](../sdks/typescript/README.md#installation).
 
 ```bash
-npm install @dcp-ai/sdk@^2.5.0 langchain @langchain/core @langchain/openai zod
+npm install @dcp-ai/sdk@^2.6.0 langchain @langchain/core @langchain/openai zod
 ```
 
 ### Zero-config scaffold (alternative)
@@ -24,7 +24,7 @@ npm install
 npm start
 ```
 
-Produces a LangChain.js v1 agent whose tools leave a signed receipt for every call, and verifies the receipts. It runs with or without an API key (see [templates/langchain](../templates/langchain/README.md)). Versions of `@dcp-ai/create-langchain` before 2.1.0 produce a LangChain.js 0.3 walkthrough with placeholder keys and signatures instead. 2.1.0 is not published yet; until it is, copy the template from a checkout. This guide follows the v1 API.
+Produces a LangChain.js v1 agent whose tools leave a signed receipt for every call, and verifies the receipts. It runs with or without an API key (see [templates/langchain](../templates/langchain/README.md)). Versions of `@dcp-ai/create-langchain` before 2.1.0 produce a LangChain.js 0.3 walkthrough with placeholder keys and signatures instead. This guide follows the v1 API.
 
 ---
 
@@ -191,7 +191,7 @@ const registry = getDefaultRegistry();
 If your LangChain stack is Python rather than Node, use the Python SDK's built-in bridge instead:
 
 ```bash
-pip install "dcp-ai[langchain]>=2.12.0,<3"
+pip install "dcp-ai[langchain]>=2.13.0,<3"
 ```
 
 ```python

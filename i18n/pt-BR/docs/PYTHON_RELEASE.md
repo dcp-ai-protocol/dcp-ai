@@ -2,9 +2,9 @@
 
 # Pacote Python publicado
 
-> Tradução informativa da [versão em inglês](../../../docs/PYTHON_RELEASE.md), atualizada em 30/11/2026. Em caso de divergência, prevalece a versão em inglês.
+> Tradução informativa da [versão em inglês](../../../docs/PYTHON_RELEASE.md), atualizada em 31/12/2026. Em caso de divergência, prevalece a versão em inglês.
 
-Verificado em 30/11/2026: [`dcp-ai` 2.12.0](https://pypi.org/project/dcp-ai/2.12.0/) está disponível no PyPI ([o que mudou](#what-changed-in-2120)). Esta versão do pacote Python é independente da versão do formato de transmissão e da especificação do DCP. O pacote Python é publicado independentemente de Go, Rust, pacotes npm e contêineres. As versões anteriores, [2.11.0](https://pypi.org/project/dcp-ai/2.11.0/), verificada em 09/11/2026, [2.10.2](https://pypi.org/project/dcp-ai/2.10.2/), verificada em 05/11/2026, [2.10.1](https://pypi.org/project/dcp-ai/2.10.1/), verificada em 28/10/2026, e [2.10.0](https://pypi.org/project/dcp-ai/2.10.0/), verificada em 26/10/2026, mantêm suas notas abaixo.
+Verificado em 31/12/2026: [`dcp-ai` 2.13.0](https://pypi.org/project/dcp-ai/2.13.0/) está disponível no PyPI ([o que mudou](#what-changed-in-2130)). Esta versão do pacote Python é independente da versão do formato de transmissão e da especificação do DCP. O pacote Python é publicado independentemente de Go, Rust, pacotes npm e contêineres. As versões anteriores, [2.12.0](https://pypi.org/project/dcp-ai/2.12.0/), verificada em 30/11/2026, [2.11.0](https://pypi.org/project/dcp-ai/2.11.0/), verificada em 09/11/2026, [2.10.2](https://pypi.org/project/dcp-ai/2.10.2/), verificada em 05/11/2026, [2.10.1](https://pypi.org/project/dcp-ai/2.10.1/), verificada em 28/10/2026, e [2.10.0](https://pypi.org/project/dcp-ai/2.10.0/), verificada em 26/10/2026, mantêm suas notas abaixo.
 
 <a id="install"></a>
 
@@ -13,13 +13,19 @@ Verificado em 30/11/2026: [`dcp-ai` 2.12.0](https://pypi.org/project/dcp-ai/2.12
 Requer Python 3.10 ou posterior. Atualize seu ambiente ou arquivo de lock. Os extras opcionais de integração continuam separados do núcleo do protocolo:
 
 ```bash
-pip install --upgrade "dcp-ai>=2.12.0,<3"
-pip install "dcp-ai[fastapi]>=2.12.0,<3"
-pip install "dcp-ai[langchain]>=2.12.0,<3"
-pip install "dcp-ai[openai]>=2.12.0,<3"
-pip install "dcp-ai[crewai]>=2.12.0,<3"
-pip install "dcp-ai[otlp]>=2.12.0,<3"
+pip install --upgrade "dcp-ai>=2.13.0,<3"
+pip install "dcp-ai[fastapi]>=2.13.0,<3"
+pip install "dcp-ai[langchain]>=2.13.0,<3"
+pip install "dcp-ai[openai]>=2.13.0,<3"
+pip install "dcp-ai[crewai]>=2.13.0,<3"
+pip install "dcp-ai[otlp]>=2.13.0,<3"
 ```
+
+<a id="what-changed-in-2130"></a>
+
+## O que mudou na 2.13.0
+
+A 2.13.0 foi publicada no PyPI em 31/12/2026 pelo workflow de publicação, a partir da `main` (`3b2f682f`). Os arquivos do pacote no wheel e os da distribuição de código-fonte são, byte a byte, os desse commit; o build acrescenta apenas os metadados do wheel e, na distribuição de código-fonte, `PKG-INFO` e `.gitignore`. Muda o que é verificado e quanto dura uma sessão: leia [o que mudou](../CHANGELOG.md#2026-12-31-thirteen-packages) antes de atualizar.
 
 <a id="what-changed-in-2101"></a>
 
@@ -89,4 +95,4 @@ A 2.12.0 foi publicada no PyPI em 30/11/2026 pelo workflow de publicação, com 
 
 ## Publicações relacionadas
 
-As versões atuais em cada registro estão em [Versões publicadas](../../../docs/README.md#published-versions). Outras notas de publicação: [pacotes npm](../../../docs/NPM_RELEASES.md), [Go v2.15.0](../../../docs/GO_RELEASE.md) e [Rust 2.15.0](../../../docs/RUST_RELEASE.md).
+As versões atuais em cada registro estão em [Versões publicadas](../../../docs/README.md#published-versions). Outras notas de publicação: [pacotes npm](../../../docs/NPM_RELEASES.md), [Go v2.16.0](../../../docs/GO_RELEASE.md) e [Rust 2.16.0](../../../docs/RUST_RELEASE.md).

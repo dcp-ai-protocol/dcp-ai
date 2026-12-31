@@ -6,10 +6,10 @@ Verify DCP signed bundles in your Express.js APIs using the `@dcp-ai/express` mi
 
 ## Installation
 
-> **Versions (30/11/2026).** Use published `@dcp-ai/express` 2.1.0 with `@dcp-ai/sdk` 2.5.0. They include the corrected verifier and admission with trusted principals and `strict-v1`; building a checkout is not required. See the [Express README](../integrations/express/README.md).
+> **Versions (31/12/2026).** Use published `@dcp-ai/express` 2.2.0 with `@dcp-ai/sdk` 2.6.0. They include the corrected verifier and admission with trusted principals and `strict-v1`; building a checkout is not required. See the [Express README](../integrations/express/README.md).
 
 ```bash
-npm install @dcp-ai/express@^2.1.0 @dcp-ai/sdk@^2.5.0 express
+npm install @dcp-ai/express@^2.2.0 @dcp-ai/sdk@^2.6.0 express
 ```
 
 ### Zero-config scaffold (alternative)
@@ -22,14 +22,14 @@ npm start          # the API
 npm run client     # in another terminal
 ```
 
-Produces an API that verifies signed bundles with `@dcp-ai/express` and lets in only the principals of its trust file, and a client that calls it with a trusted, an altered and an unknown bundle (see [templates/express](../templates/express/README.md)). Versions of `@dcp-ai/create-express` before 2.1.0 check the structure of a bundle only, so a forged one passes. 2.1.0 is not published yet; until it is, copy the template from a checkout.
+Produces an API that verifies signed bundles with `@dcp-ai/express` and lets in only the principals of its trust file, and a client that calls it with a trusted, an altered and an unknown bundle (see [templates/express](../templates/express/README.md)). Versions of `@dcp-ai/create-express` before 2.1.0 check the structure of a bundle only, so a forged one passes.
 
 ### Python equivalent (FastAPI)
 
-For FastAPI services, install the Python bridge from PyPI 2.12.0. It includes V2 signature verification and the admission/resource controls documented in the [FastAPI README](../integrations/fastapi/README.md). The older 2.9.0 middleware checks V2 structure without verifying signatures; upgrade before relying on it for V2.
+For FastAPI services, install the Python bridge from PyPI 2.13.0. It includes V2 signature verification and the admission/resource controls documented in the [FastAPI README](../integrations/fastapi/README.md). The older 2.9.0 middleware checks V2 structure without verifying signatures; upgrade before relying on it for V2.
 
 ```bash
-pip install "dcp-ai[fastapi]>=2.12.0,<3"
+pip install "dcp-ai[fastapi]>=2.13.0,<3"
 ```
 
 ```python

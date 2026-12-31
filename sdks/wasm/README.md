@@ -11,7 +11,7 @@ Full-featured WebAssembly module for the Digital Citizenship Protocol (DCP) v2.0
 **`@dcp-ai/wasm` 2.1.1.** This version also verifies the secondary SHA3-256 fields of [VERIFICATION.md V2-11](../../spec/VERIFICATION.md#step-v2-11-verify-dual-hash-audit-chain-if-present) when they are present: `audit_merkle_root_secondary`, each `prev_hash_secondary` and each `intent_hash_secondary`. Absent fields are not required, so a verified bundle may lack a complete secondary chain; a present field that is `null`, not a string or inconsistent is rejected. APIs, result fields, `dcp-jcs-v1` and `hash_alg` handling are unchanged. 2.1.0 does not check these fields.
 
 ```bash
-npm install @dcp-ai/wasm@^2.2.0
+npm install @dcp-ai/wasm@^2.3.0
 ```
 
 See the [npm release inventory](../../docs/NPM_RELEASES.md) for all package versions.
@@ -23,13 +23,21 @@ See the [npm release inventory](../../docs/NPM_RELEASES.md) for all package vers
 
 2.1.3 adds no JavaScript API. The wire format, the signatures, the profiles, `dcp-jcs-v1` and the experimental opt-in `dcp-jcs-v2` APIs are unchanged. The WebAssembly comes from the Rust `dcp-ai` 2.13.0 source, also published on 05/11/2026. See [npm packages](../../docs/NPM_RELEASES.md). The README inside the 2.1.3 tarball is the one prepared before its publication and reads "prepared, not published"; published tarballs cannot change.
 
-**`@dcp-ai/wasm` 2.2.0.** The installation command above names this version; for its registry availability, see [Published versions](../../docs/README.md#published-versions). Compared with 2.1.3:
+**`@dcp-ai/wasm` 2.2.0.** Published on npm on 09/11/2026. Compared with 2.1.3:
 
 - **Errors told apart from values.** `canonicalize` reads the new raw export `wasm_canonicalize_v2_result`, so a value such as `{ error: 'x' }` is canonicalized instead of thrown; `hashObject` and `deriveKid` throw an `Error` instead of returning an error envelope as a hash or a key ID; the `{"error": …}` of the raw exports is escaped JSON.
 - **Acceptance change: Ed25519 P-ED-1.** `compositeVerify` and `verifyBundle` use the Rust provider, which also rejects a public key or R that is not a canonical encoding or is of order dividing 8.
 - **Packaging.** `pkg/dcp_ai_bg.wasm` is built without the builder's local paths, and a release gate checks the packed files.
 
 No admission, mandate chain or activation API is added. The wire format, the signatures, the profiles, `dcp-jcs-v1` and the experimental opt-in `dcp-jcs-v2` APIs are unchanged. The WebAssembly comes from the Rust `dcp-ai` 2.14.0 source.
+
+**`@dcp-ai/wasm` 2.3.0.** Published on npm on 31/12/2026 ([published versions](../../docs/README.md#published-versions)). Compared with 2.2.0:
+
+- **Behaviour change: a session expires by default.** Without a `session_expires_at` in the manifest, `signBundle` and `wasm_sign_bundle` now write the signing time plus the default duration of the bundle's security tier: 24 hours for `routine`, 4 hours for `standard`, 1 hour for `elevated` and 15 minutes for `maximum`. A verifier rejects the bundle after that; before, it had no end. To sign evidence that is verified later, such as a receipt, ask for no expiry: `sessionExpiresAt: null` or `wasm_sign_bundle_without_session_expiry`. Bundles already issued verify as before.
+- **Acceptance change: integers past ±(2^53 − 1).** `canonicalize` and the verifiers reject them, as they reject a fraction ([Erratum 1](../../spec/CANONICALIZATION_PROFILE.md#8-errata) of `dcp-jcs-v1`). Each language read such an integer in its own way, so a signature made with one SDK could fail in another. An artifact signed earlier with such an integer no longer verifies; carry larger integers as decimal strings. No other canonical byte changes.
+- **Behaviour change: audience binding needs `verifier_id`.** With `require_audience_binding` and no `verifier_id`, a verifier policy accepted a bundle bound to any verifier. Now the verifiers answer that the bundle is not verified, with that error.
+
+The wire format, the signatures, the existing profiles and the experimental opt-in `dcp-jcs-v2` APIs are unchanged. The WebAssembly comes from the Rust `dcp-ai` 2.16.0 source.
 
 For development against a source checkout, build and install the local package instead:
 
@@ -232,7 +240,7 @@ Verification does not grant principal trust, admission or action authorization. 
 | Method | Returns | Description |
 |--------|---------|-------------|
 | `buildBundle(opts)` | `CitizenshipBundleV2` | Build a V2 bundle with manifest from artifacts signed with `signPayload`; `sessionNonce` defaults to the RPR's `session_nonce` |
-| `signBundle(bundle, classicalSk, classicalKid, pqSk, pqKid, options?)` | `SignedBundleV2` | Sign a bundle with composite signature; `signer.id` is the RPR's `human_id`, and a manifest with `session_expires_at` and no `session_issued_at` gets `session_issued_at` set to the signing time. Next minor version: a manifest without `session_expires_at` gets the signing time plus the default duration of the bundle's security tier, as the verifier computes it (86400 s routine, 14400 s standard, 3600 s elevated, 900 s maximum); an expiry already in the manifest is kept; `options.sessionExpiresAt` sets another, and `null` signs without one (`wasm_sign_bundle_without_session_expiry`); the raw `wasm_sign_bundle` export follows the same default. Under `strict-v1` (at most 300 s) pass the expiry. The bundle passed in is not changed |
+| `signBundle(bundle, classicalSk, classicalKid, pqSk, pqKid, options?)` | `SignedBundleV2` | Sign a bundle with composite signature; `signer.id` is the RPR's `human_id`, and a manifest with `session_expires_at` and no `session_issued_at` gets `session_issued_at` set to the signing time. From 2.3.0 on, a manifest without `session_expires_at` gets the signing time plus the default duration of the bundle's security tier, as the verifier computes it (86400 s routine, 14400 s standard, 3600 s elevated, 900 s maximum); an expiry already in the manifest is kept; `options.sessionExpiresAt` sets another, and `null` signs without one (`wasm_sign_bundle_without_session_expiry`); the raw `wasm_sign_bundle` export follows the same default. Under `strict-v1` (at most 300 s) pass the expiry. The bundle passed in is not changed |
 
 ### Proof of Possession
 

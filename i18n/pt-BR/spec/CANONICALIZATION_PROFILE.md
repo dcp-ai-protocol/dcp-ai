@@ -4,7 +4,7 @@
 
 # Perfil de canonicalização do DCP-AI
 
-> Tradução informativa da [especificação em inglês](../../../spec/CANONICALIZATION_PROFILE.md), atualizada em 01/12/2026. **A versão normativa é a inglesa**: esta tradução não tem valor normativo e, em caso de divergência, prevalece o inglês. Identificadores e blocos de código são mantidos sem tradução.
+> Tradução informativa da [especificação em inglês](../../../spec/CANONICALIZATION_PROFILE.md), atualizada em 31/12/2026. **A versão normativa é a inglesa**: esta tradução não tem valor normativo e, em caso de divergência, prevalece o inglês. Identificadores e blocos de código são mantidos sem tradução.
 
 **Identificador do perfil:** `dcp-jcs-v1`
 **Estado:** Publicado — v2.0
@@ -453,7 +453,9 @@ não representa exatamente só verificava em alguns.
 
 **Versões.** `@dcp-ai/sdk` 2.5.0, `dcp-ai` (PyPI) 2.12.0, Go v2.15.0,
 Rust `dcp-ai` 2.15.0, `@dcp-ai/wasm` 2.2.0 e as versões anteriores não
-implementam esta errata.
+implementam esta errata. `@dcp-ai/sdk` 2.6.0, `dcp-ai` (PyPI) 2.13.0,
+Go v2.16.0, Rust `dcp-ai` 2.16.0 e `@dcp-ai/wasm` 2.3.0, publicadas em
+31/12/2026, a implementam.
 
 <a id="implementation-notes-informative"></a>
 

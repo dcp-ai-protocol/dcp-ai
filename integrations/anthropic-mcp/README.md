@@ -4,12 +4,18 @@ Signed DCP receipts for MCP tool calls, plus DCP tools and resources for MCP ser
 
 ## Installation
 
-**Published on npm (26/10/2026).** `@dcp-ai/anthropic-mcp` 2.1.0 is `latest` and depends on `@dcp-ai/sdk` `^2.2.0`. The features described below are available from npm.
+**Published on npm (26/10/2026).** `@dcp-ai/anthropic-mcp` 2.1.0 depends on `@dcp-ai/sdk` `^2.2.0`. The features described below are available from npm.
+
+**`@dcp-ai/anthropic-mcp` 2.2.0.** Published on npm on 31/12/2026 ([published versions](../../docs/README.md#published-versions)). Compared with 2.1.0:
+
+- **Receipts keep having no expiry with `@dcp-ai/sdk` 2.6.0.** From 2.6.0 on, the SDK gives a session a default expiry, and this version asks for none. 2.1.0 does not, so with that SDK, which npm installs with it, its receipts stop verifying after 15 minutes to 24 hours, according to the tier. Update this package before, or together with, the SDK.
+- **Behaviour change: a policy of your own needs its hash.** With your own `decide`, `withDcpReceipt` throws if you do not pass `appliedPolicyHash`. 2.1.0 signed the hash of the default policy, which had not decided the call.
+- **Packaging.** The package includes `LICENSE`.
 
 Signed receipts (`withDcpReceipt`, `createReceiptIdentity`, `verifyDcpReceipt`) are included. The examples also require `@modelcontextprotocol/sdk` and `zod`; install those separately.
 
 ```bash
-npm install @dcp-ai/anthropic-mcp@^2.1.0
+npm install @dcp-ai/anthropic-mcp@^2.2.0
 ```
 
 See the [npm release inventory](../../docs/NPM_RELEASES.md) for all package versions.

@@ -4,7 +4,7 @@
 
 # Governança do DCP-AI
 
-> Tradução informativa da [versão em inglês](../../GOVERNANCE.md), atualizada em 05/11/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
+> Tradução informativa da [versão em inglês](../../GOVERNANCE.md), atualizada em 31/12/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
 
 Este documento descreve o modelo de governança do projeto DCP-AI (Digital Citizenship Protocol for AI Agents).
 
@@ -92,7 +92,7 @@ Mudanças nas especificações normativas do protocolo (`spec/`) exigem um níve
    - O `CHANGELOG.md` é atualizado com todas as mudanças notáveis
    - As notas da versão são publicadas no GitHub
    - Os pacotes dos SDKs são publicados nos seus respectivos registros (npm, PyPI, crates.io). O SDK de Go não é publicado em um registro central: os módulos Go são descobertos por tag em `github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2`; o pkg.go.dev os indexa automaticamente a partir de lá.
-   - A publicação é automatizada pelos workflows `publish.yml`, `publish-pypi.yml`, `publish-integrations.yml`, `publish-templates.yml` e `publish-docker.yml`, disparados por uma GitHub Release ou executados manualmente. Os workflows de pacotes verificam se a versão já existe no registro; o workflow de Docker constrói e envia imagens sem essa verificação de existência de versão. O `publish-docker.yml` também roda a cada push em `main` que toque `server/`, `services/`, `lib/`, `tools/`, `schemas/`, `docker/Dockerfile` ou o próprio workflow, e envia as tags de imagem `:latest`, `:main` e `:sha-…`.
+   - A publicação é automatizada pelos workflows `publish.yml`, `publish-pypi.yml`, `publish-integrations.yml`, `publish-templates.yml` e `publish-docker.yml`, disparados por uma GitHub Release ou executados manualmente. Os workflows de pacotes verificam se a versão já existe no registro; o workflow de Docker constrói e envia imagens sem essa verificação de existência de versão. O `publish-docker.yml` também roda a cada push em `main` que toque `server/`, `services/`, `lib/`, `tools/`, `schemas/`, `docker/Dockerfile` ou o próprio workflow, mas nesse caso só constrói as imagens e não envia nenhuma.
    - Quando aplicável, um DOI de software do Zenodo é criado ou vinculado para que a versão possa ser citada em trabalhos acadêmicos (veja [CITATION.cff](../../CITATION.cff)).
 
 4. **Correções urgentes**: correções críticas de segurança ou de exatidão podem pular o período normal de discussão a critério dos mantenedores.

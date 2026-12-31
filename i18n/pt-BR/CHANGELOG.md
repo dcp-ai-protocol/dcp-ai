@@ -6,7 +6,7 @@
 
 > Tradução informativa da [versão em inglês](../../CHANGELOG.md), atualizada em 31/12/2026. Cada entrada, inclusive as de `[Unreleased]`, descreve uma mudança no momento em que foi feita e não garante o comportamento atual; as versões publicadas são **registro histórico datado**. Em caso de divergência, prevalece a versão em inglês.
 
-**Versões publicadas (26/10/2026).** Estão publicados npm (13 pacotes, incluindo `@dcp-ai/sdk` 2.2.0), Python `dcp-ai` 2.10.0, Go `v2.11.0` e Rust `dcp-ai` 2.11.0, com as correções do verificador, a admissão e as APIs experimentais opt-in; `dcp-jcs-v1` continua sendo o padrão normativo. Veja [Versões publicadas](../../docs/README.md#published-versions). As entradas abaixo mantêm seu histórico de desenvolvimento; `[Unreleased]` não significa que essas funcionalidades não estejam publicadas. As seis publicações de correção de 28/10/2026 estão em [sua própria seção](#2026-10-28-sha3-patch-releases). As cinco publicações de 05/11/2026 estão na [delas](#2026-11-05-auditable-releases), as seis de 09/11/2026, na [delas](#2026-11-09-six-releases), e as de segurança de 30/11/2026, na [delas](#2026-11-30-security-releases).
+**Versões publicadas (26/10/2026).** Estão publicados npm (13 pacotes, incluindo `@dcp-ai/sdk` 2.2.0), Python `dcp-ai` 2.10.0, Go `v2.11.0` e Rust `dcp-ai` 2.11.0, com as correções do verificador, a admissão e as APIs experimentais opt-in; `dcp-jcs-v1` continua sendo o padrão normativo. Veja [Versões publicadas](../../docs/README.md#published-versions). As entradas abaixo mantêm seu histórico de desenvolvimento; `[Unreleased]` não significa que essas funcionalidades não estejam publicadas. As seis publicações de correção de 28/10/2026 estão em [sua própria seção](#2026-10-28-sha3-patch-releases). As cinco publicações de 05/11/2026 estão na [delas](#2026-11-05-auditable-releases), as seis de 09/11/2026, na [delas](#2026-11-09-six-releases), as de segurança de 30/11/2026, na [delas](#2026-11-30-security-releases), e os treze pacotes de 31/12/2026, na [deles](#2026-12-31-thirteen-packages).
 
 Todas as alterações relevantes deste projeto serão documentadas neste arquivo.
 
@@ -17,6 +17,44 @@ O formato se baseia no [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 > garante o comportamento atual nem que uma versão de um pacote esteja disponível em um registro. Para o comportamento
 > atual, consulte o [README](../../README.md), a [documentação](../../docs/README.md), as [especificações](../../spec/README.md) e a
 > [referência da API](../../docs/API_REFERENCE.md).
+
+<a id="2026-12-31-thirteen-packages"></a>
+
+## [2026-12-31] Treze pacotes
+
+Publicados em 31/12/2026 a partir da `main`: os dez pacotes npm, o pacote do PyPI e o crate, a partir de `3b2f682f`, e o módulo Go, como a tag `sdks/go/v2.16.0` em `ceed930f` (#202). Os tarballs do npm são os arquivos testados antes da publicação. Os workflows de publicação compilaram os arquivos do PyPI e o crate, que contêm os arquivos desse commit. [Versões publicadas](../../docs/README.md#published-versions) lista as versões atuais, e o [dossiê de auditoria](../../docs/conformance/AUDIT_DOSSIER.md#publication-of-31122026), os identificadores dos registros. Cada mudança está descrita por inteiro em `[Unreleased]`, em entradas escritas antes da publicação: onde elas dizem que uma mudança destes pacotes está preparada ou não está publicada, estas versões já a têm.
+
+| Pacote | Publicada | Anterior |
+|---|---|---|
+| `@dcp-ai/sdk` | 2.6.0 | 2.5.0 |
+| `dcp-ai` (PyPI) | 2.13.0 | 2.12.0 |
+| Go `sdks/go/v2` | v2.16.0 | v2.15.0 |
+| Rust `dcp-ai` | 2.16.0 | 2.15.0 |
+| `@dcp-ai/wasm` | 2.3.0 | 2.2.0 |
+| `@dcp-ai/cli` | 2.3.0 | 2.2.0 |
+| `@dcp-ai/anthropic-mcp`, `@dcp-ai/express`, `@dcp-ai/openclaw` | 2.2.0 | 2.1.0 |
+| `@dcp-ai/create-crewai`, `@dcp-ai/create-express` | 2.1.0 | 2.0.1 |
+| `@dcp-ai/create-langchain`, `@dcp-ai/create-openai` | 2.1.0 | 2.0.2 |
+
+- **Mudança de comportamento: uma sessão expira por padrão.** Sem um `session_expires_at` no manifesto, as funções que assinam bundles V2 nos SDKs agora escrevem a hora da assinatura mais a duração padrão do nível de segurança do bundle: 24 horas em `routine`, 4 horas em `standard`, 1 hora em `elevated` e 15 minutos em `maximum`. Depois disso, um verificador rejeita o bundle; antes ele não tinha fim. Para assinar evidência que é verificada mais tarde, como um recibo, peça que não expire: `sessionExpiresAt: null` (TypeScript, WASM), `session_expires_at=None` (Python), `v2.WithoutSessionExpiry()` (Go) ou `sign_bundle_v2_without_session_expiry` (Rust). Os bundles já emitidos são verificados como antes. Em Go, `v2.SignBundleV2` agora aceita opções, então um valor de função do seu tipo anterior já não serve.
+- **Mudança de aceitação: inteiros além de ±(2^53 − 1).** Os canonicalizadores dos SDKs e os verificadores os rejeitam, como rejeitam um número com decimais ([Errata 1](../../spec/CANONICALIZATION_PROFILE.md#8-errata) de `dcp-jcs-v1`). Cada linguagem lia um inteiro assim à sua maneira, então uma assinatura feita com um SDK podia falhar em outro. Um artefato assinado antes com um inteiro assim deixa de ser verificado; leve os inteiros maiores como strings decimais. Nenhum outro byte canônico muda.
+- **Mudança de aceitação: cadeias de mandatos.** `verifyMandateChain` (e as suas versões em Python, Go e Rust) rejeita uma cadeia em que um mandato, a sua `sub_delegation` ou uma entrada de `authority_scope` tem um membro que o esquema não define. Antes ele era ignorado, então um limite escrito com outro nome não obrigava ninguém. As cadeias que seguem o esquema não mudam.
+- **Mudança de comportamento: a vinculação de audiência precisa de `verifier_id`.** Com `require_audience_binding` e sem `verifier_id`, uma política de verificação aceitava um bundle vinculado a qualquer verificador. Agora é um erro de configuração.
+- **Mudança de aceitação: segredos de revogação de emergência.** `verifyEmergencyRevocationSecret` (e as suas versões em Python, Go e Rust) só aceita os 64 caracteres hexadecimais minúsculos que o gerador escreve; antes aceitava também outras grafias do mesmo segredo.
+- **Mudança de aceitação: `shamirReconstruct` (TypeScript).** Lança um erro com um índice repetido ou fora de 1 a 255, com uma parte vazia, com dados que não são um `Uint8Array` e, se recebe o limiar como novo segundo argumento, com menos partes que esse limiar. Antes, alguns desses casos davam um segredo errado.
+- **Mudança de comportamento: um nível desconhecido (Python, Go, Rust).** `generate_session_expiry` e `GenerateSessionExpiry` dão a ele a duração de `elevated` (3600 s) em vez de 14400 s, como o TypeScript já fazia.
+- **Mudança de comportamento: uma política própria precisa do seu hash (`@dcp-ai/anthropic-mcp`).** `withDcpReceipt` com um `decide` próprio e sem `appliedPolicyHash` lança um erro ao envolver a ferramenta. Antes, os seus recibos indicavam a política padrão, que não tinha decidido a chamada.
+- **Adicionado: a decisão registrada.** Os middlewares do Express e do FastAPI e a ferramenta de verificação do OpenClaw expõem a decisão de política de um bundle verificado (`recordedDecision`, `recorded_decision`) também sem uma admissão: um bundle verificado pode registrar `block`.
+- **Corrigido: `PQCheckpointManager` (TypeScript, Python)** cobre cada evento de auditoria com um checkpoint. Antes, um evento registrado enquanto um checkpoint era assinado ficava sem nenhum.
+- **Corrigido: comprimentos errados (Go).** `MlKem768Provider.Decapsulate` devolve um erro com um texto cifrado que não tem 1088 bytes, e `SignObject` com uma chave secreta que não tem 64 bytes. `v2.DecryptMessage` devolve um erro com uma mensagem cujo `iv` não tem 12 bytes. Antes, as três terminavam em um panic.
+- **Corrigido: um segredo de troca de chave dentro de um buffer maior (Go).** `v2.DeriveRekeyedSessionKey` não escreve mais depois do segredo no buffer de quem a chama. A chave derivada é a mesma.
+- **Corrigido: uma chave secreta curta (Rust).** `sign_object` devolve um erro com uma chave secreta de menos de 32 bytes. Antes terminava em um panic.
+- **Dependências (Go).** O OpenTelemetry Go v1.48.0 corrige [GHSA-49pp-h3pg-v763](https://github.com/advisories/GHSA-49pp-h3pg-v763), [GHSA-fjhj-hvgg-j937](https://github.com/advisories/GHSA-fjhj-hvgg-j937) e [GHSA-g3pw-h497-xqr9](https://github.com/advisories/GHSA-g3pw-h497-xqr9) (todas de gravidade média) nos exportadores OTLP HTTP, que o SDK compila apenas com a build tag `otlp`; `golang.org/x/crypto` passa para v0.59.0. A versão mínima do Go continua sendo a 1.26.
+- **Dependências (Python).** O extra `fastapi` exclui o `opentelemetry-api` 1.46.0, com o qual toda requisição a um aplicativo FastAPI respondia 500.
+- **CLI e projetos iniciais.** `dcp-ai init` cria chaves Ed25519 e ML-DSA-65 reais e registros assinados, `dcp-ai sign` assina um bundle que os verificadores aceitam, e o novo `dcp-ai demo` cria, executa e verifica um servidor MCP que assina um recibo por chamada. Os quatro pacotes `@dcp-ai/create-*` geram projetos que assinam e verificam com chaves reais em vez de valores de preenchimento.
+- **`@dcp-ai/openclaw`.** Os bundles com checkpoints PQ que `dcp_sign_bundle` assina são verificados; até agora nenhum era. Cada intenção tem a sua própria cadeia de auditoria.
+- **Atualize também `@dcp-ai/anthropic-mcp`.** A 2.2.0 foi publicada primeiro: com `@dcp-ai/sdk` 2.6.0, os recibos da sua versão 2.1.0 expiram depois da duração padrão do seu nível.
+- **Sem mudanças.** O formato de transmissão, as assinaturas, os perfis existentes e as APIs experimentais de adesão explícita `dcp-jcs-v2`. `@dcp-ai/google-a2a`, `@dcp-ai/autogen` e `@dcp-ai/w3c-did` não têm versão nova.
 
 <a id="2026-11-30-security-releases"></a>
 
@@ -1477,6 +1515,10 @@ Publicado em 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 e `@dcp-ai/cl
 
 ### Corrigido
 
+- **Projeto inicial do Express: `express-rate-limit` é importado pelo nome** (código-fonte na `main`, não publicado;
+  `@dcp-ai/create-express` 2.1.0 mantém a importação padrão). O `express-rate-limit` 8 declara obsoleta a sua exportação
+  padrão, então o servidor do template iniciava com o aviso `WRN_ERL_DEPRECATED_DEFAULT_EXPORT`. Os limites não mudam.
+
 - **Recibos MCP: uma política própria precisa do seu hash** (`@dcp-ai/anthropic-mcp`, código-fonte na `main`, não está em
   nenhuma versão publicada; a 2.1.0 mantém o defeito). `withDcpReceipt` com um `decide` próprio e sem `appliedPolicyHash` assinava recibos cujo
   `applied_policy_hash` era o hash da política padrão, que não tinha decidido a chamada. Agora lança um erro ao envolver a
@@ -1516,6 +1558,16 @@ Publicado em 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 e `@dcp-ai/cl
   `dcp_get_audit_trail` continua devolvendo todas as entradas da sessão. **Mudança de comportamento:** a primeira
   entrada de cada intenção tem `prev_hash` `GENESIS`, o `chain_length` de `dcp_log_action` conta as entradas da
   intenção, e todo bundle leva pelo menos um checkpoint.
+
+- **SDK de Go: uma mensagem A2A cujo `iv` tem um comprimento incorreto é um erro, não um pânico** (código-fonte em
+  `main`, preparado para a v2.16.0; o SDK de Go v2.15.0 continua entrando em pânico). `v2.DecryptMessage` passava o `iv`
+  de uma mensagem ao AES-GCM sem verificar o comprimento, e a implementação de Go entra em pânico se ele não tiver 12
+  bytes. Agora retorna um erro e a sessão continua. TypeScript e Python já respondiam com um erro, e o SDK de Rust não
+  tem essa função.
+
+- **SDK de Go: `v2.DeriveRekeyedSessionKey` não toca o buffer de quem a chama** (código-fonte em `main`, preparado para a
+  v2.16.0). Quando o novo segredo era um trecho de um buffer maior com espaço depois dele, a função escrevia ali o seu
+  rótulo e o id da sessão. A chave derivada estava correta e não muda.
 
 - **SDKs de Go e de Rust: uma chave secreta ou um texto cifrado ML-KEM-768 de comprimento incorreto é um erro, não um
   pânico** (código-fonte em `main`, não publicado; o SDK de Go v2.15.0 e o crate `dcp-ai` 2.15.0 continuam entrando em

@@ -32,8 +32,21 @@ The wire format, the signatures, the profiles, `dcp-jcs-v1` and the experimental
 
 The wire format, the signatures, the existing profiles, `dcp-jcs-v1` and the experimental opt-in `dcp-jcs-v2` APIs are unchanged.
 
+**Python SDK 2.13.0.** Published on PyPI on 31/12/2026 ([published versions](../../docs/README.md#published-versions)). Compared with 2.12.0:
+
+- **Behaviour change: a session expires by default.** Without a `session_expires_at` in the manifest, `sign_bundle_v2` and `sign_bundle_v2_classical_only` now write the signing time plus the default duration of the bundle's security tier: 24 hours for `routine`, 4 hours for `standard`, 1 hour for `elevated` and 15 minutes for `maximum`. A verifier rejects the bundle after that; before, it had no end. To sign evidence that is verified later, such as a receipt, ask for no expiry: `session_expires_at=None`. Bundles already issued verify as before.
+- **Acceptance change: integers past ±(2^53 − 1).** `canonicalize_v2` and the verifiers reject them, as they reject a fraction ([Erratum 1](../../spec/CANONICALIZATION_PROFILE.md#8-errata) of `dcp-jcs-v1`). Each language read such an integer in its own way, so a signature made with one SDK could fail in another. An artifact signed earlier with such an integer no longer verifies; carry larger integers as decimal strings. No other canonical byte changes.
+- **Acceptance change: mandate chains.** `verify_mandate_chain` rejects a chain in which a mandate, its `sub_delegation` or an `authority_scope` entry has a member that the schema does not define. Before, such a member was ignored, so a limit written under another name bound nobody. Chains that follow the schema are not affected.
+- **Behaviour change: audience binding needs `verifier_id`.** With `require_audience_binding` and no `verifier_id`, a verifier policy accepted a bundle bound to any verifier. Now such a `VerifierPolicy` fails validation.
+- **Acceptance change: emergency revocation secrets.** `verify_emergency_revocation_secret` takes only the 64 lowercase hexadecimal characters that the generator writes; before, it took other spellings of the same secret too.
+- **Added: the recorded decision.** A verified bundle can record `block`, and verification is not authorization. The FastAPI middleware now exposes that decision (`recorded_decision`) also when it only verifies the bundle, not only on admission.
+- **Fixed: `PQCheckpointManager`** covers each audit event with one checkpoint. Before, an event recorded while a checkpoint was being signed was left without one.
+- **Dependencies.** The `fastapi` extra excludes `opentelemetry-api` 1.46.0, with which every request to a FastAPI app answered 500.
+
+The wire format, the signatures, the existing profiles and the experimental opt-in `dcp-jcs-v2` APIs are unchanged.
+
 ```bash
-pip install "dcp-ai>=2.12.0,<3"
+pip install "dcp-ai>=2.13.0,<3"
 ```
 
 **Upgrade from 2.9.0.** FastAPI now verifies V2 signatures instead of accepting structure alone. V1 acceptance in FastAPI and the LangChain/OpenAI bridges follows the verifier policy. V2 also rejects non-canonical signature encodings and inconsistent or incorrectly bound evidence that older versions accepted. Preserve historical evidence and its verification version; do not silently re-sign it. Trust, resource budgets and disconnect handling remain explicit operator choices. Verification and admission do not authorize an action.
@@ -49,14 +62,14 @@ pip install -e "dcp-ai/sdks/python"
 
 ### Optional extras
 
-From the registry (2.12.0 or later); from a checkout, the same extras apply: `pip install -e "dcp-ai/sdks/python[fastapi]"`.
+From the registry (2.13.0 or later); from a checkout, the same extras apply: `pip install -e "dcp-ai/sdks/python[fastapi]"`.
 
 ```bash
-pip install "dcp-ai[fastapi]>=2.12.0,<3"    # FastAPI middleware
-pip install "dcp-ai[langchain]>=2.12.0,<3"  # LangChain integration
-pip install "dcp-ai[openai]>=2.12.0,<3"     # OpenAI wrapper
-pip install "dcp-ai[crewai]>=2.12.0,<3"     # CrewAI multi-agent
-pip install "dcp-ai[otlp]>=2.12.0,<3"       # OpenTelemetry OTLP exporter
+pip install "dcp-ai[fastapi]>=2.13.0,<3"    # FastAPI middleware
+pip install "dcp-ai[langchain]>=2.13.0,<3"  # LangChain integration
+pip install "dcp-ai[openai]>=2.13.0,<3"     # OpenAI wrapper
+pip install "dcp-ai[crewai]>=2.13.0,<3"     # CrewAI multi-agent
+pip install "dcp-ai[otlp]>=2.13.0,<3"       # OpenTelemetry OTLP exporter
 ```
 
 ## Features
@@ -290,7 +303,7 @@ result = await verify_signed_bundle_v2(signed, registry)  # DEFAULT_VERIFIER_POL
 # {"verified": bool, "errors": [...], "warnings": [...], "details": {...}}
 ```
 
-**Session expiry (next minor version).** Without `session_expires_at`, `sign_bundle_v2` and `sign_bundle_v2_classical_only` give a manifest that has no `session_expires_at` the signing time plus the default duration of the bundle's security tier, as the verifier computes it from the intent and the policy decision: 86400 s routine, 14400 s standard, 3600 s elevated, 900 s maximum (`session_issued_at` is the signing time). An expiry already in the manifest is kept; `session_expires_at="<RFC 3339>"` sets another; `session_expires_at=None` signs without one, as passing `None` did before, so a wrapper that passes on its own `None` default signs without one too. Under `strict-v1`, which allows at most 300 s, pass the expiry explicitly.
+**Session expiry (2.13.0 and later).** Without `session_expires_at`, `sign_bundle_v2` and `sign_bundle_v2_classical_only` give a manifest that has no `session_expires_at` the signing time plus the default duration of the bundle's security tier, as the verifier computes it from the intent and the policy decision: 86400 s routine, 14400 s standard, 3600 s elevated, 900 s maximum (`session_issued_at` is the signing time). An expiry already in the manifest is kept; `session_expires_at="<RFC 3339>"` sets another; `session_expires_at=None` signs without one, as passing `None` did before, so a wrapper that passes on its own `None` default signs without one too. Under `strict-v1`, which allows at most 300 s, pass the expiry explicitly.
 
 The verifier also checks each artifact's own composite signature (the RPR against the principal's `binding_keys`, the rest against the passport keys) and, in every policy mode, rejects a PQ signature that is present but invalid. The mode is the stricter of the policy mode and the security tier's mode (spec §14.3), and `details["resolved_tier"]` reports the tier.
 

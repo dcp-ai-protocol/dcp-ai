@@ -346,6 +346,10 @@ func DecryptMessage(session *A2ASession, msg map[string]interface{}) (map[string
 	if err != nil {
 		return nil, err
 	}
+	// gcm.Open panics on a nonce of the wrong length.
+	if len(iv) != gcm.NonceSize() {
+		return nil, fmt.Errorf("invalid iv length: got %d, want %d", len(iv), gcm.NonceSize())
+	}
 	aad := buildAAD(mustString(msg["session_id"]), seq, mustString(msg["sender_agent_id"]), mustString(msg["timestamp"]))
 	plain, err := gcm.Open(nil, iv, append(ciphertext, tag...), aad)
 	if err != nil {
@@ -390,9 +394,10 @@ func VerifyResumeProof(session *A2ASession, lastSeenSequence int, proof string) 
 }
 
 func DeriveRekeyedSessionKey(oldSessionKey, newSharedSecret []byte, sessionID string) []byte {
-	info := []byte("DCP-AI.v2.A2A.Rekey" + sessionID)
 	m := hmac.New(sha256.New, oldSessionKey)
-	m.Write(append(newSharedSecret, info...))
+	// Two writes: append could write into the caller's buffer after the secret.
+	m.Write(newSharedSecret)
+	m.Write([]byte("DCP-AI.v2.A2A.Rekey" + sessionID))
 	return m.Sum(nil)
 }
 

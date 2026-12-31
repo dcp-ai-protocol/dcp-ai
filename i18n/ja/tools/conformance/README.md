@@ -4,7 +4,7 @@
 
 # DCP-AI 適合性キット
 
-> [英語版](../../../../tools/conformance/README.md)の参考訳です（04/12/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
+> [英語版](../../../../tools/conformance/README.md)の参考訳です（31/12/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
 
 `tools/conformance.js` は、[`catalog.json`](../../../../tools/conformance/catalog.json) で宣言されたスイートを、リポジトリにコミット済みの
 フィクスチャとベクターに対して実行します。カタログはバージョン管理され（`kit_version`）、スイートごとに
@@ -105,7 +105,7 @@ node --test tools/conformance/conformance.test.mjs     # runner self-tests (temp
 かまいません。stdin から JSON のリクエストを 1 つ読み、stdout に JSON のレスポンスを 1 つ書きます。ランナーには
 Node 20 以降が必要で、組み込みモジュールだけを使います。上記のコマンド、カタログ、レポートは変わりません。
 
-`dcp-jcs-v1` の正誤表 1 より前のバージョン 1.0.0（38 ケース）は [`external-catalog-1.0.0.json`](../../../../tools/conformance/external-catalog-1.0.0.json) としてバイト単位で保管され、そのパス（`--catalog tools/conformance/external-catalog-1.0.0.json`）で引き続き実行できます。リリース検証（`tools/release-validation`）は、正誤表より前に公開されたバージョンに対してこれを実行します。
+`dcp-jcs-v1` の正誤表 1 より前のバージョン 1.0.0（38 ケース）は [`external-catalog-1.0.0.json`](../../../../tools/conformance/external-catalog-1.0.0.json) としてバイト単位で保管され、そのパス（`--catalog tools/conformance/external-catalog-1.0.0.json`）で引き続き実行できます。リリース検証（`tools/release-validation`）は、正誤表より前に公開されたバージョンに対してこれを実行しました。正誤表を含む最初のバージョンである 31/12/2026 のバージョンからは、現在のカタログを使います。
 
 ```bash
 node tools/conformance-external.js --list
