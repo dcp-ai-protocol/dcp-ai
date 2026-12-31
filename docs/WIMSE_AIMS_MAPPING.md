@@ -18,7 +18,7 @@ AIMS describes how an AI agent is identified, authenticated and authorized with 
 
 The section also requires that the records be:
 
-- **Tamper-evident.** Every receipt carries Ed25519 and ML-DSA-65 signatures and is verified offline: changing the content of the bundle makes the verification fail. The signatures do not cover the descriptive fields beside them, such as `created_at` in `signature`. **Removing a whole receipt leaves no trace**, because each one is a bundle of its own with a single audit entry. To detect that, count them, or record their hashes in an append-only log such as the reference [transparency log](../services/transparency-log/README.md).
+- **Tamper-evident.** Every receipt carries Ed25519 and ML-DSA-65 signatures and is verified offline: changing one of the signed records or the audit entry makes the verification fail. The signatures do not cover the descriptive fields beside them, such as `created_at` in `signature`, nor a member that someone adds to `bundle`: ignore any that the schema does not define. **Removing a whole receipt leaves no trace**, because each one is a bundle of its own with a single audit entry. To detect that, count them, or record their hashes in an append-only log such as the reference [transparency log](../services/transparency-log/README.md).
 - **Durable, and retained according to policy.** The receipt travels in the result of the call. Storing it, and for how long, is up to the deployment.
 
 And it asks for three things that a receipt does not give by itself:

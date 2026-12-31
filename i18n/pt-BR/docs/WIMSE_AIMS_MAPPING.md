@@ -26,7 +26,7 @@ O AIMS descreve como um agente de IA é identificado, autenticado e autorizado c
 
 A seção também exige que os registros sejam:
 
-- **Com evidência de adulteração.** Cada recibo leva assinaturas Ed25519 e ML-DSA-65 e é verificado offline: se o conteúdo do bundle muda, a verificação falha. As assinaturas não cobrem os campos descritivos que as acompanham, como `created_at` em `signature`. **Remover um recibo inteiro não deixa rastro**, porque cada um é um bundle próprio com uma única entrada de auditoria. Para detectar isso, conte-os ou registre os hashes deles em um log somente de acréscimo, como o [log de transparência](../../../services/transparency-log/README.md) de referência.
+- **Que permitam detectar adulterações.** Cada recibo leva assinaturas Ed25519 e ML-DSA-65 e é verificado offline: se um dos registros assinados ou a entrada de auditoria muda, a verificação falha. As assinaturas não cobrem os campos descritivos que as acompanham, como `created_at` em `signature`, nem um membro que alguém acrescente a `bundle`: ignore os que o esquema não define. **Remover um recibo inteiro não deixa rastro**, porque cada um é um bundle próprio com uma única entrada de auditoria. Para detectar isso, conte-os ou registre os hashes deles em um log somente de acréscimo, como o [log de transparência](../../../services/transparency-log/README.md) de referência.
 - **Duráveis e retidos conforme a política.** O recibo viaja no resultado da chamada. Armazená-lo, e por quanto tempo, cabe à implantação.
 
 E ela pede três coisas que um recibo não dá sozinho:

@@ -26,7 +26,7 @@ AIMS describe cómo se identifica, se autentica y se autoriza a un agente de IA 
 
 La sección también exige que los registros sean:
 
-- **Con evidencia de manipulación.** Cada recibo lleva firmas Ed25519 y ML-DSA-65 y se verifica sin conexión: si se cambia el contenido del bundle, la verificación falla. Las firmas no cubren los campos descriptivos que las acompañan, como `created_at` en `signature`. **Quitar un recibo entero no deja rastro**, porque cada uno es un bundle independiente con una sola entrada de auditoría. Para detectarlo, cuéntalos o registra sus hashes en un registro de solo adición, como el [registro de transparencia](../../../services/transparency-log/README.md) de referencia.
+- **Que permitan detectar manipulaciones.** Cada recibo lleva firmas Ed25519 y ML-DSA-65 y se verifica sin conexión: si se cambia uno de los registros firmados o la entrada de auditoría, la verificación falla. Las firmas no cubren los campos descriptivos que las acompañan, como `created_at` en `signature`, ni un miembro que alguien añada a `bundle`: ignora los que el esquema no define. **Quitar un recibo entero no deja rastro**, porque cada uno es un bundle independiente con una sola entrada de auditoría. Para detectarlo, cuéntalos o registra sus hashes en un registro de solo adición, como el [registro de transparencia](../../../services/transparency-log/README.md) de referencia.
 - **Duraderos y conservados según la política.** El recibo viaja en el resultado de la llamada. Guardarlo, y durante cuánto tiempo, depende del despliegue.
 
 Y pide tres cosas que un recibo no da por sí solo:

@@ -2270,23 +2270,23 @@
       }
     },
     "docs/WIMSE_AIMS_MAPPING.md": {
-      "source_sha256": "427f018eed83c4cf07c7cb257f7b8dd2d44a81a697730fa5b1abb4d38108289b",
+      "source_sha256": "725149bbd28c5127555baa9ae55ca76154ff23f17c917035bb9f07a7d0b86b41",
       "translations": {
         "es": {
-          "source_sha256": "427f018eed83c4cf07c7cb257f7b8dd2d44a81a697730fa5b1abb4d38108289b",
-          "sha256": "0c8172fa7dddf29fddca5e7137bfdf9996400b78b8e47d3fcbd4e0dfd5848b67"
+          "source_sha256": "725149bbd28c5127555baa9ae55ca76154ff23f17c917035bb9f07a7d0b86b41",
+          "sha256": "42932cb83a153287a5f1f315c90690351995a91734669d86153153e642ea2309"
         },
         "pt-BR": {
-          "source_sha256": "427f018eed83c4cf07c7cb257f7b8dd2d44a81a697730fa5b1abb4d38108289b",
-          "sha256": "c1ac4e2bedc2576d61d80beedc0eaf6fc3ea78fd0da3a3b0cd28bd334b7af742"
+          "source_sha256": "725149bbd28c5127555baa9ae55ca76154ff23f17c917035bb9f07a7d0b86b41",
+          "sha256": "285d512b0225537a9909ec9b88fb1a7a84af10a69cf758cc2f72703308a21644"
         },
         "ja": {
-          "source_sha256": "427f018eed83c4cf07c7cb257f7b8dd2d44a81a697730fa5b1abb4d38108289b",
-          "sha256": "010cf73ec883dac91f361ddc8c66a0e33ffbb20b53c33961c9150f55829c56aa"
+          "source_sha256": "725149bbd28c5127555baa9ae55ca76154ff23f17c917035bb9f07a7d0b86b41",
+          "sha256": "86b3c358b5c3ad7c6b90c96ba1cbe2df37b099a7232c91b9fcb59b93dcaae047"
         },
         "zh-CN": {
-          "source_sha256": "427f018eed83c4cf07c7cb257f7b8dd2d44a81a697730fa5b1abb4d38108289b",
-          "sha256": "b71116c99f25e2467fba6ff561a150b30c60c8a6f9f1cbea62459d398330a646"
+          "source_sha256": "725149bbd28c5127555baa9ae55ca76154ff23f17c917035bb9f07a7d0b86b41",
+          "sha256": "0a73cadc409a2885276515ba6043bb05c415c7cd8a36728c753b17582d69c0fb"
         }
       }
     }
