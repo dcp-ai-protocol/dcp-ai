@@ -33,6 +33,7 @@ import type { VerifierPolicyOptions } from './tools/dcp-verify.js';
 import {
   LogActionParams,
   executeLogAction,
+  queueCheckpoint,
   GetAuditTrailParams,
   executeGetAuditTrail,
 } from './tools/audit.js';
@@ -120,7 +121,7 @@ export default function register(api: OpenClawPluginAPI, config: DcpPluginConfig
     name: 'dcp_log_action',
     description:
       'Record an action as a V2 AuditEntry with dual-hash chains (SHA-256 + SHA3-256). ' +
-      'Ed25519-signed per-event; PQ checkpoint produced every 10 events (lazy PQ model). ' +
+      'A PQ checkpoint at the interval of the intent\'s security tier (lazy PQ model). ' +
       'Call after performing the action from dcp_declare_intent.',
     parameters: LogActionParams,
     async execute(_id, params) {
@@ -204,9 +205,9 @@ export default function register(api: OpenClawPluginAPI, config: DcpPluginConfig
   api.registerTool({
     name: 'dcp_sign_bundle',
     description:
-      'Build and sign a V2 CitizenshipBundle from session state. ' +
-      'Computes manifest (artifact hashes + audit Merkle root), ' +
-      'composite-signs the manifest, includes PQ checkpoints. ' +
+      'Build and sign a V2 CitizenshipBundle for one intent of the session. ' +
+      'Carries that intent\'s audit entries and PQ checkpoints (checkpointing its pending entries first), ' +
+      'computes the manifest (artifact hashes + audit Merkle root) and composite-signs it. ' +
       'Typically called at session end.',
     parameters: Type.Object({
       session_id: Type.String({
@@ -229,10 +230,6 @@ export default function register(api: OpenClawPluginAPI, config: DcpPluginConfig
       const registry = getDefaultRegistry();
       const session = getSession(sessionId);
 
-      if (session.auditEntriesV2.length === 0) {
-        throw new Error('No audit entries. Log at least one action with dcp_log_action first.');
-      }
-
       // Pick intent
       let intentId = params.intent_id as string | undefined;
       if (!intentId) {
@@ -250,8 +247,15 @@ export default function register(api: OpenClawPluginAPI, config: DcpPluginConfig
         throw new Error(`PolicyDecision for intent ${intentId} not found.`);
       }
 
-      // Flush any pending PQ checkpoint events
-      // (handled by manager.flush() if needed in the future)
+      // A bundle carries one intent (V2-14): its own audit chain, from GENESIS (V2-3), and the checkpoints over
+      // it (V2-12). The intent's pending entries get their checkpoint now, so every entry is covered by one.
+      const auditEntries = session.auditEntriesV2.filter((e) => e.intent_id === intentId);
+      if (auditEntries.length === 0) {
+        throw new Error(`No audit entries for intent ${intentId}. Log at least one action with dcp_log_action first.`);
+      }
+      await queueCheckpoint(session, async () => (await session.checkpointManagers.get(intentId!)?.flush()) ?? null);
+      const auditIds = new Set(auditEntries.map((e) => e.audit_id));
+      const pqCheckpoints = session.pqCheckpoints.filter((c) => auditIds.has(c.event_range.from_audit_id));
 
       // Compute manifest
       const rprCanonical = canonicalizeV2(session.signedRpr!.payload);
@@ -265,10 +269,10 @@ export default function register(api: OpenClawPluginAPI, config: DcpPluginConfig
       const policyHash = `sha256:${sha256Hex(Buffer.from(policyCanonical, 'utf8'))}`;
 
       // Audit Merkle root
-      const auditMerkleRoot = `sha256:${auditEventsMerkleRoot(session.auditEntriesV2)}`;
+      const auditMerkleRoot = `sha256:${auditEventsMerkleRoot(auditEntries)}`;
 
       // Secondary Merkle root (SHA3-256) for dual-hash
-      const auditLeavesSha3 = session.auditEntriesV2.map(e => {
+      const auditLeavesSha3 = auditEntries.map(e => {
         const canonical = canonicalizeV2(e);
         return sha3_256Hex(Buffer.from(canonical, 'utf8'));
       });
@@ -295,8 +299,8 @@ export default function register(api: OpenClawPluginAPI, config: DcpPluginConfig
         policy_hash: policyHash,
         audit_merkle_root: auditMerkleRoot,
         audit_merkle_root_secondary: auditMerkleRootSecondary,
-        audit_count: session.auditEntriesV2.length,
-        pq_checkpoints: session.pqCheckpoints.map(c => c.checkpoint_id),
+        audit_count: auditEntries.length,
+        pq_checkpoints: pqCheckpoints.map(c => c.checkpoint_id),
       };
 
       // Build V2 bundle
@@ -307,8 +311,8 @@ export default function register(api: OpenClawPluginAPI, config: DcpPluginConfig
         agent_passport: session.signedPassport!,
         intent: signedIntent,
         policy_decision: signedPolicy,
-        audit_entries: session.auditEntriesV2,
-        pq_checkpoints: session.pqCheckpoints.length > 0 ? session.pqCheckpoints : undefined,
+        audit_entries: auditEntries,
+        pq_checkpoints: pqCheckpoints.length > 0 ? pqCheckpoints : undefined,
       };
 
       // Composite-sign the manifest
@@ -339,10 +343,10 @@ export default function register(api: OpenClawPluginAPI, config: DcpPluginConfig
         agent_id: session.passportV2!.agent_id,
         human_id: session.rprV2!.human_id,
         session_nonce: session.sessionNonce,
-        audit_entries_count: session.auditEntriesV2.length,
-        pq_checkpoints_count: session.pqCheckpoints.length,
+        audit_entries_count: auditEntries.length,
+        pq_checkpoints_count: pqCheckpoints.length,
         message: `V2 CitizenshipBundle signed with composite signatures. ` +
-          `${session.auditEntriesV2.length} audit entries, ${session.pqCheckpoints.length} PQ checkpoints.`,
+          `${auditEntries.length} audit entries, ${pqCheckpoints.length} PQ checkpoints.`,
       };
     },
   });

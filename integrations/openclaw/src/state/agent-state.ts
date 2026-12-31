@@ -22,6 +22,7 @@ import type {
   PolicyDecisionV2,
   AuditEventV2,
   PQCheckpoint,
+  PQCheckpointManager,
   SignedPayload,
   EmergencyRevocationTokenPair,
 } from '@dcp-ai/sdk';
@@ -51,8 +52,13 @@ export interface DCPSessionState {
   signedIntents: Map<string, SignedPayload<IntentV2>>;
   policyDecisionsV2: Map<string, PolicyDecisionV2>;
   signedPolicies: Map<string, SignedPayload<PolicyDecisionV2>>;
+  /** Every intent's audit entries, in the order logged. Each intent has its own chain from GENESIS. */
   auditEntriesV2: AuditEventV2[];
   pqCheckpoints: PQCheckpoint[];
+  /** The checkpoint manager of each intent, by intent_id: a checkpoint covers the entries of one intent. */
+  checkpointManagers: Map<string, PQCheckpointManager>;
+  /** Settles when the last checkpoint asked for is done (see queueCheckpoint). */
+  checkpointQueue: Promise<unknown>;
   checkpointCounter: number;
   emergencyToken: EmergencyRevocationTokenPair | null;
 
@@ -91,6 +97,8 @@ function createSession(): DCPSessionState {
     signedPolicies: new Map(),
     auditEntriesV2: [],
     pqCheckpoints: [],
+    checkpointManagers: new Map(),
+    checkpointQueue: Promise.resolve(),
     checkpointCounter: 0,
     emergencyToken: null,
     lifecycleState: 'active',

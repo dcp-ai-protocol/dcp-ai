@@ -1422,6 +1422,22 @@ Publicado em 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 e `@dcp-ai/cl
 
 ### Corrigido
 
+- **`@dcp-ai/openclaw`: os bundles com checkpoints PQ passam na verificação** (código-fonte em `main`, não publicado;
+  o `@dcp-ai/openclaw` 2.1.0 e anteriores mantêm os defeitos; sem mudança de versão). Nenhum bundle com checkpoints PQ
+  assinado por `dcp_sign_bundle` passava no `verifySignedBundleV2`, por três motivos. `dcp_log_action` escrevia o id de
+  um checkpoint no `pq_checkpoint_ref` das entradas que ele cobre depois de assiná-lo, o que mudava a raiz Merkle
+  delas, então o verificador recusava todos os checkpoints (V2-12): a cada ação nos níveis elevated e maximum, e a
+  partir da décima no nível standard. As entradas agora mantêm `pq_checkpoint_ref` como null, porque um checkpoint
+  assina a raiz das entradas que cobre. A decisão de política era assinada só com Ed25519, que o modo
+  `hybrid_required` recusa (os níveis elevated e maximum, ou uma política que o exija); agora leva assinatura composta
+  (Ed25519 + ML-DSA-65), como a intenção. E o bundle levava todas as entradas de auditoria e todos os checkpoints da
+  sessão, então uma sessão com duas intenções não dava nenhum bundle válido (V2-14). Cada intenção tem agora a sua
+  própria cadeia de auditoria, que começa em `GENESIS`, e os seus próprios checkpoints; o bundle de uma intenção leva
+  só os seus, e `dcp_sign_bundle` antes cobre com um checkpoint as entradas da intenção que nenhum cobre ainda.
+  `dcp_get_audit_trail` continua devolvendo todas as entradas da sessão. **Mudança de comportamento:** a primeira
+  entrada de cada intenção tem `prev_hash` `GENESIS`, o `chain_length` de `dcp_log_action` conta as entradas da
+  intenção, e todo bundle leva pelo menos um checkpoint.
+
 - **SDKs de Go e de Rust: uma chave secreta ou um texto cifrado ML-KEM-768 de comprimento incorreto é um erro, não um
   pânico** (código-fonte em `main`, não publicado; o SDK de Go v2.15.0 e o crate `dcp-ai` 2.15.0 continuam entrando em
   pânico; sem mudança de versão). Em Go, `MlKem768Provider.Decapsulate` passava qualquer texto cifrado em Base64 válido

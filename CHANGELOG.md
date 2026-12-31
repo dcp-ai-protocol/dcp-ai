@@ -1364,6 +1364,21 @@ Published on 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/
 
 ### Fixed
 
+- **`@dcp-ai/openclaw`: bundles with PQ checkpoints verify** (source on `main`, not published; `@dcp-ai/openclaw`
+  2.1.0 and earlier keep the defects; no version bump). No bundle with PQ checkpoints that `dcp_sign_bundle` signed
+  passed `verifySignedBundleV2`, for three reasons. `dcp_log_action` wrote a checkpoint's id into the
+  `pq_checkpoint_ref` of the entries it covers after signing it, which changed their Merkle root, so the verifier
+  rejected every checkpoint (V2-12): with every action in the elevated and maximum tiers, and from the tenth in the
+  standard tier. The entries now keep `pq_checkpoint_ref` null, since a checkpoint signs the root of the entries it
+  covers. The policy decision was signed with Ed25519 only, which `hybrid_required` mode rejects (the elevated and
+  maximum tiers, or a policy that requires it); it is now composite-signed (Ed25519 + ML-DSA-65), like the intent.
+  And the bundle carried every audit entry and checkpoint of the session, so a session with two intents gave no
+  valid bundle (V2-14). Each intent now has its own audit chain, starting at `GENESIS`, and its own checkpoints; the
+  bundle of an intent carries only these, and `dcp_sign_bundle` first checkpoints the intent's entries that no
+  checkpoint covers yet. `dcp_get_audit_trail` still returns every entry of the session. **Behaviour change:** the
+  first entry of each intent has `prev_hash` `GENESIS`, the `chain_length` of `dcp_log_action` counts the entries of
+  the intent, and every bundle carries at least one checkpoint.
+
 - **Go and Rust SDKs: a secret key or an ML-KEM-768 ciphertext of the wrong length is an error, not a panic** (source on
   `main`, not published; the Go SDK v2.15.0 and the `dcp-ai` crate 2.15.0 still panic; no version bump). In Go,
   `MlKem768Provider.Decapsulate` passed any valid Base64 ciphertext to `circl`, which panics unless it is 1088 bytes

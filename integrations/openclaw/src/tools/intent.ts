@@ -3,7 +3,7 @@
  *
  * V2 changes:
  * - session_nonce embedded in intent and policy decision
- * - Composite-signed with context "DCP-AI.v2.Intent"
+ * - Composite-signed with context "DCP-AI.v2.Intent" (the policy decision with "DCP-AI.v2.PolicyDecision")
  * - risk_score is integer 0-1000 (millirisk, no floats)
  * - PolicyDecisionV2 includes applied_policy_hash
  */
@@ -13,7 +13,6 @@ import {
   registerDefaultProviders,
   getDefaultRegistry,
   compositeSign,
-  classicalOnlySign,
   preparePayload,
   computeSecurityTier,
   maxTier,
@@ -225,13 +224,14 @@ export async function executeDeclareIntent(
 
   session.policyDecisionsV2.set(intentId, policyDecision);
 
-  // Sign policy decision (classical-only: trusted internal component)
+  // Composite-signed like the intent: a verifier checks it in the same mode as every other artifact, and
+  // hybrid_required (the elevated and maximum tiers, or a policy that requires it) rejects a classical-only one.
   const policyPrepared = preparePayload(policyDecision);
-  const policySig = await classicalOnlySign(
+  const policySig = await compositeSign(
     registry,
     DCP_CONTEXTS.PolicyDecision,
     policyPrepared.canonicalBytes,
-    session.compositeKeys!.classical,
+    session.compositeKeys!,
   );
   const signedPolicy: SignedPayload<PolicyDecisionV2> = {
     payload: policyDecision,
