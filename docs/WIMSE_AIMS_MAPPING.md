@@ -18,12 +18,12 @@ AIMS describes how an AI agent is identified, authenticated and authorized with 
 
 The section also requires that the records be:
 
-- **Tamper-evident.** Every receipt carries Ed25519 and ML-DSA-65 signatures and is verified offline: changing one of the signed records or the audit entry makes the verification fail. The signatures do not cover the descriptive fields beside them, such as `created_at` in `signature`, nor a member that someone adds to `bundle`: ignore any that the schema does not define. **Removing a whole receipt leaves no trace**, because each one is a bundle of its own with a single audit entry. To detect that, count them, or record their hashes in an append-only log such as the reference [transparency log](../services/transparency-log/README.md).
+- **Tamper-evident.** Every receipt carries Ed25519 and ML-DSA-65 signatures and is verified offline: changing one of the signed records or the audit entry makes the verification fail. The signatures do not cover the descriptive fields beside them, such as `created_at` in `signature`, nor a member that someone adds to `bundle`: ignore any that the schema does not define. **Removing a whole receipt leaves no trace**, because each one is a bundle of its own with a single audit entry. The optional [short receipts](../integrations/anthropic-mcp/README.md#short-receipts) chain up to 100 calls to one tool in the same bundle: leaving one out from among them makes the verification fail, but an earlier receipt of the series does not show the calls that came later. To detect that, count them, or record their hashes in an append-only log such as the reference [transparency log](../services/transparency-log/README.md).
 - **Durable, and retained according to policy.** The receipt travels in the result of the call. Storing it, and for how long, is up to the deployment.
 
 And it asks for three things that a receipt does not give by itself:
 
-- **Reconstructing a whole task**, with the delegated authority and the intermediate calls. Each receipt describes one call and does not point to any other. Joining them, by `agent_id`, `evidence.request_id` and time, is up to the deployment.
+- **Reconstructing a whole task**, with the delegated authority and the intermediate calls. Each receipt describes one call, or one series of calls to the same tool, and does not point to any other. Joining them, by `agent_id`, `evidence.request_id` and time, is up to the deployment.
 - **Correlating events** across agents, tools, services and models.
 - **Applying a revocation without undue delay**, and not reusing a cached decision that is no longer valid. A receipt records a decision; it does not withdraw one.
 
