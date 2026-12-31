@@ -1415,12 +1415,13 @@ Publicado el 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 y `@dcp-ai/cl
 
 ### Corregido
 
-- **SDK de Go: una entrada de longitud incorrecta es un error, no un pánico** (código fuente en `main`, no publicado; la
-  v2.15.0 y anteriores siguen entrando en pánico; sin cambio de versión). `MlKem768Provider.Decapsulate` pasaba
-  cualquier texto cifrado en Base64 válido a `circl`, que entra en pánico si no mide 1088 bytes, y `SignObject` pasaba
-  cualquier clave secreta a `ed25519.Sign`, que entra en pánico si no mide 64 bytes. Ahora ambas devuelven un error que
-  indica la longitud. Los SDK de TypeScript, Python y Rust ya rechazaban un texto cifrado ML-KEM-768 de longitud
-  incorrecta. Notificado en #167.
+- **SDK de Go y de Rust: una clave secreta o un texto cifrado ML-KEM-768 de longitud incorrecta es un error, no un
+  pánico** (código fuente en `main`, no publicado; el SDK de Go v2.15.0 y el crate `dcp-ai` 2.15.0 siguen entrando en
+  pánico; sin cambio de versión). En Go, `MlKem768Provider.Decapsulate` pasaba cualquier texto cifrado en Base64 válido a
+  `circl`, que entra en pánico si no mide 1088 bytes, y `SignObject` pasaba cualquier clave secreta a `ed25519.Sign`, que
+  entra en pánico si no mide 64 bytes. En Rust, `sign_object` entraba en pánico con una clave secreta de menos de 32
+  bytes. Las tres devuelven ahora un error. TypeScript, Python y Rust ya rechazaban un texto cifrado ML-KEM-768 de
+  longitud incorrecta. El caso del texto cifrado en Go se notificó en #167.
 
 - **CI: el etiquetador de PR se ejecuta con `pull_request`** (solo CI; ningún paquete ni versión cambia). GitHub
   restringe ahora por defecto `pull_request_target` en los repositorios públicos, así que el etiquetador se detenía
