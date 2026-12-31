@@ -10,10 +10,10 @@ This guide shows how to produce and verify DCP evidence with an SDK, and which t
   and [§4 Python](#4-python-sdk) create signed bundles and verify them; [Other SDKs](#other-sdks) gives the
   installation and references for Go, Rust and WebAssembly. Verification checks integrity and signatures; it does not
   establish principal trust, admission or authorization (see [Admission](ADMISSION.md)).
-- **Look around with a demo.** The playground and the starter projects of the
-  [zero-install shortcuts](#zero-install-shortcuts), and the CLI wizard of [§1](#1-install-the-cli) and
-  [§2](#2-initialize-your-agent), show the concepts. Their limits differ (simulated PQ keys or signatures, placeholder
-  keys, unsigned records, structure-only checks), and what they produce is not verification evidence.
+- **See it work first.** `dcp-ai demo` ([§1](#1-install-the-cli)) runs an MCP server whose tool calls leave signed
+  receipts, and verifies them. The starter projects of the [zero-install shortcuts](#zero-install-shortcuts) do the
+  same for LangChain, OpenAI and CrewAI, and the Express one verifies bundles. The playground is only for looking
+  around: its PQ signatures are simulated.
 - **Run a verifier without installing an SDK.** The optional Docker image of the reference verification server, in
   the same shortcuts and in [Run the reference services](#run-the-reference-services), verifies bundles; it does not
   create them.
@@ -52,55 +52,50 @@ The registry commands in this guide install the published versions.
 
 ## Zero-install shortcuts
 
-These shortcuts use published packages and images, not `main`. The playground and the starters are demos and do not produce SDK verification evidence (limits below); the Docker image runs the reference verification server, which verifies bundles but does not create them:
+These shortcuts use published packages and images, not `main`. The playground is a demo, and so are the starters before version 2.1.0 (limits below); the Docker image runs the reference verification server, which verifies bundles but does not create them:
 
 - **Interactive playground:** https://docs.dcp-ai.org/playground/ — generate identities, build bundles, verify signatures in the browser.
 - **Scaffolded starter:** run `npm create @dcp-ai/langchain my-app` (or `/crewai`, `/openai`, `/express`) to generate a starter project.
 - **Docker one-liner:** `docker run -p 3000:3000 ghcr.io/dcp-ai-protocol/dcp-ai/verification:latest` starts the reference verification server without cloning anything.
 
-The [playground](../playground/README.md) is a demo: its PQ signatures are simulated and its canonicalization and Merkle handling are simplified, so its bundles are not SDK verification evidence. The [starter templates](../templates/README.md) also have limits: LangChain, CrewAI and OpenAI use placeholder keys/signatures; Express checks structure only. Use the SDK examples below for verifiable bundles.
+The [playground](../playground/README.md) is a demo: its PQ signatures are simulated and its canonicalization and Merkle handling are simplified, so its bundles are not SDK verification evidence. The [starter templates](../templates/README.md) sign with real keys from version 2.1.0 of each `@dcp-ai/create-*` package on (not published yet); the versions before it use placeholder keys and signatures, and their Express starter checks structure only.
 
 ---
 
 ## 1. Install the CLI
 
-The CLI wizard is a demo for looking around: its "ML-DSA-65" keys are simulated (random bytes), and the RPR and
-passport it writes are unsigned and do not match the V2 schemas. To create an identity and bundles that verify,
-skip to [§3](#3-typescript-sdk) or [§4](#4-python-sdk); the limits are listed in
-[Agent creation](AGENT_CREATION_AND_CERTIFICATION.md#cli-wizard-demo-only).
-
-The published version, installed or run directly:
+`@dcp-ai/cli` creates a signed identity, signs bundles with it and verifies them ([CLI guide](../cli/README.md)). `init`, `sign` and `demo` as described here need a checkout, or version 2.3.0, which is not published yet: in 2.2.0 and earlier, `init` writes simulated keys and unsigned records ([Agent creation](AGENT_CREATION_AND_CERTIFICATION.md#identity-with-the-command-line)).
 
 ```bash
 npm install -g @dcp-ai/cli
+dcp-ai --version
 ```
+
+From a checkout, `node /path/to/dcp-ai/cli/bin/dcp-ai.js` is the same command, after `npm install` in `cli/`. Until 2.3.0 is published, use this form for the next steps; it still prints 2.2.0.
+
+To see signed receipts before anything else, run the demo. It needs Node.js 20 or later:
 
 ```bash
-npx @dcp-ai/cli init
+dcp-ai demo   # or: node /path/to/dcp-ai/cli/bin/dcp-ai.js demo
 ```
-
-From a checkout (above), run the repository's wizard in your project's directory:
-`node /path/to/dcp-ai/cli/bin/dcp-ai.js init`.
 
 ## 2. Initialize Your Agent
 
 ```bash
-npx @dcp-ai/cli init   # or: node /path/to/dcp-ai/cli/bin/dcp-ai.js init
+dcp-ai init   # or: node /path/to/dcp-ai/cli/bin/dcp-ai.js init
 ```
 
-This creates the following demo files in your project:
+It asks who is responsible for the agent, and writes:
 
 | File | Purpose |
 |------|---------|
-| `.dcp/config.json` | Agent configuration and metadata |
+| `.dcp/config.json` | Your answers |
 | `.dcp/keys/ed25519_public.key`, `.dcp/keys/ed25519_secret.key` | Ed25519 keypair |
-| `.dcp/keys/ml_dsa_65_public.key`, `.dcp/keys/ml_dsa_65_secret.key` | Simulated "ML-DSA-65" keypair (random bytes), when post-quantum keys are chosen |
-| `.dcp/identity.json` | RPR-like record (unsigned, not schema-valid) |
-| `.dcp/passport.json` | Passport-like record (unsigned, not schema-valid) |
+| `.dcp/keys/ml_dsa_65_public.key`, `.dcp/keys/ml_dsa_65_secret.key` | ML-DSA-65 keypair |
+| `.dcp/identity.json` | The Responsible Principal Record, signed with both keys |
+| `.dcp/passport.json` | The Agent Passport, signed with both keys |
 
-The secret key files are written with default permissions (`0644` with the usual umask `022`): run
-`chmod 600 .dcp/keys/*_secret.key`, and keep them out of version control by adding `.dcp/keys/` to your
-`.gitignore`.
+The secret key files are readable only by you (mode `0600`, which Windows ignores) and are not encrypted. A `.gitignore` inside `.dcp/keys/` keeps the folder out of Git. The two records carry one session nonce, so an identity serves one session.
 
 ---
 

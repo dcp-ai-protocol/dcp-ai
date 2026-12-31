@@ -5,54 +5,53 @@
 
 # Plantilla DCP-AI + servidor de API Express
 
-> Traducción informativa de [la versión en inglés](../../../../templates/express/README.md), actualizada el 26/10/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
+> Traducción informativa de [la versión en inglés](../../../../templates/express/README.md), actualizada el 31/12/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
 
-Una API de Express que muestra dónde van las comprobaciones de bundles de DCP en un servidor.
-
-> **No verifica firmas.** El `verifyBundle` de la plantilla solo comprueba la estructura de un bundle (versión, campos del manifiesto, la presencia de firmas compuestas, nonces de sesión). No verifica ninguna firma, así que un bundle falsificado o alterado pasa. Úsala para ver las rutas y el flujo, no como verificador. Para verificar bundles, usa [`@dcp-ai/express`](https://github.com/dcp-ai-protocol/dcp-ai/blob/main/integrations/express/README.md) 2.1.0 o `verifySignedBundleV2` del SDK, como en [docs/QUICKSTART_EXPRESS.md](https://github.com/dcp-ai-protocol/dcp-ai/blob/main/docs/QUICKSTART_EXPRESS.md).
+Una API de Express que solo deja entrar a agentes en cuyo principal confía, y un cliente que lo muestra. [`@dcp-ai/express`](https://github.com/dcp-ai-protocol/dcp-ai/blob/main/integrations/express/README.md) verifica el bundle firmado de cada petición; la [guía de Express](https://github.com/dcp-ai-protocol/dcp-ai/blob/main/docs/QUICKSTART_EXPRESS.md) tiene más opciones.
 
 <a id="quick-start"></a>
 
 ## Inicio rápido
 
-1. Instala las dependencias:
-   ```bash
-   npm install
-   ```
+```bash
+npm install
+npm start          # the API, on http://localhost:3100
+npm run client     # in another terminal
+```
 
-2. Inicia el servidor:
-   ```bash
-   node index.js
-   ```
+El cliente llama a la API tres veces y sale con 1 si una respuesta no es la esperada:
 
-La plantilla no lee `.dcp/`, así que no hace falta `npx @dcp-ai/cli init` (y ese asistente es una demostración: [Creación de agentes](https://github.com/dcp-ai-protocol/dcp-ai/blob/main/docs/AGENT_CREATION_AND_CERTIFICATION.md#cli-wizard-demo-only)).
+```
+✓ a trusted principal: 200 …
+✓ the same bundle, altered: 403 …
+✓ an unknown principal: 403 …
+```
 
 <a id="what-this-template-does"></a>
 
 ## Qué hace esta plantilla
 
-- Ejecuta un servidor de API Express con un middleware de DCP que comprueba la **estructura** de los bundles (véase arriba)
-- Los agentes presentan un Citizenship Bundle para llegar a las rutas protegidas
-- Limita la tasa de peticiones de las rutas públicas y protegidas
-- Mantiene un registro en memoria de los agentes nombrados por los bundles que superaron la comprobación estructural: su `agent_id` y
-  sus capacidades son autodeclarados y no verificados, y el registro se pierde al reiniciar
-- `/agents/action` no ejecuta nada: comprueba la acción contra las capacidades autodeclaradas del bundle y devuelve
-  un `action_id`
-- Proporciona `/verify`, `/health`, `/agents/*` y `/.well-known/dcp-capabilities.json`
+- `/agents/*` recibe un bundle firmado en el cuerpo. El middleware comprueba su esquema, sus hashes, sus firmas y la cadena de auditoría, y que las claves de su principal están en `trusted-principals.json`
+- El límite de peticiones va primero: verificar un bundle cuesta varias firmas
+- `/agents/action` responde con el agente y su principal, tras comprobar que el pasaporte tiene la capacidad `api_call`. Sustitúyelo por tu propia acción y tu propia autorización
+- `/health` está abierto a todos
 
-## Endpoints
+El cliente escribe `trusted-principals.json` para que el ejemplo funcione por sí solo y lo borra al terminar; nunca reemplaza uno que ya exista. En producción ese archivo lo escribe el operador de la API, con claves recibidas por un canal en el que confía, y nunca viene de una petición. Sin el archivo, la API responde 503.
 
-| Método | Ruta               | Autenticación | Descripción                        |
-|--------|--------------------|----------|------------------------------------|
-| GET    | `/health`          | Ninguna  | Comprobación de estado             |
-| POST   | `/verify`          | Ninguna  | Comprobación estructural de un bundle de DCP (sin verificación de firmas) |
-| POST   | `/agents/action`   | DCP      | Confirmación simulada: comprobación de capacidades contra el bundle, sin ejecutar ninguna acción (requiere bundle) |
-| GET    | `/agents/registry` | DCP      | Lista los agentes registrados      |
-| GET    | `/.well-known/dcp-capabilities.json` | Ninguna | Descubrimiento de capacidades |
+<a id="before-production"></a>
+
+## Antes de producción
+
+Aquí un bundle funciona como una contraseña que pueden tener otros. Se acepta cualquier bundle de un principal de confianza, también el recibo de otra acción que le entregó a otra persona, y la API no recuerda los bundles que ha visto. La plantilla solo rechaza aquellos cuya decisión de política no es `approve`. Para cerrar esto:
+
+- Acepta solo bundles hechos para tu API: configura `verifierPolicy.require_audience_binding` y `verifier_id`, y haz que los agentes firmen con ese `intended_verifier` ([cómo](https://github.com/dcp-ai-protocol/dcp-ai/blob/main/integrations/express/README.md#what-verified-means))
+- Limita cuánto dura un bundle y rechaza los `audit_id` repetidos
+- Usa HTTPS
 
 <a id="files"></a>
 
 ## Archivos
 
-- `index.js` — servidor Express con el middleware de DCP
-- `package.json` — dependencias
+- `index.js`: la API
+- `client.js`: las llamadas de confianza, alterada y desconocida
+- `package.json`: dependencias

@@ -5,7 +5,7 @@
 
 # DCP-AI + Express クイックスタート
 
-> [英語版](../../../docs/QUICKSTART_EXPRESS.md)の参考訳です（30/11/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
+> [英語版](../../../docs/QUICKSTART_EXPRESS.md)の参考訳です（31/12/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
 
 `@dcp-ai/express` ミドルウェアを使って、Express.js の API で DCP の署名済みバンドルを検証します。
 
@@ -29,11 +29,11 @@ npm install @dcp-ai/express@^2.1.0 @dcp-ai/sdk@^2.5.0 express
 npm create @dcp-ai/express my-api
 cd my-api
 npm install
+npm start          # the API
+npm run client     # in another terminal
 ```
 
-ディスカバリーのエンドポイントと、サンプルのルートでバンドルの構造だけを確認するミドルウェアを備えた、実行可能な `index.js` を生成します。
-このミドルウェアは署名を一切検証しないため、偽造または改変されたバンドルも通ります（
-[templates/express](../../../templates/express/README.md) を参照）。署名済みのバンドルを検証するには、以下のように `@dcp-ai/express` を使ってください。
+`@dcp-ai/express` で署名付きバンドルを検証し、信頼ファイルにあるプリンシパルだけを通す API と、信頼済み、改変済み、未知のバンドルでそれを呼び出すクライアントを生成します（[templates/express](../templates/express/README.md) を参照）。2.1.0 より前の `@dcp-ai/create-express` はバンドルの構造だけを確認するため、偽造されたバンドルも通ります。
 
 <a id="python-equivalent-fastapi"></a>
 

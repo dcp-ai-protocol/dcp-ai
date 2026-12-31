@@ -5,41 +5,53 @@
 
 # Template DCP-AI + LangChain
 
-> Tradução informativa da [versão em inglês](../../../../templates/langchain/README.md), atualizada em 25/10/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
+> Tradução informativa da [versão em inglês](../../../../templates/langchain/README.md), atualizada em 31/12/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
 
-Um roteiro do fluxo do DCP em torno de uma chamada do LangChain.
-
-> **Um roteiro, não um assinador.** As chaves e assinaturas em `index.js` são marcadores de posição (`«generated»`, `«sig»`): o template mostra a forma do fluxo do DCP v2.0, mas não gera chaves, não assina nada e os seus bundles não são verificados. Não lê nada de `.dcp/`. Para chaves e assinaturas reais, siga [docs/QUICKSTART_LANGCHAIN.md](https://github.com/dcp-ai-protocol/dcp-ai/blob/main/docs/QUICKSTART_LANGCHAIN.md).
-
-O template fixa o LangChain.js 0.3 (`langchain` e `@langchain/openai` `^0.3.0`); o guia mostra a API atual do LangChain.js v1.
+Um agente [LangChain.js](https://js.langchain.com) v1 cujas ferramentas deixam um recibo DCP assinado a cada chamada. O [guia do LangChain](https://github.com/dcp-ai-protocol/dcp-ai/blob/main/docs/QUICKSTART_LANGCHAIN.md) cobre a integração Python e mais opções.
 
 <a id="quick-start"></a>
 
 ## Início rápido
 
-1. Instale as dependências:
-   ```bash
-   npm install
-   ```
+```bash
+npm install
+npm start
+```
 
-2. Execute-o. Com `OPENAI_API_KEY`, o template chama a API da OpenAI (cobrada pela OpenAI). Se a chamada falhar por qualquer motivo (sem chave, rede, cota, modelo), ele imprime uma resposta simulada e mesmo assim registra `outcome: "success"`, então a entrada de auditoria não mostra que a chamada teve sucesso. Defina a chave no seu ambiente:
-   ```bash
-   node index.js
-   ```
+Sem `OPENAI_API_KEY`, ele chama a ferramenta diretamente, sem modelo. Com a chave no seu ambiente, quem decide é o modelo, e a OpenAI cobra cada execução. Os recibos são assinados nos dois casos.
 
 <a id="what-this-template-does"></a>
 
 ## O que este template faz
 
-- Envolve uma chamada do LangChain no fluxo do DCP
-- Cada ação é declarada como uma Intent; a etapa de política é um esboço que sempre devolve `approve` (risco 50), então os
-  ramos de escalonamento e bloqueio mostram o fluxo, mas não são alcançados
-- Cada resposta recebe uma entrada de auditoria
-- O Citizenship Bundle do agente traz assinaturas de marcador de posição
+- Cria chaves Ed25519 e ML-DSA-65, e assina com elas um registro do principal e um passaporte do agente
+- Envolve cada ferramenta com `withDcpReceipt`: assina a intenção e aplica a política antes da chamada, e assina o recibo depois
+- Verifica cada recibo contra os argumentos e o resultado, e sai com 1 se algum falhar
+- Grava os recibos em `receipts.json`
+
+O clima é um dado de exemplo. Um recibo prova quem o assinou e que nada mudou desde então, não que a ferramenta disse a verdade.
+
+<a id="make-it-yours"></a>
+
+## Adapte-o
+
+- **Suas ferramentas.** Passe cada função a `receiptTool` e adicione a ferramenta a `createAgent`.
+- **Sua política.** Por padrão, cada chamada conta como de baixo impacto e é aprovada. Passe `classify` e `decide` a `withDcpReceipt` para mudar isso ([opções](https://github.com/dcp-ai-protocol/dcp-ai/blob/main/integrations/anthropic-mcp/README.md#classification-and-policy)).
+- **Suas chaves.** O template cria chaves novas a cada execução, então ninguém consegue reconhecê-las depois. Crie a identidade uma vez e carregue-a:
+
+  ```js
+  // Once: save the identity, readable only by you
+  writeFileSync('identity.json', JSON.stringify(identity), { flag: 'wx', mode: 0o600 });
+
+  // Later runs: load it instead of calling createReceiptIdentity
+  const identity = JSON.parse(readFileSync('identity.json', 'utf8'));
+  ```
+
+  O arquivo contém as chaves secretas sem cifra: mantenha-o fora do controle de versão. Os registros salvos também conservam o nonce de sessão, então o DCP conta todas essas execuções como uma única sessão.
 
 <a id="files"></a>
 
 ## Arquivos
 
-- `index.js` — chamada do LangChain com o fluxo do DCP
-- `package.json` — dependências
+- `index.js`: o agente e sua ferramenta
+- `package.json`: dependências

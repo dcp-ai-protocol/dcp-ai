@@ -5,7 +5,7 @@
 
 # DCP-AI + OpenAI 快速开始
 
-> 本文是[英文版](../../../docs/QUICKSTART_OPENAI.md)的参考译文，更新于 30/11/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
+> 本文是[英文版](../../../docs/QUICKSTART_OPENAI.md)的参考译文，更新于 31/12/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
 
 为 OpenAI 函数调用智能体加入密码学身份、策略管控和审计轨迹。
 
@@ -31,12 +31,10 @@ npm install @dcp-ai/sdk@^2.5.0 openai
 npm create @dcp-ai/openai my-app
 cd my-app
 npm install
+npm start
 ```
 
-生成一个可运行的 `index.js`，用一个 OpenAI 函数调用智能体走完 DCP 流程（身份、
-意图、策略决定、审计条目），但密钥和签名都是占位符（`«generated»`、`«sig»`）：它
-不生成密钥、不签署任何内容，其 bundle 也不是可验证的证据（参见
-[templates/openai](../../../templates/openai/README.md)）。下面的示例使用真实的密钥和签名。
+生成一个 OpenAI 函数调用示例，每次调用都会留下签名收据，并验证这些收据。有没有 API 密钥都能运行（见 [templates/openai](../templates/openai/README.md)）。`@dcp-ai/create-openai` 2.1.0 之前的版本生成的则是使用占位密钥和签名的演练。
 
 ---
 

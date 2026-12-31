@@ -5,13 +5,13 @@
 
 # エージェントの作成と認証 — P2P、中央サービスなし
 
-> [英語版](../../../docs/AGENT_CREATION_AND_CERTIFICATION.md)の参考訳です（26/10/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
+> [英語版](../../../docs/AGENT_CREATION_AND_CERTIFICATION.md)の参考訳です（31/12/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
 
 エージェントを作成するシステムは、既定で **DCP 認証済み**のエージェントを生成できます。人間に結び付けられ、パスポートが発行され、バンドルが署名されたエージェントです。**どの中央サービスへの登録も不要です。** 検証はローカルで行います。オプションとして、bundle_hash を公開のログやチェーンにアンカーできます（既存のブロックチェーンやサードパーティーのサービスを使用）。
 
 このページでの「DCP 認証済み」とは、バンドルが以下に定めるローカルのチェックに合格することを意味します。権威が発行する証明書ではなく、プリンシパルが実際に誰であるかを確認するものでもなく、検証者がそのエージェントを受け入れるべきかを決めるものでもありません。それはアドミッションという別のステップです（[ADMISSION.md](../../../docs/ADMISSION.md)）。
 
-> **このページのツール。** `dcp` はソースのチェックアウトにあるリファレンス CLI、`node /path/to/dcp-ai/bin/dcp.js` です。読み書きするのは現在のディレクトリの中だけです。インタラクティブなウィザード `@dcp-ai/cli init` は、有効な V2 のアイデンティティを作らないデモです。[CLI ウィザード（デモのみ）](#cli-wizard-demo-only)を参照してください。
+> **このページのツール。** `dcp` はソースのチェックアウトにあるリファレンス CLI、`node /path/to/dcp-ai/bin/dcp.js` です。読み書きするのは現在のディレクトリの中だけです。`dcp-ai` は別のコマンドで、パッケージ `@dcp-ai/cli` のものです。2.3.0 以降の `init` は署名付きの V2 アイデンティティを作ります。[コマンドラインでのアイデンティティ作成](#identity-with-the-command-line)を参照してください。
 
 <a id="certification-flow-p2p-no-registry"></a>
 
@@ -118,24 +118,24 @@ DCP v2.0 では、ポスト量子のハイブリッド暗号と適応型のセ�
 
 チェックアウトから実際のハイブリッド鍵を生成するには、`dcp keygen --hybrid <out_dir>` を使います。Ed25519 と ML-DSA-65 の鍵ペア（ML-DSA-65 は `@noble/post-quantum` による）を kid とともに書き出し、秘密鍵のファイルはモード `0600` で書き出します。
 
-<a id="cli-wizard-demo-only"></a>
+<a id="identity-with-the-command-line"></a>
 
-### CLI ウィザード（デモのみ）
+### コマンドラインでのアイデンティティ作成
 
-`npx @dcp-ai/cli init`（2026 年 10 月 26 日時点で公開済みの `@dcp-ai/cli` は 2.1.0 で、その `init` のファイルはこのリポジトリのものと同一でした）は、いくつか質問をして次のものを書き出します。
+`dcp-ai init`（`@dcp-ai/cli` 2.3.0 以降、またはチェックアウトからの `cli/` で `npm install` した後の `node /path/to/dcp-ai/cli/bin/dcp-ai.js init`）は、いくつか質問をして次のものを書き出します。
 
-- `.dcp/config.json` — エージェントの設定
-- `.dcp/keys/` — Ed25519 の鍵ペアと、ハイブリッド鍵を選んだ場合は「ML-DSA-65」の鍵ペア
-- `.dcp/identity.json` — RPR に似たレコード
-- `.dcp/passport.json` — パスポートに似たレコード
+- `.dcp/keys/` — Ed25519 と ML-DSA-65 の鍵ペア。秘密鍵はモード `0600`
+- `.dcp/identity.json` — 両方の鍵で署名した RPR
+- `.dcp/passport.json` — 両方の鍵で署名したパスポート
+- `.dcp/config.json` — 回答した内容
 
-試しに見て回るために使い、エージェントのアイデンティティを作るためには使わないでください。
+頼りにする前に知っておくこと。
 
-- **「ML-DSA-65」の鍵はシミュレーションです。** 正しい長さのランダムなバイト列であり、ML-DSA の鍵ではありません。ウィザードも実行時にそう表示します。これで署名したり、ポスト量子の鍵として公開したりしないでください。
-- **`identity.json` と `passport.json` は V2 のアーティファクトではありません。** 署名されておらず、V2 スキーマにも合いません。RPR には `entity_name` と `keys` がありますが、スキーマが要求するのは `legal_name`、`binding_keys`、`liability_mode`、`override_rights`、`issued_at`、`expires_at` です。パスポートには `owner_rpr_hash` がありますが、スキーマが要求するのは `principal_binding_reference` と `risk_tier` です。これらから作ったバンドルは検証に失敗します。
-- **その失効トークンは使えません。** RPR の `revocation_token` は保持されないシークレットのハッシュであり、パスポートの `emergency_revocation_token` はランダムで、あなたが持つどのシークレットのハッシュでもありません。
-- **秘密鍵のファイルは既定の権限になります**（通常の umask `022` では `0644`）。`chmod 600 .dcp/keys/*_secret.key` を実行し、`.dcp/keys/` をバージョン管理から外してください。
-- **`dcp-ai sign` は DCP のバンドル署名ではありません。** ファイルの `dcp-jcs-v1` 正規形ではなく `JSON.stringify` に署名し、`signatures` 配列に追加します。
+- **プリンシパルとエージェントは鍵を共有します。** 分けるには、SDK で RPR とパスポートに署名してください。
+- **1 つのアイデンティティは 1 つのセッション用です。** 2 つのレコードは同じセッション nonce を持ち、`init` が既存のアイデンティティを置き換えることはありません。
+- **秘密鍵は暗号化されていません。** `elevated` と `maximum` の階層については、[鍵の保管](SECURITY_MODEL.md)を参照してください。
+- **レコードに失効トークンはありません。** `revocation_token` や `emergency_revocation_token` が必要な場合は、SDK で作成してください。
+- **2.2.0 以前が書き出すものは別物です。** その「ML-DSA-65」鍵はランダムなバイト列で、レコードには署名がなく V2 スキーマにも合いません。その `dcp-ai sign` は、どの DCP 検証器も受け入れない署名を書き出します。それらのファイルは使わず、`.dcp/` を別の場所に移して `init` をやり直してください。
 
 <a id="v2-certification-flow"></a>
 
@@ -222,7 +222,7 @@ V2 のエージェントは、決定的な鍵識別子を持つハイブリッ�
 
 ### エージェント作成システムのための V2 チェックリスト
 
-1. ハイブリッドな鍵ペアを生成する：Ed25519 + ML-DSA-65（SDK のプロバイダー、またはチェックアウトからの `dcp keygen --hybrid`。ML-DSA の鍵がシミュレーションである `@dcp-ai/cli init` は使わない）
+1. ハイブリッドな鍵ペアを生成する：Ed25519 + ML-DSA-65（SDK のプロバイダー、チェックアウトからの `dcp keygen --hybrid`、または `@dcp-ai/cli` 2.3.0 以降の `dcp-ai init`）
 2. `binding_keys[]` 配列（KeyEntry 形式）を持つ RPR を構築し、複合署名で署名する
 3. オプションで、パスポートに `emergency_revocation_token` を設定する（仕様 §11.3）：`generateEmergencyRevocationToken()` はトークンとそのシークレットを返し、シークレットはオフラインで保管する。オプションで、Shamir SSS による回復を設定する（`RecoveryConfig`、仕様 §11.2）
 4. `keys[]`、`principal_binding_reference`、`capabilities`、`risk_tier` を持つ AgentPassport を構築する

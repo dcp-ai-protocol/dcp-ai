@@ -2,11 +2,11 @@
 
 # Templates
 
-> Tradução informativa da [versão em inglês](../../../templates/README.md), atualizada em 25/10/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
+> Tradução informativa da [versão em inglês](../../../templates/README.md), atualizada em 31/12/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
 
-Templates iniciais que mostram onde o DCP se encaixa em frameworks de IA e servidores web populares: identidade, declaração de intenção, controle por política, registro de auditoria e selagem do bundle.
+Quatro projetos iniciais, um por framework. Os de LangChain, OpenAI e CrewAI assinam cada chamada a uma ferramenta com chaves novas, verificam o que assinaram e saem com 1 se isso falhar; o do Express verifica os bundles que recebe. Nenhum precisa de chave de API.
 
-> **Roteiros, não assinadores.** Os templates usam chaves e assinaturas de marcador de posição (`«generated»`, `«sig»`): não geram chaves, não assinam nada e os seus bundles não são verificados. O middleware do template de Express só confere a estrutura do bundle, não as assinaturas. Para chaves, assinaturas e verificação reais, siga os guias de início rápido em [docs/](../../../docs/README.md). Os mesmos templates são distribuídos como `npm create @dcp-ai/<name>` (`packages/create-*`).
+Os mesmos templates são distribuídos como `npm create @dcp-ai/<name>` (`packages/create-*`), a partir da versão 2.1.0 de cada pacote (ainda não publicada); as anteriores só mostram o fluxo, com chaves e assinaturas de preenchimento.
 
 <a id="available-templates"></a>
 
@@ -14,49 +14,40 @@ Templates iniciais que mostram onde o DCP se encaixa em frameworks de IA e servi
 
 | Template | Linguagem | Descrição |
 |----------|----------|-------------|
-| [express/](../../../templates/express/) | Node.js | Servidor Express com uma verificação estrutural do DCP (sem verificação de assinaturas) e endpoints de descoberta |
-| [openai/](../../../templates/openai/) | Node.js | Chamada de funções da OpenAI envolvida com intenção/política/auditoria do DCP |
-| [langchain/](../../../templates/langchain/) | Node.js | Chamada do LangChain.js 0.3 envolvida no fluxo do DCP |
-| [crewai/](../../../templates/crewai/) | Python | Simulação de uma equipe multiagente com passaportes e trilha de auditoria do DCP |
+| [express/](../../../templates/express/) | Node.js | API que só admite agentes de principais em que confia, com `@dcp-ai/express`, e um cliente que mostra isso |
+| [openai/](../../../templates/openai/) | Node.js | Chamadas de função com um recibo assinado por chamada |
+| [langchain/](../../../templates/langchain/) | Node.js | Agente LangChain.js v1 cujas ferramentas deixam um recibo assinado por chamada |
+| [crewai/](../../../templates/crewai/) | Python | Equipe cujos membros assinam cada chamada com seu próprio passaporte e suas chaves |
 
 <a id="quick-start"></a>
 
 ## Início rápido
 
-Cada template pode ser executado separadamente, a partir da raiz do repositório (cada comando roda em uma subshell, então o próximo
-começa de novo na raiz). O servidor Express fica em primeiro plano: pare-o com Ctrl+C antes do próximo.
+A partir da raiz do repositório (cada comando roda em uma subshell, então o seguinte começa de novo na raiz):
 
 ```bash
-# Express
-(cd templates/express && npm install && npm start)
-
-# OpenAI (requires OPENAI_API_KEY for live calls, simulates without it)
-(cd templates/openai && npm install && npm start)
-
-# LangChain (requires OPENAI_API_KEY for live calls, simulates without it)
 (cd templates/langchain && npm install && npm start)
+(cd templates/openai && npm install && npm start)
+(cd templates/crewai && pip install -r requirements.txt && python main.py)
 
-# CrewAI (standalone Python)
-(cd templates/crewai && python main.py)
+# Express: the API in one terminal and its client in another
+(cd templates/express && npm install && npm start)
+(cd templates/express && npm run client)
 ```
 
-<a id="dcp-lifecycle"></a>
+Para o seu próprio servidor MCP, [`dcp-ai demo`](../../../cli/README.md#demo) cria um quinto exemplo.
 
-## Ciclo de vida do DCP
+<a id="what-each-call-goes-through"></a>
 
-Em conjunto, os templates ilustram este fluxo conceitual do DCP v2.0; cada um cobre apenas uma parte (o template de
-Express, por exemplo, não cria nenhuma identidade, não sela nenhum bundle e não executa nenhuma ação):
+## Por onde passa cada chamada
 
-1. **Iniciar a sessão** — gerar um nonce de sessão de 256 bits; os pares de chaves duplos (Ed25519 + ML-DSA-65) são marcadores de posição
-2. **Criar o RPR** — vincular o agente de IA a um principal humano responsável
-3. **Emitir o passaporte** — declarar as capacidades e o nível de risco do agente
-4. **Declarar a intenção** — antes de cada ação, declarar o que o agente quer fazer
-5. **Controlar por política** — avaliar a pontuação de risco e obter uma decisão approve/escalate/block. Nos templates esta etapa é um
-   esboço que sempre devolve `approve`; o template de Express não tem etapa de política e só confere as capacidades
-   autodeclaradas do bundle
-6. **Executar a ação** — só prosseguir se a política aprovar
-7. **Registrar a auditoria** — registrar a ação em uma trilha de auditoria encadeada por hash
-8. **Selar o bundle** — reunir todos os artefatos em um Citizenship Bundle, com assinaturas compostas de marcador de posição
+1. **Identidade.** Um principal responsável e um passaporte do agente, assinados com Ed25519 e ML-DSA-65
+2. **Intenção.** O que o agente quer fazer, assinado antes da ação
+3. **Política.** Aprovar, escalar ou bloquear. Só uma chamada aprovada é executada
+4. **Entrada de auditoria.** O resultado e os hashes dos argumentos e da resposta
+5. **Bundle.** Tudo isso sob uma assinatura composta que qualquer pessoa pode verificar offline
+
+O template Express é o outro lado: recebe um bundle e decide se confia nele.
 
 <a id="see-also"></a>
 

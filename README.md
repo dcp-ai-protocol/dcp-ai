@@ -25,6 +25,44 @@
 
 ---
 
+## See it work
+
+An AI agent calls a tool, and the result comes back with a signed receipt: who answers for the agent, what it declared, what the policy decided, and a hash of the arguments and the result. Anyone can check it offline.
+
+```bash
+git clone https://github.com/dcp-ai-protocol/dcp-ai.git
+cd dcp-ai/cli && npm install
+node bin/dcp-ai.js demo
+```
+
+```
+get_weather({"city":"Madrid"}) -> Sunny in Madrid
+  ✓ receipt verified: outcome "completed"
+  ✓ the same receipt with one field changed is rejected
+
+delete_account({"id":"42"}) -> DCP policy blocked the call to delete_account: risk_score >= 800
+  ✓ receipt verified: outcome "blocked"
+```
+
+`demo` creates an [MCP](https://modelcontextprotocol.io) server in `dcp-mcp-demo/`, installs the published packages, calls its two tools and verifies each receipt. It needs Node.js 20 or later and no API key. From `@dcp-ai/cli` 2.3.0 on (not published yet), `npx @dcp-ai/cli demo` does the same without the clone.
+
+In your own server, it is one wrapper around the tool:
+
+```js
+import { createReceiptIdentity, withDcpReceipt } from '@dcp-ai/anthropic-mcp';
+
+const identity = await createReceiptIdentity({ legalName: 'Example Operator', jurisdiction: 'ES' });
+server.registerTool(
+  'get_weather',
+  { inputSchema: { city: z.string() } },
+  withDcpReceipt('get_weather', getWeather, { identity }),
+);
+```
+
+A receipt proves that the holder of the keys it lists signed it and that nothing changed since. It does not prove who holds those keys, or that the tool told the truth: to accept receipts from somebody, pin their keys ([Anthropic MCP integration](integrations/anthropic-mcp/README.md)).
+
+---
+
 ## What is DCP?
 
 The **Digital Citizenship Protocol (DCP)** defines a portable accountability layer for AI agents, allowing any verifier to evaluate:
@@ -108,29 +146,19 @@ See also: [Core specification](spec/core/dcp-core.md) | [Profiles overview](spec
 > cd ../.. && npm install
 > ```
 
-To produce and verify evidence, use [Option B: SDK directly](#option-b-sdk-directly). Option A is a demo: it includes simulated PQ keys and unsigned records.
+[Option A](#option-a-command-line) creates a signed identity with the command line. [Option B](#option-b-sdk-directly) produces and verifies evidence with an SDK.
 
-### Option A: CLI wizard (demo)
-
-```bash
-npx @dcp-ai/cli init   # the published @dcp-ai/cli
-```
-
-The interactive wizard (`@dcp-ai/cli`) asks for a name, a jurisdiction, a framework and a security tier, and writes
-a `.dcp/` folder with keys and RPR-like and passport-like records. It is a demo, not a way to create a V2 identity:
-its "ML-DSA-65" keys are simulated (random bytes), and the records are unsigned and do not match the V2 schemas.
-To create an identity and bundles that verify, follow the Quick start of your SDK (Option B). The limits are
-listed in
-[Agent creation](docs/AGENT_CREATION_AND_CERTIFICATION.md#cli-wizard-demo-only).
-
-The wizard in this repository needs `@dcp-ai/sdk` 2.2.1; from a checkout (after building the SDK as above), run it
-in your project's directory:
+### Option A: Command line
 
 ```bash
-cd /path/to/dcp-ai/cli
-npm install --no-save --package-lock=false --ignore-scripts --install-links ../sdks/typescript
-cd /path/to/your-project && node /path/to/dcp-ai/cli/bin/dcp-ai.js init
+(cd /path/to/dcp-ai/cli && npm install)   # once
+cd /path/to/your-project
+node /path/to/dcp-ai/cli/bin/dcp-ai.js init
 ```
+
+`init` asks for the name of the responsible person or organization and for a jurisdiction, and writes `.dcp/`: Ed25519 and ML-DSA-65 keys, and a Responsible Principal Record and an Agent Passport signed with them. `dcp-ai sign` signs a bundle with that identity, and `dcp-ai verify` checks one. The [CLI guide](cli/README.md) has the details.
+
+This needs a checkout as above, or `@dcp-ai/cli` 2.3.0, which is not published yet: a checkout of `main` already behaves like it and still prints 2.2.0. The `init` of 2.2.0 and earlier writes simulated ML-DSA-65 keys and unsigned records: do not use them.
 
 The lower-level reference CLI, `bin/dcp.js` at the root of the checkout, serves scripting and CI pipelines. It
 reads and writes only inside the current directory:
@@ -304,18 +332,14 @@ Drop-in DCP governance for popular AI and web frameworks.
 
 ## Templates
 
-Starter walkthroughs for common frameworks. They show where identity, intent, policy, audit logging and bundle
-sealing fit, with placeholder keys and signatures (`«generated»`, `«sig»`): they generate no keys, sign nothing,
-and their bundles do not verify. The Express template's middleware checks bundle structure only, not signatures or
-admission. For real keys, signatures and verification, use the [quickstarts](docs/README.md) and the
-[framework integrations](#framework-integrations).
+Starter projects for common frameworks. The LangChain, OpenAI and CrewAI ones sign every tool call with new keys and verify what they signed; the Express one verifies the bundles it receives. None needs an API key. That holds from version 2.1.0 of each `@dcp-ai/create-*` package, not published yet; the versions before it only show the flow, with placeholder keys and signatures.
 
 | Template | Description | Command |
 |----------|-------------|---------|
-| **LangChain** | LangChain.js call wrapped in the DCP flow, with placeholder signatures | `npm create @dcp-ai/langchain my-app` |
-| **CrewAI** | Multi-agent crew simulation with DCP passports and audit trail, with placeholder signatures | `npm create @dcp-ai/crewai my-app` |
-| **OpenAI** | OpenAI function calling with DCP intent, policy and audit wrapping, with placeholder signatures | `npm create @dcp-ai/openai my-app` |
-| **Express** | Express server with a structural DCP check (no signature verification) and discovery endpoints | `npm create @dcp-ai/express my-app` |
+| **LangChain** | LangChain.js agent whose tools leave a signed receipt per call | `npm create @dcp-ai/langchain my-app` |
+| **OpenAI** | OpenAI function calling with a signed receipt per call | `npm create @dcp-ai/openai my-app` |
+| **CrewAI** | Python crew whose members sign each call with their own passport and keys | `npm create @dcp-ai/crewai my-app` |
+| **Express** | Express API that admits only agents of principals it trusts, and a client that shows it | `npm create @dcp-ai/express my-app` |
 
 `npm create @dcp-ai/<name>` runs the `@dcp-ai/create-<name>` scaffolder, which copies the template into a new
 folder. See [templates/](templates/) for full source.

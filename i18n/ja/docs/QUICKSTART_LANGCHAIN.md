@@ -5,7 +5,7 @@
 
 # DCP-AI + LangChain クイックスタート
 
-> [英語版](../../../docs/QUICKSTART_LANGCHAIN.md)の参考訳です（30/11/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
+> [英語版](../../../docs/QUICKSTART_LANGCHAIN.md)の参考訳です（31/12/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
 
 Digital Citizenship Protocol を LangChain のエージェントに統合し、暗号学的なアイデンティティ、ポリシーによる制御、監査証跡を追加します。
 
@@ -32,14 +32,10 @@ npm install @dcp-ai/sdk@^2.5.0 langchain @langchain/core @langchain/openai zod
 npm create @dcp-ai/langchain my-app
 cd my-app
 npm install
+npm start
 ```
 
-LangChain.js の呼び出しで DCP の流れをたどる、実行可能な `index.js` を生成します。鍵と署名は
-プレースホルダー（`«generated»`、`«sig»`）で、鍵を生成せず、何にも署名せず、そのバンドルは検証可能な証拠に
-なりません（[templates/langchain](../../../templates/langchain/README.md) を参照）。以下の例では実際の鍵と
-署名を使います。雛形は LangChain.js **0.3**
-（`langchain` と `@langchain/openai` の `^0.3.0`）に固定され、`ChatOpenAI` を直接使います。その系列のエージェント API
-（`AgentExecutor`、`createOpenAIFunctionsAgent`）は LangChain.js v1 で `@langchain/classic` に移りました。このガイドは v1 の API に従います。
+ツールが呼び出しごとに署名付きレシートを残す LangChain.js v1 エージェントを生成し、レシートを検証します。API キーの有無にかかわらず動きます（[templates/langchain](../templates/langchain/README.md) を参照）。2.1.0 より前の `@dcp-ai/create-langchain` が生成するのは、プレースホルダーの鍵と署名を使う LangChain.js 0.3 の例です。このガイドは v1 の API に従います。
 
 ---
 

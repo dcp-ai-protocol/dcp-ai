@@ -5,41 +5,53 @@
 
 # Plantilla DCP-AI + llamada a funciones de OpenAI
 
-> Traducción informativa de [la versión en inglés](../../../../templates/openai/README.md), actualizada el 25/10/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
+> Traducción informativa de [la versión en inglés](../../../../templates/openai/README.md), actualizada el 31/12/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
 
-Un recorrido por el flujo de DCP alrededor de la llamada a funciones de OpenAI.
-
-> **Un recorrido, no un firmante.** Las claves y firmas de `index.js` son marcadores de posición (`«generated»`, `«sig»`): la plantilla muestra la forma del flujo de DCP v2.0, pero no genera claves, no firma nada y sus bundles no se verifican. No lee nada de `.dcp/`. Para claves y firmas reales, sigue [docs/QUICKSTART_OPENAI.md](https://github.com/dcp-ai-protocol/dcp-ai/blob/main/docs/QUICKSTART_OPENAI.md).
+Llamadas a funciones de OpenAI en las que cada llamada deja un recibo DCP firmado. La [guía de OpenAI](https://github.com/dcp-ai-protocol/dcp-ai/blob/main/docs/QUICKSTART_OPENAI.md) cubre la integración de Python y más opciones.
 
 <a id="quick-start"></a>
 
 ## Inicio rápido
 
-1. Instala las dependencias:
-   ```bash
-   npm install
-   ```
+```bash
+npm install
+npm start
+```
 
-2. Ejecútala. Con `OPENAI_API_KEY`, la plantilla llama a la API de OpenAI (facturada por OpenAI). Si esa primera llamada falla por cualquier motivo (sin clave, red, cuota, modelo), recurre a llamadas a funciones simuladas; el mensaje que imprime sobre la falta de clave no diagnostica la causa. Fija la clave en tu entorno, no en el comando:
-   ```bash
-   node index.js
-   ```
+Sin `OPENAI_API_KEY` llama a la función directamente, sin modelo. Con la clave en tu entorno decide el modelo, y OpenAI cobra cada ejecución. Los recibos se firman en ambos casos.
 
 <a id="what-this-template-does"></a>
 
 ## Qué hace esta plantilla
 
-- Registra herramientas que conocen DCP como funciones de OpenAI
-- Cada llamada a función crea una Intent de DCP antes de ejecutarse; el paso de política es un esbozo que siempre devuelve `approve`
-  (riesgo 120), así que la rama "blocked by policy" no se alcanza
-- Las herramientas (`lookupWeather`, `sendEmail`, `searchWeb`) siempre devuelven datos simulados, incluso cuando se llama al modelo de
-  verdad: sus resultados y sus entradas de auditoría no demuestran que se haya realizado ninguna acción externa
-- Cada respuesta recibe una entrada de auditoría, encadenada por hash a la anterior
-- Tras la conversación se imprime un Citizenship Bundle con firmas de marcador de posición
+- Crea claves Ed25519 y ML-DSA-65, y firma con ellas un registro del principal y un pasaporte del agente
+- Envuelve cada función con `withDcpReceipt`: firma la intención y aplica la política antes de la llamada, y firma el recibo después
+- Verifica cada recibo contra los argumentos y el resultado, y sale con 1 si alguno falla
+- Escribe los recibos en `receipts.json`
+
+El tiempo es un dato de ejemplo. Un recibo demuestra quién lo firmó y que nada ha cambiado desde entonces, no que la herramienta dijera la verdad.
+
+<a id="make-it-yours"></a>
+
+## Hazla tuya
+
+- **Tus funciones.** Añade cada una a `functions`, envuelta con `withDcpReceipt`, y descríbela en `tools`.
+- **Tu política.** Por defecto, cada llamada cuenta como de impacto bajo y se aprueba. Pasa `classify` y `decide` a `withDcpReceipt` para cambiarlo ([opciones](https://github.com/dcp-ai-protocol/dcp-ai/blob/main/integrations/anthropic-mcp/README.md#classification-and-policy)).
+- **Tus claves.** La plantilla crea claves nuevas en cada ejecución, así que nadie puede reconocerlas después. Crea la identidad una vez y cárgala:
+
+  ```js
+  // Once: save the identity, readable only by you
+  writeFileSync('identity.json', JSON.stringify(identity), { flag: 'wx', mode: 0o600 });
+
+  // Later runs: load it instead of calling createReceiptIdentity
+  const identity = JSON.parse(readFileSync('identity.json', 'utf8'));
+  ```
+
+  El archivo contiene las claves secretas sin cifrar: mantenlo fuera del control de versiones. Los registros guardados conservan también su nonce de sesión, así que DCP cuenta todas esas ejecuciones como una sola sesión.
 
 <a id="files"></a>
 
 ## Archivos
 
-- `index.js` — llamada a funciones de OpenAI con el flujo de DCP
-- `package.json` — dependencias
+- `index.js`: las funciones y el bucle de la conversación
+- `package.json`: dependencias

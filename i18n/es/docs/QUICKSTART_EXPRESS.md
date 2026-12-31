@@ -5,7 +5,7 @@
 
 # DCP-AI + Express: inicio rápido
 
-> Traducción informativa de [la versión en inglés](../../../docs/QUICKSTART_EXPRESS.md), actualizada el 30/11/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
+> Traducción informativa de [la versión en inglés](../../../docs/QUICKSTART_EXPRESS.md), actualizada el 31/12/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
 
 Verifica bundles firmados DCP en tus API de Express.js con el middleware `@dcp-ai/express`.
 
@@ -29,11 +29,11 @@ npm install @dcp-ai/express@^2.1.0 @dcp-ai/sdk@^2.5.0 express
 npm create @dcp-ai/express my-api
 cd my-api
 npm install
+npm start          # the API
+npm run client     # in another terminal
 ```
 
-Genera un `index.js` ejecutable con endpoints de descubrimiento y, en una ruta de ejemplo, un middleware que solo comprueba la
-estructura de un bundle: no verifica ninguna firma, así que un bundle falsificado o alterado pasa (véase
-[templates/express](../../../templates/express/README.md)). Para verificar bundles firmados, usa `@dcp-ai/express` como se indica abajo.
+Genera una API que verifica bundles firmados con `@dcp-ai/express` y solo deja entrar a los principales de su archivo de confianza, y un cliente que la llama con un bundle de confianza, uno alterado y uno desconocido (véase [templates/express](../templates/express/README.md)). Las versiones de `@dcp-ai/create-express` anteriores a la 2.1.0 solo comprueban la estructura de un bundle, así que uno falsificado pasa.
 
 <a id="python-equivalent-fastapi"></a>
 

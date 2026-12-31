@@ -17,10 +17,11 @@ The `[crewai]` extra installs the `crewai` runtime. The examples below use the c
 ```bash
 npm create @dcp-ai/crewai my-app
 cd my-app
+pip install -r requirements.txt
 python main.py
 ```
 
-The scaffolder produces a starter `main.py` that walks a three-agent crew through the DCP flow (session nonce, passports, intents, policy decisions, audit entries) with placeholder keys and signatures, and a `requirements.txt` whose dependencies are commented out. It runs without CrewAI or the SDK; replace the placeholders with the SDK calls below.
+Produces a two-member crew whose tool calls leave signed bundles, and verifies them. It runs with or without an API key (see [templates/crewai](../templates/crewai/README.md)). Versions of `@dcp-ai/create-crewai` before 2.1.0 produce a simulation with placeholder keys and signatures instead.
 
 ---
 

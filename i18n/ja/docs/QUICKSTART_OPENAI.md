@@ -5,7 +5,7 @@
 
 # DCP-AI + OpenAI クイックスタート
 
-> [英語版](../../../docs/QUICKSTART_OPENAI.md)の参考訳です（30/11/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
+> [英語版](../../../docs/QUICKSTART_OPENAI.md)の参考訳です（31/12/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
 
 OpenAI の関数呼び出しエージェントに、暗号学的なアイデンティティ、ポリシーによる制御、監査証跡を追加します。
 
@@ -31,11 +31,10 @@ npm install @dcp-ai/sdk@^2.5.0 openai
 npm create @dcp-ai/openai my-app
 cd my-app
 npm install
+npm start
 ```
 
-OpenAI の関数呼び出しエージェントで DCP の流れ（アイデンティティ、意図、ポリシー判断、監査エントリ）をたどる、実行可能な `index.js` を生成します。
-鍵と署名はプレースホルダー（`«generated»`、`«sig»`）で、鍵を生成せず、何にも署名せず、そのバンドルは検証可能な証拠になりません（
-[templates/openai](../../../templates/openai/README.md) を参照）。以下の例では実際の鍵と署名を使います。
+呼び出しごとに署名付きレシートを残す OpenAI の関数呼び出しの例を生成し、レシートを検証します。API キーの有無にかかわらず動きます（[templates/openai](../templates/openai/README.md) を参照）。2.1.0 より前の `@dcp-ai/create-openai` が生成するのは、プレースホルダーの鍵と署名を使う例です。
 
 ---
 

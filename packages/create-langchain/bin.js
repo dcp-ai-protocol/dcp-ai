@@ -53,5 +53,5 @@ console.log(`\x1b[32m✓\x1b[0m Done.\n`);
 console.log(`Next steps:\n`);
 console.log(`  cd ${target}`);
 console.log(`  npm install`);
-console.log(`  # follow the README for API keys and run instructions\n`);
+console.log(`  npm start\n`);
 console.log(`Docs: https://docs.dcp-ai.org/quickstart/QUICKSTART_LANGCHAIN/`);

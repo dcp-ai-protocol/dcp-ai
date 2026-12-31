@@ -6,7 +6,7 @@ CLI 2.2.0 requires `@dcp-ai/sdk` `^2.4.0`. These repository tests deliberately u
 cd sdks/typescript && npm install && npm run build
 cd ../../cli
 npm install --no-save --package-lock=false --ignore-scripts --install-links ../sdks/typescript
-npm test                        # the four suites
+npm test                        # every suite
 npm run test:negative-control   # must print "failed as required"
 ```
 
@@ -18,6 +18,7 @@ npm run test:negative-control   # must print "failed as required"
 - `__tests__/verify-ped1.test.mjs`: V1 verification under Ed25519 P-ED-1 against the frozen corpus `tests/interop/v2/ed25519_ped1_vectors.json`.
 - `__tests__/version.test.mjs`: `--version` prints the version of `package.json` from another working directory.
 - `__tests__/verify-v2-normative.test.mjs`: V2 bundles with the normative verifier (the cross-SDK vectors, the pre-normative envelope, the `.dcp` key pin), the schema copies in `lib/schemas/v2`, and the packaged files run on their own. Its child processes run with `Date.now` fixed, so the result does not depend on the date.
+- `__tests__/init-sign.test.mjs`: the identity `init` writes and the bundles `sign` signs with it, verified by the CLI. It has no negative control, and against an installed package it needs CLI 2.3.0 or later. `dcp-ai demo` needs the npm registry, so the `first-use` job of `ci.yml` runs it, with the published packages.
 
 Each case runs `bin/dcp-ai.js` in a child process, in a fresh temporary directory with no `.dcp/` above it.
 

@@ -4,7 +4,7 @@
 
 # Programa de adotantes iniciais do DCP-AI
 
-> Tradução informativa da [versão em inglês](../../../docs/EARLY_ADOPTERS.md), atualizada em 24/11/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
+> Tradução informativa da [versão em inglês](../../../docs/EARLY_ADOPTERS.md), atualizada em 31/12/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
 
 **Status:** Aberto — admissão contínua
 **Licença:** Apache-2.0 (participar não tem custo)
@@ -205,7 +205,7 @@ R: A especificação v2.0 está completa e os 5 SDKs estão publicados e em uso.
 
 - os verificadores dos SDKs são o caminho de produção; os serviços de referência guardam o estado em memória, e os endpoints do DCP-05–09 do gateway de referência são uma demo sem verificação, desligada por padrão e só para o operador quando ativada ([OPERATOR_GUIDE.md](../../../docs/OPERATOR_GUIDE.md));
 - DCP-04 §3 (o handshake A2A) e DCP-09 §8 estão em revisão e não devem ser implementados como estão escritos: como está especificado, o handshake não autentica as partes ([aviso](../../../spec/DCP-04.md#3-handshake-protocol));
-- o repositório não tem integração com HSM, e o assistente `@dcp-ai/cli init` é uma demonstração ([SECURITY_MODEL.md](../../../docs/SECURITY_MODEL.md), «Known Limitations and Mitigations»).
+- o repositório não tem integração com HSM, e o `@dcp-ai/cli init` guarda as chaves secretas em arquivos sem cifra ([SECURITY_MODEL.md](../../../docs/SECURITY_MODEL.md), «Known Limitations and Mitigations»).
 
 A auditoria de segurança final da v2.0 de 26/02/2026 ([spec/AUDIT-v2.0-FINAL.md](../../../spec/AUDIT-v2.0-FINAL.md)) é um registro datado: revisões posteriores encontraram limites que ela não relatou, como o fato de que a lacuna de HSM dela foi fechada apenas por um provedor simulado.
 

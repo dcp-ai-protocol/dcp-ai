@@ -5,13 +5,13 @@
 
 # 智能体创建与认证 — P2P，无中央服务
 
-> 本文是[英文版](../../../docs/AGENT_CREATION_AND_CERTIFICATION.md)的参考译文，更新于 26/10/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
+> 本文是[英文版](../../../docs/AGENT_CREATION_AND_CERTIFICATION.md)的参考译文，更新于 31/12/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
 
 创建智能体的系统可以默认产出 **DCP 认证**的智能体：绑定到人类、签发护照、bundle 已签名。**无需在任何中央服务注册。** 验证在本地进行。可选：将 bundle_hash 锚定到公共日志或链上（使用现有区块链或第三方服务）。
 
 本页所说的“DCP 认证”是指 bundle 通过下文定义的本地检查。它不是由某个机构签发的证书，不能确认委托人的真实身份，也不决定验证者是否应接受该智能体：那是准入，一个单独的步骤（[ADMISSION.md](../../../docs/ADMISSION.md)）。
 
-> **本页使用的工具。** `dcp` 是源码检出副本中的参考 CLI，即 `node /path/to/dcp-ai/bin/dcp.js`；它只在当前目录内读写。交互式向导 `@dcp-ai/cli init` 是一个演示，不会创建有效的 V2 身份：参见 [CLI 向导（仅演示）](#cli-wizard-demo-only)。
+> **本页使用的工具。** `dcp` 是源码检出副本中的参考 CLI，即 `node /path/to/dcp-ai/bin/dcp.js`；它只在当前目录内读写。`dcp-ai` 是另一个命令，来自软件包 `@dcp-ai/cli`：从 2.3.0 版起，它的 `init` 会创建已签名的 V2 身份，参见[用命令行创建身份](#identity-with-the-command-line)。
 
 <a id="certification-flow-p2p-no-registry"></a>
 
@@ -118,24 +118,24 @@ DCP v2.0 引入了后量子混合密码学和自适应安全等级。
 
 要从检出副本生成真实的混合密钥，`dcp keygen --hybrid <out_dir>` 会写出一个 Ed25519 密钥对和一个 ML-DSA-65 密钥对（ML-DSA-65 来自 `@noble/post-quantum`）及其 kid，并以 `0600` 模式写出私钥文件。
 
-<a id="cli-wizard-demo-only"></a>
+<a id="identity-with-the-command-line"></a>
 
-### CLI 向导（仅演示）
+### 用命令行创建身份
 
-`npx @dcp-ai/cli init`（2026 年 10 月 26 日已发布的 `@dcp-ai/cli` 为 2.1.0，其 `init` 文件与本仓库中的完全相同）会问几个问题，然后写出：
+`dcp-ai init`（`@dcp-ai/cli` 2.3.0 或更高版本，或从检出副本运行 `node /path/to/dcp-ai/cli/bin/dcp-ai.js init`，须先在 `cli/` 中运行 `npm install`）会问几个问题，然后写出：
 
-- `.dcp/config.json` — 智能体配置
-- `.dcp/keys/` — 一个 Ed25519 密钥对，如果选择混合密钥，再加一个“ML-DSA-65”密钥对
-- `.dcp/identity.json` — 类似 RPR 的记录
-- `.dcp/passport.json` — 类似护照的记录
+- `.dcp/keys/` — 一个 Ed25519 密钥对和一个 ML-DSA-65 密钥对，私钥的模式为 `0600`
+- `.dcp/identity.json` — RPR，由两把密钥签名
+- `.dcp/passport.json` — 护照，由两把密钥签名
+- `.dcp/config.json` — 你的回答
 
-用它来四处看看，而不是用来创建智能体身份：
+在依赖它之前：
 
-- **“ML-DSA-65”密钥是模拟的。** 它们是长度正确的随机字节，而不是 ML-DSA 密钥；向导运行时也会这样提示。不要用它们签名，也不要把它们作为后量子密钥发布。
-- **`identity.json` 和 `passport.json` 不是 V2 构件。** 它们没有签名，也不符合 V2 模式：RPR 中是 `entity_name` 和 `keys`，而模式要求的是 `legal_name`、`binding_keys`、`liability_mode`、`override_rights`、`issued_at` 和 `expires_at`；护照中是 `owner_rpr_hash`，而模式要求的是 `principal_binding_reference` 和 `risk_tier`。用它们构建的 bundle 无法通过验证。
-- **它们的吊销令牌无法使用。** RPR 的 `revocation_token` 是一个未被保留的秘密值的哈希，护照的 `emergency_revocation_token` 是随机的，不是你所持有的任何秘密值的哈希。
-- **私钥文件采用默认权限**（在常见的 umask `022` 下为 `0644`）。请运行 `chmod 600 .dcp/keys/*_secret.key`，并让 `.dcp/keys/` 不进入版本控制。
-- **`dcp-ai sign` 不是 DCP bundle 签名。** 它签署的是文件的 `JSON.stringify`，而不是其 `dcp-jcs-v1` 规范形式，并把签名追加到 `signatures` 数组中。
+- **主体和智能体共用密钥。** 要分开使用，请用 SDK 签署 RPR 和护照。
+- **一个身份只用于一个会话。** 两份记录带有相同的会话 nonce，而且 `init` 从不替换已有的身份。
+- **私钥未加密。** 关于 `elevated` 和 `maximum` 等级，参见[密钥存储](SECURITY_MODEL.md)。
+- **记录中没有吊销令牌。** 如果需要 `revocation_token` 或 `emergency_revocation_token`，请用 SDK 创建记录。
+- **2.2.0 及更早版本写出的是别的东西。** 它们的“ML-DSA-65”密钥是随机字节，记录没有签名，也不符合 V2 模式，其 `dcp-ai sign` 写出的签名没有任何 DCP 验证器接受。不要使用这些文件：把 `.dcp/` 移走，然后重新运行 `init`。
 
 <a id="v2-certification-flow"></a>
 
@@ -222,7 +222,7 @@ V2 智能体使用带确定性密钥标识符的混合密钥对：
 
 ### 智能体创建系统的 V2 检查清单
 
-1. 生成混合密钥对：Ed25519 + ML-DSA-65（SDK 提供者，或从检出副本运行 `dcp keygen --hybrid`；不要用 `@dcp-ai/cli init`，它的 ML-DSA 密钥是模拟的）
+1. 生成混合密钥对：Ed25519 + ML-DSA-65（SDK 提供者、从检出副本运行 `dcp keygen --hybrid`，或 `@dcp-ai/cli` 2.3.0 及更高版本的 `dcp-ai init`）
 2. 构建带 `binding_keys[]` 数组（KeyEntry 格式）的 RPR，并用复合签名签署
 3. 可选：在护照上放置 `emergency_revocation_token`（规范 §11.3）：`generateEmergencyRevocationToken()` 返回令牌及其对应的秘密值，请将该秘密值离线保存；可选：配置 Shamir SSS 恢复（`RecoveryConfig`，规范 §11.2）
 4. 构建带 `keys[]`、`principal_binding_reference`、`capabilities` 和 `risk_tier` 的 AgentPassport

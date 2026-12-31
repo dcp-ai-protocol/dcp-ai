@@ -5,7 +5,7 @@
 
 # DCP-AI + LangChain: inicio rápido
 
-> Traducción informativa de [la versión en inglés](../../../docs/QUICKSTART_LANGCHAIN.md), actualizada el 30/11/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
+> Traducción informativa de [la versión en inglés](../../../docs/QUICKSTART_LANGCHAIN.md), actualizada el 31/12/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
 
 Integra el Digital Citizenship Protocol en tus agentes de LangChain para añadir identidad criptográfica, control por política y rastros de auditoría.
 
@@ -32,14 +32,10 @@ npm install @dcp-ai/sdk@^2.5.0 langchain @langchain/core @langchain/openai zod
 npm create @dcp-ai/langchain my-app
 cd my-app
 npm install
+npm start
 ```
 
-Genera un `index.js` ejecutable que recorre el flujo DCP con una llamada de LangChain.js, con claves y firmas
-de relleno (`«generated»`, `«sig»`): no genera claves, no firma nada y sus bundles no son evidencia
-verificable (véase [templates/langchain](../../../templates/langchain/README.md)); los ejemplos de abajo usan claves y
-firmas reales. El scaffold fija LangChain.js **0.3**
-(`langchain` y `@langchain/openai` `^0.3.0`) y usa `ChatOpenAI` directamente; las API de agentes de esa línea
-(`AgentExecutor`, `createOpenAIFunctionsAgent`) pasaron a `@langchain/classic` en LangChain.js v1; esta guía sigue la API de v1.
+Genera un agente de LangChain.js v1 cuyas herramientas dejan un recibo firmado por cada llamada, y verifica los recibos. Funciona con o sin clave de API (véase [templates/langchain](../templates/langchain/README.md)). Las versiones de `@dcp-ai/create-langchain` anteriores a la 2.1.0 generan en su lugar un recorrido de LangChain.js 0.3 con claves y firmas de relleno. Esta guía sigue la API v1.
 
 ---
 
