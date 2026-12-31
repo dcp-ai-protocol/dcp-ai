@@ -2270,23 +2270,23 @@
       }
     },
     "docs/WIMSE_AIMS_MAPPING.md": {
-      "source_sha256": "eb36644ae7842b9f636c73bc91e1f3bb8f72c932b3cc43b35027b97dffcc5ea2",
+      "source_sha256": "b910177dca34dbaf0f06ef712834803c4d87c12a8b1c39e831b95c92674f5da4",
       "translations": {
         "es": {
-          "source_sha256": "eb36644ae7842b9f636c73bc91e1f3bb8f72c932b3cc43b35027b97dffcc5ea2",
-          "sha256": "78e08177b8bbad19e5fa78b03b3e9da60ace4c821f11c51d1211ded2c18f9493"
+          "source_sha256": "b910177dca34dbaf0f06ef712834803c4d87c12a8b1c39e831b95c92674f5da4",
+          "sha256": "d74eb4a1a182ec7e237c813a48af1e002cd3e40a8a8ec5c5c1146aea9577e499"
         },
         "pt-BR": {
-          "source_sha256": "eb36644ae7842b9f636c73bc91e1f3bb8f72c932b3cc43b35027b97dffcc5ea2",
-          "sha256": "b0443638c307380f93046774a666860f1b8ec25c0b514e530b58a8a0f9e6d92e"
+          "source_sha256": "b910177dca34dbaf0f06ef712834803c4d87c12a8b1c39e831b95c92674f5da4",
+          "sha256": "d4f654aba11859db732fda20c54cdfdff0094f9d4357b16b321154018e09e4e4"
         },
         "ja": {
-          "source_sha256": "eb36644ae7842b9f636c73bc91e1f3bb8f72c932b3cc43b35027b97dffcc5ea2",
-          "sha256": "f7e124b1740ff26ede2313d1bef45449cad16596410d18460bc5d67a279b20ac"
+          "source_sha256": "b910177dca34dbaf0f06ef712834803c4d87c12a8b1c39e831b95c92674f5da4",
+          "sha256": "26a2f6a936b72f3a86e09edc79f108f77469ebd2ba2dcf752644e803b1b94675"
         },
         "zh-CN": {
-          "source_sha256": "eb36644ae7842b9f636c73bc91e1f3bb8f72c932b3cc43b35027b97dffcc5ea2",
-          "sha256": "983184637a046b40705535f54cf72a052b744c0ec1e3b5695748dd9f5744cfc6"
+          "source_sha256": "b910177dca34dbaf0f06ef712834803c4d87c12a8b1c39e831b95c92674f5da4",
+          "sha256": "9bda803eeb25c5da7db38a09d56add75e5655634dc69d69ad13e8ee5e78a1bdd"
         }
       }
     }
