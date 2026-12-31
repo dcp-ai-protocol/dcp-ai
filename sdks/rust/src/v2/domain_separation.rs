@@ -20,6 +20,10 @@ pub const CTX_SUB_MANDATE: &str = "DCP-AI.v2.SubMandate";
 /// The delegate agent's acknowledgment of a mandate (DCP-09 § 3.3; MP-02 F4, opt-in). A valid context kept apart
 /// from the constants above, which the interoperability fixtures enumerate, and from the experimental producer's list.
 pub const CTX_MANDATE_ACKNOWLEDGMENT: &str = "DCP-AI.v2.MandateAcknowledgment";
+/// The composite signature each agent makes over the transcript of the DCP-04 handshake revision 2
+/// (`dcp-a2a/r2`, docs/proposals/a2a-handshake-r2 § 7.5). Accepted, and kept apart from the frozen list for the
+/// same reason as [`CTX_MANDATE_ACKNOWLEDGMENT`].
+pub const CTX_A2A_HANDSHAKE: &str = "DCP-AI.v2.A2AHandshake";
 
 const VALID_CONTEXTS: &[&str] = &[
     CTX_AGENT_PASSPORT,
@@ -42,6 +46,7 @@ const VALID_CONTEXTS: &[&str] = &[
     CTX_AWARENESS,
     CTX_SUB_MANDATE,
     CTX_MANDATE_ACKNOWLEDGMENT,
+    CTX_A2A_HANDSHAKE,
 ];
 
 pub fn is_valid_context(ctx: &str) -> bool {
@@ -78,6 +83,13 @@ mod tests {
         assert_eq!(&msg[..expected_prefix.len()], expected_prefix);
         assert_eq!(msg[expected_prefix.len()], 0x00);
         assert_eq!(&msg[expected_prefix.len() + 1..], payload);
+    }
+
+    #[test]
+    fn test_a2a_handshake_context_is_accepted() {
+        assert!(is_valid_context(CTX_A2A_HANDSHAKE));
+        let msg = domain_separated_message(CTX_A2A_HANDSHAKE, b"{}").unwrap();
+        assert_eq!(msg, b"DCP-AI.v2.A2AHandshake\x00{}");
     }
 
     #[test]

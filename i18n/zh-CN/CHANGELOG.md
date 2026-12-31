@@ -714,6 +714,44 @@
 
 ### 新增
 
+- **四个 SDK 中的 DCP-04 握手修订版 2（`dcp-a2a/r2`）。** 这是 `main` 上的源代码，于 31/12/2026 的发布之后加入，
+  不在这些发布中，版本号不变。DCP-04 §3 仍处于修订中，其提示继续适用。`dcp-jcs-v1` 和 NIST KAT 不变。该提案不具规范效力，使用此 API 也
+  不能声称符合 DCP-04 一致性。
+
+  一个新的 API 运行[拟议修订](../../docs/proposals/a2a-handshake-r2/README.md)的完整握手，随后是记录层、密钥更新
+  和关闭。调用方不提供会话密钥或随机数。入口点如下：
+
+  - TypeScript：`createR2Initiator` 和 `createR2Responder`；
+  - Python（`dcp_ai.v2.a2a_r2`）：`create_r2_initiator` 和 `create_r2_responder`；
+  - Go：`NewA2AR2Initiator` 和 `NewA2AR2Responder`；
+  - Rust（`dcp_ai::v2::a2a_r2`）：`R2Initiator::new` 和 `R2Responder::new`。
+
+  每个代理在新上下文 `DCP-AI.v2.A2AHandshake` 下，用其护照中的 Ed25519 和 ML-DSA-65 密钥对握手转录签名。该上下文
+  导出为 `A2A_HANDSHAKE_CONTEXT`（TypeScript、Python）、`CtxA2AHandshake`（Go）和 `CTX_A2A_HANDSHAKE`（Rust）。
+  它不是 `DCP_CONTEXTS` 的 19 个上下文之一。
+
+  对端被接受为满足以下条件的 bundle 的（`human_id`，`agent_id`）这一对：
+
+  - 在 `hybrid_required` 模式下通过验证；
+  - 其委托人在本地信任集中；
+  - 处于其会话窗口之内；
+  - 没有 `intended_verifier`，或其中指明的是本地的 `agent_id`；
+  - 有一份新鲜的吊销快照。
+
+  密钥交换使用 X-Wing（ML-KEM-768 + X25519），每个方向使用各自的密钥。会话的结束时间不晚于对端 bundle 和握手密钥
+  的到期时间。
+
+  本实现不包含委托（以 `mandate_verification_failed` 拒绝）、会话恢复、HelloRetry、目录固定、消息的 JSON schema 以及
+  WASM。r1 辅助函数不变，且不与 r2 互操作。
+
+  四个 SDK 重放 `tests/interop/v2/a2a_r2_vectors.json`：它们生成的每条握手消息和每条记录都与该文件逐字节一致。
+  Python 对照已记录的展开密钥检查 X-Wing 的 ML-KEM 部分。该文件由
+  `sdks/typescript/src/__tests__/generate-a2a-r2-vectors.ts` 生成。
+
+  Rust SDK 新增 RustCrypto 的 crate `hkdf` 0.12.4、`hmac` 0.12.1、`aes-gcm` 0.10.3 和 `aes` 0.8.4。它还把原本已在
+  其依赖之中的 `curve25519-dalek` 4.1.3 和 `subtle` 2.6.1 列为直接依赖。见
+  [API 参考](../../docs/API_REFERENCE.md#a2a-handshake-r2)。
+
 - **企业集成演练**（新增 [tools/enterprise-rehearsal/README.md](../../tools/enterprise-rehearsal/README.md)；
   一个位于协议、SDK 和适配器之外的可选套件，不改变 SDK、适配器、配置文件、默认值或线格式，`dcp-jcs-v1` 不变，
   也不发布任何内容）。它从同一个提交构建 TypeScript SDK、Express 适配器和 Python SDK，安装到新的使用方环境中，并在

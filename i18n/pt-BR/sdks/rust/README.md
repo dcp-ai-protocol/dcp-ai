@@ -95,6 +95,7 @@ dcp-ai = { version = "2.16.0", features = ["wasm"] }
 | Delegação DCP-09 e cadeias de delegação verificáveis (`create_sub_mandate`, `verify_mandate_chain`, §3.5), limiar de consciência e espelho do principal | Sim |
 | Descoberta A2A DCP-04, handshake e derivação do identificador de sessão; não autentica a contraparte: o [DCP-04 §3](../../../../spec/DCP-04.md#3-handshake-protocol) está em revisão | Sim |
 | Criptografia de sessão A2A DCP-04 com AES-256-GCM | _Adiada para uma versão posterior_ |
+| Revisão 2 do handshake do DCP-04 (`dcp-a2a/r2`, uma proposta) em `dcp_ai::v2::a2a_r2`: `R2Initiator`, `R2Responder` e `R2Session`. Autentica os dois agentes e tem a sua própria troca de chaves (X-Wing) e camada de registros AES-256-GCM. Código-fonte na `main`, não está em nenhuma versão publicada nem no WASM ([API](../../../../docs/API_REFERENCE.md#a2a-handshake-r2)) | Sim |
 | Funções auxiliares de nonce de sessão, mecanismo de níveis de segurança (`compute_security_tier(&intent, Some(&policy_decision))`, especificação §14.2; `compute_security_tier_with_floor` acrescenta o nível de uma cadeia de delegação), revogação de emergência | Sim |
 | Checkpoints PQ adiados e `PQCheckpointManager` | Sim |
 | RPR ocultado e funções auxiliares de avisos sobre algoritmos | Sim |

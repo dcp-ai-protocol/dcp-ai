@@ -94,6 +94,7 @@ go mod edit -replace github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2=/path/to/dcp-a
 | 持有证明 | — | 支持 |
 | 密钥轮换 | — | 支持 |
 | DCP-04 A2A 发现、握手与 AES-256-GCM 会话（标准库；支持安全并发使用，窗口内每条消息只接受一次）；不认证对方：[DCP-04 §3](../../../../spec/DCP-04.md#3-handshake-protocol) 正在修订 | — | 支持 |
+| DCP-04 握手修订版 2（`dcp-a2a/r2`，一项提案）：`NewA2AR2Initiator`、`NewA2AR2Responder` 和 `*A2AR2Session`。它认证双方智能体，并有自己的 AES-256-GCM 记录层。`main` 上的源代码，不在任何已发布版本中（[API](../../../../docs/API_REFERENCE.md#a2a-handshake-r2)） | — | 支持 |
 | DCP-05 智能体生命周期（启用 / 活力 / 停用） | — | 支持 |
 | DCP-06 数字继承（遗嘱、记忆转移、仪式） | — | 支持 |
 | DCP-07 争议解决、仲裁与判例 | — | 支持 |

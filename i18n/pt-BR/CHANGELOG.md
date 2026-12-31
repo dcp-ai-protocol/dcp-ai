@@ -936,6 +936,46 @@ Publicado em 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 e `@dcp-ai/cl
 
 ### Adicionado
 
+- **Revisão 2 do handshake do DCP-04 (`dcp-a2a/r2`) nos quatro SDKs.** É código-fonte na `main`, adicionado depois das
+  publicações de 31/12/2026 e ausente delas, sem mudança de versão. O DCP-04 §3 continua em revisão e o seu aviso vale. `dcp-jcs-v1` e os KATs
+  do NIST não mudam. A proposta não é normativa, e esta API não permite declarar conformidade com o DCP-04.
+
+  Uma nova API executa o handshake completo da
+  [revisão proposta](../../docs/proposals/a2a-handshake-r2/README.md) e depois a camada de registros, a renovação da
+  chave e o encerramento. Quem chama não fornece chaves de sessão nem aleatoriedade. Os pontos de entrada são:
+
+  - TypeScript: `createR2Initiator` e `createR2Responder`;
+  - Python (`dcp_ai.v2.a2a_r2`): `create_r2_initiator` e `create_r2_responder`;
+  - Go: `NewA2AR2Initiator` e `NewA2AR2Responder`;
+  - Rust (`dcp_ai::v2::a2a_r2`): `R2Initiator::new` e `R2Responder::new`.
+
+  Cada agente assina a transcrição com as chaves Ed25519 e ML-DSA-65 do seu passaporte, sob o novo contexto
+  `DCP-AI.v2.A2AHandshake`. Esse contexto é exportado como `A2A_HANDSHAKE_CONTEXT` (TypeScript, Python),
+  `CtxA2AHandshake` (Go) e `CTX_A2A_HANDSHAKE` (Rust). Ele não é um dos 19 contextos de `DCP_CONTEXTS`.
+
+  Uma contraparte é aceita como o par (`human_id`, `agent_id`) de um bundle que:
+
+  - verifica em `hybrid_required`;
+  - tem o seu principal no conjunto de confiança local;
+  - está dentro da sua janela de sessão;
+  - não tem `intended_verifier`, ou indica o `agent_id` local;
+  - tem um snapshot de revogação recente.
+
+  A troca de chaves é X-Wing (ML-KEM-768 + X25519), com chaves por direção. Uma sessão termina no máximo na expiração
+  do bundle e das chaves de handshake da contraparte.
+
+  Esta implementação deixa de fora a delegação (recusada com `mandate_verification_failed`), a retomada, o
+  HelloRetry, a fixação pelo diretório, os schemas JSON das mensagens e o WASM. As funções auxiliares r1 não mudam e
+  não interoperam com o r2.
+
+  Os quatro SDKs reproduzem `tests/interop/v2/a2a_r2_vectors.json`: cada mensagem de handshake e cada registro que
+  eles produzem coincidem com ele byte a byte. O Python verifica a metade ML-KEM do X-Wing contra chaves expandidas
+  registradas. O arquivo é escrito por `sdks/typescript/src/__tests__/generate-a2a-r2-vectors.ts`.
+
+  O SDK de Rust adiciona os crates `hkdf` 0.12.4, `hmac` 0.12.1, `aes-gcm` 0.10.3 e `aes` 0.8.4 da RustCrypto. Ele
+  também lista como dependências diretas `curve25519-dalek` 4.1.3 e `subtle` 2.6.1, que já estavam entre as suas
+  dependências. Veja a [referência da API](../../docs/API_REFERENCE.md#a2a-handshake-r2).
+
 - **Ensaio de integração empresarial** (novo [tools/enterprise-rehearsal/README.md](../../tools/enterprise-rehearsal/README.md);
   um kit opcional fora do protocolo, dos SDKs e dos adaptadores, sem mudança em SDK, adaptador, perfil, valor padrão
   ou wire, com `dcp-jcs-v1` inalterado e nada publicado). Ele constrói o SDK TypeScript, o adaptador Express e o SDK

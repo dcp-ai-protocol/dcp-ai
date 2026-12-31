@@ -93,6 +93,7 @@ dcp-ai = { version = "2.16.0", features = ["wasm"] }
 | DCP-09 委任と検証可能な委任チェーン（`create_sub_mandate`、`verify_mandate_chain`、§3.5）、認識しきい値、責任主体のミラー | 対応 |
 | DCP-04 A2A 探索、ハンドシェイク、セッション ID の導出。相手方を認証しません（[DCP-04 §3](../../../../spec/DCP-04.md#3-handshake-protocol) は改訂中） | 対応 |
 | DCP-04 A2A AES-256-GCM セッション暗号化 | _後続リリースに延期_ |
+| `dcp_ai::v2::a2a_r2` の DCP-04 のハンドシェイクの改訂 2（`dcp-a2a/r2`、提案）：`R2Initiator`、`R2Responder`、`R2Session`。両方のエージェントを認証し、独自の鍵交換（X-Wing）と AES-256-GCM のレコード層を持ちます。`main` のソースで、公開済みのどのバージョンにも含まれず、WASM にもありません（[API](../../../../docs/API_REFERENCE.md#a2a-handshake-r2)） | 対応 |
 | セッション nonce の補助関数、セキュリティ階層エンジン（`compute_security_tier(&intent, Some(&policy_decision))`、仕様 §14.2。`compute_security_tier_with_floor` は委任チェーンの階層を加味する）、緊急失効 | 対応 |
 | 遅延 PQ チェックポイントと `PQCheckpointManager` | 対応 |
 | ブラインド化 RPR、アルゴリズム勧告の補助関数 | 対応 |

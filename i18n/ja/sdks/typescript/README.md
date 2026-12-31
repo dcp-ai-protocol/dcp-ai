@@ -335,6 +335,12 @@ console.log(result.verified, result.errors); // true []
 | `generateResumeProof(session, lastSeenSequence)` | セッション再開のための証明を生成する |
 | `verifyResumeProof(session, lastSeenSequence, proof)` | セッション再開の証明を検証する |
 
+**ハンドシェイクの改訂 2（`dcp-a2a/r2`）。** `createR2Initiator` と `createR2Responder` は、
+[改訂案](../../../../docs/proposals/a2a-handshake-r2/README.md)のハンドシェイク全体を実行します。両方のエージェントを認証し、
+各側に、独自のレコード層を持つ `R2Session` を与えます。この提案は規範的ではなく、DCP-04 §3 は引き続き改訂中です。これは
+`main` のソースで、公開済みのどのバージョンにも含まれません。上の関数とは相互運用しません。
+[API リファレンス](../../../../docs/API_REFERENCE.md#a2a-handshake-r2)を参照してください。
+
 <a id="observability"></a>
 
 ### オブザーバビリティ

@@ -70,6 +70,38 @@ def _parse_json(unit: Any) -> Any:
     return json.loads(str(unit, "utf-8"))
 
 
+def _ingest_json_unit(unit: bytes, parse: Callable[[bytes], Any] = _parse_json) -> dict[str, Any]:
+    """Steps 2–4 of the route over a unit the caller already copied: the candidate scanner, the portable
+    integer domain and this SDK's parser compared byte for byte with the scanner's canonical bytes. Shared by
+    admission from bytes and the A2A r2 handshake and record layer (dcp_ai.v2.a2a_r2), so every message is
+    taken in the same way. Internal; not exported.
+
+    Returns ``{"accepted": True, "value", "canonical", "canonical_sha256"}`` or
+    ``{"accepted": False, "layer", "class", "offset"}``."""
+    scanned = experimental_candidate_ingress(unit)
+    if isinstance(scanned, CandidateIngressReject):
+        return {"accepted": False, "layer": "scanner", "class": scanned.reject_class, "offset": scanned.offset}
+    at = _first_non_portable_number(unit)
+    if at >= 0:
+        return {"accepted": False, "layer": "domain", "class": "NUMBER_NOT_PORTABLE", "offset": at}
+
+    same = False
+    value: Any = None
+    try:
+        value = parse(unit)
+        same = canonicalize_v2(value).encode("utf-8") == scanned.canonical
+    except Exception:  # noqa: BLE001 — a parser that fails on a unit the scanner accepted is the same local fault
+        pass
+    if not same:
+        return {"accepted": False, "layer": "parser", "class": "INGRESS_PARSER_MISMATCH", "offset": None}
+    return {
+        "accepted": True,
+        "value": value,
+        "canonical": scanned.canonical,
+        "canonical_sha256": scanned.canonical_sha256,
+    }
+
+
 async def admit_signed_bundle_v2_from_bytes(
     data: Union[bytes, bytearray, memoryview],
     registry: AlgorithmRegistry,
@@ -107,23 +139,12 @@ async def _admit_from_bytes_with_parser(
                    "unit_sha256": unit_sha256, "canonical_sha256": None}
         return {"ingress": ingress, "admission": None, "value": None}
 
-    scanned = experimental_candidate_ingress(unit)
-    if isinstance(scanned, CandidateIngressReject):
-        return reject("scanner", scanned.reject_class, scanned.offset)
-    at = _first_non_portable_number(unit)
-    if at >= 0:
-        return reject("domain", "NUMBER_NOT_PORTABLE", at)
+    ingested = _ingest_json_unit(unit, parse)
+    if not ingested["accepted"]:
+        return reject(ingested["layer"], ingested["class"], ingested["offset"])
 
-    same = False
-    try:
-        value = parse(unit)
-        same = canonicalize_v2(value).encode("utf-8") == scanned.canonical
-    except Exception:  # noqa: BLE001 — a parser that fails on a unit the scanner accepted is the same local fault
-        pass
-    if not same:
-        return reject("parser", "INGRESS_PARSER_MISMATCH", None)
-
+    value = ingested["value"]
     admission = await admit_signed_bundle_v2(value, registry, **options)
     ingress = {"accepted": True, "layer": None, "class": None, "offset": None,
-               "unit_sha256": unit_sha256, "canonical_sha256": scanned.canonical_sha256}
+               "unit_sha256": unit_sha256, "canonical_sha256": ingested["canonical_sha256"]}
     return {"ingress": ingress, "admission": admission, "value": value}

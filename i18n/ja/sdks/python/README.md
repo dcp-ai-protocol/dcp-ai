@@ -86,12 +86,13 @@ pip install "dcp-ai[otlp]>=2.13.0,<3"       # OpenTelemetry OTLP exporter
 |---|---|
 | Ed25519 / ML-DSA-65（FIPS 204）のプロバイダー | あり |
 | SLH-DSA-192f のプロバイダー | あり。FIPS 205（pure、空のコンテキスト）で、ほかの SDK と相互運用可能 |
-| ML-KEM-768 | KEM プリミティブ：あり（`MlKem768Provider`、FIPS 203）。DCP-04 の X25519 + ML-KEM-768 ハイブリッド鍵交換：未対応 |
+| ML-KEM-768 | KEM プリミティブ：あり（`MlKem768Provider`、FIPS 203）。DCP-04 の X25519 + ML-KEM-768 ハイブリッド鍵交換：公開済みのどのバージョンにもありません。`main` では、下記のハンドシェイクの改訂 2（X-Wing）の中にだけあります |
 | 複合署名（`pq_over_classical`）+ 検証 | あり |
 | 正規 JSON v2 + ドメイン分離 | あり |
 | 二重ハッシュ（SHA-256 + SHA3-256）+ マークルルート | あり |
 | バンドルの署名 + 検証 | V1：あり。V2（`SignedBundleV2`）：あり、`BundleBuilderV2` / `sign_bundle_v2` / `verify_signed_bundle_v2` |
 | DCP-04 の A2A ディスカバリー + ハンドシェイク + AES-256-GCM セッション（`cryptography` 経由）。各メッセージはウィンドウ内で一度だけ受け付けられる（§8.4）。相手方を認証しません（[DCP-04 §3](../../../../spec/DCP-04.md#3-handshake-protocol) は改訂中） | あり |
+| `dcp_ai.v2.a2a_r2` の DCP-04 のハンドシェイクの改訂 2（`dcp-a2a/r2`、提案）：`create_r2_initiator`、`create_r2_responder`、`R2Session`。両方のエージェントを認証し、独自の鍵交換（X-Wing）とレコード層を持ちます。`main` のソースで、公開済みのどのバージョンにも含まれません（[API](../../../../docs/API_REFERENCE.md#a2a-handshake-r2)） | あり |
 | DCP-05 のエージェントのライフサイクル（稼働開始 / 稼働状況 / 稼働終了） | あり |
 | DCP-06 のデジタル継承（遺言、メモリーの移転、セレモニー） | あり |
 | DCP-07 の紛争解決 + 仲裁 + 判例 | あり |

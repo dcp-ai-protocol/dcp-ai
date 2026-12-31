@@ -222,7 +222,7 @@ export { secureZero, SecureKeyGuard } from './core/secure-memory.js';
 export { registerDefaultProviders } from './core/register-providers.js';
 
 // ── V2 Domain Separation ──
-export { DCP_CONTEXTS, MANDATE_ACKNOWLEDGMENT_CONTEXT, domainSeparatedMessage } from './core/domain-separation.js';
+export { DCP_CONTEXTS, MANDATE_ACKNOWLEDGMENT_CONTEXT, A2A_HANDSHAKE_CONTEXT, domainSeparatedMessage } from './core/domain-separation.js';
 export type { DcpContext } from './core/domain-separation.js';
 
 // ── V2 Canonicalization ──
@@ -509,6 +509,37 @@ export {
   generateResumeProof,
   verifyResumeProof,
   deriveRekeyedSessionKey,
+  R2_PROTOCOL,
+  R2_SUITE,
+  R2_SIGNATURE_SUITE,
+  R2_TIERS,
+  R2_DEFAULTS,
+  R2_REJECT_REASONS,
+  R2_CLOSE_REASONS,
+  R2HandshakeError,
+  R2SessionError,
+  createR2Initiator,
+  createR2Responder,
+  type R2RejectReason,
+  type R2SessionErrorCode,
+  type R2SecurityTier,
+  type R2Initiator,
+  type R2Responder,
+  type R2InitiatorOptions,
+  type R2ResponderOptions,
+  type R2LocalIdentity,
+  type R2KeyMaterial,
+  type R2PeerPolicy,
+  type R2PeerInfo,
+  type R2RejectResult,
+  type R2HelloResult,
+  type R2ConfirmResult,
+  type R2Session,
+  type R2Pair,
+  type R2Received,
+  type R2CloseReason,
+  type R2RevocationSource,
+  type R2RevocationCheck,
 } from './a2a/index.js';
 
 // ── DCP-05: Agent Lifecycle ──

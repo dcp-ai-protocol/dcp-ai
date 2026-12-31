@@ -107,13 +107,51 @@ fn first_non_portable_number(b: &[u8]) -> Option<usize> {
     None
 }
 
+/// The outcome of steps 1–3 of the route for one unit.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) enum JsonUnitIngress {
+    /// The parsed value and the scanner's canonical bytes (equal to `dcp-jcs-v1` over the value).
+    Accepted { value: Value, canonical: Vec<u8>, canonical_sha256: String },
+    Rejected { layer: &'static str, class: String, offset: Option<usize> },
+}
+
+/// Steps 1–3 of the route over one unit: the candidate scanner, the portable integer domain and this
+/// SDK's parser compared byte for byte with the scanner's canonical bytes. Shared by admission from bytes
+/// and the A2A r2 handshake and record layer (`a2a_r2`), so every message is taken in the same way.
+pub(crate) fn ingest_json_unit(
+    unit: &[u8],
+    parse: impl Fn(&[u8]) -> Result<Value, String>,
+) -> Result<JsonUnitIngress, CandidateIngressInternalError> {
+    let reject = |layer: &'static str, class: &str, offset: Option<usize>| {
+        Ok(JsonUnitIngress::Rejected { layer, class: class.to_string(), offset })
+    };
+    let (canonical, canonical_sha256) = match experimental_candidate_ingress(unit)? {
+        CandidateIngressOutcome::Reject { class, offset } => return reject("scanner", class.as_str(), Some(offset)),
+        CandidateIngressOutcome::Accept { canonical, canonical_sha256, .. } => (canonical, canonical_sha256),
+    };
+    if let Some(at) = first_non_portable_number(unit) {
+        return reject("domain", "NUMBER_NOT_PORTABLE", Some(at));
+    }
+    match parse(unit) {
+        Ok(value) if canonicalize_v2(&value).is_ok_and(|c| c.as_bytes() == canonical.as_slice()) => {
+            Ok(JsonUnitIngress::Accepted { value, canonical, canonical_sha256 })
+        }
+        _ => reject("parser", "INGRESS_PARSER_MISMATCH", None),
+    }
+}
+
+/// [`ingest_json_unit`] with this SDK's parser.
+pub(crate) fn parse_json_unit(unit: &[u8]) -> Result<Value, String> {
+    serde_json::from_slice(unit).map_err(|e| e.to_string())
+}
+
 /// Admits a V2 signed bundle from the bytes of one JSON text (see the module documentation). A rejected
 /// ingress is an `Ok` result with `admission: None`.
 pub fn admit_signed_bundle_v2_from_bytes(
     bytes: &[u8],
     options: &AdmitOptions<'_>,
 ) -> Result<IngressAdmissionResult, IngressError> {
-    admit_with_parser(|unit| serde_json::from_slice(unit).map_err(|e| e.to_string()), bytes, options)
+    admit_with_parser(parse_json_unit, bytes, options)
 }
 
 /// The same route with another parser. Private: only the unit tests below pass another one, to show that a
@@ -137,16 +175,9 @@ fn admit_with_parser(
         value: Value::Null,
     };
 
-    let (canonical, canonical_sha256) = match experimental_candidate_ingress(bytes)? {
-        CandidateIngressOutcome::Reject { class, offset } => return Ok(reject("scanner", class.as_str(), Some(offset))),
-        CandidateIngressOutcome::Accept { canonical, canonical_sha256, .. } => (canonical, canonical_sha256),
-    };
-    if let Some(at) = first_non_portable_number(bytes) {
-        return Ok(reject("domain", "NUMBER_NOT_PORTABLE", Some(at)));
-    }
-    let value = match parse(bytes) {
-        Ok(value) if canonicalize_v2(&value).is_ok_and(|c| c.as_bytes() == canonical.as_slice()) => value,
-        _ => return Ok(reject("parser", "INGRESS_PARSER_MISMATCH", None)),
+    let (value, canonical_sha256) = match ingest_json_unit(bytes, parse)? {
+        JsonUnitIngress::Rejected { layer, class, offset } => return Ok(reject(layer, &class, offset)),
+        JsonUnitIngress::Accepted { value, canonical_sha256, .. } => (value, canonical_sha256),
     };
 
     let admission = admit_signed_bundle_v2(&value, options)?;

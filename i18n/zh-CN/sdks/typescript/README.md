@@ -335,6 +335,8 @@ console.log(result.verified, result.errors); // true []
 | `generateResumeProof(session, lastSeenSequence)` | 生成会话恢复证明 |
 | `verifyResumeProof(session, lastSeenSequence, proof)` | 验证会话恢复证明 |
 
+**握手修订版 2（`dcp-a2a/r2`）。** `createR2Initiator` 和 `createR2Responder` 运行一项[拟议修订](../../../../docs/proposals/a2a-handshake-r2/README.md)的完整握手。它们认证双方智能体，并为每一方提供一个带有自己记录层的 `R2Session`。该提案不具规范效力，DCP-04 §3 仍处于修订中。这是 `main` 上的源代码，不在任何已发布版本中。它不与上面的函数互操作。见 [API 参考](../../../../docs/API_REFERENCE.md#a2a-handshake-r2)。
+
 <a id="observability"></a>
 
 ### 可观测性

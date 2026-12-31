@@ -30,6 +30,16 @@ fips203 = "0.4"
 fips204 = "0.4"
 fips205 = "0.4"
 zeroize = { version = "1.8", features = ["derive"] }
+# DCP-04 A2A handshake r2: HKDF-SHA256, HMAC-SHA256 and AES-256-GCM (RustCrypto, on the digest 0.10 line).
+hkdf = "0.12.4"
+hmac = "0.12.1"
+aes-gcm = { version = "0.10.3", default-features = false, features = ["aes", "alloc", "zeroize"] }
+# Not used directly: enables the erasure of the AES-256 round keys that aes-gcm uses (the same aes 0.8.4).
+aes = { version = "0.8.4", default-features = false, features = ["zeroize"] }
+# X25519 for the X-Wing KEM of the same handshake (MontgomeryPoint), and constant-time comparison of its
+# Finished MAC. Both already come with ed25519-dalek; named here because the handshake uses them directly.
+curve25519-dalek = { version = "4.1.3", default-features = false, features = ["zeroize"] }
+subtle = { version = "2.6.1", default-features = false }
 getrandom = { version = "0.2", optional = true }
 wasm-bindgen = { version = "0.2", optional = true }
 

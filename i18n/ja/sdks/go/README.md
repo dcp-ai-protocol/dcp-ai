@@ -94,6 +94,7 @@ go mod edit -replace github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2=/path/to/dcp-a
 | 所有証明 | — | 対応 |
 | 鍵のローテーション | — | 対応 |
 | DCP-04 A2A 探索、ハンドシェイク、AES-256-GCM セッション（標準ライブラリ。並行利用が安全で、ウィンドウ内の各メッセージは1回だけ受け入れる）。相手方を認証しません（[DCP-04 §3](../../../../spec/DCP-04.md#3-handshake-protocol) は改訂中） | — | 対応 |
+| DCP-04 のハンドシェイクの改訂 2（`dcp-a2a/r2`、提案）：`NewA2AR2Initiator`、`NewA2AR2Responder`、`*A2AR2Session`。両方のエージェントを認証し、独自の AES-256-GCM のレコード層を持ちます。`main` のソースで、公開済みのどのバージョンにも含まれません（[API](../../../../docs/API_REFERENCE.md#a2a-handshake-r2)） | — | 対応 |
 | DCP-05 エージェントのライフサイクル（稼働開始 / 活力 / 稼働終了） | — | 対応 |
 | DCP-06 デジタル継承（遺言、記憶移転、セレモニー） | — | 対応 |
 | DCP-07 紛争解決、仲裁、判例 | — | 対応 |

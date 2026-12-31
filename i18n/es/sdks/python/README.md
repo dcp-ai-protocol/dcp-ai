@@ -89,12 +89,13 @@ pip install "dcp-ai[otlp]>=2.13.0,<3"       # OpenTelemetry OTLP exporter
 |---|---|
 | Proveedores Ed25519 / ML-DSA-65 (FIPS 204) | Sí |
 | Proveedor SLH-DSA-192f | Sí, FIPS 205 (puro, contexto vacío), interoperable con los demás SDK |
-| ML-KEM-768 | Primitiva KEM: sí (`MlKem768Provider`, FIPS 203). Intercambio de claves híbrido X25519 + ML-KEM-768 de DCP-04: todavía no |
+| ML-KEM-768 | Primitiva KEM: sí (`MlKem768Provider`, FIPS 203). Intercambio de claves híbrido X25519 + ML-KEM-768 de DCP-04: no está en ninguna versión publicada; en `main`, solo en la revisión 2 del handshake (X-Wing), más abajo |
 | Firmas compuestas (`pq_over_classical`) + verificación | Sí |
 | JSON canónico v2 + separación de dominio | Sí |
 | Doble hash (SHA-256 + SHA3-256) + raíces de Merkle | Sí |
 | Firma + verificación de bundles | V1: sí. V2 (`SignedBundleV2`): sí, `BundleBuilderV2` / `sign_bundle_v2` / `verify_signed_bundle_v2` |
 | Descubrimiento A2A de DCP-04 + handshake + sesión AES-256-GCM (mediante `cryptography`); cada mensaje se acepta una sola vez dentro de la ventana (§8.4); no autentica a la contraparte: [DCP-04 §3](../../../../spec/DCP-04.md#3-handshake-protocol) está en revisión | Sí |
+| Revisión 2 del handshake de DCP-04 (`dcp-a2a/r2`, una propuesta) en `dcp_ai.v2.a2a_r2`: `create_r2_initiator`, `create_r2_responder` y `R2Session`. Autentica a ambos agentes y tiene su propio intercambio de claves (X-Wing) y su propia capa de registros. Código fuente en `main`, no está en ninguna versión publicada ([API](../../../../docs/API_REFERENCE.md#a2a-handshake-r2)) | Sí |
 | Ciclo de vida del agente de DCP-05 (puesta en servicio / vitalidad / retirada) | Sí |
 | Sucesión digital de DCP-06 (testamento, transferencia de memoria, ceremonia) | Sí |
 | Resolución de disputas de DCP-07 + arbitraje + jurisprudencia | Sí |

@@ -86,12 +86,13 @@ pip install "dcp-ai[otlp]>=2.13.0,<3"       # OpenTelemetry OTLP exporter
 |---|---|
 | Ed25519 / ML-DSA-65（FIPS 204）提供者 | 是 |
 | SLH-DSA-192f 提供者 | 是，FIPS 205（pure，空上下文），可与其他 SDK 互操作 |
-| ML-KEM-768 | KEM 原语：是（`MlKem768Provider`，FIPS 203）。DCP-04 的 X25519 + ML-KEM-768 混合密钥交换：尚未支持 |
+| ML-KEM-768 | KEM 原语：是（`MlKem768Provider`，FIPS 203）。DCP-04 的 X25519 + ML-KEM-768 混合密钥交换：不在任何已发布版本中；在 `main` 上，仅存在于下文的握手修订版 2（X-Wing）中 |
 | 复合签名（`pq_over_classical`）+ 验证 | 是 |
 | 规范 JSON v2 + 域分离 | 是 |
 | 双哈希（SHA-256 + SHA3-256）+ Merkle 根 | 是 |
 | bundle 签名 + 验证 | V1：是。V2（`SignedBundleV2`）：是，`BundleBuilderV2` / `sign_bundle_v2` / `verify_signed_bundle_v2` |
 | DCP-04 A2A 发现 + 握手 + AES-256-GCM 会话（通过 `cryptography`）；在窗口内每条消息只接受一次（§8.4）；不认证对方：[DCP-04 §3](../../../../spec/DCP-04.md#3-handshake-protocol) 正在修订 | 是 |
+| `dcp_ai.v2.a2a_r2` 中的 DCP-04 握手修订版 2（`dcp-a2a/r2`，一项提案）：`create_r2_initiator`、`create_r2_responder` 和 `R2Session`。它认证双方智能体，并有自己的密钥交换（X-Wing）和记录层。`main` 上的源代码，不在任何已发布版本中（[API](../../../../docs/API_REFERENCE.md#a2a-handshake-r2)） | 是 |
 | DCP-05 智能体生命周期（启用 / 活力 / 停用） | 是 |
 | DCP-06 数字继承（遗嘱、记忆转移、仪式） | 是 |
 | DCP-07 争议解决 + 仲裁 + 判例 | 是 |

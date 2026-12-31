@@ -335,6 +335,12 @@ Estas funções constroem as mensagens `A2A_HELLO` e `A2A_WELCOME` e cifram as m
 | `generateResumeProof(session, lastSeenSequence)` | Gera uma prova para retomar a sessão |
 | `verifyResumeProof(session, lastSeenSequence, proof)` | Verifica uma prova de retomada de sessão |
 
+**Revisão 2 do handshake (`dcp-a2a/r2`).** `createR2Initiator` e `createR2Responder` executam o handshake completo de
+uma [revisão proposta](../../../../docs/proposals/a2a-handshake-r2/README.md). Elas autenticam os dois agentes e dão a
+cada lado uma `R2Session` com a sua própria camada de registros. A proposta não é normativa, e o DCP-04 §3 continua em
+revisão. É código-fonte na `main`, não está em nenhuma versão publicada. Não interopera com as funções acima. Veja a
+[referência da API](../../../../docs/API_REFERENCE.md#a2a-handshake-r2).
+
 <a id="observability"></a>
 
 ### Observabilidade

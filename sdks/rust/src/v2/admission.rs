@@ -595,7 +595,7 @@ pub fn revocation_subjects(signed_bundle: &Value, verification: &V2VerificationD
 }
 
 /// The `checked_at` of a snapshot within schemas/v2/revocation_snapshot.schema.json, or None.
-fn snapshot_checked_at(snapshot: &Value) -> Option<i64> {
+pub(crate) fn snapshot_checked_at(snapshot: &Value) -> Option<i64> {
     let s = snapshot.as_object()?;
     if s.keys().any(|k| !matches!(k.as_str(), "checked_at" | "agents" | "keys")) {
         return None;
@@ -881,11 +881,24 @@ impl PrincipalTrustStore {
     }
 }
 
-/// § 4.3.
+/// § 4.3 with a snapshot age limit in seconds: the admission codes it adds, in order. Shared with the A2A r2
+/// handshake and session (`a2a_r2`), which apply it with their own limit.
+pub(crate) fn revocation_codes(
+    subjects: &RevocationSubjects,
+    snapshot: Option<&Value>,
+    max_revocation_age_seconds: u64,
+    now: i64,
+) -> Vec<AdmissionError> {
+    let mut codes = Codes::default();
+    revocation_checks(subjects, snapshot, max_revocation_age_seconds, now, &mut codes);
+    codes.0
+}
+
+/// § 4.3, with the profile's snapshot age limit.
 fn revocation_checks(
     subjects: &RevocationSubjects,
     snapshot: Option<&Value>,
-    profile: &StrictV1Profile,
+    max: u64,
     now: i64,
     codes: &mut Codes,
 ) {
@@ -901,7 +914,6 @@ fn revocation_checks(
         codes.add("REVOCATION_INVALID", "the revocation snapshot is dated in the future");
         return;
     }
-    let max = profile.max_revocation_age_seconds;
     if i128::from(now) - i128::from(checked_at) > i128::from(max) * 1000 {
         codes.add("REVOCATION_STALE", format!("the revocation snapshot is older than {} s", max));
     }
@@ -988,7 +1000,7 @@ fn evaluate(
     if let (Some(profile), true) = (profile, verified) {
         hybrid_verified(&result.verification, &mut codes);
         let subjects = revocation_subjects(signed_bundle, &result.verification);
-        revocation_checks(&subjects, revocation, profile, now, &mut codes);
+        revocation_checks(&subjects, revocation, profile.max_revocation_age_seconds, now, &mut codes);
     }
 
     let profile_failed = codes.0.iter().any(|e| e.code.starts_with("PROFILE_") || e.code.starts_with("REVOCATION_"));

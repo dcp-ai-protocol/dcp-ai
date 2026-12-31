@@ -461,12 +461,13 @@ An implementation is DCP-04 conformant if it:
 > **Added 25/10/2026. Not normative.** These notes add no requirement and change nothing above: they describe how
 > the reference code on `main` relates to this text. Where they differ, the normative text above stands.
 
-- **What the SDKs implement.** On `main` every SDK builds `A2A_HELLO` and `A2A_WELCOME`; none implements
-  `A2A_CONFIRM` / `A2A_ESTABLISHED` or the key derivation of §3.4, only the TypeScript SDK has the hybrid
-  X25519 + ML-KEM-768 KEM, and the Rust SDK has no session layer
+- **What the SDKs implement.** Leaving aside the implementation of the proposed revision (last note), on `main`
+  every SDK builds the `A2A_HELLO` and `A2A_WELCOME` of §3. None implements the `A2A_CONFIRM` and
+  `A2A_ESTABLISHED` of §3 or the key derivation of §3.4. Only the TypeScript SDK has the hybrid X25519 + ML-KEM-768
+  KEM, and the Rust SDK has no session layer
   ([tools/interop-matrix](../tools/interop-matrix/README.md#roadmap)). No SDK or service claims DCP-04 conformance
   as defined in §9.
-- **What the helpers do not do.** The TypeScript helpers build messages, directories and session objects, and encrypt
+- **What the helpers do not do.** The TypeScript helpers of §3 (not the revision 2 API) build messages, directories and session objects, and encrypt
   and decrypt session messages with a key the caller supplies: `createSession` takes the `session_key` as an
   argument and does not derive it. They do not run the handshake, the KEM exchange, the verification or admission
   of the counterparty's bundle, the network transport or the audit entries of §6; those are the caller's.
@@ -476,5 +477,10 @@ An implementation is DCP-04 conformant if it:
 - The examples are illustrations with placeholders (`...`, `<hex>`, `<uuid>`), not fixtures.
 - **Proposed revision (01/12/2026).** A replacement for §3 and for the cryptographic parts of §4, in which each agent
   signs the handshake transcript with the keys of its passport, is described in
-  [docs/proposals/a2a-handshake-r2](../docs/proposals/a2a-handshake-r2/README.md). It is a proposal, not normative,
-  and no SDK implements it: the notice at the start of §3 applies until a revision of this section is published.
+  [docs/proposals/a2a-handshake-r2](../docs/proposals/a2a-handshake-r2/README.md). It is a proposal, not normative:
+  the notice at the start of §3 applies until a revision of this section is published.
+- **Implementation of the proposed revision (02/12/2026).** The four SDKs implement that proposal behind a new API
+  ([docs/API_REFERENCE.md](../docs/API_REFERENCE.md#a2a-handshake-r2)). This is source on `main`, not in a published
+  version. The SDKs replay the shared vectors of `tests/interop/v2/a2a_r2_vectors.json`. This implementation leaves
+  out delegation, resumption, HelloRetry, directory pinning, the JSON schemas of the messages and WASM. It does not
+  change this specification, and it does not make DCP-04 conformance claimable.
