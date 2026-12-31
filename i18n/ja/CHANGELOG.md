@@ -138,6 +138,14 @@
 
 ### セキュリティ
 
+- **Go SDK で OpenTelemetry Go v1.48.0 を使用**（`main` のソースコード、公開バージョンには含まれません。バージョンの変更はありません）。
+  5 つの `go.opentelemetry.io/otel` モジュールは v1.47.0 から、2 つの OTLP HTTP エクスポーターは v1.46.0 から移行します。
+  エクスポーターに影響する [GHSA-49pp-h3pg-v763](https://github.com/advisories/GHSA-49pp-h3pg-v763)、
+  [GHSA-fjhj-hvgg-j937](https://github.com/advisories/GHSA-fjhj-hvgg-j937)、
+  [GHSA-g3pw-h497-xqr9](https://github.com/advisories/GHSA-g3pw-h497-xqr9)（いずれも深刻度は中）を修正します。
+  SDK はこれらのモジュールをオプションのテレメトリブリッジ（ビルドタグ `otlp`）にのみコンパイルします。
+  `golang.org/x/crypto` は v0.55.0 から v0.59.0 に上がります。Go の最小バージョンは 1.26 のままです。v2.15.0 は以前のバージョンのままです。
+
 - **失効サービス：壊れた状態ファイルは、行を失う代わりに起動を止めます**（`main` のソースのみで、公開済みのどのバージョンにも
   含まれません。バージョン番号は変わりません）。サービスは起動時に `REVOCATION_STATE_PATH` のファイルを再生する際、読めない行を
   その位置にかかわらず飛ばし、続く圧縮がその行をファイルから永久に削除していました。そのため、その行にあった失効は適用され
