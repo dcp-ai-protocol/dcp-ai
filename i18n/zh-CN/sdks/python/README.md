@@ -2,7 +2,7 @@
 
 # dcp-ai — Python SDK
 
-> 本文是[英文版](../../../../sdks/python/README.md)的参考译文，更新于 30/11/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
+> 本文是[英文版](../../../../sdks/python/README.md)的参考译文，更新于 31/12/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
 
 Digital Citizenship Protocol（DCP v2.0）的官方 Python SDK。提供 Pydantic v2 模型、后量子混合签名（Ed25519 + ML-DSA-65，以及 SLH-DSA-192f）、ML-KEM-768 KEM 原语、带 `pq_over_classical` 绑定的复合签名、V1 和 V2 bundle 的签名与验证、OpenTelemetry 可观测性、DCP-04 至 DCP-09 的行为，以及功能完整的 CLI。
 
@@ -36,8 +36,21 @@ Digital Citizenship Protocol（DCP v2.0）的官方 Python SDK。提供 Pydantic
 
 传输格式、签名、现有的配置文件、`dcp-jcs-v1` 和实验性显式启用的 `dcp-jcs-v2` API 均不变。
 
+**Python SDK 2.13.0。** 下面的安装命令指定的是此版本；它在注册表中的可用情况见[已发布版本](../../../../docs/README.md#published-versions)。与 2.12.0 相比：
+
+- **行为变更：会话默认会过期。** 如果清单中没有 `session_expires_at`，`sign_bundle_v2` 和 `sign_bundle_v2_classical_only` 现在会写入签名时间加上 bundle 所属安全等级的默认时长：`routine` 为 24 小时，`standard` 为 4 小时，`elevated` 为 1 小时，`maximum` 为 15 分钟。此后验证器会拒绝该 bundle；以前它没有期限。如果要签署以后才验证的证据，例如回执，请指定不过期：`session_expires_at=None`。已签发的 bundle 仍像以前一样通过验证。
+- **接受范围变化：超出 ±(2^53 − 1) 的整数。** `canonicalize_v2` 和验证器会拒绝它们，就像拒绝小数一样（`dcp-jcs-v1` 的[勘误 1](../../../../spec/CANONICALIZATION_PROFILE.md#8-errata)）。以前每种语言读取这类整数的方式不同，因此用一个 SDK 生成的签名可能在另一个 SDK 中失败。以前签署的、含有这类整数的制品不再通过验证；请用十进制字符串携带更大的整数。其他规范化字节均不变。
+- **接受范围变化：委托书链。** 如果链中某个委托书、其 `sub_delegation` 或某个 `authority_scope` 条目带有模式未定义的成员，`verify_mandate_chain` 会拒绝该链。以前这类成员会被忽略，因此用其他名称书写的限制对任何人都没有约束力。遵循模式的链不受影响。
+- **行为变更：受众绑定需要 `verifier_id`。** 设置了 `require_audience_binding` 而没有 `verifier_id` 的验证策略，以前会接受绑定到任何验证器的 bundle。现在，这样的 `VerifierPolicy` 无法通过校验。
+- **接受范围变化：紧急吊销密钥。** `verify_emergency_revocation_secret` 只接受生成函数写出的 64 个小写十六进制字符；以前也接受同一密钥的其他写法。
+- **新增：记录的决定。** 通过验证的 bundle 可能记录的是 `block`，而验证并不等于授权。FastAPI 中间件现在不仅在准入时，而且在只验证 bundle 时也会给出该决定（`recorded_decision`）。
+- **修复：`PQCheckpointManager`** 用一个检查点覆盖每个审计事件。以前，在签署检查点期间记录的事件不会被任何检查点覆盖。
+- **依赖项。** `fastapi` extra 排除了 `opentelemetry-api` 1.46.0；使用该版本时，对 FastAPI 应用的每个请求都会返回 500。
+
+传输格式、签名、现有的配置文件和实验性显式启用的 `dcp-jcs-v2` API 均不变。
+
 ```bash
-pip install "dcp-ai>=2.12.0,<3"
+pip install "dcp-ai>=2.13.0,<3"
 ```
 
 **从 2.9.0 升级。** FastAPI 现在验证 V2 签名，而不是仅接受结构。FastAPI 和 LangChain/OpenAI 适配器对 V1 的接受遵循验证器策略。V2 还会拒绝旧版本曾接受的非规范签名编码、不一致或绑定错误的证据。请保留历史证据及其验证版本，不要静默重新签名。信任、资源预算和断开连接处理仍由运营方显式选择。验证或准入不授权任何操作。
@@ -55,14 +68,14 @@ pip install -e "dcp-ai/sdks/python"
 
 ### 可选 extras
 
-来自注册表（2.12.0 或更高版本）；从检出副本安装时同样适用这些 extras：`pip install -e "dcp-ai/sdks/python[fastapi]"`。
+来自注册表（2.13.0 或更高版本）；从检出副本安装时同样适用这些 extras：`pip install -e "dcp-ai/sdks/python[fastapi]"`。
 
 ```bash
-pip install "dcp-ai[fastapi]>=2.12.0,<3"    # FastAPI middleware
-pip install "dcp-ai[langchain]>=2.12.0,<3"  # LangChain integration
-pip install "dcp-ai[openai]>=2.12.0,<3"     # OpenAI wrapper
-pip install "dcp-ai[crewai]>=2.12.0,<3"     # CrewAI multi-agent
-pip install "dcp-ai[otlp]>=2.12.0,<3"       # OpenTelemetry OTLP exporter
+pip install "dcp-ai[fastapi]>=2.13.0,<3"    # FastAPI middleware
+pip install "dcp-ai[langchain]>=2.13.0,<3"  # LangChain integration
+pip install "dcp-ai[openai]>=2.13.0,<3"     # OpenAI wrapper
+pip install "dcp-ai[crewai]>=2.13.0,<3"     # CrewAI multi-agent
+pip install "dcp-ai[otlp]>=2.13.0,<3"       # OpenTelemetry OTLP exporter
 ```
 
 <a id="features"></a>

@@ -5,11 +5,11 @@ Command-line tool for the Digital Citizenship Protocol for AI agents (DCP-AI). `
 ## Installation
 
 ```bash
-npm install -g @dcp-ai/cli@^2.2.0
+npm install -g @dcp-ai/cli@^2.3.0
 dcp-ai --version
 ```
 
-Version 2.2.0 requires `@dcp-ai/sdk` `^2.4.0`, which npm installs with it. For the versions available in the registry, see [Published versions](../docs/README.md#published-versions).
+Version 2.3.0 requires `@dcp-ai/sdk` `^2.4.0`, which npm installs with it. [Published versions](../docs/README.md#published-versions) lists the versions available in the registry; until 2.3.0 is there, install the one it names.
 
 ## Commands
 
@@ -46,7 +46,7 @@ The principal and the agent share the keys, and the records carry one session no
 
 `dcp-ai sign` takes a bundle that `BundleBuilderV2` of `@dcp-ai/sdk` built from those two records, adds the composite signature of the manifest, verifies the result and writes it over the file. It writes nothing if the signed bundle would not verify. Without an expiry in the manifest, `@dcp-ai/sdk` releases after 2.5.0 add the default one of the security tier (4 hours for `standard`); `sign` prints it.
 
-**Versions.** This section describes 2.3.0, which is not published yet; a checkout of `main` already behaves like it and still prints 2.2.0. The `init` of 2.2.0 and earlier writes simulated ML-DSA-65 keys and unsigned records that are not V2 artifacts, and its `sign` writes a signature that no DCP verifier accepts. Do not reuse that `.dcp/`: move it away and run `init` again.
+**Versions.** This section describes 2.3.0 and later. The `init` of 2.2.0 and earlier writes simulated ML-DSA-65 keys and unsigned records that are not V2 artifacts, and its `sign` writes a signature that no DCP verifier accepts. Do not reuse that `.dcp/`: move it away and run `init` again.
 
 ## Verification and exit codes
 

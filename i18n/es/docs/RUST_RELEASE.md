@@ -2,7 +2,7 @@
 
 # Crate Rust publicado
 
-> Traducción informativa del [original en inglés](../../../docs/RUST_RELEASE.md), revisada el 30/11/2026. Los identificadores y ejemplos de código se conservan sin traducir.
+> Traducción informativa del [original en inglés](../../../docs/RUST_RELEASE.md), revisada el 31/12/2026. Los identificadores y ejemplos de código se conservan sin traducir.
 
 Verificado el 30/11/2026: [`dcp-ai` 2.15.0](https://crates.io/crates/dcp-ai/2.15.0) está disponible en crates.io ([qué cambió](#what-changed-in-2150)). Las versiones anteriores, [2.14.0](https://crates.io/crates/dcp-ai/2.14.0), verificada el 09/11/2026, [2.13.0](https://crates.io/crates/dcp-ai/2.13.0), verificada el 05/11/2026, [2.11.1](https://crates.io/crates/dcp-ai/2.11.1), verificada el 28/10/2026, y [2.11.0](https://crates.io/crates/dcp-ai/2.11.0), verificada el 26/10/2026, conservan sus notas más abajo. La versión del crate es independiente de la versión del formato de intercambio y de la especificación de DCP. El crate de Rust se publica de forma independiente de npm, Python, Go y los contenedores.
 
@@ -23,6 +23,12 @@ dcp-ai = "2.15.0"
 ```
 
 La exportación OTLP y los bindings WebAssembly opcionales se seleccionan con `otlp` y `wasm`. Activa solo lo que necesite tu destino. Esta versión Rust no vuelve a publicar el paquete WASM independiente de npm.
+
+<a id="prepared-not-published-2160"></a>
+
+## Preparada, no publicada: 2.16.0
+
+Preparada el 31/12/2026 y no publicada; los comandos de instalación de arriba siguen en la 2.15.0 hasta que la 2.16.0 se publique y se compruebe. Cambia qué se verifica y cuánto dura una sesión: lee [qué cambia](../CHANGELOG.md#prepared-not-published-thirteen-packages) antes de actualizar.
 
 <a id="what-changed-in-2111"></a>
 

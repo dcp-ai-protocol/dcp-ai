@@ -8,7 +8,13 @@ DCP-01 through DCP-09, partially: bundle verification and admission as described
 
 ## Installation
 
-**Published on npm (26/10/2026).** `@dcp-ai/express` 2.1.0 is `latest` and depends on `@dcp-ai/sdk` `^2.2.0`. The features described below are available from npm.
+**Published on npm (26/10/2026).** `@dcp-ai/express` 2.1.0 depends on `@dcp-ai/sdk` `^2.2.0`. The features described below are available from npm.
+
+**`@dcp-ai/express` 2.2.0.** For its registry availability, see [Published versions](../../docs/README.md#published-versions). Compared with 2.1.0:
+
+- **Behaviour change: audience binding needs `verifier_id`.** With `require_audience_binding` and no `verifier_id`, a verifier policy accepted a bundle bound to any verifier. Now such a configuration throws when it is set.
+- **Added: the recorded decision.** A verified bundle can record `block`, and verification is not authorization. The middleware now exposes that decision (`req.dcpAgent.recordedDecision`) also when it only verifies the bundle, not only on admission.
+- **Packaging.** The package includes `LICENSE`.
 
 **Upgrade from 2.0.0:** that version checks V2 structure without verifying signatures. Use 2.1.0 for the corrected verifier, admission and source supervision. See [SECURITY.md](../../SECURITY.md).
 

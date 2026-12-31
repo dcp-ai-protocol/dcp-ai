@@ -82,7 +82,7 @@ npm install -g @dcp-ai/cli
 dcp-ai --version
 ```
 
-在检出副本中，先在 `cli/` 中运行 `npm install`，之后 `node /path/to/dcp-ai/cli/bin/dcp-ai.js` 就是同一个命令。在 2.3.0 发布之前，后面的步骤请使用这种形式；它显示的版本号仍是 2.2.0。
+在检出副本中，先在 `cli/` 中运行 `npm install`，之后 `node /path/to/dcp-ai/cli/bin/dcp-ai.js` 就是同一个命令。在 2.3.0 发布之前，后面的步骤请使用这种形式。
 
 想先看到签名收据，请运行演示。它需要 Node.js 20 或更高版本：
 

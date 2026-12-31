@@ -2,7 +2,7 @@
 
 # 已发布的 Go 模块
 
-> [英文版](../../../docs/GO_RELEASE.md)的参考译文，更新于 30/11/2026。如有差异，以英文版为准。
+> [英文版](../../../docs/GO_RELEASE.md)的参考译文，更新于 31/12/2026。如有差异，以英文版为准。
 
 于 30/11/2026 核实：Go SDK `v2.15.0` 已通过 [`sdks/go/v2.15.0` 标签](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.15.0/sdks/go)发布，公共模块代理和校验和数据库提供该版本（[更新内容](#what-changed-in-v2150)）。之前的版本 `v2.14.0`（[`sdks/go/v2.14.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.14.0/sdks/go)，09/11/2026 核实）、`v2.13.0`（[`sdks/go/v2.13.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.13.0/sdks/go)，05/11/2026 核实）、`v2.11.1`（[`sdks/go/v2.11.1`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.11.1/sdks/go)，28/10/2026 核实）和 `v2.11.0`（[`sdks/go/v2.11.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.11.0/sdks/go)，26/10/2026 核实）的说明保留在下方。模块及其导入路径保留 `/v2`。SDK 版本独立于 DCP 传输格式/规范版本。Go 不需要单独的注册表令牌：使用方通过 Go 模块系统解析仓库标签。
 
@@ -16,6 +16,12 @@
 go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.15.0
 go mod verify
 ```
+
+<a id="prepared-not-published-v2160"></a>
+
+## 已准备、未发布：v2.16.0
+
+于 31/12/2026 准备，未发布；在 v2.16.0 发布并核对之前，上面的安装命令仍使用 v2.15.0。它会改变哪些内容能通过验证以及会话持续多久：更新前请阅读[变更内容](../CHANGELOG.md#prepared-not-published-thirteen-packages)。
 
 <a id="what-changed-in-v2111"></a>
 

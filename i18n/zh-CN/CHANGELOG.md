@@ -17,6 +17,43 @@
 > 当前行为，请参阅 [README](../../README.md)、[文档](../../docs/README.md)、[规范](../../spec/README.md)和
 > [API 参考](../../docs/API_REFERENCE.md)。
 
+<a id="prepared-not-published-thirteen-packages"></a>
+
+## 已准备、未发布：十三个软件包
+
+于 31/12/2026 在仓库中准备，**未发布**。在每个包发布并核对其注册表之前，[已发布版本](../../docs/README.md#published-versions)仍列出注册表中的版本。每项变更的完整说明见 `[Unreleased]`。
+
+| 包 | 已准备 | 当前已发布 |
+|---|---|---|
+| `@dcp-ai/sdk` | 2.6.0 | 2.5.0 |
+| `dcp-ai` (PyPI) | 2.13.0 | 2.12.0 |
+| Go `sdks/go/v2` | v2.16.0 | v2.15.0 |
+| Rust `dcp-ai` | 2.16.0 | 2.15.0 |
+| `@dcp-ai/wasm` | 2.3.0 | 2.2.0 |
+| `@dcp-ai/cli` | 2.3.0 | 2.2.0 |
+| `@dcp-ai/anthropic-mcp`, `@dcp-ai/express`, `@dcp-ai/openclaw` | 2.2.0 | 2.1.0 |
+| `@dcp-ai/create-crewai`, `@dcp-ai/create-express` | 2.1.0 | 2.0.1 |
+| `@dcp-ai/create-langchain`, `@dcp-ai/create-openai` | 2.1.0 | 2.0.2 |
+
+- **行为变更：会话默认会过期。** 如果清单中没有 `session_expires_at`，各 SDK 中签署 V2 bundle 的函数现在会写入签名时间加上 bundle 所属安全等级的默认时长：`routine` 为 24 小时，`standard` 为 4 小时，`elevated` 为 1 小时，`maximum` 为 15 分钟。此后验证器会拒绝该 bundle；以前它没有期限。如果要签署以后才验证的证据，例如回执，请指定不过期：`sessionExpiresAt: null` (TypeScript, WASM)、`session_expires_at=None` (Python)、`v2.WithoutSessionExpiry()` (Go) 或 `sign_bundle_v2_without_session_expiry` (Rust)。已签发的 bundle 仍像以前一样通过验证。在 Go 中，`v2.SignBundleV2` 现在接受选项，因此其旧类型的函数值不再适用。
+- **接受范围变化：超出 ±(2^53 − 1) 的整数。** 各 SDK 的规范化函数和验证器会拒绝它们，就像拒绝小数一样（`dcp-jcs-v1` 的[勘误 1](../../spec/CANONICALIZATION_PROFILE.md#8-errata)）。以前每种语言读取这类整数的方式不同，因此用一个 SDK 生成的签名可能在另一个 SDK 中失败。以前签署的、含有这类整数的制品不再通过验证；请用十进制字符串携带更大的整数。其他规范化字节均不变。
+- **接受范围变化：委托书链。** 如果链中某个委托书、其 `sub_delegation` 或某个 `authority_scope` 条目带有模式未定义的成员，`verifyMandateChain`（以及 Python、Go 和 Rust 中的对应函数）会拒绝该链。以前这类成员会被忽略，因此用其他名称书写的限制对任何人都没有约束力。遵循模式的链不受影响。
+- **行为变更：受众绑定需要 `verifier_id`。** 设置了 `require_audience_binding` 而没有 `verifier_id` 的验证策略，以前会接受绑定到任何验证器的 bundle。现在，这是一个配置错误。
+- **接受范围变化：紧急吊销密钥。** `verifyEmergencyRevocationSecret`（以及 Python、Go 和 Rust 中的对应函数）只接受生成函数写出的 64 个小写十六进制字符；以前也接受同一密钥的其他写法。
+- **接受范围变化：`shamirReconstruct`（TypeScript）。** 对于重复的索引、1 到 255 之外的索引、空份额以及不是 `Uint8Array` 的数据，它会抛出错误；如果通过新的第二个参数传入阈值，份额少于该阈值时也会抛出错误。以前，其中一些情况会得到错误的密钥。
+- **行为变更：未知的等级名称（Python、Go、Rust）。** `generate_session_expiry` 和 `GenerateSessionExpiry` 会给它 `elevated` 的时长（3600 秒），而不是 14400 秒；TypeScript 早已如此。
+- **行为变更：使用自己的策略时需要其哈希（`@dcp-ai/anthropic-mcp`）。** `withDcpReceipt` 在使用自己的 `decide` 且未传入 `appliedPolicyHash` 时，会在包装工具时抛出错误。以前，其回执指明的是默认策略，而该调用并不是由它决定的。
+- **新增：记录的决定。** Express 和 FastAPI 中间件以及 OpenClaw 的验证工具在不进行准入时，也会公开已验证 bundle 的策略决定（`recordedDecision`、`recorded_decision`）：已验证的 bundle 可能记录的是 `block`。
+- **修复：`PQCheckpointManager`（TypeScript、Python）** 用一个检查点覆盖每个审计事件。以前，在签署检查点期间记录的事件不会被任何检查点覆盖。
+- **修复：长度错误（Go）。** 对于不是 1088 字节的密文，`MlKem768Provider.Decapsulate` 会返回错误；对于不是 64 字节的私钥，`SignObject` 会返回错误。以前两者都会 panic。
+- **修复：私钥过短（Rust）。** 对于少于 32 字节的私钥，`sign_object` 会返回错误。以前会 panic。
+- **依赖项（Go）。** OpenTelemetry Go v1.48.0 修复了 OTLP HTTP 导出器中的 [GHSA-49pp-h3pg-v763](https://github.com/advisories/GHSA-49pp-h3pg-v763)、[GHSA-fjhj-hvgg-j937](https://github.com/advisories/GHSA-fjhj-hvgg-j937) 和 [GHSA-g3pw-h497-xqr9](https://github.com/advisories/GHSA-g3pw-h497-xqr9)（均为中等严重程度）；SDK 仅在使用构建标签 `otlp` 时才编译它们。`golang.org/x/crypto` 升级到 v0.59.0。Go 的最低版本仍为 1.26。
+- **依赖项（Python）。** `fastapi` extra 排除了 `opentelemetry-api` 1.46.0；使用该版本时，对 FastAPI 应用的每个请求都会返回 500。
+- **CLI 和起步项目。** `dcp-ai init` 创建真实的 Ed25519 和 ML-DSA-65 密钥以及已签名的记录，`dcp-ai sign` 签署的 bundle 能被验证器接受，新的 `dcp-ai demo` 会创建、运行并验证一个每次调用都签署回执的 MCP 服务器。四个 `@dcp-ai/create-*` 软件包生成的项目使用真实密钥签名和验证，而不是占位值。
+- **`@dcp-ai/openclaw`。** `dcp_sign_bundle` 签署的带有 PQ 检查点的 bundle 可以通过验证；此前没有一个能通过。每个意图都有自己的审计链。
+- **发布顺序。** 首先发布 `@dcp-ai/anthropic-mcp` 2.2.0：使用 `@dcp-ai/sdk` 2.6.0 时，其 2.1.0 版本的回执会在所属等级的默认时长后过期。
+- **不变。** 传输格式、签名、现有的配置文件和实验性显式启用的 `dcp-jcs-v2` API。`@dcp-ai/google-a2a`、`@dcp-ai/autogen` 和 `@dcp-ai/w3c-did` 没有新版本。
+
 <a id="2026-11-30-security-releases"></a>
 
 ## [2026-11-30] 安全版本发布

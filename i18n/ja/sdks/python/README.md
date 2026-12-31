@@ -2,7 +2,7 @@
 
 # dcp-ai — Python SDK
 
-> [英語版](../../../../sdks/python/README.md)の参考訳です（30/11/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
+> [英語版](../../../../sdks/python/README.md)の参考訳です（31/12/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
 
 Digital Citizenship Protocol（DCP v2.0）の公式 Python SDK です。Pydantic v2 のモデル、ポスト量子のハイブリッド署名（Ed25519 + ML-DSA-65、および SLH-DSA-192f）、ML-KEM-768 の KEM プリミティブ、`pq_over_classical` バインディングを持つ複合署名、V1 と V2 のバンドルの署名と検証、OpenTelemetry によるオブザーバビリティ、DCP-04 から DCP-09 までの動作、そして充実した CLI を備えています。
 
@@ -36,8 +36,21 @@ Digital Citizenship Protocol（DCP v2.0）の公式 Python SDK です。Pydantic
 
 ワイヤーフォーマット、署名、既存のプロファイル、`dcp-jcs-v1`、実験的なオプトイン `dcp-jcs-v2` API は変わりません。
 
+**Python SDK 2.13.0。** 以下のインストールコマンドはこのバージョンを指定しています。レジストリでの提供状況は[公開済みバージョン](../../../../docs/README.md#published-versions)を参照してください。2.12.0 との違い：
+
+- **動作の変更：セッションは既定で期限切れになります。** マニフェストに `session_expires_at` がない場合、`sign_bundle_v2` と `sign_bundle_v2_classical_only` は、署名の時刻にバンドルのセキュリティ階層の既定の期間を足した値を書き込みます。`routine` は 24 時間、`standard` は 4 時間、`elevated` は 1 時間、`maximum` は 15 分です。その後、検証器はバンドルを拒否します。これまでは終わりがありませんでした。受領書のように後で検証する証拠に署名するときは、期限なしを指定してください：`session_expires_at=None`。発行済みのバンドルは、これまでどおり検証されます。
+- **受理の変更：±(2^53 − 1) を超える整数。** `canonicalize_v2` と検証器は、小数と同じようにこれを拒否します（`dcp-jcs-v1` の[正誤表 1](../../../../spec/CANONICALIZATION_PROFILE.md#8-errata)）。このような整数の読み方は言語ごとに異なっていたため、ある SDK で作った署名が別の SDK で失敗することがありました。以前にこのような整数を含めて署名した成果物は、検証に通らなくなります。大きな整数は 10 進の文字列で運んでください。ほかの正規化されたバイトは変わりません。
+- **受理の変更：委任状チェーン。** `verify_mandate_chain` は、委任状、その `sub_delegation`、または `authority_scope` のエントリーに、スキーマが定義しないメンバーがあるチェーンを拒否します。これまでは無視されていたため、別の名前で書かれた制限は誰も拘束しませんでした。スキーマに従うチェーンに影響はありません。
+- **動作の変更：オーディエンスの結び付けには `verifier_id` が必要です。** `require_audience_binding` があって `verifier_id` のない検証ポリシーは、どの検証器に結び付けられたバンドルも受け入れていました。今後は、そのような `VerifierPolicy` は検証エラーになります。
+- **受理の変更：緊急失効の秘密。** `verify_emergency_revocation_secret` は、生成関数が書き出す 64 文字の小文字の 16 進数だけを受け入れます。これまでは、同じ秘密の別の書き方も受け入れていました。
+- **追加：記録された判断。** 検証に通ったバンドルが `block` を記録していることもあり、検証は認可ではありません。FastAPI のミドルウェアは、アドミッションのときだけでなく、バンドルを検証するだけのときにも、その判断（`recorded_decision`）を示すようになりました。
+- **修正：`PQCheckpointManager`** は、それぞれの監査イベントを 1 つのチェックポイントで覆います。これまでは、チェックポイントの署名中に記録されたイベントは、どのチェックポイントにも覆われませんでした。
+- **依存関係。** `fastapi` extra は `opentelemetry-api` 1.46.0 を除外します。このバージョンでは、FastAPI アプリへのすべてのリクエストが 500 を返していました。
+
+ワイヤーフォーマット、署名、既存のプロファイル、実験的なオプトイン `dcp-jcs-v2` API は変わりません。
+
 ```bash
-pip install "dcp-ai>=2.12.0,<3"
+pip install "dcp-ai>=2.13.0,<3"
 ```
 
 **2.9.0 からの更新。** FastAPI は構造だけを受け入れるのではなく、V2 署名を検証します。FastAPI と LangChain/OpenAI アダプターでの V1 の受け入れは検証器のポリシーに従います。V2 は、以前のバージョンが受け入れた非正規な署名の表現や、不整合または誤って結び付けられた証拠も拒否します。過去の証拠と検証に使ったバージョンを保存し、黙って再署名しないでください。信頼、リソース予算、切断処理は引き続きオペレーターが明示的に選択します。検証や受け入れ判定は行為を認可しません。
@@ -55,14 +68,14 @@ pip install -e "dcp-ai/sdks/python"
 
 ### オプションの extras
 
-レジストリから（2.12.0 以降）。チェックアウトからでも同じ extras が使えます：`pip install -e "dcp-ai/sdks/python[fastapi]"`。
+レジストリから（2.13.0 以降）。チェックアウトからでも同じ extras が使えます：`pip install -e "dcp-ai/sdks/python[fastapi]"`。
 
 ```bash
-pip install "dcp-ai[fastapi]>=2.12.0,<3"    # FastAPI middleware
-pip install "dcp-ai[langchain]>=2.12.0,<3"  # LangChain integration
-pip install "dcp-ai[openai]>=2.12.0,<3"     # OpenAI wrapper
-pip install "dcp-ai[crewai]>=2.12.0,<3"     # CrewAI multi-agent
-pip install "dcp-ai[otlp]>=2.12.0,<3"       # OpenTelemetry OTLP exporter
+pip install "dcp-ai[fastapi]>=2.13.0,<3"    # FastAPI middleware
+pip install "dcp-ai[langchain]>=2.13.0,<3"  # LangChain integration
+pip install "dcp-ai[openai]>=2.13.0,<3"     # OpenAI wrapper
+pip install "dcp-ai[crewai]>=2.13.0,<3"     # CrewAI multi-agent
+pip install "dcp-ai[otlp]>=2.13.0,<3"       # OpenTelemetry OTLP exporter
 ```
 
 <a id="features"></a>

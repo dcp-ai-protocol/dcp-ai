@@ -181,7 +181,7 @@ node /path/to/dcp-ai/cli/bin/dcp-ai.js init
 
 `init` 会询问负责的个人或组织的名称以及司法管辖区，并写出 `.dcp/`：Ed25519 和 ML-DSA-65 密钥，以及用它们签名的 Responsible Principal Record 和 Agent Passport。`dcp-ai sign` 用该身份签署 bundle，`dcp-ai verify` 核验 bundle。详情见 [CLI 指南](cli/README.md)。
 
-这需要上面那样的检出副本，或尚未发布的 `@dcp-ai/cli` 2.3.0：`main` 的检出副本已具有该版本的行为，但显示的版本号仍是 2.2.0。2.2.0 及更早版本的 `init` 写出的是模拟的 ML-DSA-65 密钥和未签名的记录：请勿使用。
+这需要上面那样的检出副本，或尚未发布的 `@dcp-ai/cli` 2.3.0。2.2.0 及更早版本的 `init` 写出的是模拟的 ML-DSA-65 密钥和未签名的记录：请勿使用。
 
 更底层的参考 CLI，即检出副本根目录下的 `bin/dcp.js`，用于脚本和 CI 流水线。它
 只在当前目录内读写：

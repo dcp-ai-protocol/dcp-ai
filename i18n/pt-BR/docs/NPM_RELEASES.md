@@ -2,7 +2,7 @@
 
 # Pacotes publicados no npm
 
-> Tradução informativa da [versão em inglês](../../../docs/NPM_RELEASES.md), atualizada em 30/11/2026. Em caso de divergência, prevalece a versão em inglês.
+> Tradução informativa da [versão em inglês](../../../docs/NPM_RELEASES.md), atualizada em 31/12/2026. Em caso de divergência, prevalece a versão em inglês.
 
 Verificado em 30/11/2026: `@dcp-ai/sdk` 2.5.0, `@dcp-ai/google-a2a` 2.1.1, `@dcp-ai/create-langchain` 2.0.2 e `@dcp-ai/create-openai` 2.0.2 estão publicados com a tag `latest`; os outros nove pacotes abaixo não mudaram ([o que mudou](#what-changed-on-30112026)). Em 09/11/2026, `@dcp-ai/sdk` 2.4.0, `@dcp-ai/wasm` 2.2.0 e `@dcp-ai/cli` 2.2.0 foram publicados com a tag `latest` ([o que mudou](#what-changed-on-09112026)). Em 05/11/2026, `@dcp-ai/sdk` 2.3.0 e `@dcp-ai/wasm` 2.1.3 foram publicados com a tag `latest` ([o que mudou](#what-changed-on-05112026)), e em 28/10/2026, `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 e `@dcp-ai/cli` 2.1.1. As versões dos pacotes são separadas da versão do formato de transmissão e da especificação do DCP e das tags do repositório.
 
@@ -31,6 +31,12 @@ Em 26/10/2026, 13 versões foram publicadas com a tag `latest`: `@dcp-ai/sdk` 2.
 `@dcp-ai/sdk` 2.2.1 e `@dcp-ai/wasm` 2.1.1 verificam os campos secundários SHA3-256 opcionais do [VERIFICATION.md V2-11](../../../spec/VERIFICATION.md#step-v2-11-verify-dual-hash-audit-chain-if-present) quando estão presentes: os ausentes não são exigidos, então um bundle verificado pode não ter uma cadeia secundária completa, e um campo presente que seja `null`, não seja uma string ou seja inconsistente é rejeitado. `@dcp-ai/cli` 2.1.1 exige `@dcp-ai/sdk` `^2.2.1`, e `--version` informa `2.1.1`. Não mudam as APIs, os campos de resultado, `dcp-jcs-v1`, as APIs experimentais opt-in de `dcp-jcs-v2` nem o tratamento de `hash_alg`. Os adaptadores publicados `@dcp-ai/express`, `@dcp-ai/openclaw`, `@dcp-ai/anthropic-mcp` e `@dcp-ai/google-a2a` 2.1.0 não foram republicados: dependem de `@dcp-ai/sdk` `^2.2.0` e obtêm as verificações secundárias quando seu lockfile resolve `@dcp-ai/sdk` 2.2.1 ou posterior.
 
 Os três tarballs do registro são idênticos byte a byte aos artefatos revisados, com integridade `sha512` correspondente. Um consumidor novo que instala pelo npm, sem substituições locais, passou em 411 vereditos secundários SHA3-256 e 87 controles, 340 verificações de regressão e 80 verificações da CLI (`--version` 2.1.1); o pacote `@dcp-ai/wasm` do registro passou em 167 verificações em um navegador real.
+
+<a id="prepared-not-published-ten-npm-packages"></a>
+
+## Preparados, não publicados: dez pacotes npm
+
+Preparados em 31/12/2026 e não publicados; as versões acima continuam sendo as do registro até que cada pacote seja publicado e verificado: `@dcp-ai/sdk` 2.6.0, `@dcp-ai/wasm` e `@dcp-ai/cli` 2.3.0, `@dcp-ai/anthropic-mcp`, `@dcp-ai/express` e `@dcp-ai/openclaw` 2.2.0, e os quatro `@dcp-ai/create-*` 2.1.0. `@dcp-ai/anthropic-mcp` é publicado primeiro, porque os recibos da sua 2.1.0 expiram com `@dcp-ai/sdk` 2.6.0: execute `publish-integrations.yml` manualmente com o pacote `anthropic-mcp` e espere até que o npm o sirva. Uma GitHub Release, ou a opção `all`, inicia vários pacotes ao mesmo tempo, sem ordem. Mudam o que é verificado e quanto dura uma sessão: leia [o que muda](../CHANGELOG.md#prepared-not-published-thirteen-packages) antes de atualizar.
 
 <a id="install-the-published-versions"></a>
 

@@ -2,7 +2,7 @@
 
 # Módulo Go publicado
 
-> Tradução informativa da [versão em inglês](../../../docs/GO_RELEASE.md), atualizada em 30/11/2026. Em caso de divergência, prevalece a versão em inglês.
+> Tradução informativa da [versão em inglês](../../../docs/GO_RELEASE.md), atualizada em 31/12/2026. Em caso de divergência, prevalece a versão em inglês.
 
 Verificado em 30/11/2026: o SDK Go `v2.15.0` está publicado pela [tag `sdks/go/v2.15.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.15.0/sdks/go), e o proxy público de módulos e o banco de dados de checksums o servem ([o que mudou](#what-changed-in-v2150)). As versões anteriores, `v2.14.0` ([`sdks/go/v2.14.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.14.0/sdks/go)), verificada em 09/11/2026, `v2.13.0` ([`sdks/go/v2.13.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.13.0/sdks/go)), verificada em 05/11/2026, `v2.11.1` ([`sdks/go/v2.11.1`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.11.1/sdks/go)), verificada em 28/10/2026, e `v2.11.0` ([`sdks/go/v2.11.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.11.0/sdks/go)), verificada em 26/10/2026, mantêm suas notas abaixo. O módulo e seus caminhos de importação mantêm `/v2`. A versão do SDK é independente da versão do formato de transmissão e da especificação do DCP. Go não exige um token de registro separado: os consumidores resolvem a tag do repositório pelo sistema de módulos do Go.
 
@@ -16,6 +16,12 @@ Requer Go 1.26+ (a v2.14.0 e as versões anteriores: Go 1.25+). Execute no módu
 go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.15.0
 go mod verify
 ```
+
+<a id="prepared-not-published-v2160"></a>
+
+## Preparada, não publicada: v2.16.0
+
+Preparada em 31/12/2026 e não publicada; os comandos de instalação acima continuam na v2.15.0 até que a v2.16.0 seja publicada e verificada. Muda o que é verificado e quanto dura uma sessão: leia [o que muda](../CHANGELOG.md#prepared-not-published-thirteen-packages) antes de atualizar.
 
 <a id="what-changed-in-v2111"></a>
 

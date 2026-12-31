@@ -2,7 +2,7 @@
 
 # Módulo Go publicado
 
-> Traducción informativa de [la versión en inglés](../../../docs/GO_RELEASE.md), actualizada el 30/11/2026. Si difieren, prevalece la versión en inglés.
+> Traducción informativa de [la versión en inglés](../../../docs/GO_RELEASE.md), actualizada el 31/12/2026. Si difieren, prevalece la versión en inglés.
 
 Verificado el 30/11/2026: el SDK de Go `v2.15.0` está publicado mediante la [etiqueta `sdks/go/v2.15.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.15.0/sdks/go), y el proxy público de módulos y la base de datos de checksums lo sirven ([qué cambió](#what-changed-in-v2150)). Las versiones anteriores, `v2.14.0` ([`sdks/go/v2.14.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.14.0/sdks/go)), verificada el 09/11/2026, `v2.13.0` ([`sdks/go/v2.13.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.13.0/sdks/go)), verificada el 05/11/2026, `v2.11.1` ([`sdks/go/v2.11.1`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.11.1/sdks/go)), verificada el 28/10/2026, y `v2.11.0` ([`sdks/go/v2.11.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.11.0/sdks/go)), verificada el 26/10/2026, conservan sus notas más abajo. El módulo y sus rutas de importación conservan `/v2`. La versión del SDK es independiente de la versión del formato de intercambio y de la especificación de DCP. Go no necesita un token de registro aparte: los consumidores resuelven la etiqueta del repositorio mediante el sistema de módulos de Go.
 
@@ -16,6 +16,12 @@ Requiere Go 1.26+ (la v2.14.0 y las versiones anteriores: Go 1.25+). Ejecuta des
 go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.15.0
 go mod verify
 ```
+
+<a id="prepared-not-published-v2160"></a>
+
+## Preparada, no publicada: v2.16.0
+
+Preparada el 31/12/2026 y no publicada; los comandos de instalación de arriba siguen en la v2.15.0 hasta que la v2.16.0 se publique y se compruebe. Cambia qué se verifica y cuánto dura una sesión: lee [qué cambia](../CHANGELOG.md#prepared-not-published-thirteen-packages) antes de actualizar.
 
 <a id="what-changed-in-v2111"></a>
 

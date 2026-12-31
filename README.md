@@ -158,7 +158,7 @@ node /path/to/dcp-ai/cli/bin/dcp-ai.js init
 
 `init` asks for the name of the responsible person or organization and for a jurisdiction, and writes `.dcp/`: Ed25519 and ML-DSA-65 keys, and a Responsible Principal Record and an Agent Passport signed with them. `dcp-ai sign` signs a bundle with that identity, and `dcp-ai verify` checks one. The [CLI guide](cli/README.md) has the details.
 
-This needs a checkout as above, or `@dcp-ai/cli` 2.3.0, which is not published yet: a checkout of `main` already behaves like it and still prints 2.2.0. The `init` of 2.2.0 and earlier writes simulated ML-DSA-65 keys and unsigned records: do not use them.
+This needs a checkout as above, or `@dcp-ai/cli` 2.3.0, which is not published yet. The `init` of 2.2.0 and earlier writes simulated ML-DSA-65 keys and unsigned records: do not use them.
 
 The lower-level reference CLI, `bin/dcp.js` at the root of the checkout, serves scripting and CI pipelines. It
 reads and writes only inside the current directory:

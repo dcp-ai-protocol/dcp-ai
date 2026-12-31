@@ -2,7 +2,7 @@
 
 # 已发布的 Rust crate
 
-> [英文原文](../../../docs/RUST_RELEASE.md)的参考译文。更新于 30/11/2026；标识符与代码示例保持原样。
+> [英文原文](../../../docs/RUST_RELEASE.md)的参考译文。更新于 31/12/2026；标识符与代码示例保持原样。
 
 于 30/11/2026 核实：[`dcp-ai` 2.15.0](https://crates.io/crates/dcp-ai/2.15.0) 已在 crates.io 上提供（[更新内容](#what-changed-in-2150)）。之前的版本 [2.14.0](https://crates.io/crates/dcp-ai/2.14.0)（09/11/2026 核实）、[2.13.0](https://crates.io/crates/dcp-ai/2.13.0)（05/11/2026 核实）、[2.11.1](https://crates.io/crates/dcp-ai/2.11.1)（28/10/2026 核实）和 [2.11.0](https://crates.io/crates/dcp-ai/2.11.0)（26/10/2026 核实）的说明保留在下方。crate 版本独立于 DCP 传输格式/规范版本。Rust crate 独立于 npm、Python、Go 和容器发布。
 
@@ -23,6 +23,12 @@ dcp-ai = "2.15.0"
 ```
 
 可选 OTLP 导出和 WebAssembly 绑定分别通过 `otlp` 和 `wasm` 启用。仅启用目标所需的功能。本次 Rust 发布不会重新发布独立的 npm WASM 包。
+
+<a id="prepared-not-published-2160"></a>
+
+## 已准备、未发布：2.16.0
+
+于 31/12/2026 准备，未发布；在 2.16.0 发布并核对之前，上面的安装命令仍使用 2.15.0。它会改变哪些内容能通过验证以及会话持续多久：更新前请阅读[变更内容](../CHANGELOG.md#prepared-not-published-thirteen-packages)。
 
 <a id="what-changed-in-2111"></a>
 

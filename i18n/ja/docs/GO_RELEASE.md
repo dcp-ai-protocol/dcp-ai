@@ -2,7 +2,7 @@
 
 # 公開済み Go モジュール
 
-> [英語版](../../../docs/GO_RELEASE.md)の参考訳。30/11/2026 更新。相違がある場合は英語版が優先されます。
+> [英語版](../../../docs/GO_RELEASE.md)の参考訳。31/12/2026 更新。相違がある場合は英語版が優先されます。
 
 30/11/2026 に確認：Go SDK `v2.15.0` は [`sdks/go/v2.15.0` タグ](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.15.0/sdks/go)で公開され、公開モジュールプロキシとチェックサムデータベースがそれを提供しています（[変更点](#what-changed-in-v2150)）。以前のリリースである `v2.14.0`（[`sdks/go/v2.14.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.14.0/sdks/go)、09/11/2026 に確認）、`v2.13.0`（[`sdks/go/v2.13.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.13.0/sdks/go)、05/11/2026 に確認）、`v2.11.1`（[`sdks/go/v2.11.1`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.11.1/sdks/go)、28/10/2026 に確認）、`v2.11.0`（[`sdks/go/v2.11.0`](https://github.com/dcp-ai-protocol/dcp-ai/tree/sdks/go/v2.11.0/sdks/go)、26/10/2026 に確認）の注記は下に残しています。モジュールとそのインポートパスは `/v2` を維持します。SDK のバージョンは DCP のワイヤー／仕様のバージョンとは独立しています。Go には別のレジストリトークンは不要で、利用側は Go モジュールシステムを通じてリポジトリのタグを解決します。
 
@@ -16,6 +16,12 @@ Go 1.26 以降が必要です（v2.14.0 とそれ以前のリリースは Go 1.2
 go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.15.0
 go mod verify
 ```
+
+<a id="prepared-not-published-v2160"></a>
+
+## 準備済み・未公開：v2.16.0
+
+31/12/2026 に準備し、公開していません。v2.16.0 が公開されて確認されるまで、上のインストールコマンドは v2.15.0 のままです。何が検証に通るか、セッションがどれだけ続くかが変わるため、更新の前に[変更点](../CHANGELOG.md#prepared-not-published-thirteen-packages)を読んでください。
 
 <a id="what-changed-in-v2111"></a>
 

@@ -2,7 +2,7 @@
 
 # @dcp-ai/wasm — WebAssembly SDK v2.0
 
-> [英語版 README](../../../../sdks/wasm/README.md)の参考訳です。更新日：09/11/2026。検証済みの例を維持するため、識別子とコードブロック（コメントを含む）は原文のままにしています。
+> [英語版 README](../../../../sdks/wasm/README.md)の参考訳です。更新日：31/12/2026。検証済みの例を維持するため、識別子とコードブロック（コメントを含む）は原文のままにしています。
 
 Digital Citizenship Protocol（DCP）v2.0 向けの WebAssembly モジュールで、Rust SDK からコンパイルされます。耐量子複合署名、ハイブリッド鍵生成、ML-KEM-768 による鍵カプセル化、二重ハッシュ、バンドルの構築・検証、セキュリティ階層の算出を提供します。ブラウザーまたは Node.js で直接動作し、サーバーは不要です。
 
@@ -15,7 +15,7 @@ Digital Citizenship Protocol（DCP）v2.0 向けの WebAssembly モジュール�
 **`@dcp-ai/wasm` 2.1.1。** このバージョンは、[VERIFICATION.md の V2-11](../../../../spec/VERIFICATION.md#step-v2-11-verify-dual-hash-audit-chain-if-present) の二次の SHA3-256 フィールドが存在する場合、それらも検証します：`audit_merkle_root_secondary`、各 `prev_hash_secondary`、各 `intent_hash_secondary`。存在しないフィールドは要求されないため、検証済みのバンドルが完全な二次チェーンを持たないこともあります。存在するフィールドが `null`、文字列でない、または不整合の場合は拒否されます。API、結果のフィールド、`dcp-jcs-v1`、`hash_alg` の扱いは変わりません。2.1.0 はこれらのフィールドを確認しません。
 
 ```bash
-npm install @dcp-ai/wasm@^2.2.0
+npm install @dcp-ai/wasm@^2.3.0
 ```
 
 全パッケージのバージョンは [npm リリース一覧](../../../../docs/NPM_RELEASES.md)を参照してください。
@@ -27,13 +27,21 @@ npm install @dcp-ai/wasm@^2.2.0
 
 2.1.3 は JavaScript API を追加しません。ワイヤーフォーマット、署名、プロファイル、`dcp-jcs-v1`、実験的なオプトイン `dcp-jcs-v2` API は変わりません。WebAssembly は、同じく 05/11/2026 に公開された Rust `dcp-ai` 2.13.0 のソースから生成されます。[npm パッケージ](../../../../docs/NPM_RELEASES.md)を参照してください。2.1.3 の tarball に含まれる README は、その公開前に準備したもので、「prepared, not published」と記載しています。公開済みの tarball は変更できません。
 
-**`@dcp-ai/wasm` 2.2.0。** 上記のインストールコマンドはこのバージョンを指定しています。レジストリでの提供状況は[公開済みバージョン](../../../../docs/README.md#published-versions)を参照してください。2.1.3 との違い：
+**`@dcp-ai/wasm` 2.2.0。** 09/11/2026 に npm で公開されました。2.1.3 との違い：
 
 - **エラーと値の区別。** `canonicalize` は新しい生のエクスポート `wasm_canonicalize_v2_result` を読むため、`{ error: 'x' }` のような値は例外にならず正規化されます。`hashObject` と `deriveKid` は、エラーの封筒をハッシュや鍵 ID として返す代わりに `Error` を投げます。生のエクスポートの `{"error": …}` はエスケープされた JSON です。
 - **受理の変更：Ed25519 P-ED-1。** `compositeVerify` と `verifyBundle` は Rust のプロバイダーを使い、正準なエンコーディングでない公開鍵や R、または位数が 8 を割り切る点である公開鍵や R も拒否します。
 - **パッケージング。** `pkg/dcp_ai_bg.wasm` はビルドした人のローカルパスを含まずにビルドされ、公開前のゲートがパッケージ内のファイルを確認します。
 
 アドミッション、委任状チェーン、アクティベーションの API は追加されません。ワイヤーフォーマット、署名、プロファイル、`dcp-jcs-v1`、実験的なオプトイン `dcp-jcs-v2` API は変わりません。WebAssembly は Rust `dcp-ai` 2.14.0 のソースから生成されます。
+
+**`@dcp-ai/wasm` 2.3.0。** 上記のインストールコマンドはこのバージョンを指定しています。レジストリでの提供状況は[公開済みバージョン](../../../../docs/README.md#published-versions)を参照してください。2.2.0 との違い：
+
+- **動作の変更：セッションは既定で期限切れになります。** マニフェストに `session_expires_at` がない場合、`signBundle` と `wasm_sign_bundle` は、署名の時刻にバンドルのセキュリティ階層の既定の期間を足した値を書き込みます。`routine` は 24 時間、`standard` は 4 時間、`elevated` は 1 時間、`maximum` は 15 分です。その後、検証器はバンドルを拒否します。これまでは終わりがありませんでした。受領書のように後で検証する証拠に署名するときは、期限なしを指定してください：`sessionExpiresAt: null` または `wasm_sign_bundle_without_session_expiry`。発行済みのバンドルは、これまでどおり検証されます。
+- **受理の変更：±(2^53 − 1) を超える整数。** `canonicalize` と検証器は、小数と同じようにこれを拒否します（`dcp-jcs-v1` の[正誤表 1](../../../../spec/CANONICALIZATION_PROFILE.md#8-errata)）。このような整数の読み方は言語ごとに異なっていたため、ある SDK で作った署名が別の SDK で失敗することがありました。以前にこのような整数を含めて署名した成果物は、検証に通らなくなります。大きな整数は 10 進の文字列で運んでください。ほかの正規化されたバイトは変わりません。
+- **動作の変更：オーディエンスの結び付けには `verifier_id` が必要です。** `require_audience_binding` があって `verifier_id` のない検証ポリシーは、どの検証器に結び付けられたバンドルも受け入れていました。今後は、検証器は、そのエラーとともに、バンドルが検証されていないと答えます。
+
+ワイヤーフォーマット、署名、既存のプロファイル、実験的なオプトイン `dcp-jcs-v2` API は変わりません。WebAssembly は Rust `dcp-ai` 2.16.0 のソースから生成されます。
 
 チェックアウトしたソースで開発する場合は、ローカルのパッケージをビルドしてインストールします。
 

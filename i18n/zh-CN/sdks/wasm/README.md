@@ -2,7 +2,7 @@
 
 # @dcp-ai/wasm — WebAssembly SDK v2.0
 
-> 本文是[英文 README](../../../../sdks/wasm/README.md)的参考译文，更新于 09/11/2026。为保留已测试的示例，标识符和代码块（包括注释）保持原样。
+> 本文是[英文 README](../../../../sdks/wasm/README.md)的参考译文，更新于 31/12/2026。为保留已测试的示例，标识符和代码块（包括注释）保持原样。
 
 这是用于 Digital Citizenship Protocol（DCP）v2.0 的 WebAssembly 模块，由 Rust SDK 编译而成。它提供后量子复合签名、混合密钥生成、ML-KEM-768 密钥封装、双哈希、bundle 构建与验证以及安全等级计算。所有功能都可直接在浏览器或 Node.js 中运行，无需服务器。
 
@@ -15,7 +15,7 @@
 **`@dcp-ai/wasm` 2.1.1。** 此版本还会在 [VERIFICATION.md 的 V2-11](../../../../spec/VERIFICATION.md#step-v2-11-verify-dual-hash-audit-chain-if-present) 中的二级 SHA3-256 字段存在时验证它们：`audit_merkle_root_secondary`、每个 `prev_hash_secondary` 和每个 `intent_hash_secondary`。不存在的字段不作要求，因此已验证的 bundle 可能没有完整的二级链；存在的字段如果是 `null`、不是字符串或不一致，则被拒绝。API、结果字段、`dcp-jcs-v1` 和 `hash_alg` 的处理均不变。2.1.0 不检查这些字段。
 
 ```bash
-npm install @dcp-ai/wasm@^2.2.0
+npm install @dcp-ai/wasm@^2.3.0
 ```
 
 所有软件包版本见 [npm 发布清单](../../../../docs/NPM_RELEASES.md)。
@@ -27,13 +27,21 @@ npm install @dcp-ai/wasm@^2.2.0
 
 2.1.3 不新增 JavaScript API。传输格式、签名、配置文件、`dcp-jcs-v1` 和实验性显式启用的 `dcp-jcs-v2` API 均不变。WebAssembly 来自同样于 05/11/2026 发布的 Rust `dcp-ai` 2.13.0 源代码。参见 [npm 包](../../../../docs/NPM_RELEASES.md)。2.1.3 的 tarball 中的 README 是其发布前准备的版本，写着“prepared, not published”；已发布的 tarball 无法更改。
 
-**`@dcp-ai/wasm` 2.2.0。** 上面的安装命令指定的是此版本；它在注册表中的可用情况见[已发布版本](../../../../docs/README.md#published-versions)。与 2.1.3 相比：
+**`@dcp-ai/wasm` 2.2.0。** 已于 09/11/2026 在 npm 上发布。与 2.1.3 相比：
 
 - **区分错误与值。** `canonicalize` 读取新的原始导出 `wasm_canonicalize_v2_result`，因此 `{ error: 'x' }` 这样的值会被规范化，而不是抛出异常；`hashObject` 和 `deriveKid` 会抛出 `Error`，不再把错误封装当作哈希或密钥 ID 返回；原始导出的 `{"error": …}` 是经过转义的 JSON。
 - **接受范围变化：Ed25519 P-ED-1。** `compositeVerify` 和 `verifyBundle` 使用 Rust 提供方，它还会拒绝非规范编码的公钥或 R，以及阶整除 8 的公钥或 R。
 - **打包。** 构建 `pkg/dcp_ai_bg.wasm` 时不包含构建者的本地路径，并由发布关卡检查打包的文件。
 
 不新增准入、委托书链或激活 API。传输格式、签名、配置文件、`dcp-jcs-v1` 和实验性显式启用的 `dcp-jcs-v2` API 均不变。WebAssembly 来自 Rust `dcp-ai` 2.14.0 源代码。
+
+**`@dcp-ai/wasm` 2.3.0。** 上面的安装命令指定的是此版本；它在注册表中的可用情况见[已发布版本](../../../../docs/README.md#published-versions)。与 2.2.0 相比：
+
+- **行为变更：会话默认会过期。** 如果清单中没有 `session_expires_at`，`signBundle` 和 `wasm_sign_bundle` 现在会写入签名时间加上 bundle 所属安全等级的默认时长：`routine` 为 24 小时，`standard` 为 4 小时，`elevated` 为 1 小时，`maximum` 为 15 分钟。此后验证器会拒绝该 bundle；以前它没有期限。如果要签署以后才验证的证据，例如回执，请指定不过期：`sessionExpiresAt: null` 或 `wasm_sign_bundle_without_session_expiry`。已签发的 bundle 仍像以前一样通过验证。
+- **接受范围变化：超出 ±(2^53 − 1) 的整数。** `canonicalize` 和验证器会拒绝它们，就像拒绝小数一样（`dcp-jcs-v1` 的[勘误 1](../../../../spec/CANONICALIZATION_PROFILE.md#8-errata)）。以前每种语言读取这类整数的方式不同，因此用一个 SDK 生成的签名可能在另一个 SDK 中失败。以前签署的、含有这类整数的制品不再通过验证；请用十进制字符串携带更大的整数。其他规范化字节均不变。
+- **行为变更：受众绑定需要 `verifier_id`。** 设置了 `require_audience_binding` 而没有 `verifier_id` 的验证策略，以前会接受绑定到任何验证器的 bundle。现在，验证器会回答该 bundle 未通过验证，并给出该错误。
+
+传输格式、签名、现有的配置文件和实验性显式启用的 `dcp-jcs-v2` API 均不变。WebAssembly 来自 Rust `dcp-ai` 2.16.0 源代码。
 
 如需使用检出源码进行开发，请构建并安装本地软件包：
 

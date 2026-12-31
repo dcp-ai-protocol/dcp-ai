@@ -5,7 +5,7 @@
 
 # @dcp-ai/openclaw — integración de DCP para OpenClaw
 
-> Traducción informativa de [la versión en inglés](../../../../integrations/openclaw/README.md), actualizada el 28/10/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
+> Traducción informativa de [la versión en inglés](../../../../integrations/openclaw/README.md), actualizada el 31/12/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
 
 Plugin de [OpenClaw](https://github.com/openclaw/openclaw) que añade herramientas del **Digital Citizenship Protocol (DCP)** a los agentes de IA. Una acción se declara, se puntúa por riesgo y
 se registra en un registro de auditoría encadenado por hash y vinculado a un propietario humano cuando el agente llama a estas herramientas: el plugin no
@@ -39,7 +39,14 @@ De DCP-01 a DCP-09, de forma parcial: las herramientas de abajo crean registros 
 
 ## Instalación
 
-**Publicado en npm (26/10/2026).** `@dcp-ai/openclaw` 2.1.0 es `latest` y depende de `@dcp-ai/sdk` `^2.2.0`. Las funciones descritas abajo están disponibles en npm.
+**Publicado en npm (26/10/2026).** `@dcp-ai/openclaw` 2.1.0 depende de `@dcp-ai/sdk` `^2.2.0`. Las funciones descritas abajo están disponibles en npm.
+
+**`@dcp-ai/openclaw` 2.2.0.** Para su disponibilidad en el registro, véase [Versiones publicadas](../../../../docs/README.md#published-versions). Frente a 2.1.0:
+
+- **Corregido: los bundles con puntos de control PQ se verifican.** Antes, `verifySignedBundleV2` rechazaba todos los que firmaba `dcp_sign_bundle`: siempre en los niveles elevated y maximum, y desde la décima acción en el nivel standard. **Cambio de comportamiento:** cada intención tiene su propia cadena de auditoría, que empieza en `GENESIS`; el `chain_length` de `dcp_log_action` cuenta las entradas de la intención, y cada bundle lleva al menos un punto de control.
+- **Cambio de comportamiento: la vinculación de audiencia necesita `verifier_id`.** Con `require_audience_binding` y sin `verifier_id`, una política de verificación aceptaba un bundle vinculado a cualquier verificador. Ahora una configuración así lanza un error al establecerla.
+- **Añadido: la decisión registrada.** Un bundle verificado puede registrar `block`, y verificar no es autorizar. La herramienta de verificación expone ahora esa decisión (`recorded_decision`) también cuando solo verifica el bundle, no únicamente en la admisión.
+- **Empaquetado.** El paquete incluye `LICENSE`.
 
 **Actualiza desde 2.0.0:** esa versión comprueba la estructura V2 sin verificar firmas. Usa 2.1.0 para el verificador corregido, la admisión y la supervisión de fuentes. Véase [SECURITY.md](../../../../SECURITY.md).
 
