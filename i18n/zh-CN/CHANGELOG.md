@@ -46,6 +46,7 @@
 - **新增：记录的决定。** Express 和 FastAPI 中间件以及 OpenClaw 的验证工具在不进行准入时，也会公开已验证 bundle 的策略决定（`recordedDecision`、`recorded_decision`）：已验证的 bundle 可能记录的是 `block`。
 - **修复：`PQCheckpointManager`（TypeScript、Python）** 用一个检查点覆盖每个审计事件。以前，在签署检查点期间记录的事件不会被任何检查点覆盖。
 - **修复：长度错误（Go）。** 对于不是 1088 字节的密文，`MlKem768Provider.Decapsulate` 会返回错误；对于不是 64 字节的私钥，`SignObject` 会返回错误。对于 `iv` 不是 12 字节的消息，`v2.DecryptMessage` 会返回错误。以前三者都会 panic。
+- **修复：位于更大缓冲区中的换钥秘密（Go）。** `v2.DeriveRekeyedSessionKey` 不再在调用方的缓冲区中秘密之后的位置写入。派生的密钥相同。
 - **修复：私钥过短（Rust）。** 对于少于 32 字节的私钥，`sign_object` 会返回错误。以前会 panic。
 - **依赖项（Go）。** OpenTelemetry Go v1.48.0 修复了 OTLP HTTP 导出器中的 [GHSA-49pp-h3pg-v763](https://github.com/advisories/GHSA-49pp-h3pg-v763)、[GHSA-fjhj-hvgg-j937](https://github.com/advisories/GHSA-fjhj-hvgg-j937) 和 [GHSA-g3pw-h497-xqr9](https://github.com/advisories/GHSA-g3pw-h497-xqr9)（均为中等严重程度）；SDK 仅在使用构建标签 `otlp` 时才编译它们。`golang.org/x/crypto` 升级到 v0.59.0。Go 的最低版本仍为 1.26。
 - **依赖项（Python）。** `fastapi` extra 排除了 `opentelemetry-api` 1.46.0；使用该版本时，对 FastAPI 应用的每个请求都会返回 500。
@@ -1132,6 +1133,9 @@
 - **Go SDK：`iv` 长度错误的 A2A 消息返回错误，而不再引发 panic**（`main` 上的源代码，为 v2.16.0 准备；Go SDK v2.15.0 仍会 panic）。
   `v2.DecryptMessage` 把消息的 `iv` 直接交给 AES-GCM，没有检查其长度，而 `iv` 不是 12 字节时 Go 的实现会 panic。
   现在它返回错误，会话继续。TypeScript 和 Python 此前已经返回错误，Rust SDK 没有这个函数。
+
+- **Go SDK：`v2.DeriveRekeyedSessionKey` 不再改动调用方的缓冲区**（`main` 上的源代码，为 v2.16.0 准备）。
+  当新的秘密是更大缓冲区中的一段且其后还有空间时，该函数会把自己的标签和会话 ID 写到那里。派生的密钥是正确的，没有变化。
 
 - **Go 和 Rust SDK：长度错误的私钥或 ML-KEM-768 密文返回错误，而不再引发 panic**（`main` 上的源代码，尚未发布；Go SDK v2.15.0 和 `dcp-ai` crate 2.15.0 仍会 panic；版本号不变）。
   在 Go 中，`MlKem768Provider.Decapsulate` 把任何有效的 Base64 密文都交给 `circl`，而密文不是 1088 字节时 `circl` 会 panic；

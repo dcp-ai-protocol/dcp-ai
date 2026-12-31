@@ -394,9 +394,10 @@ func VerifyResumeProof(session *A2ASession, lastSeenSequence int, proof string) 
 }
 
 func DeriveRekeyedSessionKey(oldSessionKey, newSharedSecret []byte, sessionID string) []byte {
-	info := []byte("DCP-AI.v2.A2A.Rekey" + sessionID)
 	m := hmac.New(sha256.New, oldSessionKey)
-	m.Write(append(newSharedSecret, info...))
+	// Two writes: append could write into the caller's buffer after the secret.
+	m.Write(newSharedSecret)
+	m.Write([]byte("DCP-AI.v2.A2A.Rekey" + sessionID))
 	return m.Sum(nil)
 }
 

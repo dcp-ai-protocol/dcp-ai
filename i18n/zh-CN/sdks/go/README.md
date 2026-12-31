@@ -50,12 +50,14 @@ Digital Citizenship Protocol（DCP）v1.0 和 v2.0 的官方 Go SDK。支持 Ed2
 
 **Go SDK v2.16.0。** 下面的安装命令指定的是此版本；它在注册表中的可用情况见[已发布版本](../../../../docs/README.md#published-versions)。与 v2.15.0 相比：
 
-- **行为变更：会话默认会过期。** 如果清单中没有 `session_expires_at`，`v2.SignBundleV2` 现在会写入签名时间加上 bundle 所属安全等级的默认时长：`routine` 为 24 小时，`standard` 为 4 小时，`elevated` 为 1 小时，`maximum` 为 15 分钟。此后验证器会拒绝该 bundle；以前它没有期限。如果要签署以后才验证的证据，例如回执，请指定不过期：`v2.WithoutSessionExpiry()`。已签发的 bundle 仍像以前一样通过验证。
+- **行为变更：会话默认会过期。** 如果清单中没有 `session_expires_at`，`v2.SignBundleV2` 现在会写入签名时间加上 bundle 所属安全等级的默认时长：`routine` 为 24 小时，`standard` 为 4 小时，`elevated` 为 1 小时，`maximum` 为 15 分钟。此后验证器会拒绝该 bundle；以前它没有期限。如果要签署以后才验证的证据，例如回执，请指定不过期：`v2.WithoutSessionExpiry()`。已签发的 bundle 仍像以前一样通过验证。`v2.SignBundleV2` 现在接受选项，因此其旧类型的函数值不再适用。
 - **接受范围变化：超出 ±(2^53 − 1) 的整数。** `v2.CanonicalizeV2` 和验证器会拒绝它们，就像拒绝小数一样（`dcp-jcs-v1` 的[勘误 1](../../../../spec/CANONICALIZATION_PROFILE.md#8-errata)）。以前每种语言读取这类整数的方式不同，因此用一个 SDK 生成的签名可能在另一个 SDK 中失败。以前签署的、含有这类整数的制品不再通过验证；请用十进制字符串携带更大的整数。其他规范化字节均不变。
 - **接受范围变化：委托书链。** 如果链中某个委托书、其 `sub_delegation` 或某个 `authority_scope` 条目带有模式未定义的成员，`v2.VerifyMandateChain` 会拒绝该链。以前这类成员会被忽略，因此用其他名称书写的限制对任何人都没有约束力。遵循模式的链不受影响。
+- **行为变更：未知的等级名称。** `v2.GenerateSessionExpiry` 会给它 `elevated` 的时长（3600 秒），而不是 14400 秒。
 - **行为变更：受众绑定需要 `verifier_id`。** 设置了 `require_audience_binding` 而没有 `verifier_id` 的验证策略，以前会接受绑定到任何验证器的 bundle。现在，验证器会回答该 bundle 未通过验证，并给出该错误。
 - **接受范围变化：紧急吊销密钥。** `v2.VerifyEmergencyRevocationSecret` 只接受生成函数写出的 64 个小写十六进制字符；以前也接受同一密钥的其他写法。
 - **修复：长度错误。** 对于不是 1088 字节的密文，`MlKem768Provider.Decapsulate` 会返回错误；对于不是 64 字节的私钥，`SignObject` 会返回错误。对于 `iv` 不是 12 字节的消息，`v2.DecryptMessage` 会返回错误。以前三者都会 panic。
+- **修复：位于更大缓冲区中的换钥秘密。** `v2.DeriveRekeyedSessionKey` 不再在调用方的缓冲区中秘密之后的位置写入。派生的密钥相同。
 - **依赖项。** OpenTelemetry Go v1.48.0 修复了 OTLP HTTP 导出器中的 [GHSA-49pp-h3pg-v763](https://github.com/advisories/GHSA-49pp-h3pg-v763)、[GHSA-fjhj-hvgg-j937](https://github.com/advisories/GHSA-fjhj-hvgg-j937) 和 [GHSA-g3pw-h497-xqr9](https://github.com/advisories/GHSA-g3pw-h497-xqr9)（均为中等严重程度）；SDK 仅在使用构建标签 `otlp` 时才编译它们。`golang.org/x/crypto` 升级到 v0.59.0。Go 的最低版本仍为 1.26。
 
 `SDKVersion` 为 `2.16.0`。传输格式、签名、现有的配置文件和实验性显式启用的 `dcp-jcs-v2` API 均不变。
