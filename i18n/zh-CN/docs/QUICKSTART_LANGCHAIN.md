@@ -35,7 +35,7 @@ npm install
 npm start
 ```
 
-生成一个 LangChain.js v1 智能体，其工具每次调用都会留下签名收据，并验证这些收据。有没有 API 密钥都能运行（见 [templates/langchain](../templates/langchain/README.md)）。`@dcp-ai/create-langchain` 2.1.0 之前的版本生成的则是使用占位密钥和签名的 LangChain.js 0.3 演练。本指南遵循 v1 API。
+生成一个 LangChain.js v1 智能体，其工具每次调用都会留下签名收据，并验证这些收据。有没有 API 密钥都能运行（见 [templates/langchain](../templates/langchain/README.md)）。`@dcp-ai/create-langchain` 2.1.0 之前的版本生成的则是使用占位密钥和签名的 LangChain.js 0.3 演练。2.1.0 尚未发布；在此之前，请从检出的仓库中复制该模板。本指南遵循 v1 API。
 
 ---
 

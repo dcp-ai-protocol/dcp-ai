@@ -22,7 +22,7 @@ npm start          # the API
 npm run client     # in another terminal
 ```
 
-Produces an API that verifies signed bundles with `@dcp-ai/express` and lets in only the principals of its trust file, and a client that calls it with a trusted, an altered and an unknown bundle (see [templates/express](../templates/express/README.md)). Versions of `@dcp-ai/create-express` before 2.1.0 check the structure of a bundle only, so a forged one passes.
+Produces an API that verifies signed bundles with `@dcp-ai/express` and lets in only the principals of its trust file, and a client that calls it with a trusted, an altered and an unknown bundle (see [templates/express](../templates/express/README.md)). Versions of `@dcp-ai/create-express` before 2.1.0 check the structure of a bundle only, so a forged one passes. 2.1.0 is not published yet; until it is, copy the template from a checkout.
 
 ### Python equivalent (FastAPI)
 

@@ -207,7 +207,7 @@ DCP-AI 的安全问题通过 GitHub 的私密漏洞报告进行负责任的披�
 
 - SDK 验证器是生产路径；参考服务把状态保存在内存中，参考网关的 DCP-05–09 端点是未经验证的演示，默认关闭，启用后只供运营方使用（[OPERATOR_GUIDE.md](../../../docs/OPERATOR_GUIDE.md)）；
 - DCP-04 §3（A2A 握手）和 DCP-09 §8 正在修订，不应按现有文本实现：按现有规范，握手并不认证双方（[提示](../../../spec/DCP-04.md#3-handshake-protocol)）；
-- 仓库中没有 HSM 集成，`@dcp-ai/cli init` 把私钥保存在未加密的文件中（[SECURITY_MODEL.md](../../../docs/SECURITY_MODEL.md)，“Known Limitations and Mitigations”）。
+- 仓库中没有 HSM 集成，`@dcp-ai/cli init` 把私钥保存在未加密的文件中（已发布的 2.2.0 及更早版本的 `init` 写出的是模拟的 ML-DSA-65 密钥和未签名的记录）（[SECURITY_MODEL.md](../../../docs/SECURITY_MODEL.md)，“Known Limitations and Mitigations”）。
 
 2026 年 2 月 26 日的 v2.0 最终安全审计（[spec/AUDIT-v2.0-FINAL.md](../../../spec/AUDIT-v2.0-FINAL.md)）是一份带日期的记录：之后的审查发现了它没有报告的限制，例如其 HSM 缺口只是用一个模拟的提供者填补的。
 

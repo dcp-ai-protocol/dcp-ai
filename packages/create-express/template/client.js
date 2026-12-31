@@ -1,6 +1,6 @@
 // Calls the API of index.js as a trusted agent, with an altered bundle, and as an unknown principal.
 // Exits with 1 if an answer is not the expected one.
-import { rmSync, writeFileSync } from 'node:fs';
+import { existsSync, rmSync, writeFileSync } from 'node:fs';
 import { createReceiptIdentity, withDcpReceipt } from '@dcp-ai/anthropic-mcp';
 
 const url = `http://localhost:${process.env.PORT ?? 3100}/agents/action`;
@@ -28,6 +28,12 @@ const unknown = await createReceiptIdentity({ legalName: 'Somebody Else', jurisd
 // In production the operator of the API writes this file, with keys received through a channel they trust. The
 // example removes it at the end, and stops here if there is one already.
 const trustFile = new URL('trusted-principals.json', import.meta.url);
+if (existsSync(trustFile)) {
+  console.error(
+    'There is already a trusted-principals.json here: move it, or run the example in a copy.',
+  );
+  process.exit(1);
+}
 const { human_id, binding_keys } = trusted.signedRpr.payload;
 const keys = binding_keys.map(({ kid, alg, public_key_b64, status }) => ({
   kid,
@@ -41,6 +47,7 @@ writeFileSync(
   { flag: 'wx' },
 );
 process.on('exit', () => rmSync(trustFile, { force: true }));
+process.on('SIGINT', () => process.exit(130));
 
 const bundle = await signedBundle(trusted);
 await send('a trusted principal', bundle, 200);

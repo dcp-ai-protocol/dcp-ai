@@ -205,7 +205,7 @@ R: A especificação v2.0 está completa e os 5 SDKs estão publicados e em uso.
 
 - os verificadores dos SDKs são o caminho de produção; os serviços de referência guardam o estado em memória, e os endpoints do DCP-05–09 do gateway de referência são uma demo sem verificação, desligada por padrão e só para o operador quando ativada ([OPERATOR_GUIDE.md](../../../docs/OPERATOR_GUIDE.md));
 - DCP-04 §3 (o handshake A2A) e DCP-09 §8 estão em revisão e não devem ser implementados como estão escritos: como está especificado, o handshake não autentica as partes ([aviso](../../../spec/DCP-04.md#3-handshake-protocol));
-- o repositório não tem integração com HSM, e o `@dcp-ai/cli init` guarda as chaves secretas em arquivos sem cifra ([SECURITY_MODEL.md](../../../docs/SECURITY_MODEL.md), «Known Limitations and Mitigations»).
+- o repositório não tem integração com HSM, e o `@dcp-ai/cli init` guarda as chaves secretas em arquivos sem cifra (o da 2.2.0 e anteriores, as publicadas, grava chaves ML-DSA-65 simuladas e registros sem assinatura) ([SECURITY_MODEL.md](../../../docs/SECURITY_MODEL.md), «Known Limitations and Mitigations»).
 
 A auditoria de segurança final da v2.0 de 26/02/2026 ([spec/AUDIT-v2.0-FINAL.md](../../../spec/AUDIT-v2.0-FINAL.md)) é um registro datado: revisões posteriores encontraram limites que ela não relatou, como o fato de que a lacuna de HSM dela foi fechada apenas por um provedor simulado.
 

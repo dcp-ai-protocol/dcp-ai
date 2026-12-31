@@ -61,8 +61,19 @@ function answersFromFlags() {
       'entity-type': { type: 'string' },
       framework: { type: 'string' },
       tier: { type: 'string' },
+      help: { type: 'boolean', short: 'h' },
     },
   });
+  if (values.help) {
+    console.log(`Usage: dcp-init [--name <name> --jurisdiction <code>] [flags]
+
+Creates a signed identity in .dcp/. With --name and --jurisdiction it asks nothing.
+
+  --entity-type  ${ENTITY_TYPES.map((c) => c.value).join(', ')}
+  --framework    ${FRAMEWORKS.map((c) => c.value).join(', ')}
+  --tier         ${SECURITY_TIERS.map((c) => c.value).join(', ')}`);
+    process.exit(0);
+  }
   const choice = (flag, choices) => {
     const value = values[flag];
     if (value !== undefined && !choices.some((c) => c.value === value)) {

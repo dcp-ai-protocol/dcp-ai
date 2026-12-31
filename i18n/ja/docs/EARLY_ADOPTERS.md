@@ -207,7 +207,7 @@ A：v2.0 の仕様は完成しており、5 つの SDK は公開され、使わ�
 
 - SDK の検証器が本番での経路です。リファレンスサービスは状態をメモリーに保持し、リファレンスのゲートウェイの DCP-05–09 のエンドポイントは検証のないデモで、デフォルトでオフ、有効にしたときはオペレーターだけが使えます（[OPERATOR_GUIDE.md](../../../docs/OPERATOR_GUIDE.md)）。
 - DCP-04 §3（A2A のハンドシェイク）と DCP-09 §8 は改訂中で、現在の記述のまま実装してはいけません。仕様のとおりでは、ハンドシェイクは当事者を認証しません（[注意書き](../../../spec/DCP-04.md#3-handshake-protocol)）。
-- リポジトリには HSM との統合がなく、`@dcp-ai/cli init` は秘密鍵を暗号化されていないファイルに保存します（[SECURITY_MODEL.md](../../../docs/SECURITY_MODEL.md)、「Known Limitations and Mitigations」）。
+- リポジトリには HSM との統合がなく、`@dcp-ai/cli init` は秘密鍵を暗号化されていないファイルに保存します（公開済みの 2.2.0 以前の `init` は、模擬の ML-DSA-65 鍵と署名のないレコードを書き出します）（[SECURITY_MODEL.md](../../../docs/SECURITY_MODEL.md)、「Known Limitations and Mitigations」）。
 
 2026 年 2 月 26 日の v2.0 の最終セキュリティ監査（[spec/AUDIT-v2.0-FINAL.md](../../../spec/AUDIT-v2.0-FINAL.md)）は日付のある記録です。その後のレビューで、監査が報告していなかった制限が見つかっています。たとえば、監査での HSM の欠落は、シミュレーションのプロバイダーで埋められただけでした。
 

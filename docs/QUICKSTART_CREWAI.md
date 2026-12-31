@@ -21,7 +21,7 @@ pip install -r requirements.txt
 python main.py
 ```
 
-Produces a two-member crew whose tool calls leave signed bundles, and verifies them. It runs with or without an API key (see [templates/crewai](../templates/crewai/README.md)). Versions of `@dcp-ai/create-crewai` before 2.1.0 produce a simulation with placeholder keys and signatures instead.
+Produces a two-member crew whose tool calls leave signed bundles, and verifies them. It runs with or without an API key (see [templates/crewai](../templates/crewai/README.md)). Versions of `@dcp-ai/create-crewai` before 2.1.0 produce a simulation with placeholder keys and signatures instead. 2.1.0 is not published yet; until it is, copy the template from a checkout.
 
 ---
 

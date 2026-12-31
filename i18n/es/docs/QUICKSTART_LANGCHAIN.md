@@ -35,7 +35,7 @@ npm install
 npm start
 ```
 
-Genera un agente de LangChain.js v1 cuyas herramientas dejan un recibo firmado por cada llamada, y verifica los recibos. Funciona con o sin clave de API (véase [templates/langchain](../templates/langchain/README.md)). Las versiones de `@dcp-ai/create-langchain` anteriores a la 2.1.0 generan en su lugar un recorrido de LangChain.js 0.3 con claves y firmas de relleno. Esta guía sigue la API v1.
+Genera un agente de LangChain.js v1 cuyas herramientas dejan un recibo firmado por cada llamada, y verifica los recibos. Funciona con o sin clave de API (véase [templates/langchain](../templates/langchain/README.md)). Las versiones de `@dcp-ai/create-langchain` anteriores a la 2.1.0 generan en su lugar un recorrido de LangChain.js 0.3 con claves y firmas de relleno. La 2.1.0 aún no está publicada; hasta entonces, copia la plantilla desde un checkout. Esta guía sigue la API v1.
 
 ---
 

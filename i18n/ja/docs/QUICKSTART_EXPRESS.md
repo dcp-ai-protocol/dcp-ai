@@ -33,7 +33,7 @@ npm start          # the API
 npm run client     # in another terminal
 ```
 
-`@dcp-ai/express` で署名付きバンドルを検証し、信頼ファイルにあるプリンシパルだけを通す API と、信頼済み、改変済み、未知のバンドルでそれを呼び出すクライアントを生成します（[templates/express](../templates/express/README.md) を参照）。2.1.0 より前の `@dcp-ai/create-express` はバンドルの構造だけを確認するため、偽造されたバンドルも通ります。
+`@dcp-ai/express` で署名付きバンドルを検証し、信頼ファイルにあるプリンシパルだけを通す API と、信頼済み、改変済み、未知のバンドルでそれを呼び出すクライアントを生成します（[templates/express](../templates/express/README.md) を参照）。2.1.0 より前の `@dcp-ai/create-express` はバンドルの構造だけを確認するため、偽造されたバンドルも通ります。2.1.0 はまだ公開されていません。公開されるまでは、チェックアウトからテンプレートをコピーしてください。
 
 <a id="python-equivalent-fastapi"></a>
 

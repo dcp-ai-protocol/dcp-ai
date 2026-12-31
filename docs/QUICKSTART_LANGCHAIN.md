@@ -24,7 +24,7 @@ npm install
 npm start
 ```
 
-Produces a LangChain.js v1 agent whose tools leave a signed receipt for every call, and verifies the receipts. It runs with or without an API key (see [templates/langchain](../templates/langchain/README.md)). Versions of `@dcp-ai/create-langchain` before 2.1.0 produce a LangChain.js 0.3 walkthrough with placeholder keys and signatures instead. This guide follows the v1 API.
+Produces a LangChain.js v1 agent whose tools leave a signed receipt for every call, and verifies the receipts. It runs with or without an API key (see [templates/langchain](../templates/langchain/README.md)). Versions of `@dcp-ai/create-langchain` before 2.1.0 produce a LangChain.js 0.3 walkthrough with placeholder keys and signatures instead. 2.1.0 is not published yet; until it is, copy the template from a checkout. This guide follows the v1 API.
 
 ---
 

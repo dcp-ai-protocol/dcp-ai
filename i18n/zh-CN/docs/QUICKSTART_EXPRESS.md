@@ -33,7 +33,7 @@ npm start          # the API
 npm run client     # in another terminal
 ```
 
-生成一个用 `@dcp-ai/express` 验证签名 bundle、只放行其信任文件中主体的 API，以及一个分别用受信任、被改动和未知的 bundle 调用它的客户端（见 [templates/express](../templates/express/README.md)）。`@dcp-ai/create-express` 2.1.0 之前的版本只检查 bundle 的结构，因此伪造的 bundle 也能通过。
+生成一个用 `@dcp-ai/express` 验证签名 bundle、只放行其信任文件中主体的 API，以及一个分别用受信任、被改动和未知的 bundle 调用它的客户端（见 [templates/express](../templates/express/README.md)）。`@dcp-ai/create-express` 2.1.0 之前的版本只检查 bundle 的结构，因此伪造的 bundle 也能通过。2.1.0 尚未发布；在此之前，请从检出的仓库中复制该模板。
 
 <a id="python-equivalent-fastapi"></a>
 

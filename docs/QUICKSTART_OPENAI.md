@@ -23,7 +23,7 @@ npm install
 npm start
 ```
 
-Produces an OpenAI function-calling example where every call leaves a signed receipt, and verifies the receipts. It runs with or without an API key (see [templates/openai](../templates/openai/README.md)). Versions of `@dcp-ai/create-openai` before 2.1.0 produce a walkthrough with placeholder keys and signatures instead.
+Produces an OpenAI function-calling example where every call leaves a signed receipt, and verifies the receipts. It runs with or without an API key (see [templates/openai](../templates/openai/README.md)). Versions of `@dcp-ai/create-openai` before 2.1.0 produce a walkthrough with placeholder keys and signatures instead. 2.1.0 is not published yet; until it is, copy the template from a checkout.
 
 ---
 

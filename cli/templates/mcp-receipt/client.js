@@ -42,7 +42,9 @@ await call('delete_account', { id: '42' });
 await client.close();
 
 console.log(`
-The first receipt is in receipt.json. Any DCP verifier checks it offline: npx @dcp-ai/cli verify receipt.json
+The first receipt is in receipt.json. Any DCP verifier checks it offline, for example:
+  npx --package=@dcp-ai/cli dcp-ai verify receipt.json
+
 It proves that the holder of the keys it lists signed it and that nothing changed since. To know who that is,
 compare the keys with ones you already trust (the trustedKeys option of verifyDcpReceipt).
 `);

@@ -11,6 +11,10 @@ app.use(
   '/agents',
   rateLimit({ windowMs: 60_000, limit: 60 }), // each bundle costs several signature verifications
   express.json({ limit: '64kb' }), // a bundle is about 35 KB
+  (req, _res, next) => {
+    delete req.headers['x-dcp-bundle']; // dcpVerify would prefer it, and the route below reads the body
+    next();
+  },
   dcpVerify({
     // The principals you trust and their public keys. You write this file; it never comes from a request.
     trustedPrincipals: () =>
@@ -30,4 +34,7 @@ app.post('/agents/action', (req, res) => {
 });
 
 const port = process.env.PORT ?? 3100;
-app.listen(port, () => console.log(`Listening on http://localhost:${port}`));
+app.listen(port, (err) => {
+  if (err) throw err;
+  console.log(`Listening on http://localhost:${port}`);
+});

@@ -32,7 +32,7 @@ pip install -r requirements.txt
 python main.py
 ```
 
-生成一个两名成员的团队，其工具调用会留下签名的 bundle，并加以验证。有没有 API 密钥都能运行（见 [templates/crewai](../templates/crewai/README.md)）。`@dcp-ai/create-crewai` 2.1.0 之前的版本生成的则是使用占位密钥和签名的模拟。
+生成一个两名成员的团队，其工具调用会留下签名的 bundle，并加以验证。有没有 API 密钥都能运行（见 [templates/crewai](../templates/crewai/README.md)）。`@dcp-ai/create-crewai` 2.1.0 之前的版本生成的则是使用占位密钥和签名的模拟。2.1.0 尚未发布；在此之前，请从检出的仓库中复制该模板。
 
 ---
 

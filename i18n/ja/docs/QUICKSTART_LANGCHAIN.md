@@ -35,7 +35,7 @@ npm install
 npm start
 ```
 
-ツールが呼び出しごとに署名付きレシートを残す LangChain.js v1 エージェントを生成し、レシートを検証します。API キーの有無にかかわらず動きます（[templates/langchain](../templates/langchain/README.md) を参照）。2.1.0 より前の `@dcp-ai/create-langchain` が生成するのは、プレースホルダーの鍵と署名を使う LangChain.js 0.3 の例です。このガイドは v1 の API に従います。
+ツールが呼び出しごとに署名付きレシートを残す LangChain.js v1 エージェントを生成し、レシートを検証します。API キーの有無にかかわらず動きます（[templates/langchain](../templates/langchain/README.md) を参照）。2.1.0 より前の `@dcp-ai/create-langchain` が生成するのは、プレースホルダーの鍵と署名を使う LangChain.js 0.3 の例です。2.1.0 はまだ公開されていません。公開されるまでは、チェックアウトからテンプレートをコピーしてください。このガイドは v1 の API に従います。
 
 ---
 

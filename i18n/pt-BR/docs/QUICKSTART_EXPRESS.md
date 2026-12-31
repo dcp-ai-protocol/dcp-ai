@@ -33,7 +33,7 @@ npm start          # the API
 npm run client     # in another terminal
 ```
 
-Gera uma API que verifica bundles assinados com `@dcp-ai/express` e só deixa entrar os principais do seu arquivo de confiança, e um cliente que a chama com um bundle confiável, um alterado e um desconhecido (veja [templates/express](../templates/express/README.md)). As versões do `@dcp-ai/create-express` anteriores à 2.1.0 só conferem a estrutura de um bundle, então um falsificado passa.
+Gera uma API que verifica bundles assinados com `@dcp-ai/express` e só deixa entrar os principais do seu arquivo de confiança, e um cliente que a chama com um bundle confiável, um alterado e um desconhecido (veja [templates/express](../templates/express/README.md)). As versões do `@dcp-ai/create-express` anteriores à 2.1.0 só conferem a estrutura de um bundle, então um falsificado passa. A 2.1.0 ainda não foi publicada; até lá, copie o modelo de um checkout.
 
 <a id="python-equivalent-fastapi"></a>
 
