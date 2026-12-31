@@ -33,7 +33,7 @@
   "overrides": {
     "esbuild": ">=0.25.0",
     "picomatch": ">=4.0.4",
-    "vite": "^7.3.7"
+    "vite": "^7.3.8"
   },
   "keywords": [
     "dcp",
