@@ -15,7 +15,7 @@ import {
   scanPython, parseRequirements, pythonTreeView, sdistModuleProblems, goH1, scanGo, checkGoBuildInfo, scanCargo, parseCargoLock, checkCargoMetadata, CRATES_IO,
 } from './assess.mjs';
 import { EXIT, CONTROL_LANE, REQUIRED_CONTROLS, processProblems, scanNpm, compareTrees, assessIdentity, assessCell, assessCampaign } from './assess.mjs';
-import { createSupervisor, supervised, descendantsOf, processTable } from './supervise.mjs';
+import { createSupervisor, supervised, descendantsOf, processTable, isRunning } from './supervise.mjs';
 import http from 'node:http';
 import { HERE, IMPLEMENTED, expectedPlan, createWorkDir, cleanConsumers, isolatedEnv, treeOf, checkDeclared, findTool, Stop } from './lanes.mjs';
 import { installPython, pythonLockKey, pythonLockKeys, pythonEnv } from './lanes-python.mjs';
@@ -30,9 +30,6 @@ const RUNNER = path.join(REPO_ROOT, 'tools', 'conformance-external.js');
 const PENDING = path.join(HERE, 'fixtures', 'pending.mjs');
 const tmp = () => fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'dcp-rv-test-'));
 const node = (code, ...args) => [process.execPath, '-e', code, ...args];
-// A killed process that its new parent has not reaped yet (a zombie) still answers kill(pid, 0);
-// like the supervisor, the tests count it as gone.
-const alive = (pid) => processTable().some((p) => p.pid === pid && !p.stat.startsWith('Z'));
 const waitFor = async (file) => {
   for (let i = 0; i < 100 && !fs.existsSync(file); i++) await new Promise((r) => setTimeout(r, 50));
   return Number(fs.readFileSync(file, 'utf8'));
@@ -82,7 +79,7 @@ test('runProcess: with cwd and env, stdin, arguments, the deadline and the group
     assert.equal(r.observed.timed_out, true);
     assert.equal(r.observed.signal, 'SIGKILL');
     assert.equal(r.observed.cleanup_incomplete, false);
-    assert.equal(alive(pid), false);
+    assert.equal(isRunning(pid), false);
 
     const missing = await runProcess(node('0'), Buffer.alloc(0), { cwd: path.join(dir, 'absent') });
     assert.equal(missing.observed.spawn_error, 'ENOENT');
@@ -143,7 +140,7 @@ test('deadline through the real runner: the implementation, in its own group, is
     assert.equal(r.supervisor.deadline_hit, true);
     assert.equal(r.supervisor.cleanup.complete, true);
     assert.ok(r.supervisor.cleanup.found.includes(pid));
-    assert.equal(alive(pid), false); // the descendant itself, not a flag of the outer process
+    assert.equal(isRunning(pid), false); // the descendant itself, not a flag of the outer process
     assert.ok(r.observed.duration_ms < 6000);
     assert.deepEqual(sup.observe().alive, []);
   } finally {
@@ -162,7 +159,7 @@ test('a detached process left behind after a normal exit is reported as leaked a
     assert.equal(r.supervisor.deadline_hit, false);
     assert.deepEqual(r.supervisor.leaked, [pid]);
     assert.equal(r.supervisor.cleanup.complete, true);
-    assert.equal(alive(pid), false);
+    assert.equal(isRunning(pid), false);
 
     const clean = await supervised(sup, node('0'), { deadlineMs: 20000 });
     assert.deepEqual(clean.supervisor, { deadline_ms: 20000, deadline_hit: false, leaked: [], cleanup: null });

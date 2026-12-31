@@ -5,7 +5,7 @@
 
 # DCP-AI ↔ Model Context Protocol（MCP）のブリッジ
 
-> [英語版](../../../../integrations/anthropic-mcp/README.md)の参考訳です（28/10/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
+> [英語版](../../../../integrations/anthropic-mcp/README.md)の参考訳です（31/12/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
 
 MCP のツール呼び出しに対する DCP の署名付き受領書と、MCP サーバーのための DCP のツールとリソースです。
 
@@ -107,12 +107,13 @@ withDcpReceipt('pay_invoice', payInvoice, {
   // Default policy: risk = impact (low 200 / medium 500 / high 900) + 150 per sensitive data class, capped at 1000;
   // approve < 500, escalate < 800, block >= 800. Replace it with your own:
   decide: (intent) => ({ decision: 'escalate', risk_score: 900, reasons: ['payments need a human'] }),
-  appliedPolicyHash: 'sha256:…', // hash of the policy you applied (default: hash of the default rules)
+  appliedPolicyHash: 'sha256:…', // hash of the policy that `decide` applies
 });
 ```
 
-上の `'sha256:…'` はプレースホルダーです。ポリシーの本当の `sha256:` と 64 文字の 16 進数を渡すか、
-`appliedPolicyHash` を省いてください。
+上の `'sha256:…'` はプレースホルダーです。ポリシーの本当の `sha256:` と 64 文字の 16 進数を渡してください。
+独自の `decide` を使う場合、`appliedPolicyHash` は必須です。省くと、受領書は実際には決定していない既定のポリシーを示すことになります。
+`decide` を渡さない場合は、どのハッシュを渡しても、既定のポリシーが決定します。
 
 意図の `security_tier`（と判断の `resolved_tier`）は、SDK がその意図に与えるティア
 （DCP-AI v2.0 §14.2）で、リスクスコアが示すもの（200 で standard、500 で elevated、800 で

@@ -5,7 +5,7 @@
 
 # DCP-AI ↔ Model Context Protocol（MCP）桥接
 
-> 本文是[英文版](../../../../integrations/anthropic-mcp/README.md)的参考译文，更新于 28/10/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
+> 本文是[英文版](../../../../integrations/anthropic-mcp/README.md)的参考译文，更新于 31/12/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
 
 为 MCP 工具调用提供已签名的 DCP 回执，并为 MCP 服务器提供 DCP 工具和资源。
 
@@ -107,12 +107,13 @@ withDcpReceipt('pay_invoice', payInvoice, {
   // Default policy: risk = impact (low 200 / medium 500 / high 900) + 150 per sensitive data class, capped at 1000;
   // approve < 500, escalate < 800, block >= 800. Replace it with your own:
   decide: (intent) => ({ decision: 'escalate', risk_score: 900, reasons: ['payments need a human'] }),
-  appliedPolicyHash: 'sha256:…', // hash of the policy you applied (default: hash of the default rules)
+  appliedPolicyHash: 'sha256:…', // hash of the policy that `decide` applies
 });
 ```
 
-上面的 `'sha256:…'` 是占位符：请传入你的策略真实的 `sha256:` 和 64 个十六进制字符，或者省略
-`appliedPolicyHash`。
+上面的 `'sha256:…'` 是占位符：请传入你的策略真实的 `sha256:` 和 64 个十六进制字符。使用你自己的
+`decide` 时，`appliedPolicyHash` 是必填项：否则回执会指明默认策略，而做出决定的并不是它。
+不传入 `decide` 时，无论传入什么哈希，都由默认策略做出决定。
 
 意图的 `security_tier`（以及决定的 `resolved_tier`）是 SDK 为该意图给出的等级
 （DCP-AI v2.0 §14.2），绝不低于风险评分所对应的等级（200 为 standard，500 为 elevated，800 为

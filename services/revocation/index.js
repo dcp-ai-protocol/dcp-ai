@@ -554,9 +554,11 @@ async function handle(req, res) {
   }
 
   // ── .well-known format (V1 + V2) ──
+  // Verifiers download this list whole, up to 16 MiB, and read only the ids. The signature of each
+  // revocation (about 4.7 KB with ML-DSA-65) stays in /list and /v2/list.
   if (req.method === "GET" && req.url === "/.well-known/dcp-revocations.json") {
-    const agentList = Array.from(revocations.values());
-    const kidList = Array.from(kidRevocations.values());
+    const agentList = Array.from(revocations.values(), ({ signature: _s, ...r }) => r);
+    const kidList = Array.from(kidRevocations.values(), ({ composite_sig: _c, ...r }) => r);
     send(res, 200, {
       dcp_version: "2.0",
       updated_at: new Date().toISOString(),

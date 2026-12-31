@@ -4,7 +4,7 @@
 
 # 文档
 
-> 本文是[英文版](../../../docs/README.md)的参考译文，更新于 01/12/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
+> 本文是[英文版](../../../docs/README.md)的参考译文，更新于 31/12/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
 
 本索引按任务整理 DCP-AI 文档：入门、架构与安全、测试、参考、运维、规范和提案。各注册表中软件包的当前版本见
 [已发布版本](#published-versions)。
@@ -82,6 +82,7 @@
 - [API_REFERENCE.md](../../../docs/API_REFERENCE.md) — TypeScript SDK 的 API 参考，以 `main` 为准
 - [NIST_CONFORMITY.md](../../../docs/NIST_CONFORMITY.md) — NIST FIPS 203/204/205 一致性声明
 - [EU_AI_ACT_MAPPING.md](../../../docs/EU_AI_ACT_MAPPING.md) — 欧盟《人工智能法》（法规 (EU) 2024/1689）中日志记录、人工监督和记录保存义务与 DCP 构件的对应
+- [WIMSE_AIMS_MAPPING.md](../../../docs/WIMSE_AIMS_MAPPING.md) — 对于 IETF 草案 WIMSE AIMS 要求的审计记录，DCP 回执涵盖哪些、不涵盖哪些
 - [MIGRATION_V1_V2.md](../../../docs/MIGRATION_V1_V2.md) — 从 DCP v1.0 迁移到 v2.0
 
 <a id="operations"></a>

@@ -361,7 +361,6 @@ curl http://localhost:3003/.well-known/dcp-revocations.json
       "human_id": "human-001",
       "timestamp": "2026-03-01T00:00:00.000Z",
       "reason": "key_compromise_emergency",
-      "signature": "emergency_revocation",
       "emergency": true
     }
   ],
@@ -383,7 +382,7 @@ This endpoint can be:
 - Cached by CDNs
 - Served as a static file in production
 
-The list carries no signature: a verifier trusts it because of the URL and HTTPS it comes from, so a CDN or static copy must keep that trust. A cached copy is only as current as its last refresh: a newly added revocation is not reflected until the copy is refreshed. Other admission checks and freshness requirements still apply. The admission revocation source reads this format as a complete deny list and fails when it cannot fetch it ([docs/ADMISSION.md](../../docs/ADMISSION.md#revocation-sources)).
+The list, and each entry in it, carries no signature (`GET /list` and `GET /v2/list` return each revocation with its own): a verifier trusts it because of the URL and HTTPS it comes from, so a CDN or static copy must keep that trust. A cached copy is only as current as its last refresh: a newly added revocation is not reflected until the copy is refreshed. Other admission checks and freshness requirements still apply. The admission revocation source reads this format as a complete deny list and fails when it cannot fetch it ([docs/ADMISSION.md](../../docs/ADMISSION.md#revocation-sources)).
 
 ## Configuration
 
