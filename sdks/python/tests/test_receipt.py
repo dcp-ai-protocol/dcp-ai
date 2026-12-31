@@ -16,7 +16,7 @@ from mcp.types import CallToolResult
 from dcp_ai.mcp import DcpReceipts
 from dcp_ai._verify_any import _REGISTRY
 from dcp_ai.v2 import receipt as receipts
-from dcp_ai.v2.bundle import sign_bundle_v2
+from dcp_ai.v2.bundle import BundleBuilderV2, sign_bundle_v2
 from dcp_ai.v2.receipt import (
     DCP_RECEIPT_KEY,
     ReceiptIssuer,
@@ -349,7 +349,7 @@ def test_what_the_evidence_covers(identity):
         # Neither counts among the 100 calls of a series.
         short = ReceiptIssuer(identity, short_receipts=True)
         held = receipt_from(await short.call("count", {}, answers, request_meta=receipt_request()))
-        for _ in range(50):
+        for _ in range(100):
             await short.call("count", {}, asks_for_input, request_meta=receipt_request(held))
             with pytest.raises(RuntimeError):
                 await short.call("count", {}, breaks, request_meta=receipt_request(held))
@@ -373,8 +373,38 @@ def test_what_the_evidence_covers(identity):
         # A classifier may leave out what it does not know.
         for options in ({}, {"classify": lambda *_: None}, {"classify": lambda *_: {"estimated_impact": None}}):
             result = await ReceiptIssuer(identity, **options).call("count", {}, starts_a_task)
+            assert "content" not in result
             checked = await verify_dcp_receipt(receipt_from(result).receipt, arguments={}, result=result)
             assert checked["errors"] == []
+
+    asyncio.run(main())
+
+
+def test_a_receipt_of_the_published_package_whose_tool_gave_a_result_type(identity):
+    """2.1.0 of ``@dcp-ai/anthropic-mcp`` hashed the ``resultType`` that the tool itself returned."""
+
+    async def main():
+        given = {"content": [], "resultType": "complete"}
+
+        async def run():
+            return dict(given)
+
+        bundle = (await ReceiptIssuer(identity).call("count", {}, run))["_meta"]["dcp_receipt"]["bundle"]
+        entry = copy.deepcopy(bundle["audit_entries"][0])
+        entry["evidence"]["evidence_hash"] = receipts.hash_evidence({"arguments": {}, "result": given})
+        old = (
+            BundleBuilderV2(identity.session_nonce)
+            .responsible_principal_record(bundle["responsible_principal_record"])
+            .agent_passport(bundle["agent_passport"])
+            .intent(bundle["intent"])
+            .policy_decision(bundle["policy_decision"])
+            .add_audit_entries([entry])
+            .build()
+        )
+        receipt = await sign_bundle_v2(old, _REGISTRY, "human", entry["human_id"], *identity.keys)
+        for result in (given, CallToolResult.model_validate(given)):
+            assert (await verify_dcp_receipt(receipt, arguments={}, result=result))["errors"] == []
+        assert not (await verify_dcp_receipt(receipt, arguments={}, result={**given, "resultType": "task"}))["verified"]
 
     asyncio.run(main())
 

@@ -1299,7 +1299,8 @@ Published on 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/
   `isError: true` now has the outcome `failed` instead of `completed`; the evidence leaves out `resultType`, which MCP
   2026-07-28 servers add to every result; a result with `resultType: "input_required"` goes back without a receipt,
   which the call that brings the input gets; and `verifyDcpReceipt` accepts a receipt with several audit entries and
-  compares the last one. **Fixes:** the wrapper reads the request from the context of the MCP SDK 2.x too, and the
+  compares the last one. A receipt that 2.1.0 issued for a tool that gave a `resultType` itself still verifies; a client
+  on 2.1.0 rejects the new receipts of such a tool when it checks the result. **Fixes:** the wrapper reads the request from the context of the MCP SDK 2.x too, and the
   receipt of a tool without an input schema has `{}` as its arguments; before, it hashed the context of the MCP SDK in
   their place, so it did not match the call. A result is hashed as the JSON that travels, so one with a `Date` matches,
   and one without `content` goes out with `content: []`.

@@ -192,9 +192,10 @@ What to know before you use them:
 - **A receipt shows the calls before it.** Whoever gets `held.receipt` sees the time, the outcome and the hashes of every
   earlier call of the series, and can recognize one by hashing the arguments and the result they suppose. To show one call
   alone, make it without `held`.
-- **The state is in memory.** The process keeps the last 1000 receipts that a client can continue from, up to about 125 MB
-  (180 MB in the Python SDK). When that one is gone, after a restart or on another process behind a load balancer, the client gets a whole
-  receipt; so does a call whose request id and tool name pass 256 characters, or whose intent and verdict pass 4096.
+- **The state is in memory.** The process (in the Python SDK, each `ReceiptIssuer`) keeps the last 1000 receipts that a
+  client can continue from, up to about 130 MB. When that one is gone, after a restart or on another process behind a load balancer, the client gets a whole
+  receipt; so does a call whose request id and tool name pass 256 characters, or whose intent and verdict pass about
+  3,800.
 
 On the wire, in the [presentations](../../spec/DCP-AI-v2.0.md#146-bundle-presentation-modes) `full` and `incremental` of
 the specification:

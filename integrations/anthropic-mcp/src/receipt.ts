@@ -608,8 +608,10 @@ export async function verifyDcpReceipt(receipt: SignedBundleV2, options: VerifyR
   const hasResult = 'result' in options;
   if (hasArgs !== hasResult) errors.push('arguments and result must be given together to check the evidence_hash');
   if (entry && hasArgs && hasResult) {
-    const expected = hashEvidence({ arguments: options.arguments, result: resultSeen(options.result) });
-    if (evidence.evidence_hash !== expected) errors.push('evidence_hash does not match the given arguments and result');
+    const seen = [resultSeen(options.result)];
+    // 2.1.0 hashed the `resultType` that a tool gave itself.
+    if (isObject(options.result) && 'resultType' in options.result) seen.push({ ...seen[0], resultType: options.result.resultType } as object);
+    if (!seen.some((result) => evidence.evidence_hash === hashEvidence({ arguments: options.arguments, result }))) errors.push('evidence_hash does not match the given arguments and result');
   }
   return { ...result, anchored, verified: result.verified && errors.length === 0, errors };
 }

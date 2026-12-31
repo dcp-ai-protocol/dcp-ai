@@ -123,15 +123,18 @@ def hash_evidence(value: Any) -> str:
     return f"sha256:{sha256_hex(stable_json(value).encode('utf-8'))}"
 
 
+def _on_wire(result: Any) -> Any:
+    # Only what came on the wire: the defaults of the model were not in what the server hashed.
+    return result.model_dump(by_alias=True, mode="json", exclude_unset=True) if isinstance(result, BaseModel) else result
+
+
 def result_seen(result: Any) -> Any:
     """The result as the caller sees it, minus what the transport adds: ``_meta``, where the receipt itself travels,
     and ``resultType``, which MCP 2026-07-28 servers put on every result. It is what the receipt hashes.
 
     ``result`` is a dict with the names of the wire, or a result as an MCP client returns it (a pydantic model).
     """
-    if isinstance(result, BaseModel):
-        # Only what came on the wire: the defaults of the model were not in what the server hashed.
-        result = result.model_dump(by_alias=True, mode="json", exclude_unset=True)
+    result = _on_wire(result)
     if not isinstance(result, Mapping):
         return result
     return {k: v for k, v in result.items() if k not in ("_meta", "resultType")}
@@ -568,7 +571,12 @@ async def verify_dcp_receipt(
     if (arguments is _NOT_GIVEN) != (result is _NOT_GIVEN):
         errors.append("arguments and result must be given together to check the evidence_hash")
     elif arguments is not _NOT_GIVEN:
-        if evidence.get("evidence_hash") != hash_evidence({"arguments": arguments, "result": result_seen(result)}):
+        result = _on_wire(result)
+        seen = [result_seen(result)]
+        if isinstance(result, Mapping) and "resultType" in result:
+            # 2.1.0 of the TypeScript package hashed the one that a tool gave itself.
+            seen.append({**seen[0], "resultType": result["resultType"]})
+        if evidence.get("evidence_hash") not in [hash_evidence({"arguments": arguments, "result": r}) for r in seen]:
             errors.append("evidence_hash does not match the given arguments and result")
     return {
         **checked,

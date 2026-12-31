@@ -211,10 +211,10 @@ Lo que conviene saber antes de usarlos:
 - **Un recibo muestra las llamadas anteriores.** Quien recibe `held.receipt` ve la hora, el resultado y los hashes de cada
   llamada anterior de la serie, y puede reconocer una si calcula el hash de los argumentos y el resultado que supone. Para
   mostrar una sola llamada, hazla sin `held`.
-- **El estado está en memoria.** El proceso conserva los últimos 1000 recibos desde los que un cliente puede continuar, hasta
-  unos 125 MB (180 MB en el SDK de Python). Cuando ese ya no está, tras un reinicio o en otro proceso detrás de un balanceador, el cliente
+- **El estado está en memoria.** El proceso (en el SDK de Python, cada `ReceiptIssuer`) conserva los últimos 1000 recibos desde los que un cliente puede continuar, hasta
+  unos 130 MB. Cuando ese ya no está, tras un reinicio o en otro proceso detrás de un balanceador, el cliente
   recibe un recibo completo; también una llamada cuyo id de petición y nombre de herramienta superan los 256 caracteres, o
-  cuya intención y veredicto superan los 4096.
+  cuya intención y veredicto superan los 3800, más o menos.
 
 En el formato de transmisión, con las [presentaciones](../../../../spec/DCP-AI-v2.0.md#146-bundle-presentation-modes) `full` e
 `incremental` de la especificación:

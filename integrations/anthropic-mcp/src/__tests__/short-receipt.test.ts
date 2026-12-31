@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect, beforeAll, vi } from 'vitest';
-import { DEFAULT_VERIFIER_POLICY, computeBundleHash, getDefaultRegistry, verifySignedBundleV2, type KeyEntry, type SignedBundleV2 } from '@dcp-ai/sdk';
+import { BundleBuilderV2, DEFAULT_VERIFIER_POLICY, computeBundleHash, getDefaultRegistry, signBundleV2, verifySignedBundleV2, type KeyEntry, type SignedBundleV2 } from '@dcp-ai/sdk';
 import {
   DCP_RECEIPT_KEY,
   createReceiptIdentity,
+  hashEvidence,
   receiptFrom,
   receiptRequest,
   stableJson,
@@ -106,14 +107,13 @@ describe('short receipts', () => {
     const other = await createReceiptIdentity({ legalName: 'Test Operator', jurisdiction: 'ES' });
     const { agent_id, session_nonce } = identity.signedPassport.payload;
     const { human_id } = identity.signedRpr.payload;
-    const same = {
-      ...other,
-      sessionNonce: identity.sessionNonce,
-      signedRpr: { ...other.signedRpr, payload: { ...other.signedRpr.payload, human_id, session_nonce } },
-      signedPassport: { ...other.signedPassport, payload: { ...other.signedPassport.payload, agent_id, session_nonce } },
-    };
-    const wrapped = withDcpReceipt('count', tool, { ...options, identity: same, shortReceipts: true });
-    expect(((await wrapped({ n: 7 }, { _meta: receiptRequest(first) }))._meta as any)[DCP_RECEIPT_KEY].mode).toBe('full');
+    for (const record of [
+      { signedRpr: { ...other.signedRpr, payload: { ...other.signedRpr.payload, human_id, session_nonce } } },
+      { signedPassport: { ...other.signedPassport, payload: { ...other.signedPassport.payload, agent_id, session_nonce } } },
+    ]) {
+      const wrapped = withDcpReceipt('count', tool, { ...options, identity: { ...identity, ...record }, shortReceipts: true });
+      expect(((await wrapped({ n: 7 }, { _meta: receiptRequest(first) }))._meta as any)[DCP_RECEIPT_KEY].mode).toBe('full');
+    }
   }, 60_000);
 
   it('starts again with a full receipt after 100 calls', async () => {
@@ -284,6 +284,22 @@ describe('what the evidence covers', () => {
     expect((await verifyDcpReceipt(_meta.dcp_receipt, { arguments: { n: 1 }, result })).errors).toEqual([]);
   }, 60_000);
 
+  it('accepts a receipt of 2.1.0, which hashed the resultType that a tool gave itself', async () => {
+    const result = { content: [], resultType: 'complete' };
+    const { bundle } = (await withDcpReceipt('count', () => result, { identity })({}))._meta.dcp_receipt;
+    const [entry] = bundle.audit_entries;
+    const old = new BundleBuilderV2(identity.sessionNonce)
+      .responsiblePrincipalRecord(bundle.responsible_principal_record)
+      .agentPassport(bundle.agent_passport)
+      .intent(bundle.intent)
+      .policyDecision(bundle.policy_decision)
+      .addAuditEntries([{ ...entry, evidence: { ...entry.evidence, evidence_hash: hashEvidence({ arguments: {}, result }) } }])
+      .build();
+    const receipt = await signBundleV2(old, { registry: getDefaultRegistry(), signerType: 'human', signerId: entry.human_id, keys: identity.keys });
+    expect((await verifyDcpReceipt(receipt, { arguments: {}, result })).errors).toEqual([]);
+    expect((await verifyDcpReceipt(receipt, { arguments: {}, result: { content: [], resultType: 'task' } })).verified).toBe(false);
+  }, 60_000);
+
   it('hashes the result as the client gets it', async () => {
     const at = new Date(0);
     for (const [given, got] of [
@@ -319,6 +335,7 @@ describe('what the evidence covers', () => {
     const pending = { resultType: 'input_required', inputRequests: {} };
     expect(await withDcpReceipt('ask', () => pending, { identity })({})).toBe(pending);
     const task = await withDcpReceipt('later', () => ({ resultType: 'task', task: { taskId: 't' } }), { identity })({});
+    expect(task).not.toHaveProperty('content');
     expect((await verifyDcpReceipt(task._meta.dcp_receipt, { arguments: {}, result: task })).errors).toEqual([]);
     const { _meta } = await withDcpReceipt('fail', () => ({ content: [], isError: true }), { identity })({});
     expect(_meta.dcp_receipt.bundle.audit_entries[0].outcome).toBe('failed');
