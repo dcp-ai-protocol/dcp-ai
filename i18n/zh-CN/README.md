@@ -39,9 +39,7 @@
 AI 智能体调用一个工具，结果会附带一份签名收据：谁为该智能体负责、它声明了什么、策略作出了什么决定，以及参数和结果的哈希。任何人都可以离线核验。
 
 ```bash
-git clone https://github.com/dcp-ai-protocol/dcp-ai.git
-cd dcp-ai/cli && npm install
-node bin/dcp-ai.js demo
+npx @dcp-ai/cli demo
 ```
 
 ```
@@ -53,7 +51,7 @@ delete_account({"id":"42"}) -> DCP policy blocked the call to delete_account: ri
   ✓ receipt verified: outcome "blocked"
 ```
 
-`demo` 会在 `dcp-mcp-demo/` 中创建一个 [MCP](https://modelcontextprotocol.io) 服务器，安装已发布的软件包，调用其中的两个工具，并验证每份收据。它需要 Node.js 20 或更高版本，不需要 API 密钥。从 `@dcp-ai/cli` 2.3.0 起，`npx @dcp-ai/cli demo` 无需克隆仓库即可完成同样的事。
+`demo` 会在 `dcp-mcp-demo/` 中创建一个 [MCP](https://modelcontextprotocol.io) 服务器，安装已发布的软件包，调用其中的两个工具，并验证每份收据。它需要 Node.js 20 或更高版本，不需要 API 密钥。
 
 在你自己的服务器中，只需给工具加一层包装：
 

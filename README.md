@@ -30,9 +30,7 @@
 An AI agent calls a tool, and the result comes back with a signed receipt: who answers for the agent, what it declared, what the policy decided, and a hash of the arguments and the result. Anyone can check it offline.
 
 ```bash
-git clone https://github.com/dcp-ai-protocol/dcp-ai.git
-cd dcp-ai/cli && npm install
-node bin/dcp-ai.js demo
+npx @dcp-ai/cli demo
 ```
 
 ```
@@ -44,7 +42,7 @@ delete_account({"id":"42"}) -> DCP policy blocked the call to delete_account: ri
   ✓ receipt verified: outcome "blocked"
 ```
 
-`demo` creates an [MCP](https://modelcontextprotocol.io) server in `dcp-mcp-demo/`, installs the published packages, calls its two tools and verifies each receipt. It needs Node.js 20 or later and no API key. From `@dcp-ai/cli` 2.3.0 on, `npx @dcp-ai/cli demo` does the same without the clone.
+`demo` creates an [MCP](https://modelcontextprotocol.io) server in `dcp-mcp-demo/`, installs the published packages, calls its two tools and verifies each receipt. It needs Node.js 20 or later and no API key.
 
 In your own server, it is one wrapper around the tool:
 

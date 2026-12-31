@@ -39,9 +39,7 @@
 AI エージェントがツールを呼び出すと、結果に署名付きのレシートが付いて返ってきます。エージェントの責任者は誰か、何を宣言したか、ポリシーがどう判断したか、そして引数と結果のハッシュです。誰でもオフラインで確認できます。
 
 ```bash
-git clone https://github.com/dcp-ai-protocol/dcp-ai.git
-cd dcp-ai/cli && npm install
-node bin/dcp-ai.js demo
+npx @dcp-ai/cli demo
 ```
 
 ```
@@ -53,7 +51,7 @@ delete_account({"id":"42"}) -> DCP policy blocked the call to delete_account: ri
   ✓ receipt verified: outcome "blocked"
 ```
 
-`demo` は `dcp-mcp-demo/` に [MCP](https://modelcontextprotocol.io) サーバーを作り、公開済みのパッケージをインストールし、2 つのツールを呼び出して、それぞれのレシートを検証します。Node.js 20 以降が必要で、API キーは不要です。`@dcp-ai/cli` 2.3.0 以降では、`npx @dcp-ai/cli demo` がクローンなしで同じことをします。
+`demo` は `dcp-mcp-demo/` に [MCP](https://modelcontextprotocol.io) サーバーを作り、公開済みのパッケージをインストールし、2 つのツールを呼び出して、それぞれのレシートを検証します。Node.js 20 以降が必要で、API キーは不要です。
 
 自分のサーバーでは、ツールを 1 つの関数で包むだけです。
 
