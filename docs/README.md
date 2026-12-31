@@ -69,6 +69,7 @@ Verified on 30/11/2026. Package versions are independent of the DCP wire and spe
 - [API_REFERENCE.md](API_REFERENCE.md) — TypeScript SDK API reference, as on `main`
 - [NIST_CONFORMITY.md](NIST_CONFORMITY.md) — NIST FIPS 203/204/205 conformance statement
 - [EU_AI_ACT_MAPPING.md](EU_AI_ACT_MAPPING.md) — EU AI Act (Regulation (EU) 2024/1689) logging, human oversight and record-keeping obligations mapped to DCP artifacts
+- [WIMSE_AIMS_MAPPING.md](WIMSE_AIMS_MAPPING.md) — What a DCP receipt covers of the audit records that the IETF draft WIMSE AIMS requires, and what it does not
 - [MIGRATION_V1_V2.md](MIGRATION_V1_V2.md) — Migrating from DCP v1.0 to v2.0
 
 ## Operations

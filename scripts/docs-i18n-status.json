@@ -359,23 +359,23 @@
       }
     },
     "docs/README.md": {
-      "source_sha256": "fd3ad4f89cc9faa9a013800c79a9453e565edbaac0991da256cfefaea71cc626",
+      "source_sha256": "ce641cf0e3ec38be53933c1f629e4fb3e0c37615d5accb3d5e2f291fc7fe2064",
       "translations": {
         "es": {
-          "source_sha256": "fd3ad4f89cc9faa9a013800c79a9453e565edbaac0991da256cfefaea71cc626",
-          "sha256": "23c7ff1870270b6cda008842ce86a9ff740965c8f5180be495bdf5af82b0dd4a"
+          "source_sha256": "ce641cf0e3ec38be53933c1f629e4fb3e0c37615d5accb3d5e2f291fc7fe2064",
+          "sha256": "9fbef5742e594eaa04bc4236d2bb8b18a83fce6d5a00e10ce050dd4edd373a49"
         },
         "pt-BR": {
-          "source_sha256": "fd3ad4f89cc9faa9a013800c79a9453e565edbaac0991da256cfefaea71cc626",
-          "sha256": "657ca932991568833308eb061201a8094578d951bcf52d7b0c0d6b6564e916ca"
+          "source_sha256": "ce641cf0e3ec38be53933c1f629e4fb3e0c37615d5accb3d5e2f291fc7fe2064",
+          "sha256": "671b4daf38e22b2960298fdcff7d88b3f20abc986022a53c0b701c9da29815fd"
         },
         "ja": {
-          "source_sha256": "fd3ad4f89cc9faa9a013800c79a9453e565edbaac0991da256cfefaea71cc626",
-          "sha256": "4039d67b0d2111069a1f8475e5e2dee915f665aaf9ba6871ecd566223af2e364"
+          "source_sha256": "ce641cf0e3ec38be53933c1f629e4fb3e0c37615d5accb3d5e2f291fc7fe2064",
+          "sha256": "8411c1475b133fb45fb5bfd9368e70ed1db03fac5984beea5b404cda9a0cf2fb"
         },
         "zh-CN": {
-          "source_sha256": "fd3ad4f89cc9faa9a013800c79a9453e565edbaac0991da256cfefaea71cc626",
-          "sha256": "3e549db95fe5e43c229c095fa373e9fd4b8ea6d7f4bd4e7cfdfebdbeeeabcda4"
+          "source_sha256": "ce641cf0e3ec38be53933c1f629e4fb3e0c37615d5accb3d5e2f291fc7fe2064",
+          "sha256": "d9a68e3523ced034958fe54e70fd500232d0f5b142b252a48313f5ef98177516"
         }
       }
     },
@@ -2266,6 +2266,27 @@
         "zh-CN": {
           "source_sha256": "bdba092ee239486fad443b4e5675f9f7f877b280bd3a8398f2ad00dfdd878492",
           "sha256": "808b5eb85b0226ddb2b9d08477f6233c356e5b074395d2df591aa2be6e5b62c3"
+        }
+      }
+    },
+    "docs/WIMSE_AIMS_MAPPING.md": {
+      "source_sha256": "dc10f5166e5734bc912f453651521b688ac1b87822a57c91902e18bffca3df85",
+      "translations": {
+        "es": {
+          "source_sha256": "dc10f5166e5734bc912f453651521b688ac1b87822a57c91902e18bffca3df85",
+          "sha256": "2071f839479fd1cf6b8c46a525c2ee6820b336891746e36633d047de7bf52171"
+        },
+        "pt-BR": {
+          "source_sha256": "dc10f5166e5734bc912f453651521b688ac1b87822a57c91902e18bffca3df85",
+          "sha256": "32f3f0a0aeb3582922f0dabcf4eb3a3075f4d97b64d2b135bc5c5d6a7979b648"
+        },
+        "ja": {
+          "source_sha256": "dc10f5166e5734bc912f453651521b688ac1b87822a57c91902e18bffca3df85",
+          "sha256": "0704435b010a57a296c91b4217ee2b20281617dab0d84754e29efe4bf3e9bd5f"
+        },
+        "zh-CN": {
+          "source_sha256": "dc10f5166e5734bc912f453651521b688ac1b87822a57c91902e18bffca3df85",
+          "sha256": "650171e3158255b2d4dae19a783bbca2c31879c2d1c9514f07eea79195120b05"
         }
       }
     }
