@@ -15,7 +15,7 @@ MCP のツール呼び出しに対する DCP の署名付き受領書と、MCP �
 
 **npm 公開済み（2026 年 10 月 26 日）。** `@dcp-ai/anthropic-mcp` 2.1.0 が `latest` で、`@dcp-ai/sdk` `^2.2.0` に依存します。以下で説明する機能は npm から利用できます。
 
-**未公開（2026 年 12 月 31 日）。** このページの次の 4 点は、`main` のソースにのみあります：[短い受領書](#short-receipts)、エラーの結果を返すツールの `failed` という結末、`resultType` を除いた証拠、そして MCP の SDK 2.x（`@modelcontextprotocol/server`）と入力スキーマのないツールへの対応。
+**未公開（2026 年 12 月 31 日）。** このページの次の 5 点は、`main` のソースにのみあります：[短い受領書](#short-receipts)、エラーの結果を返すツールの `failed` という結末、`resultType` を除いた証拠、伝送される JSON としての結果のハッシュ、そして MCP の SDK 2.x（`@modelcontextprotocol/server`）と入力スキーマのないツールへの対応。
 
 署名付き受領書（`withDcpReceipt`、`createReceiptIdentity`、`verifyDcpReceipt`）を含みます。例には `@modelcontextprotocol/sdk` と `zod` も必要です。別途インストールしてください。
 
@@ -132,8 +132,9 @@ maximum）を下回ることはないため、既定の呼び出しは `standard
 ハンドラーが実行される前にコピーされるため、入力を書き換えるハンドラーが受領書の証明する内容を変えることはできません。
 `result` は、ラッパーが返すものから `_meta` と `resultType` を除いたものそのもの（`resultSeen(result)`）です。受領書は `_meta` で運ばれ、
 ハンドラー自身の `_meta` は伝送のメタデータであって証拠ではなく、`resultType` は MCP 2026-07-28 のサーバーがすべての結果に加えるものです。むき出しの値を返すハンドラーは、それを
-`{ content: [{ type: "text", text }] }` として包まれ、その包みがハッシュされます。引数は
-JSON としてスナップショットを取られるため、`Date` は ISO の文字列としてハッシュされ、関数は捨てられます。入力スキーマのない
+`{ content: [{ type: "text", text }] }` として包まれ、その包みがハッシュされます。引数も結果も、
+伝送される JSON としてハッシュされます。そのため `Date` は ISO の文字列になり、関数は捨てられます。`structuredContent` があり `content` の
+ない結果は、MCP が求める `content: []` を付けて送られ、その形でハッシュされます。入力スキーマのない
 ツールの引数は `{}` です。MCP のリクエストの id（`extra.requestId`、MCP の SDK 2.x では `ctx.mcpReq.id`）は
 `evidence.request_id` として記録され、`verifyDcpReceipt(receipt, { requestId })` がそれを確認します。
 
@@ -166,15 +167,19 @@ async function getWeather(args) {
 ```
 
 `got.receipt` は再び通常の署名付きバンドルで、呼び出しごとに 1 つの監査エントリーが連鎖しています。保存することも渡すことも
-でき、どの DCP V2 の検証器もそのまま確認します。この呼び出しのエントリーは最後のもので、`verifyDcpReceipt` はそれを照合します。
+できます。ポリシーが Ed25519 の署名だけを受け入れる DCP V2 の検証器は、これをそのまま確認します。このティアでは
+`DEFAULT_VERIFIER_POLICY` がそうです。両方の署名を要求する検証器に渡すときは、その前に両方を求めてください（下の「署名」を参照）。
+この呼び出しのエントリーは最後のもので、`verifyDcpReceipt` はそれを照合します。
 
-`withDcpReceipt` を使うサーバーに変更は要りません。求めるクライアントにはこの形で答え、それ以外には `_meta.dcp_receipt` に
-完全な受領書を渡します。MCP の拡張として告知することもできます：
+サーバーが短い受領書を渡すのは、オプション `shortReceipts: true` があり、クライアントが求めたときだけです。それ以外のクライアントは
+`_meta.dcp_receipt` で完全な受領書を受け取ります。短い受領書を持つ結果には `_meta.dcp_receipt` がないため、返した受領書を保存する
+サーバーではこのオプションを使わないでください。サーバーは MCP の拡張として告知することもできます：
 
 ```typescript
-// Fragment: the server above, now announcing the extension
+// Fragment: the server above, now giving short receipts and announcing the extension
 import { DCP_RECEIPT_KEY } from '@dcp-ai/anthropic-mcp'; // 'org.dcp-ai/receipt'
 const server = new McpServer({ name: 'weather', version: '1.0.0' }, { capabilities: { extensions: { [DCP_RECEIPT_KEY]: {} } } });
+const getWeather = withDcpReceipt('get_weather', handler, { identity, shortReceipts: true });
 ```
 
 `standard` ティアのツールへの 100 回の呼び出しで測定（Node.js 22、Apple M5 Pro）：
@@ -195,11 +200,16 @@ const server = new McpServer({ name: 'weather', version: '1.0.0' }, { capabiliti
   （`hybrid_required`）はすべての呼び出しで使ってください。
 - **複数の呼び出しに 1 つの意図。** 一連の呼び出しは、同じ意図を宣言して同じ判断を受けるため、最初の呼び出しで署名された意図と
   ポリシー判断を共有します。どちらかが変わったとき、また 100 回の呼び出しの後、サーバーは完全な受領書で新しい一連を始めます。
-  `elevated` と `maximum` のティアは、常に完全な受領書を受け取ります。
+  `elevated` と `maximum` のティア、および `riskTier: 'high'` のエージェントは、常に完全な受領書を受け取ります。検証器が、呼び出しごとに
+  両方の署名を要求するためです。
 - **カーソルは非公開です。** `held.cursor` は受領書に含まれません。それを持つ者は、続く呼び出しを取得し、呼び出しを加えることが
   できます。渡すのは `held.receipt` で、`held` は決して渡さないでください。
-- **状態はメモリーにあります。** 各ツールは、リクエストごとにサーバーを作る関数の外で、一度だけ包んでください。再起動の後や、
-  ロードバランサーの背後の別のプロセスでは、クライアントは完全な受領書を受け取ります。
+- **受領書は、それより前の呼び出しを示します。** `held.receipt` を受け取った者は、一連のそれより前の呼び出しすべての時刻、結末、ハッシュを
+  見ることができ、推測した引数と結果のハッシュを計算すれば、どの呼び出しかを言い当てられます。1 つの呼び出しだけを示すには、`held` なしで
+  呼び出してください。
+- **状態はメモリーにあります。** プロセスは、クライアントが続けられる直近の 1000 件の受領書を保持し、最悪の場合で約 110 MB です。それが
+  失われたとき、再起動の後、またはロードバランサーの背後の別のプロセスでは、クライアントは完全な受領書を受け取ります。リクエスト ID と
+  ツール名が合わせて 256 文字を超える呼び出しも同じです。
 
 伝送される形式では、仕様の[提示モード](../../../../spec/DCP-AI-v2.0.md#146-bundle-presentation-modes) `full` と `incremental` を使います：
 
@@ -229,11 +239,11 @@ SDK が解決するのとまったく同じに解決され（そのアーティ�
 
 知っておくべき制限：
 
-- 受領書は `intent_id` と `audit_id` によって 1 つの呼び出しに結び付けられ、サーバーが提供する場合は
-  `request_id` によって MCP のリクエストに結び付けられます。セッションの期間とモードは、渡した `policy`（なければ
+- 受領書は、最後の監査エントリーの `audit_id` によって 1 つの呼び出しに結び付けられ、サーバーが提供する場合は
+  `request_id` によって MCP のリクエストに結び付けられます。短い受領書の一連では `intent_id` は同じです。セッションの期間とモードは、渡した `policy`（なければ
   `DEFAULT_VERIFIER_POLICY`）のもとで SDK の検証器が確認するものです。`verifyDcpReceipt` は独自の時間の窓や
   重複排除を加えないため、再送された受領書を検出しなければならない検証器は、
-  見た ID の集合を自分で保持します。
+  見た `audit_id` の集合を自分で保持します。
 - `_meta.dcp_receipt` の受領書は自己完結しています（1 つの監査エントリー、`prev_hash: "GENESIS"`）。
   [短い受領書](#short-receipts)は、1 つのツールの呼び出しを 1 つのバンドルにまとめます。
 - `createReceiptIdentity` は RPR とパスポートに同じ鍵ペアで署名します（プリンシパルと

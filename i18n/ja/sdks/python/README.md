@@ -342,7 +342,7 @@ from dcp_ai.mcp import DcpReceipts, create_receipt_identity
 
 # New keys on every start. To keep the same ones, load yours and pass them with keys=...
 identity = asyncio.run(create_receipt_identity("Example Operator", "ES"))
-server = MCPServer("weather", extensions=[DcpReceipts(identity)])
+server = MCPServer("weather", extensions=[DcpReceipts(identity, short_receipts=True)])
 
 
 @server.tool()
@@ -371,7 +371,8 @@ if check["verified"] and check["anchored"]:
     held = got  # the next call brings only what this receipt lacks
 ```
 
-求めないクライアントは、`_meta.dcp_receipt` で完全な受領書を受け取ります。どれだけ節約できるか、どの呼び出しが両方の署名を持つか、
+求めないクライアントは、`_meta.dcp_receipt` で完全な受領書を受け取ります。`short_receipts=True` のないサーバーでは、すべての
+クライアントがそうです。どれだけ節約できるか、どの呼び出しが両方の署名を持つか、
 `held` のカーソルがなぜ非公開なのか、サーバーの再起動で何が必要になるかは、
 [短い受領書](../../integrations/anthropic-mcp/README.md#short-receipts)で説明しています。
 
@@ -380,8 +381,9 @@ if check["verified"] and check["anchored"]:
 承認されない呼び出しは実行されず、そのエラーの結果にも受領書が付きます。`ReceiptIssuer` とクライアントの関数は、`mcp` パッケージを
 必要としない `dcp_ai.v2.receipt` にあるため、ほかのもので作ったサーバーやクライアントでも使えます。
 
-`mcp` パッケージに由来する制限が 2 つあります。プロトコルのエラー（`MCPError`）には結果がないため、受領書が付きません。また、
-クライアントは結果のうち知らないフィールドを捨てるため、そのような結果の受領書は結果と一致しません。
+`mcp` パッケージに由来する制限が 3 つあります。プロトコルのエラー（`MCPError`）には結果がないため、受領書が付きません。
+クライアントは結果のうち知らないフィールドを捨てるため、そのような結果の受領書は結果と一致しません。また、拡張はサーバーのツールの一覧を
+見られないため、存在しないツールの呼び出しにも、クライアントが送った名前と結末 `failed` を持つ受領書が付きます。
 
 <a id="admission-trusted-principals-and-strict-v1"></a>
 <a id="admission-trusted-principals-and-strict-v1-unreleased"></a>

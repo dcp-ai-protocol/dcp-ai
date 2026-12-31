@@ -25,7 +25,7 @@ const resultOf = (args) => ({
 
 async function typescript() {
   const identity = await createReceiptIdentity({ legalName: 'TypeScript Operator', jurisdiction: 'ES' });
-  const tool = withDcpReceipt('quote', resultOf, { identity });
+  const tool = withDcpReceipt('quote', resultOf, { identity, shortReceipts: true });
   const out = [];
   let held;
   for (const [i, { arguments: args, hybrid }] of calls.entries()) {
@@ -43,7 +43,7 @@ from dcp_ai.v2.receipt import ReceiptIssuer, create_receipt_identity, receipt_fr
 
 async def main():
     identity = await create_receipt_identity("Python Operator", "ES")
-    issuer, held, out = ReceiptIssuer(identity), None, []
+    issuer, held, out = ReceiptIssuer(identity, short_receipts=True), None, []
     for i, call in enumerate(json.load(sys.stdin)):
         async def run():
             return {**call["result"], "isError": False, "resultType": "complete"}

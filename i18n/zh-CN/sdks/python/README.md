@@ -341,7 +341,7 @@ from dcp_ai.mcp import DcpReceipts, create_receipt_identity
 
 # New keys on every start. To keep the same ones, load yours and pass them with keys=...
 identity = asyncio.run(create_receipt_identity("Example Operator", "ES"))
-server = MCPServer("weather", extensions=[DcpReceipts(identity)])
+server = MCPServer("weather", extensions=[DcpReceipts(identity, short_receipts=True)])
 
 
 @server.tool()
@@ -370,14 +370,15 @@ if check["verified"] and check["anchored"]:
     held = got  # the next call brings only what this receipt lacks
 ```
 
-不提出请求的客户端会在 `_meta.dcp_receipt` 中得到完整回执。[短回执](../../integrations/anthropic-mcp/README.md#short-receipts)
+不提出请求的客户端会在 `_meta.dcp_receipt` 中得到完整回执；如果服务器没有 `short_receipts=True`，所有客户端都是如此。[短回执](../../integrations/anthropic-mcp/README.md#short-receipts)
 说明了它能节省多少、哪些调用带有两种签名、`held` 中的游标为何是私有的，以及服务器重启的代价。
 
 `DcpReceipts` 接受 `ReceiptIssuer` 的选项：`classify(tool, arguments)` 说明一次调用做什么，`decide(intent)` 批准、升级或阻止它，
 `applied_policy_hash` 是你的策略的哈希。未获批准的调用不会运行，其错误结果同样带有回执。`ReceiptIssuer` 和客户端函数位于
 `dcp_ai.v2.receipt`，它不需要 `mcp` 软件包，可用于以其他方式编写的服务器或客户端。
 
-有两项限制来自 `mcp` 软件包：协议错误（`MCPError`）没有结果，因此不带回执；客户端会丢弃结果中它不认识的字段，因此这类结果的回执与结果不匹配。
+有三项限制来自 `mcp` 软件包：协议错误（`MCPError`）没有结果，因此不带回执；客户端会丢弃结果中它不认识的字段，因此这类结果的回执与结果不匹配；
+扩展看不到服务器的工具列表，因此对不存在的工具的调用也会得到回执，其中带有客户端发送的名称和结局 `failed`。
 
 <a id="admission-trusted-principals-and-strict-v1"></a>
 <a id="admission-trusted-principals-and-strict-v1-unreleased"></a>

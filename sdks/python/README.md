@@ -294,8 +294,6 @@ result = await verify_signed_bundle_v2(signed, registry)  # DEFAULT_VERIFIER_POL
 
 The verifier also checks each artifact's own composite signature (the RPR against the principal's `binding_keys`, the rest against the passport keys) and, in every policy mode, rejects a PQ signature that is present but invalid. The mode is the stricter of the policy mode and the security tier's mode (spec §14.3), and `details["resolved_tier"]` reports the tier.
 
-<a id="admission-trusted-principals-and-strict-v1-unreleased"></a>
-
 ### Receipts for MCP tool calls
 
 **Not published yet: in the source on `main`.** `dcp_ai.mcp` adds a signed receipt to every tool call of an MCP server
@@ -316,7 +314,7 @@ from dcp_ai.mcp import DcpReceipts, create_receipt_identity
 
 # New keys on every start. To keep the same ones, load yours and pass them with keys=...
 identity = asyncio.run(create_receipt_identity("Example Operator", "ES"))
-server = MCPServer("weather", extensions=[DcpReceipts(identity)])
+server = MCPServer("weather", extensions=[DcpReceipts(identity, short_receipts=True)])
 
 
 @server.tool()
@@ -345,7 +343,8 @@ if check["verified"] and check["anchored"]:
     held = got  # the next call brings only what this receipt lacks
 ```
 
-A client that does not ask gets the whole receipt in `_meta.dcp_receipt`. [Short receipts](../../integrations/anthropic-mcp/README.md#short-receipts)
+A client that does not ask gets the whole receipt in `_meta.dcp_receipt`, and so does every client of a server without
+`short_receipts=True`. [Short receipts](../../integrations/anthropic-mcp/README.md#short-receipts)
 says how much they save, which calls carry both signatures, why the cursor in `held` is private and what a restart of
 the server costs.
 
@@ -354,8 +353,12 @@ the server costs.
 not approved does not run, and its error result has a receipt too. `ReceiptIssuer` and the client's functions are in
 `dcp_ai.v2.receipt`, which does not need the `mcp` package, for a server or a client made with something else.
 
-Two limits come from the `mcp` package: a protocol error (`MCPError`) has no result, so it carries no receipt; and the
-client drops the fields of a result that it does not know, so the receipt of such a result does not match it.
+Three limits come from the `mcp` package: a protocol error (`MCPError`) has no result, so it carries no receipt; the
+client drops the fields of a result that it does not know, so the receipt of such a result does not match it; and an
+extension does not see the server's list of tools, so a call to a tool that does not exist gets a receipt too, with the
+name that the client sent and the outcome `failed`.
+
+<a id="admission-trusted-principals-and-strict-v1-unreleased"></a>
 
 ### Admission: Trusted Principals and strict-v1
 

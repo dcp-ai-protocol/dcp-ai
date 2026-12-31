@@ -15,7 +15,7 @@ Recibos assinados do DCP para as chamadas de ferramentas do MCP, além de ferram
 
 **Publicado no npm (26/10/2026).** `@dcp-ai/anthropic-mcp` 2.1.0 é `latest` e depende de `@dcp-ai/sdk` `^2.2.0`. As funcionalidades descritas abaixo estão disponíveis no npm.
 
-**Ainda não publicado (31/12/2026).** Quatro coisas desta página estão apenas no código-fonte da `main`: os [recibos curtos](#short-receipts), o resultado `failed` de uma ferramenta que devolve um resultado de erro, a evidência sem `resultType` e a compatibilidade com o SDK do MCP 2.x (`@modelcontextprotocol/server`) e com ferramentas sem schema de entrada.
+**Ainda não publicado (31/12/2026).** Cinco coisas desta página estão apenas no código-fonte da `main`: os [recibos curtos](#short-receipts), o resultado `failed` de uma ferramenta que devolve um resultado de erro, a evidência sem `resultType`, o hash de um resultado como o JSON que viaja e a compatibilidade com o SDK do MCP 2.x (`@modelcontextprotocol/server`) e com ferramentas sem schema de entrada.
 
 Inclui recibos assinados (`withDcpReceipt`, `createReceiptIdentity`, `verifyDcpReceipt`). Os exemplos também precisam de `@modelcontextprotocol/sdk` e `zod`; instale-os separadamente.
 
@@ -133,8 +133,9 @@ foi executada. `arguments` são os argumentos como foram recebidos, copiados ant
 reescreve a sua entrada não pode mudar o que o recibo atesta. `result` é exatamente o que o wrapper devolve
 menos `_meta` e `resultType` (`resultSeen(result)`): o recibo viaja em `_meta`, o `_meta` próprio de um manipulador
 é metadado de transporte, não evidência, e `resultType` é o que os servidores do MCP 2026-07-28 acrescentam a cada resultado. Um manipulador que devolve um valor simples o tem envolvido como
-`{ content: [{ type: "text", text }] }`, e esse envoltório é o que é resumido por hash. Os argumentos são
-capturados como snapshot JSON, então um `Date` é resumido como a sua string ISO e as funções são descartadas. Uma ferramenta sem
+`{ content: [{ type: "text", text }] }`, e esse envoltório é o que é resumido por hash. Os argumentos e o resultado são
+resumidos como o JSON que viaja, então um `Date` é a sua string ISO e as funções são descartadas, e um resultado com
+`structuredContent` e sem `content` sai, e é resumido, com `content: []`, que o MCP exige. Uma ferramenta sem
 schema de entrada tem `{}` como argumentos. O id da requisição MCP (`extra.requestId`, ou `ctx.mcpReq.id` no SDK do MCP 2.x) é registrado
 como `evidence.request_id`, e `verifyDcpReceipt(receipt, { requestId })` o confere.
 
@@ -167,17 +168,20 @@ async function getWeather(args) {
 }
 ```
 
-`got.receipt` volta a ser um bundle assinado comum, agora com uma entrada de auditoria por chamada, encadeadas:
-guarde-o ou entregue-o, e qualquer verificador V2 do DCP o confere como está. A entrada desta chamada é a última, e é essa
-que `verifyDcpReceipt` compara.
+`got.receipt` volta a ser um bundle assinado comum, agora com uma entrada de auditoria por chamada, encadeadas: guarde-o ou
+entregue-o. Um verificador V2 do DCP o confere como está se a sua política aceitar uma assinatura Ed25519 sozinha, como faz
+`DEFAULT_VERIFIER_POLICY` neste nível; para um que exija as duas assinaturas, peça-as (veja *Assinaturas* abaixo) antes de
+entregá-lo. A entrada desta chamada é a última, e é essa que `verifyDcpReceipt` compara.
 
-Um servidor com `withDcpReceipt` não precisa de mudanças: ele responde assim ao cliente que pede, e dá a qualquer outro o
-recibo completo em `_meta.dcp_receipt`. Ele pode anunciar isso como extensão do MCP:
+O servidor dá recibos curtos só com a opção `shortReceipts: true`, e só ao cliente que os pede; qualquer outro recebe o
+recibo completo em `_meta.dcp_receipt`. Um resultado com um recibo curto não tem `_meta.dcp_receipt`, então deixe a opção
+desligada em um servidor que guarde os recibos que devolve. O servidor pode anunciá-los como extensão do MCP:
 
 ```typescript
-// Fragment: the server above, now announcing the extension
+// Fragment: the server above, now giving short receipts and announcing the extension
 import { DCP_RECEIPT_KEY } from '@dcp-ai/anthropic-mcp'; // 'org.dcp-ai/receipt'
 const server = new McpServer({ name: 'weather', version: '1.0.0' }, { capabilities: { extensions: { [DCP_RECEIPT_KEY]: {} } } });
+const getWeather = withDcpReceipt('get_weather', handler, { identity, shortReceipts: true });
 ```
 
 Medido em 100 chamadas a uma ferramenta do nível `standard` (Node.js 22, Apple M5 Pro):
@@ -198,12 +202,18 @@ O que convém saber antes de usá-los:
   política as exigir (`hybrid_required`).
 - **Uma intenção para várias chamadas.** As chamadas de uma série compartilham a intenção e a decisão de política
   assinadas na primeira, porque declaram a mesma intenção e recebem o mesmo veredito. Quando uma das duas muda, e
-  depois de 100 chamadas, o servidor começa outra série com um recibo completo. Os níveis `elevated` e `maximum` recebem
-  sempre um recibo completo.
+  depois de 100 chamadas, o servidor começa outra série com um recibo completo. Os níveis `elevated` e `maximum`, e um
+  agente com `riskTier: 'high'`, recebem sempre um recibo completo: os verificadores exigem deles as duas assinaturas em
+  cada chamada.
 - **O cursor é privado.** `held.cursor` não está no recibo. Quem o tiver pode obter as chamadas que vêm depois, e
   acrescentar outras, então entregue `held.receipt` e nunca `held`.
-- **O estado fica em memória.** Envolva cada ferramenta uma única vez, fora de qualquer função que crie um servidor por
-  requisição. Depois de uma reinicialização, ou em outro processo atrás de um balanceador, o cliente recebe um recibo completo.
+- **Um recibo mostra as chamadas anteriores.** Quem recebe `held.receipt` vê a hora, o resultado e os hashes de cada chamada
+  anterior da série, e pode reconhecer uma se calcular o hash dos argumentos e do resultado que supõe. Para mostrar uma só
+  chamada, faça-a sem `held`.
+- **O estado fica em memória.** O processo guarda os últimos 1000 recibos a partir dos quais um cliente pode continuar, cerca
+  de 110 MB no pior caso. Quando esse já não está, depois de uma reinicialização ou em outro processo atrás de um
+  balanceador, o cliente recebe um recibo completo; o mesmo vale para uma chamada cujo id de requisição e nome de
+  ferramenta passem de 256 caracteres.
 
 No formato de transmissão, com as [apresentações](../../../../spec/DCP-AI-v2.0.md#146-bundle-presentation-modes) `full` e
 `incremental` da especificação:
@@ -235,11 +245,11 @@ que um agente produz sem reler o passaporte.
 
 Limites que convém conhecer:
 
-- Um recibo fica vinculado a uma chamada pelo seu `intent_id` e pelo seu `audit_id`, e à requisição MCP por
-  `request_id` quando o servidor o fornece. As janelas de sessão e os modos são os que o verificador do SDK
+- Um recibo fica vinculado a uma chamada pelo `audit_id` da sua última entrada de auditoria, e à requisição MCP por
+  `request_id` quando o servidor o fornece; o `intent_id` é o mesmo em uma série de recibos curtos. As janelas de sessão e os modos são os que o verificador do SDK
   confere sob a `policy` que você passar (senão, `DEFAULT_VERIFIER_POLICY`); `verifyDcpReceipt` não acrescenta
   nenhuma janela de tempo nem deduplicação próprias, então um verificador que precise detectar um recibo reenviado mantém
-  o seu próprio conjunto de ids vistos.
+  o seu próprio conjunto dos `audit_id` que já viu.
 - Um recibo em `_meta.dcp_receipt` é autônomo (uma entrada de auditoria, `prev_hash: "GENESIS"`);
   os [recibos curtos](#short-receipts) reúnem as chamadas a uma ferramenta em um único bundle.
 - `createReceiptIdentity` assina o RPR e o passaporte com o mesmo par de chaves (o principal e

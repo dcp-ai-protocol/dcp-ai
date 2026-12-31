@@ -8,8 +8,8 @@ dcp-ai MCP integration: a signed receipt for every tool call of an MCP server.
     server = MCPServer("weather", extensions=[DcpReceipts(identity)])
 
 Every call then passes the policy and comes back with its receipt in ``_meta``. The server announces the extension
-``org.dcp-ai/receipt``; a client that asks for it gets short receipts (see ``dcp_ai.v2.receipt``, which has the client's
-functions, exported here too, and does not need the ``mcp`` package).
+``org.dcp-ai/receipt``; with ``DcpReceipts(identity, short_receipts=True)``, a client that asks for it gets short receipts
+(see ``dcp_ai.v2.receipt``, which has the client's functions, exported here too, and does not need the ``mcp`` package).
 """
 
 from __future__ import annotations
@@ -59,7 +59,8 @@ logger = logging.getLogger(__name__)
 class DcpReceipts(Extension):
     """The MCP extension that decides on each tool call and signs its receipt. It takes what ``ReceiptIssuer`` takes.
 
-    A protocol error (``MCPError``) has no result, so it carries no receipt.
+    A protocol error (``MCPError``) has no result, so it carries no receipt. A call to a tool that the server does not have
+    is a failed call with its receipt: the extension sees the name that the client sent, not the server's list.
     """
 
     identifier = DCP_RECEIPT_KEY
@@ -78,7 +79,7 @@ class DcpReceipts(Extension):
             except Exception:
                 logger.exception("tool %r failed", params.name)
                 return {"content": [{"type": "text", "text": f"Error executing tool {params.name}"}], "isError": True}
-            if isinstance(result, BaseModel):  # as the server itself writes it on the wire
+            if isinstance(result, BaseModel):  # as the server writes it, but for a null in a content item's _meta
                 return result.model_dump(by_alias=True, mode="json", exclude_none=True)
             return to_jsonable_python(result or {})
 

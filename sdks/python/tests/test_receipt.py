@@ -14,7 +14,9 @@ from mcp.shared.exceptions import MCPError
 from mcp.types import CallToolResult
 
 from dcp_ai.mcp import DcpReceipts
+from dcp_ai._verify_any import _REGISTRY
 from dcp_ai.v2 import receipt as receipts
+from dcp_ai.v2.bundle import sign_bundle_v2
 from dcp_ai.v2.receipt import (
     DCP_RECEIPT_KEY,
     ReceiptIssuer,
@@ -25,7 +27,7 @@ from dcp_ai.v2.receipt import (
     verify_dcp_receipt,
 )
 from dcp_ai.v2.session_nonce import rfc3339_epoch_ms
-from dcp_ai.v2.verify import DEFAULT_VERIFIER_POLICY
+from dcp_ai.v2.verify import DEFAULT_VERIFIER_POLICY, verify_signed_bundle_v2
 
 VECTORS = json.loads(
     (Path(__file__).parents[3] / "tests/interop/v2/mcp_receipt_vectors.json").read_text(encoding="utf-8")
@@ -46,7 +48,7 @@ class Caller:
     """Calls the tool of an issuer as a client over the wire: what it sends and gets is JSON."""
 
     def __init__(self, identity, **options):
-        self.issuer = ReceiptIssuer(identity, **options)
+        self.issuer = ReceiptIssuer(identity, **{"short_receipts": True, **options})
         self.keys = trusted(identity)
 
     async def __call__(self, n, held=None, *, wait=0.0, hybrid=False):
@@ -122,7 +124,7 @@ def test_calls_at_the_same_time_form_one_chain(identity):
 
 
 def test_a_full_receipt_when_the_call_cannot_continue(identity, monkeypatch):
-    monkeypatch.setattr(receipts, "_MAX_THREAD_ENTRIES", 3)
+    monkeypatch.setattr(receipts, "_MAX_THREAD_CALLS", 3)
     monkeypatch.setattr(receipts, "_MAX_CURSORS", 4)
     risk = 200
 
@@ -156,6 +158,52 @@ def test_a_full_receipt_when_the_call_cannot_continue(identity, monkeypatch):
     asyncio.run(main())
 
 
+def test_an_agent_of_high_risk_always_gets_a_full_receipt(identity):
+    """Verifiers ask it for both signatures, whatever the tier of the call."""
+
+    async def main():
+        call = Caller(await create_receipt_identity("Test Operator", "ES", risk_tier="high", keys=identity.keys))
+        held = None
+        call.keys = call.issuer._identity.signed_rpr["payload"]["binding_keys"]
+        for n in range(1, 4):
+            held, sent = await call(n, held)  # it verifies the receipt under the default policy
+            assert sent["mode"] == "full" and held.cursor is None
+
+    asyncio.run(main())
+
+
+def test_a_client_does_not_decide_how_much_the_server_keeps(identity):
+    async def run():
+        await asyncio.sleep(0)
+        return {"content": []}
+
+    async def main():
+        issuer = ReceiptIssuer(identity, short_receipts=True)
+
+        async def presented(request_id, cursor=None, tool="count"):
+            meta = {DCP_RECEIPT_KEY: {"cursor": cursor}}
+            result = await issuer.call(tool, {}, run, request_meta=meta, request_id=request_id)
+            return result["_meta"][DCP_RECEIPT_KEY]
+
+        # A long request id, or tool name, neither starts a series nor goes into one.
+        first = await presented(1)
+        for sent in (
+            await presented("x" * 300),
+            await presented("x" * 300, first["nextCursor"]),
+            await presented(2, tool="x" * 300),
+        ):
+            assert sent["mode"] == "full" and "nextCursor" not in sent
+        # Calls at the same time count before they end: the first one and 99 more.
+        together = await asyncio.gather(*(presented(i, first["nextCursor"]) for i in range(150)))
+        assert sum(sent["mode"] == "incremental" for sent in together) == 99
+        assert max(sent["delta"]["updated_manifest"]["audit_count"] for sent in together if "delta" in sent) == 100
+        # The server gives short receipts only when its operator turned them on.
+        result = await ReceiptIssuer(identity).call("count", {}, run, request_meta=receipt_request())
+        assert list(result["_meta"]) == ["dcp_receipt"]
+
+    asyncio.run(main())
+
+
 def test_changed_receipts_are_rejected(identity):
     async def main():
         call = Caller(identity)
@@ -183,6 +231,7 @@ def test_changed_receipts_are_rejected(identity):
             ({"_meta": {DCP_RECEIPT_KEY: sent}}, None, "does not follow"),
             ({"_meta": {DCP_RECEIPT_KEY: {**sent, "delta": {}}}}, first, "adds no audit entry"),
             ({"_meta": {DCP_RECEIPT_KEY: {"mode": "reference"}}}, first, "unsupported"),
+            ({"_meta": {DCP_RECEIPT_KEY: {"mode": "full"}}}, first, "no bundle"),
             ({"content": []}, None, "no DCP receipt"),
         ):
             with pytest.raises(ValueError, match=message):
@@ -230,6 +279,14 @@ def test_what_a_receipt_is_checked_against(identity):
             assert checked["anchored"] is False
         for not_a_receipt in (None, {}, {"bundle": None}, []):
             assert (await verify_dcp_receipt(not_a_receipt, trusted_keys=keys))["verified"] is False
+        # A signed bundle without audit entries passes the verifier, and is a receipt of nothing.
+        empty = copy.deepcopy(receipt["bundle"])
+        empty["audit_entries"] = []
+        empty["manifest"].update(audit_count=0, audit_merkle_root="sha256:" + "0" * 64)
+        signed = await sign_bundle_v2(empty, _REGISTRY, "human", human_id, *identity.keys, session_expires_at=None)
+        assert (await verify_signed_bundle_v2(signed, _REGISTRY))["verified"]
+        checked = await verify_dcp_receipt(signed, trusted_keys=keys)
+        assert (checked["verified"], checked["errors"]) == (False, ["a receipt carries an audit entry"])
 
     asyncio.run(main())
 
@@ -268,8 +325,17 @@ def test_what_the_evidence_covers(identity):
         async def asks_for_input():
             return {"resultType": "input_required", "inputRequests": {}}
 
-        # The call has not ended, so there is no receipt yet.
+        # The client calls again with the input, and that call gets the receipt.
         assert await issuer.call("count", {}, asks_for_input) == await asks_for_input()
+
+        async def starts_a_task():
+            return {"resultType": "task", "task": {"taskId": "t"}}
+
+        # A classifier may leave out what it does not know.
+        for options in ({}, {"classify": lambda *_: None}, {"classify": lambda *_: {"estimated_impact": None}}):
+            result = await ReceiptIssuer(identity, **options).call("count", {}, starts_a_task)
+            checked = await verify_dcp_receipt(receipt_from(result).receipt, arguments={}, result=result)
+            assert checked["errors"] == []
 
     asyncio.run(main())
 
@@ -287,7 +353,11 @@ def test_an_mcp_server_with_the_extension(identity, mode):
     server = MCPServer(
         "test",
         extensions=[
-            DcpReceipts(identity, classify=lambda tool, _: {"estimated_impact": "high"} if tool == "delete" else {})
+            DcpReceipts(
+                identity,
+                classify=lambda tool, _: {"estimated_impact": "high"} if tool == "delete" else {},
+                short_receipts=True,
+            )
         ],
     )
     ran = []

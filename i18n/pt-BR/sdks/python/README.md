@@ -346,7 +346,7 @@ from dcp_ai.mcp import DcpReceipts, create_receipt_identity
 
 # New keys on every start. To keep the same ones, load yours and pass them with keys=...
 identity = asyncio.run(create_receipt_identity("Example Operator", "ES"))
-server = MCPServer("weather", extensions=[DcpReceipts(identity)])
+server = MCPServer("weather", extensions=[DcpReceipts(identity, short_receipts=True)])
 
 
 @server.tool()
@@ -375,7 +375,8 @@ if check["verified"] and check["anchored"]:
     held = got  # the next call brings only what this receipt lacks
 ```
 
-Um cliente que não os pede recebe o recibo completo em `_meta.dcp_receipt`. [Recibos curtos](../../integrations/anthropic-mcp/README.md#short-receipts)
+Um cliente que não os pede recebe o recibo completo em `_meta.dcp_receipt`, assim como todos os clientes de um servidor sem
+`short_receipts=True`. [Recibos curtos](../../integrations/anthropic-mcp/README.md#short-receipts)
 explica quanto eles economizam, quais chamadas levam as duas assinaturas, por que o cursor de `held` é privado e quanto
 custa uma reinicialização do servidor.
 
@@ -384,8 +385,10 @@ custa uma reinicialização do servidor.
 aprovada não é executada, e o seu resultado de erro também leva recibo. `ReceiptIssuer` e as funções do cliente estão em
 `dcp_ai.v2.receipt`, que não precisa do pacote `mcp`, para um servidor ou um cliente feitos com outra coisa.
 
-Dois limites vêm do pacote `mcp`: um erro de protocolo (`MCPError`) não tem resultado, então não leva recibo; e o cliente
-descarta os campos de um resultado que não conhece, então o recibo de um resultado assim não corresponde a ele.
+Três limites vêm do pacote `mcp`: um erro de protocolo (`MCPError`) não tem resultado, então não leva recibo; o cliente
+descarta os campos de um resultado que não conhece, então o recibo de um resultado assim não corresponde a ele; e uma
+extensão não vê a lista de ferramentas do servidor, então uma chamada a uma ferramenta que não existe também recebe um
+recibo, com o nome que o cliente enviou e o resultado `failed`.
 
 <a id="admission-trusted-principals-and-strict-v1"></a>
 <a id="admission-trusted-principals-and-strict-v1-unreleased"></a>

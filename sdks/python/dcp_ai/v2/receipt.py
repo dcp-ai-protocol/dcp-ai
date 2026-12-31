@@ -3,9 +3,9 @@ Signed receipts for MCP tool calls, the ones of the npm package @dcp-ai/anthropi
 receipts of the other. ``dcp_ai.mcp`` adds them to an MCP server; this module needs no MCP package.
 
 A receipt is an ordinary signed V2 bundle: who answers for the agent, its passport, the declared intent, the policy
-decision and one audit entry with the hashes of the arguments and of the result. A client that keeps the last one can
-ask for short receipts: the server then sends only what that one lacks, about 2 KB instead of 35, and both together are
-again an ordinary signed bundle, with one audit entry per call.
+decision and one audit entry with the hashes of the arguments and of the result. From a server that gives short ones
+(``short_receipts``), a client that keeps the last receipt can ask for them: the server then sends only what that one
+lacks, about 2 KB instead of 35, and both together are again an ordinary signed bundle, with one audit entry per call.
 
     held = None
     result = await client.call_tool("get_weather", arguments, meta=receipt_request(held))
@@ -53,11 +53,11 @@ _PASSPORT_CAPABILITIES = ("browse", "api_call", "email", "calendar", "payments",
 _IMPACT_RISK = {"low": 200, "medium": 500, "high": 900}
 _SENSITIVE = frozenset({"pii", "credentials", "financial_data", "health_data", "children_data"})
 
-_MAX_THREAD_ENTRIES = 100
+_MAX_THREAD_CALLS = 100
 """Calls per thread; the next one starts another with a full receipt. A multiple of every checkpoint interval (50, 10)."""
 
-_MAX_CURSORS = 2000
-"""Cursors that a client can continue from. A forgotten one costs a full receipt, never an error. They are random, and
+_MAX_CURSORS = 1000
+"""Cursors of a ``ReceiptIssuer`` that a client can continue from. A forgotten one costs a full receipt, never an error. They are random, and
 not in the receipt: whoever is handed a receipt must not get, or add to, the calls that follow it.
 
 ponytail: in memory and per process, the oldest goes first; share them in a store if a restart or a load balancer
@@ -240,6 +240,7 @@ class _Thread:
     intent: dict[str, Any]
     policy: dict[str, Any]
     entries: list[dict[str, Any]] = field(default_factory=list)
+    calls: int = 1  # the ones that joined, those that are still running too
     head: str = "GENESIS"  # the hash of the last entry, for the prev_hash of the next
 
 
@@ -256,6 +257,9 @@ class ReceiptIssuer:
     (whether the impact is ``high``). ``decide(intent)`` returns ``decision`` (``approve``, ``escalate`` or ``block``),
     ``risk_score`` (an integer from 0 to 1000) and ``reasons``; the default is ``default_policy``.
     ``applied_policy_hash`` is the hash of the policy behind it.
+
+    With ``short_receipts``, a client that asks for a short receipt gets it under ``DCP_RECEIPT_KEY``, and that result has
+    no ``_meta.dcp_receipt``: leave it off in a server that keeps the receipts it returns.
     """
 
     def __init__(
@@ -265,6 +269,7 @@ class ReceiptIssuer:
         classify: Callable[[str, dict[str, Any]], Mapping[str, Any]] | None = None,
         decide: Callable[[dict[str, Any]], Mapping[str, Any]] = default_policy,
         applied_policy_hash: str = _DEFAULT_POLICY_HASH,
+        short_receipts: bool = False,
         registry: AlgorithmRegistry | None = None,
     ) -> None:
         if not re.fullmatch("sha256:[0-9a-f]{64}", applied_policy_hash):
@@ -273,6 +278,7 @@ class ReceiptIssuer:
         self._classify = classify or (lambda tool, arguments: {})
         self._decide = decide
         self._policy_hash = applied_policy_hash
+        self._short_receipts = short_receipts
         self._registry = registry or _REGISTRY
         self._cursors: dict[str, tuple[_Thread, int, str]] = {}  # with the entries and the hash of that receipt
 
@@ -289,16 +295,16 @@ class ReceiptIssuer:
 
         The intent is signed and the policy decides before ``run()``. An approved call runs, and its outcome is
         ``completed``, or ``failed`` when the result has ``isError``. A call that is escalated or blocked does not run
-        and gets an ``isError`` result instead, so the refusal is evidence too. A result with a ``resultType`` other
-        than ``complete`` does not end the call and goes back as it is. What ``run()`` raises goes through, without a
-        receipt.
+        and gets an ``isError`` result instead, so the refusal is evidence too. A result with the ``resultType``
+        ``input_required`` goes back as it is: the client calls again with the input, and that call gets the receipt. What
+        ``run()`` raises goes through, without a receipt.
 
-        When ``request_meta`` (the ``_meta`` of the request) has ``DCP_RECEIPT_KEY``, the receipt goes under that key.
-        If it has the cursor of an earlier one and the new call declares the same intent and gets the same verdict, the
-        call is one more audit entry of that bundle, and only the new entries, the manifest and its signature travel. That
-        signature is Ed25519 alone except every ``tier_to_checkpoint_interval`` calls, or when the request asks for
-        ``hybrid``. The elevated and maximum tiers need both signatures and their own intent in every call: they always
-        get a full receipt.
+        With ``short_receipts``, when ``request_meta`` (the ``_meta`` of the request) has ``DCP_RECEIPT_KEY``, the receipt
+        goes under that key. If it has the cursor of an earlier one and the new call declares the same intent and gets the
+        same verdict, the call is one more audit entry of that bundle, and only the new entries, the manifest and its
+        signature travel. That signature is Ed25519 alone except every ``tier_to_checkpoint_interval`` calls, or when the
+        request asks for ``hybrid``. The elevated and maximum tiers and an agent with ``risk_tier`` ``high`` need both
+        signatures in every call: they always get a full receipt.
         """
         identity = self._identity
         now = _now_iso()
@@ -306,7 +312,8 @@ class ReceiptIssuer:
         ids = {"dcp_version": "2.0", "session_nonce": identity.session_nonce}
         human_id = identity.signed_rpr["payload"]["human_id"]
         parties = {"agent_id": identity.signed_passport["payload"]["agent_id"], "human_id": human_id}
-        call_class = self._classify(tool, arguments)
+        # None is a missing value, as it is for the TypeScript package.
+        call_class = {k: v for k, v in (self._classify(tool, arguments) or {}).items() if v is not None}
         impact = call_class.get("estimated_impact", "low")
         declared = {
             **ids,
@@ -323,16 +330,22 @@ class ReceiptIssuer:
         approved = decision == "approve"
         tier = compute_security_tier(draft, {"risk_score": verdict["risk_score"]})
 
-        request = (request_meta or {}).get(DCP_RECEIPT_KEY)
+        request = (request_meta or {}).get(DCP_RECEIPT_KEY) if self._short_receipts else None
         if not isinstance(request, Mapping):
             request = None
-        interval = tier_to_checkpoint_interval(tier)
         key = stable_json([declared, verdict, tier])
+        # The client chooses the request id and the name of the tool, and what the operator's functions echo: they must
+        # not decide how much is kept.
+        bounded = len(key) <= 4096 and len(tool) + len(str(request_id)) <= 256
+        # Every how many calls both signatures are needed: a verifier asks for them too when the passport says ``high``.
+        single = not bounded or identity.signed_passport["payload"]["risk_tier"] == "high"
+        interval = 1 if single else tier_to_checkpoint_interval(tier)
         cursor = request.get("cursor") if request is not None else None
-        named = self._cursors.get(cursor) if isinstance(cursor, str) else None
-        base = named if named and named[0].key == key and len(named[0].entries) < _MAX_THREAD_ENTRIES else None
+        named = self._cursors.get(cursor) if interval > 1 and isinstance(cursor, str) else None
+        base = named if named and named[0].key == key and named[0].calls < _MAX_THREAD_CALLS else None
         if base is not None:
             thread = base[0]
+            thread.calls += 1
         else:
             policy = {
                 **ids,
@@ -355,8 +368,8 @@ class ReceiptIssuer:
 
         if approved:
             returned = await run()
-            if returned.get("resultType", "complete") != "complete":
-                return returned  # the client is asked for input, or the result comes later: the receipt comes with it
+            if returned.get("resultType") == "input_required":
+                return returned
             outcome = "failed" if returned.get("isError") is True else "completed"
         else:
             outcome = "blocked" if decision == "block" else "escalated"
@@ -471,7 +484,9 @@ def receipt_from(result: Any, held: HeldReceipt | None = None) -> HeldReceipt:
     if not isinstance(presented, Mapping):
         raise ValueError("the result carries no DCP receipt")
     cursor = presented.get("nextCursor") if isinstance(presented.get("nextCursor"), str) else None
-    if presented.get("mode") == "full" and isinstance(presented.get("bundle"), Mapping):
+    if presented.get("mode") == "full":
+        if not isinstance(presented.get("bundle"), Mapping):
+            raise ValueError("the receipt carries no bundle")
         return HeldReceipt(dict(presented["bundle"]), cursor)
     if presented.get("mode") != "incremental":
         raise ValueError(f"unsupported receipt mode: {presented.get('mode')!r}")
@@ -521,6 +536,8 @@ async def verify_dcp_receipt(
     if not checked["verified"]:
         return {**checked, "anchored": False}  # its parts may have any shape
     bundle, errors = receipt["bundle"], list(checked["errors"])
+    if not bundle["audit_entries"]:
+        return {**checked, "verified": False, "errors": [*errors, "a receipt carries an audit entry"], "anchored": False}
     for name, found, expected in (
         ("agent", bundle["agent_passport"]["payload"]["agent_id"], expected_agent_id),
         ("principal", bundle["responsible_principal_record"]["payload"]["human_id"], expected_human_id),

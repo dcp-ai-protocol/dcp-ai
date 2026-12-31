@@ -346,7 +346,7 @@ from dcp_ai.mcp import DcpReceipts, create_receipt_identity
 
 # New keys on every start. To keep the same ones, load yours and pass them with keys=...
 identity = asyncio.run(create_receipt_identity("Example Operator", "ES"))
-server = MCPServer("weather", extensions=[DcpReceipts(identity)])
+server = MCPServer("weather", extensions=[DcpReceipts(identity, short_receipts=True)])
 
 
 @server.tool()
@@ -375,7 +375,8 @@ if check["verified"] and check["anchored"]:
     held = got  # the next call brings only what this receipt lacks
 ```
 
-Un cliente que no los pide recibe el recibo completo en `_meta.dcp_receipt`. [Recibos cortos](../../integrations/anthropic-mcp/README.md#short-receipts)
+Un cliente que no los pide recibe el recibo completo en `_meta.dcp_receipt`, igual que todos los clientes de un servidor sin
+`short_receipts=True`. [Recibos cortos](../../integrations/anthropic-mcp/README.md#short-receipts)
 explica cuánto ahorran, qué llamadas llevan las dos firmas, por qué el cursor de `held` es privado y qué cuesta un reinicio
 del servidor.
 
@@ -384,8 +385,10 @@ del servidor.
 se aprueba no se ejecuta, y su resultado de error también lleva recibo. `ReceiptIssuer` y las funciones del cliente están en
 `dcp_ai.v2.receipt`, que no necesita el paquete `mcp`, para un servidor o un cliente hechos con otra cosa.
 
-Dos límites vienen del paquete `mcp`: un error de protocolo (`MCPError`) no tiene resultado, así que no lleva recibo; y el
-cliente descarta los campos de un resultado que no conoce, así que el recibo de un resultado así no coincide con él.
+Tres límites vienen del paquete `mcp`: un error de protocolo (`MCPError`) no tiene resultado, así que no lleva recibo; el
+cliente descarta los campos de un resultado que no conoce, así que el recibo de un resultado así no coincide con él; y una
+extensión no ve la lista de herramientas del servidor, así que una llamada a una herramienta que no existe también recibe
+un recibo, con el nombre que envió el cliente y el resultado `failed`.
 
 <a id="admission-trusted-principals-and-strict-v1"></a>
 <a id="admission-trusted-principals-and-strict-v1-unreleased"></a>

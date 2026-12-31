@@ -30,7 +30,7 @@ const tool = async ({ n, wait }: Args) => {
 
 /** One call over the wire: what the client sends and gets is JSON. */
 function connect(options: Partial<DcpReceiptOptions> = {}) {
-  const wrapped = withDcpReceipt('count', tool, { identity, ...options });
+  const wrapped = withDcpReceipt('count', tool, { identity, shortReceipts: true, ...options });
   return async (args: Args, held?: HeldReceipt, ask: { hybrid?: boolean } = {}) => {
     const { _meta, ...result } = JSON.parse(JSON.stringify(await wrapped(args, { requestId: args.n, _meta: receiptRequest(held, ask) })));
     const got = receiptFrom(_meta, held);
@@ -115,17 +115,65 @@ describe('short receipts', () => {
     expect(second.bundle.intent.payload.intent_id).not.toBe(first.receipt.bundle.intent.payload.intent_id);
   }, 60_000);
 
+  it('always gives an agent of high risk a full receipt, because verifiers ask it for both signatures', async () => {
+    const high = await createReceiptIdentity({ legalName: 'Test Operator', jurisdiction: 'ES', riskTier: 'high', keys: identity.keys });
+    const call = connect({ identity: high });
+    let held: HeldReceipt | undefined;
+    for (let n = 1; n <= 3; n++) {
+      const got = await call({ n }, held); // it verifies the receipt under the default policy
+      held = got.held;
+      expect([got.sent.mode, got.cursor]).toEqual(['full', undefined]);
+    }
+  }, 60_000);
+
+  it('bounds what a client can make the server keep', async () => {
+    const wrapped = withDcpReceipt('count', tool, { identity, shortReceipts: true });
+    const presented = async (id: unknown, cursor?: unknown) =>
+      ((await wrapped({ n: 1 }, { requestId: id, _meta: { [DCP_RECEIPT_KEY]: { cursor } } }))._meta as any)[DCP_RECEIPT_KEY];
+    const { nextCursor: oldest } = await presented(1);
+    // A long request id neither starts a series nor goes into one.
+    for (const cursor of [undefined, oldest]) {
+      const { mode, nextCursor } = await presented('x'.repeat(300), cursor);
+      expect([mode, nextCursor]).toEqual(['full', undefined]);
+    }
+    expect((await presented(2, { toString: 1, valueOf: 1 })).mode).toBe('full');
+    // Calls at the same time count before they end: the first one and 99 more.
+    const { nextCursor } = await presented(3);
+    const together = await Promise.all(Array.from({ length: 150 }, (_, i) => presented(i, nextCursor)));
+    expect(together.filter((p) => p.mode === 'incremental')).toHaveLength(99);
+    expect(Math.max(...together.map((p) => p.delta?.updated_manifest.audit_count ?? 1))).toBe(100);
+    // The oldest cursor is forgotten after a thousand.
+    expect((await presented(4, oldest)).mode).toBe('incremental');
+    for (let i = 0; i < 1000; ) {
+      let cursor = (await presented(i++)).nextCursor;
+      for (let j = 1; j < 100; j++, i++) cursor = (await presented(i, cursor)).nextCursor;
+    }
+    expect((await presented(5, oldest)).mode).toBe('full');
+  }, 120_000);
+
+  it('signs the routine tier with ML-DSA-65 on every fiftieth call', async () => {
+    const call = connect({ decide: () => ({ decision: 'approve', risk_score: 100, reasons: ['test'] }) });
+    let held: HeldReceipt | undefined;
+    const hybrid: number[] = [];
+    for (let n = 1; n <= 51; n++) {
+      held = (await call({ n }, held)).held;
+      if (held.receipt.signature.composite_sig.pq !== null) hybrid.push(n);
+    }
+    expect(hybrid).toEqual([1, 50]);
+  }, 60_000);
+
   it('keeps the refusals of a tool in one chain too', async () => {
-    const wrapped = withDcpReceipt('count', () => { throw new Error('it ran'); }, { identity, decide: () => ({ decision: 'block', risk_score: 300, reasons: ['closed'] }) });
+    const wrapped = withDcpReceipt('count', () => { throw new Error('it ran'); }, { identity, shortReceipts: true, decide: () => ({ decision: 'block', risk_score: 300, reasons: ['closed'] }) });
     const first = receiptFrom((await wrapped({ n: 1 }, { _meta: receiptRequest() }))._meta);
     const { receipt: second } = receiptFrom((await wrapped({ n: 2 }, { _meta: receiptRequest(first) }))._meta, first);
     expect((await verifyDcpReceipt(second)).errors).toEqual([]);
     expect(second.bundle.audit_entries.map((e) => e.outcome)).toEqual(['blocked', 'blocked']);
   }, 60_000);
 
-  it('leaves a client that does not ask as it was', async () => {
-    const { _meta } = await withDcpReceipt('count', tool, { identity })({ n: 1 }, { _meta: { progressToken: 1 } });
+  it('leaves a client that does not ask, and a server that did not turn them on, as they were', async () => {
+    const { _meta } = await withDcpReceipt('count', tool, { identity, shortReceipts: true })({ n: 1 }, { _meta: { progressToken: 1 } });
     expect(Object.keys(_meta)).toEqual(['dcp_receipt']);
+    expect(Object.keys((await withDcpReceipt('count', tool, { identity })({ n: 1 }, { _meta: receiptRequest() }))._meta)).toEqual(['dcp_receipt']);
     expect(receiptFrom(_meta)).toEqual({ receipt: _meta.dcp_receipt }); // and a client that asks can talk to a server without short receipts
   }, 60_000);
 
@@ -139,6 +187,7 @@ describe('short receipts', () => {
     expect(() => receiptFrom(_meta)).toThrow('does not follow');
     expect(() => receiptFrom({})).toThrow('no DCP receipt');
     expect(() => receiptFrom({ [DCP_RECEIPT_KEY]: { mode: 'reference' } })).toThrow('unsupported');
+    expect(() => receiptFrom({ [DCP_RECEIPT_KEY]: { mode: 'full' } })).toThrow('no bundle');
     expect(() => receiptFrom({ [DCP_RECEIPT_KEY]: { ...sent, delta: { ...sent.delta, new_audit_entries: [] } } }, second)).toThrow('adds no audit entry');
 
     const verify = async (change: (delta: any, held: SignedBundleV2) => void) => {
@@ -157,7 +206,7 @@ describe('short receipts', () => {
   }, 60_000);
 
   it('does not let whoever is handed a receipt go on with it', async () => {
-    const wrapped = withDcpReceipt('count', tool, { identity });
+    const wrapped = withDcpReceipt('count', tool, { identity, shortReceipts: true });
     const { receipt, cursor } = receiptFrom((await wrapped({ n: 1 }, { _meta: receiptRequest() }))._meta);
     expect(JSON.stringify(receipt)).not.toContain(cursor);
     for (const guess of [computeBundleHash(receipt), receipt.bundle.audit_entries[0].audit_id, '', undefined, null, {}]) {
@@ -199,7 +248,7 @@ describe('what the evidence covers', () => {
     ['2.x', { mcpReq: { id: 7, _meta: receiptRequest(), signal: new AbortController().signal } }],
   ])('reads the request from the context of the MCP SDK %s', async (_version, context) => {
     const seen: unknown[][] = [];
-    const wrapped = withDcpReceipt('count', (...given: unknown[]) => (seen.push(given), { content: [] }), { identity });
+    const wrapped = withDcpReceipt('count', (...given: unknown[]) => (seen.push(given), { content: [] }), { identity, shortReceipts: true });
     // With an input schema the tool gets the arguments and the context; without one, the context alone.
     for (const [given, args] of [[[{ n: 1 }, context], { n: 1 }], [[context], {}]] as [[unknown, unknown?], object][]) {
       const { _meta, ...result } = await wrapped(...given);
@@ -215,15 +264,29 @@ describe('what the evidence covers', () => {
     expect((await verifyDcpReceipt(_meta.dcp_receipt, { arguments: { n: 1 }, result })).errors).toEqual([]);
   }, 60_000);
 
-  it('gives no receipt to a result that does not end the call, and calls an error result a failure', async () => {
+  it('hashes the result as the client gets it', async () => {
+    const at = new Date(0);
+    for (const [given, got] of [
+      [{ content: [], structuredContent: { at } }, { content: [], structuredContent: { at: at.toISOString() } }],
+      [{ structuredContent: { n: 1 } }, { content: [], structuredContent: { n: 1 } }],
+    ]) {
+      const { _meta, ...result } = await withDcpReceipt('count', () => given, { identity })({});
+      expect(JSON.parse(JSON.stringify(result))).toEqual(got);
+      expect((await verifyDcpReceipt(_meta.dcp_receipt, { arguments: {}, result: got })).errors).toEqual([]);
+    }
+  }, 60_000);
+
+  it('gives no receipt to a request for input, and calls an error result a failure', async () => {
     const pending = { resultType: 'input_required', inputRequests: {} };
     expect(await withDcpReceipt('ask', () => pending, { identity })({})).toBe(pending);
+    const task = await withDcpReceipt('later', () => ({ resultType: 'task', task: { taskId: 't' } }), { identity })({});
+    expect((await verifyDcpReceipt(task._meta.dcp_receipt, { arguments: {}, result: task })).errors).toEqual([]);
     const { _meta } = await withDcpReceipt('fail', () => ({ content: [], isError: true }), { identity })({});
     expect(_meta.dcp_receipt.bundle.audit_entries[0].outcome).toBe('failed');
   }, 60_000);
 
   it('goes on after an entry that has no canonical form', async () => {
-    const wrapped = withDcpReceipt('count', tool, { identity });
+    const wrapped = withDcpReceipt('count', tool, { identity, shortReceipts: true });
     const first = receiptFrom((await wrapped({ n: 1 }, { _meta: receiptRequest() }))._meta);
     const stamp = vi.spyOn(Date.prototype, 'toISOString').mockReturnValueOnce(new Date().toJSON()).mockReturnValueOnce(0.5 as unknown as string);
     await expect(wrapped({ n: 2 }, { _meta: receiptRequest(first) })).rejects.toThrow();

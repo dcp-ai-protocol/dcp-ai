@@ -15,7 +15,7 @@
 
 **已发布到 npm（2026 年 10 月 26 日）。** `@dcp-ai/anthropic-mcp` 2.1.0 的标签为 `latest`，依赖 `@dcp-ai/sdk` `^2.2.0`。以下描述的功能已可从 npm 获取。
 
-**尚未发布（2026 年 12 月 31 日）。** 本页中有四项内容仅存在于 `main` 的源代码中：[短回执](#short-receipts)、返回错误结果的工具得到的 `failed` 结局、不含 `resultType` 的证据，以及对 MCP SDK 2.x（`@modelcontextprotocol/server`）和没有输入 schema 的工具的支持。
+**尚未发布（2026 年 12 月 31 日）。** 本页中有五项内容仅存在于 `main` 的源代码中：[短回执](#short-receipts)、返回错误结果的工具得到的 `failed` 结局、不含 `resultType` 的证据、按传输的 JSON 计算的结果哈希，以及对 MCP SDK 2.x（`@modelcontextprotocol/server`）和没有输入 schema 的工具的支持。
 
 包含签名收据（`withDcpReceipt`、`createReceiptIdentity`、`verifyDcpReceipt`）。示例还需要 `@modelcontextprotocol/sdk` 和 `zod`，请另行安装。
 
@@ -131,8 +131,9 @@ maximum），因此默认调用是 `standard`。`appliedPolicyHash` 必须是 `s
 `evidence.result_ref` 则是在工具运行后只对结果计算的同类哈希。`arguments` 是收到时的参数，在处理器运行之前复制，
 因此改写其输入的处理器无法改变回执所证明的内容。`result` 恰好是包装器返回的内容去掉 `_meta` 和 `resultType`（`resultSeen(result)`）：
 回执通过 `_meta` 传递，处理器自己的 `_meta` 是传输元数据，而不是证据，`resultType` 则是 MCP 2026-07-28 服务器给每个结果添加的内容。返回裸值的处理器会被包装为
-`{ content: [{ type: "text", text }] }`，被哈希的就是这个包装。参数会被
-作为 JSON 快照保存，因此 `Date` 按其 ISO 字符串哈希，函数会被丢弃。没有输入 schema 的工具，其参数为 `{}`。
+`{ content: [{ type: "text", text }] }`，被哈希的就是这个包装。参数和结果都按传输的
+JSON 计算哈希，因此 `Date` 就是其 ISO 字符串，函数会被丢弃；有 `structuredContent` 而没有 `content` 的结果会带上 MCP 要求的 `content: []`
+发出，并以此形式计算哈希。没有输入 schema 的工具，其参数为 `{}`。
 MCP 请求的 id（`extra.requestId`，在 MCP SDK 2.x 中为 `ctx.mcpReq.id`）会被记录
 为 `evidence.request_id`，`verifyDcpReceipt(receipt, { requestId })` 会检查它。
 
@@ -163,16 +164,18 @@ async function getWeather(args) {
 }
 ```
 
-`got.receipt` 仍是一个普通的已签名 bundle，每次调用对应一个审计条目，并依次链接：可以保存或转交，任何 DCP V2 验证器都能照原样检查它。
-本次调用的条目是最后一个，`verifyDcpReceipt` 核对的就是它。
+`got.receipt` 仍是一个普通的已签名 bundle，每次调用对应一个审计条目，并依次链接：可以保存或转交。如果 DCP V2 验证器的策略接受单独的
+Ed25519 签名，它就能照原样检查这个 bundle，`DEFAULT_VERIFIER_POLICY` 在这个等级上就是如此；如果要转交给要求两种签名的验证器，请先请求两种签名
+（见下文“签名”）。本次调用的条目是最后一个，`verifyDcpReceipt` 核对的就是它。
 
-使用 `withDcpReceipt` 的服务器无需改动：它以这种方式回应提出请求的客户端，并在 `_meta.dcp_receipt` 中向其他客户端提供完整回执。
-它可以将此声明为 MCP 扩展：
+只有启用选项 `shortReceipts: true` 时，服务器才会提供短回执，并且只提供给提出请求的客户端；其他客户端会在 `_meta.dcp_receipt` 中得到完整回执。
+带有短回执的结果没有 `_meta.dcp_receipt`，因此，如果服务器要保存它返回的回执，请不要启用该选项。服务器可以将短回执声明为 MCP 扩展：
 
 ```typescript
-// Fragment: the server above, now announcing the extension
+// Fragment: the server above, now giving short receipts and announcing the extension
 import { DCP_RECEIPT_KEY } from '@dcp-ai/anthropic-mcp'; // 'org.dcp-ai/receipt'
 const server = new McpServer({ name: 'weather', version: '1.0.0' }, { capabilities: { extensions: { [DCP_RECEIPT_KEY]: {} } } });
+const getWeather = withDcpReceipt('get_weather', handler, { identity, shortReceipts: true });
 ```
 
 对一个 `standard` 等级的工具调用 100 次的测量结果（Node.js 22，Apple M5 Pro）：
@@ -191,10 +194,13 @@ const server = new McpServer({ name: 'weather', version: '1.0.0' }, { capabiliti
   下一个同时使用两种算法的签名会覆盖之前的所有调用。`receiptRequest(held, { hybrid: true })` 会请求两种签名：请在最后一次调用时使用；
   如果你的策略要求两种签名（`hybrid_required`），则每次调用都要使用。
 - **多次调用共用一个意图。** 同一系列的调用声明相同的意图并得到相同的裁决，因此共用第一次调用时签名的意图和策略决定。
-  其中任何一项改变时，以及在 100 次调用之后，服务器会以一张完整回执开始新的系列。`elevated` 和 `maximum` 等级始终得到完整回执。
+  其中任何一项改变时，以及在 100 次调用之后，服务器会以一张完整回执开始新的系列。`elevated` 和 `maximum` 等级，以及
+  `riskTier: 'high'` 的智能体，始终得到完整回执：验证器要求它们的每次调用都有两种签名。
 - **游标是私有的。** `held.cursor` 不在回执中。持有它的人可以获取后续的调用，也可以添加调用，因此请转交 `held.receipt`，切勿转交 `held`。
-- **状态保存在内存中。** 每个工具只包装一次，并且要在任何按请求创建服务器的函数之外进行。重启之后，或在负载均衡器后面的另一个进程上，
-  客户端会得到一张完整回执。
+- **回执会显示之前的调用。** 得到 `held.receipt` 的人能看到该系列中之前每次调用的时间、结局和哈希，并且可以对猜测的参数和结果计算哈希，从而认出
+  某次调用。如果只想展示一次调用，请在调用时不带 `held`。
+- **状态保存在内存中。** 进程保留客户端可以从中继续的最近 1000 张回执，最坏情况下约 110 MB。当那张回执已不在、重启之后，或在负载均衡器后面的
+  另一个进程上，客户端会得到一张完整回执；请求 id 与工具名合计超过 256 个字符的调用也是如此。
 
 传输格式使用规范中的 `full` 和 `incremental` [呈现模式](../../../../spec/DCP-AI-v2.0.md#146-bundle-presentation-modes)：
 
@@ -224,11 +230,11 @@ Python SDK 签发并验证同样的回执：
 
 需要了解的限制：
 
-- 回执通过其 `intent_id` 和 `audit_id` 绑定到一次调用，并在服务器提供时通过
-  `request_id` 绑定到 MCP 请求。会话时间窗口和模式由 SDK 验证器在你传入的 `policy`（否则为
+- 回执通过其最后一个审计条目的 `audit_id` 绑定到一次调用，并在服务器提供时通过
+  `request_id` 绑定到 MCP 请求；在同一系列的短回执中，`intent_id` 是相同的。会话时间窗口和模式由 SDK 验证器在你传入的 `policy`（否则为
   `DEFAULT_VERIFIER_POLICY`）下检查；`verifyDcpReceipt` 不会自行添加
   任何时间窗口或去重，因此需要检测重放回执的验证器应自己保存
-  已见 id 的集合。
+  已见 `audit_id` 的集合。
 - `_meta.dcp_receipt` 中的回执是独立的（一个审计条目，`prev_hash: "GENESIS"`）；
   [短回执](#short-receipts)把对一个工具的多次调用放进同一个 bundle。
 - `createReceiptIdentity` 用同一密钥对为 RPR 和护照签名（委托人和
