@@ -1378,6 +1378,14 @@ Published on 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/
 
 ### Fixed
 
+- **Revocation service: the deny list no longer carries the signature of each revocation** (source on `main`, not in a
+  published version; no version bump). `/.well-known/dcp-revocations.json` repeated the composite signature of every
+  revoked key, about 4.7 KB each. The deny-list revocation sources read at most 16 MiB, so with some 3,400 revoked keys
+  they could no longer read the list, and every `strict-v1` admission that depended on it failed with
+  `REVOCATION_INVALID`. The entries now leave out `signature` and `composite_sig`, which no reader of the list uses,
+  and the same 16 MiB hold about 82,000 revoked keys. `GET /list` and `GET /v2/list` still return each revocation with
+  its signature. **Behaviour change:** a client that took the signatures from the deny list must read them there.
+
 - **TypeScript and Python SDKs: a checkpoint manager covers each audit event once** (source on `main`, not published;
   `@dcp-ai/sdk` 2.5.0 and `dcp-ai` 2.12.0 keep the defect; no version bump). `PQCheckpointManager` signs a checkpoint
   asynchronously and then dropped every pending event, also those recorded while it signed, so no checkpoint covered
