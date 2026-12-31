@@ -240,7 +240,12 @@ async function main(args) {
     const sdkArgv = npmLaneArgv('npm-sdk', npm.paths);
     const defaultCatalog = path.join(REPO_ROOT, manifest.catalogs.default.file);
     const pendingArgv = (pidFile) => [process.execPath, PENDING, pidFile];
-    const alive = (pidFile) => fs.existsSync(pidFile) && isRunning(Number(fs.readFileSync(pidFile, 'utf8')));
+    // A pid file without a pid counts as alive: the control must not pass without having looked at a process.
+    const alive = (pidFile) => {
+      if (!fs.existsSync(pidFile)) return false;
+      const pid = Number(fs.readFileSync(pidFile, 'utf8'));
+      return !(pid > 0) || isRunning(pid);
+    };
     const strip = ({ _text, _expected, _observed, ...rest }) => rest;
 
     // Positive: the installed SDK passes catalog /1. The copies below are made from this report.
