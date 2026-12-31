@@ -4,7 +4,7 @@
 
 # DCP-AI 治理
 
-> 本文是[英文版](../../GOVERNANCE.md)的参考译文，更新于 05/11/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
+> 本文是[英文版](../../GOVERNANCE.md)的参考译文，更新于 31/12/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
 
 本文档描述 DCP-AI（Digital Citizenship Protocol for AI Agents）项目的治理模式。
 
@@ -92,7 +92,7 @@ DCP-AI 采用**开放治理**模式。项目公开开发，欢迎任何人贡献
    - 用所有值得注意的变更更新 `CHANGELOG.md`
    - 在 GitHub 上发布版本说明
    - 将 SDK 软件包发布到各自的注册表（npm、PyPI、crates.io）。Go SDK 不发布到中央注册表：Go 模块通过 `github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2` 上的标签被发现，pkg.go.dev 会从那里自动建立索引。
-   - 发布通过 `publish.yml`、`publish-pypi.yml`、`publish-integrations.yml`、`publish-templates.yml` 和 `publish-docker.yml` 工作流自动完成，由 GitHub Release 触发或手动运行。软件包工作流会检查注册表中是否已有该版本；Docker 工作流构建并推送镜像时不做这种版本存在检查。`publish-docker.yml` 还会在每次推送到 `main` 且涉及 `server/`、`services/`、`lib/`、`tools/`、`schemas/`、`docker/Dockerfile` 或该工作流本身时运行，并推送 `:latest`、`:main` 和 `:sha-…` 镜像标签。
+   - 发布通过 `publish.yml`、`publish-pypi.yml`、`publish-integrations.yml`、`publish-templates.yml` 和 `publish-docker.yml` 工作流自动完成，由 GitHub Release 触发或手动运行。软件包工作流会检查注册表中是否已有该版本；Docker 工作流构建并推送镜像时不做这种版本存在检查。`publish-docker.yml` 还会在每次推送到 `main` 且涉及 `server/`、`services/`、`lib/`、`tools/`、`schemas/`、`docker/Dockerfile` 或该工作流本身时运行，但此时只构建镜像，不推送任何镜像。
    - 如适用，会创建或关联一个 Zenodo 软件 DOI，使该版本可在学术工作中被引用（见 [CITATION.cff](../../CITATION.cff)）。
 
 4. **紧急修复**：关键的安全或正确性修复可由维护者酌情跳过正常的讨论期。

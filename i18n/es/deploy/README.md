@@ -4,7 +4,7 @@
 
 # Desplegar los servicios de DCP-AI
 
-> Traducción informativa de [la versión en inglés](../../../deploy/README.md), actualizada el 07/11/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
+> Traducción informativa de [la versión en inglés](../../../deploy/README.md), actualizada el 31/12/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
 
 Los cuatro servicios que incluye este repositorio —**verification**, **anchor**,
 **transparency-log**, **revocation**— se distribuyen como imágenes Docker
@@ -172,6 +172,6 @@ Crea un proyecto nuevo a partir de una imagen Docker. Para cada servicio, pega l
 
 ## CI/CD
 
-El flujo [`publish-docker.yml`](../../../.github/workflows/publish-docker.yml) del repositorio vuelve a construir y a subir estas imágenes en cada versión publicada, al lanzarlo manualmente y en cada push a `main` que toque `server/`, `services/`, `lib/`, `tools/`, `schemas/`, `docker/Dockerfile` o el propio flujo. Las imágenes también compilan el SDK del workspace (`sdks/typescript/`), pero un push que solo cambia el SDK no dispara una reconstrucción.
+El flujo [`publish-docker.yml`](../../../.github/workflows/publish-docker.yml) del repositorio vuelve a construir y a subir estas imágenes en cada versión publicada y al lanzarlo manualmente. Un push a `main` que toque `server/`, `services/`, `lib/`, `tools/`, `schemas/`, `docker/Dockerfile` o el propio flujo solo las construye, sin publicarlas. Las imágenes también compilan el SDK del workspace (`sdks/typescript/`), pero un push que solo cambia el SDK no dispara una reconstrucción.
 
 Antes de desplegar, rastrea el digest de la imagen que vas a ejecutar hasta una ejecución correcta del flujo de publicación para el commit elegido. `:latest` es mutable y no garantiza esa revisión. Si no existe imagen para el commit elegido, constrúyela desde ese checkout (`docker build -f docker/Dockerfile --target <service> .`, desde la raíz del repositorio).

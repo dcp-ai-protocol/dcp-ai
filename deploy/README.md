@@ -152,6 +152,6 @@ Create a new project from Docker image. For each service paste the GHCR image UR
 
 ## CI/CD
 
-The repo's [`publish-docker.yml`](../.github/workflows/publish-docker.yml) workflow rebuilds and pushes these images on every published release, on manual dispatch, and on every push to `main` that touches `server/`, `services/`, `lib/`, `tools/`, `schemas/`, `docker/Dockerfile` or the workflow itself. The images also build the workspace SDK (`sdks/typescript/`), but a push that changes only the SDK does not trigger a rebuild.
+The repo's [`publish-docker.yml`](../.github/workflows/publish-docker.yml) workflow rebuilds and pushes these images on every published release and on manual dispatch. A push to `main` that touches `server/`, `services/`, `lib/`, `tools/`, `schemas/`, `docker/Dockerfile` or the workflow itself only builds them, without publishing. The images also build the workspace SDK (`sdks/typescript/`), but a push that changes only the SDK does not trigger a rebuild.
 
 Before deploying, trace the digest of the image you will run to a successful run of the publishing workflow for the chosen commit. `:latest` is mutable and does not guarantee that revision. If no image exists for the chosen commit, build it from that checkout (`docker build -f docker/Dockerfile --target <service> .`, from the repo root).

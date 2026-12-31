@@ -4,7 +4,7 @@
 
 # DCP-AI のサービスのデプロイ
 
-> [英語版](../../../deploy/README.md)の参考訳です（07/11/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
+> [英語版](../../../deploy/README.md)の参考訳です（31/12/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
 
 このリポジトリに含まれる 4 つのサービス — **verification**、**anchor**、
 **transparency-log**、**revocation** — は、GitHub Container Registry（GHCR）上の
@@ -170,6 +170,6 @@ Docker イメージから新しいプロジェクトを作成します。各サ�
 
 ## CI/CD
 
-リポジトリの [`publish-docker.yml`](../../../.github/workflows/publish-docker.yml) ワークフローは、公開されたリリースのたび、手動での起動時、そして `server/`、`services/`、`lib/`、`tools/`、`schemas/`、`docker/Dockerfile`、またはワークフロー自体に触れる `main` への push のたびに、これらのイメージをビルドし直して push します。イメージはワークスペースの SDK（`sdks/typescript/`）もビルドしますが、SDK だけを変更する push では再ビルドは起動しません。
+リポジトリの [`publish-docker.yml`](../../../.github/workflows/publish-docker.yml) ワークフローは、公開されたリリースのたびと手動での起動時に、これらのイメージをビルドし直して push します。`server/`、`services/`、`lib/`、`tools/`、`schemas/`、`docker/Dockerfile`、またはワークフロー自体に触れる `main` への push では、ビルドするだけで公開しません。イメージはワークスペースの SDK（`sdks/typescript/`）もビルドしますが、SDK だけを変更する push では再ビルドは起動しません。
 
 デプロイの前に、実行するイメージのダイジェストを、選んだコミットに対する公開ワークフローの成功した実行までたどってください。`:latest` は可変で、そのリビジョンであることを保証しません。選んだコミットのイメージがない場合は、そのチェックアウトからビルドしてください（リポジトリのルートから `docker build -f docker/Dockerfile --target <service> .`）。

@@ -4,7 +4,7 @@
 
 # DCP-AI のガバナンス
 
-> [英語版](../../GOVERNANCE.md)の参考訳です（05/11/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
+> [英語版](../../GOVERNANCE.md)の参考訳です（31/12/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
 
 この文書は、DCP-AI（Digital Citizenship Protocol for AI Agents）プロジェクトのガバナンスのモデルを説明します。
 
@@ -92,7 +92,7 @@ DCP-AI は**オープンなガバナンス**のモデルを採用しています
    - `CHANGELOG.md` をすべての注目すべき変更で更新する
    - リリースノートを GitHub で公開する
    - SDK のパッケージをそれぞれのレジストリ（npm、PyPI、crates.io）に公開する。Go の SDK は中央のレジストリには公開されない。Go のモジュールは `github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2` のタグによって見つけられ、pkg.go.dev がそこから自動的にインデックスする。
-   - 公開は `publish.yml`、`publish-pypi.yml`、`publish-integrations.yml`、`publish-templates.yml`、`publish-docker.yml` のワークフローで自動化されており、GitHub Release で起動されるか、手動で実行される。パッケージのワークフローはレジストリに既存のバージョンがあるかを確認するが、Docker のワークフローはそのバージョンの存在確認なしにイメージをビルドしてプッシュする。`publish-docker.yml` は、`server/`、`services/`、`lib/`、`tools/`、`schemas/`、`docker/Dockerfile`、またはワークフロー自体に触れる `main` へのすべてのプッシュでも実行され、`:latest`、`:main`、`:sha-…` のイメージのタグをプッシュする。
+   - 公開は `publish.yml`、`publish-pypi.yml`、`publish-integrations.yml`、`publish-templates.yml`、`publish-docker.yml` のワークフローで自動化されており、GitHub Release で起動されるか、手動で実行される。パッケージのワークフローはレジストリに既存のバージョンがあるかを確認するが、Docker のワークフローはそのバージョンの存在確認なしにイメージをビルドしてプッシュする。`publish-docker.yml` は、`server/`、`services/`、`lib/`、`tools/`、`schemas/`、`docker/Dockerfile`、またはワークフロー自体に触れる `main` へのすべてのプッシュでも実行されるが、その場合はイメージをビルドするだけで、プッシュはしない。
    - 該当する場合は、リリースを学術的な著作で引用できるように、Zenodo のソフトウェアの DOI を作成またはリンクする（[CITATION.cff](../../CITATION.cff) を参照）。
 
 4. **緊急の修正**：重大なセキュリティや正しさの修正は、メンテナーの判断で通常の議論の期間を省略できます。
