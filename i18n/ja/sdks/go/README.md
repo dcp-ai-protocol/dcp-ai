@@ -55,7 +55,7 @@ v2.15.0 では `SDKVersion` は `2.15.0` です。ワイヤーフォーマット
 - **受理の変更：委任状チェーン。** `v2.VerifyMandateChain` は、委任状、その `sub_delegation`、または `authority_scope` のエントリーに、スキーマが定義しないメンバーがあるチェーンを拒否します。これまでは無視されていたため、別の名前で書かれた制限は誰も拘束しませんでした。スキーマに従うチェーンに影響はありません。
 - **動作の変更：オーディエンスの結び付けには `verifier_id` が必要です。** `require_audience_binding` があって `verifier_id` のない検証ポリシーは、どの検証器に結び付けられたバンドルも受け入れていました。今後は、検証器は、そのエラーとともに、バンドルが検証されていないと答えます。
 - **受理の変更：緊急失効の秘密。** `v2.VerifyEmergencyRevocationSecret` は、生成関数が書き出す 64 文字の小文字の 16 進数だけを受け入れます。これまでは、同じ秘密の別の書き方も受け入れていました。
-- **修正：誤った長さ。** `MlKem768Provider.Decapsulate` は 1088 バイトでない暗号文に対して、`SignObject` は 64 バイトでない秘密鍵に対して、エラーを返します。これまでは、どちらも panic していました。
+- **修正：誤った長さ。** `MlKem768Provider.Decapsulate` は 1088 バイトでない暗号文に対して、`SignObject` は 64 バイトでない秘密鍵に対して、エラーを返します。`v2.DecryptMessage` は、`iv` が 12 バイトでないメッセージに対してエラーを返します。これまでは、3 つとも panic していました。
 - **依存関係。** OpenTelemetry Go v1.48.0 は、OTLP HTTP エクスポーターの [GHSA-49pp-h3pg-v763](https://github.com/advisories/GHSA-49pp-h3pg-v763)、[GHSA-fjhj-hvgg-j937](https://github.com/advisories/GHSA-fjhj-hvgg-j937) と [GHSA-g3pw-h497-xqr9](https://github.com/advisories/GHSA-g3pw-h497-xqr9)（いずれも中程度）を修正します。SDK がこれらをコンパイルするのは、ビルドタグ `otlp` を使うときだけです。`golang.org/x/crypto` は v0.59.0 になります。Go の最低バージョンは 1.26 のままです。
 
 `SDKVersion` は `2.16.0` です。ワイヤーフォーマット、署名、既存のプロファイル、実験的なオプトイン `dcp-jcs-v2` API は変わりません。

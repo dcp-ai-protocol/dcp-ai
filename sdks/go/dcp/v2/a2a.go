@@ -346,6 +346,10 @@ func DecryptMessage(session *A2ASession, msg map[string]interface{}) (map[string
 	if err != nil {
 		return nil, err
 	}
+	// gcm.Open panics on a nonce of the wrong length.
+	if len(iv) != gcm.NonceSize() {
+		return nil, fmt.Errorf("invalid iv length: got %d, want %d", len(iv), gcm.NonceSize())
+	}
 	aad := buildAAD(mustString(msg["session_id"]), seq, mustString(msg["sender_agent_id"]), mustString(msg["timestamp"]))
 	plain, err := gcm.Open(nil, iv, append(ciphertext, tag...), aad)
 	if err != nil {
