@@ -1391,7 +1391,8 @@ Publicado el 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 y `@dcp-ai/cl
 
 ### Cambiado
 
-- **Recibos MCP: cortos a petición, y los mismos recibos en Python** (código en `main`, no en una versión publicada; sin
+- **Recibos MCP: cortos a petición, y los mismos recibos en Python** (código en `main`, añadido después
+  de las publicaciones del 31/12/2026: no está en `@dcp-ai/anthropic-mcp` 2.2.0 ni en `dcp-ai` 2.13.0 de PyPI; sin
   cambio de versión). El recibo de una llamada a una herramienta MCP es un bundle firmado completo de unos 33 KB. Ante
   un servidor con la nueva opción `shortReceipts` (apagada por defecto), un cliente que conserva el último recibo de una
   herramienta ahora puede pedir, en `_meta["org.dcp-ai/receipt"]`, lo que a ese le falta: unos 2,2 KB en una llamada

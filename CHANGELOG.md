@@ -1321,8 +1321,8 @@ Published on 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/
 
 ### Changed
 
-- **MCP receipts: short ones on request, and the same receipts in Python** (source on `main`, not in a published
-  version; no version bump). A receipt of an MCP tool call is a whole signed bundle of about 33 KB. From a server with
+- **MCP receipts: short ones on request, and the same receipts in Python** (source on `main`, added after the
+  releases of 31/12/2026: not in `@dcp-ai/anthropic-mcp` 2.2.0 or in `dcp-ai` 2.13.0 on PyPI; no version bump). A receipt of an MCP tool call is a whole signed bundle of about 33 KB. From a server with
   the new option `shortReceipts` (off by default), a client that keeps the last receipt of a tool can now ask, under
   `_meta["org.dcp-ai/receipt"]`, for what that one lacks: about 2.2 KB in an ordinary call, issued in 1.5 ms instead of
   26. The client puts the parts together with `receiptFrom` and has again an ordinary V2 signed bundle, with one audit
