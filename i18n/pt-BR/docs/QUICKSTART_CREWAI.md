@@ -32,7 +32,7 @@ pip install -r requirements.txt
 python main.py
 ```
 
-Gera uma equipe de dois membros cujas chamadas a ferramentas deixam bundles assinados, e os verifica. Funciona com ou sem chave de API (veja [templates/crewai](../templates/crewai/README.md)). As versões do `@dcp-ai/create-crewai` anteriores à 2.1.0 geram, em vez disso, uma simulação com chaves e assinaturas de preenchimento. A 2.1.0 ainda não foi publicada; até lá, copie o modelo de um checkout.
+Gera uma equipe de dois membros cujas chamadas a ferramentas deixam bundles assinados, e os verifica. Funciona com ou sem chave de API (veja [templates/crewai](../templates/crewai/README.md)). As versões do `@dcp-ai/create-crewai` anteriores à 2.1.0 geram, em vez disso, uma simulação com chaves e assinaturas de preenchimento. A 2.1.0 ainda não foi publicada; até lá, copie o template de uma cópia do repositório.
 
 ---
 

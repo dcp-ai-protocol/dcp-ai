@@ -34,7 +34,7 @@ npm install
 npm start
 ```
 
-Gera um exemplo de chamadas de função da OpenAI em que cada chamada deixa um recibo assinado, e verifica os recibos. Funciona com ou sem chave de API (veja [templates/openai](../templates/openai/README.md)). As versões do `@dcp-ai/create-openai` anteriores à 2.1.0 geram, em vez disso, um roteiro com chaves e assinaturas de preenchimento. A 2.1.0 ainda não foi publicada; até lá, copie o modelo de um checkout.
+Gera um exemplo de chamadas de função da OpenAI em que cada chamada deixa um recibo assinado, e verifica os recibos. Funciona com ou sem chave de API (veja [templates/openai](../templates/openai/README.md)). As versões do `@dcp-ai/create-openai` anteriores à 2.1.0 geram, em vez disso, um roteiro com chaves e assinaturas de preenchimento. A 2.1.0 ainda não foi publicada; até lá, copie o template de uma cópia do repositório.
 
 ---
 
