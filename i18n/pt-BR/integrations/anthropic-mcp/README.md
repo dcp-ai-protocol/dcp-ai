@@ -113,6 +113,7 @@ withDcpReceipt('pay_invoice', payInvoice, {
 
 O `'sha256:…'` acima é um marcador de posição: passe o `sha256:` real e os 64 caracteres hexadecimais da sua política. Com o
 seu próprio `decide`, `appliedPolicyHash` é obrigatório: sem ele, o recibo indicaria a política padrão, que não foi a que decidiu.
+Sem `decide`, quem decide é a política padrão, seja qual for o hash que você passar.
 
 O `security_tier` da intenção (e o `resolved_tier` da decisão) é o nível que o SDK dá à intenção
 (DCP-AI v2.0 §14.2), nunca abaixo do que a pontuação de risco implica (200 standard, 500 elevated, 800

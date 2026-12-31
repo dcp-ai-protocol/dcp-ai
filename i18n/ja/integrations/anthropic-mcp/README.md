@@ -113,6 +113,7 @@ withDcpReceipt('pay_invoice', payInvoice, {
 
 上の `'sha256:…'` はプレースホルダーです。ポリシーの本当の `sha256:` と 64 文字の 16 進数を渡してください。
 独自の `decide` を使う場合、`appliedPolicyHash` は必須です。省くと、受領書は実際には決定していない既定のポリシーを示すことになります。
+`decide` を渡さない場合は、どのハッシュを渡しても、既定のポリシーが決定します。
 
 意図の `security_tier`（と判断の `resolved_tier`）は、SDK がその意図に与えるティア
 （DCP-AI v2.0 §14.2）で、リスクスコアが示すもの（200 で standard、500 で elevated、800 で

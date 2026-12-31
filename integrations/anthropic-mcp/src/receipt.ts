@@ -95,7 +95,7 @@ export interface DcpReceiptOptions {
   classify?: (toolName: string, args: unknown) => ToolCallClassification;
   /** Decides whether the call runs; the default is `defaultPolicy`. */
   decide?: (intent: IntentV2) => PolicyVerdict;
-  /** `applied_policy_hash` of the decisions, `sha256:<64 hex>`. Required with your own `decide`; else the hash of `defaultPolicy`'s rules. */
+  /** `applied_policy_hash` of the decisions, `sha256:<64 hex>`. Required with your own `decide`; else the hash of `defaultPolicy`'s rules, which decide whatever hash you pass. */
   appliedPolicyHash?: string;
 }
 
@@ -277,7 +277,7 @@ export function withDcpReceipt<A, R>(
   const { identity } = options;
   const decide = options.decide ?? defaultPolicy;
   // The receipt is evidence: it must not name the default policy when another one decided.
-  if (decide !== defaultPolicy && options.appliedPolicyHash === undefined) {
+  if (decide !== defaultPolicy && options.appliedPolicyHash == null) {
     throw new Error('appliedPolicyHash is required with your own decide: the hash of the policy it applies');
   }
   const appliedPolicyHash = options.appliedPolicyHash ?? DEFAULT_POLICY_HASH;

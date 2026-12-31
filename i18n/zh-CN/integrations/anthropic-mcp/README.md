@@ -113,6 +113,7 @@ withDcpReceipt('pay_invoice', payInvoice, {
 
 上面的 `'sha256:…'` 是占位符：请传入你的策略真实的 `sha256:` 和 64 个十六进制字符。使用你自己的
 `decide` 时，`appliedPolicyHash` 是必填项：否则回执会指明默认策略，而做出决定的并不是它。
+不传入 `decide` 时，无论传入什么哈希，都由默认策略做出决定。
 
 意图的 `security_tier`（以及决定的 `resolved_tier`）是 SDK 为该意图给出的等级
 （DCP-AI v2.0 §14.2），绝不低于风险评分所对应的等级（200 为 standard，500 为 elevated，800 为

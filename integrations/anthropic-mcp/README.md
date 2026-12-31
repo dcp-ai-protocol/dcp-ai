@@ -100,6 +100,7 @@ withDcpReceipt('pay_invoice', payInvoice, {
 
 The `'sha256:…'` above is a placeholder: pass the real `sha256:` and 64 hex characters of your policy. With your own
 `decide`, `appliedPolicyHash` is required: without it, the receipt would name the default policy, which did not decide.
+Without `decide`, the default policy decides, whatever hash you pass.
 
 The intent's `security_tier` (and the decision's `resolved_tier`) is the SDK's tier for the intent
 (DCP-AI v2.0 §14.2), never below what the risk score implies (200 standard, 500 elevated, 800

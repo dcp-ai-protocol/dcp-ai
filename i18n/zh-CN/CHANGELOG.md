@@ -1065,7 +1065,7 @@
 
 ### 修复
 
-- **MCP 回执：使用自己的策略时需要其哈希**（`@dcp-ai/anthropic-mcp`，仅为 `main` 上的源代码，不在任何已发布版本中）。
+- **MCP 回执：使用自己的策略时需要其哈希**（`@dcp-ai/anthropic-mcp`，仅为 `main` 上的源代码，不在任何已发布版本中；2.1.0 仍有此缺陷）。
   `withDcpReceipt` 在使用自己的 `decide` 且未传入 `appliedPolicyHash` 时，签署的回执中 `applied_policy_hash` 是默认策略的
   哈希，而该调用并不是由默认策略决定的。现在会在包装工具时抛出错误。**行为变更：** 使用 `decide` 时，请传入
   `appliedPolicyHash`，即它所应用策略的 `sha256:` 哈希。不使用 `decide` 时没有任何变化。已签发的回执仍照常通过验证，但以

@@ -1290,7 +1290,7 @@
 ### 修正
 
 - **MCP の受領書：独自のポリシーにはそのハッシュが必要です**（`@dcp-ai/anthropic-mcp`、`main` のソースのみで、公開済み
-  のどのバージョンにも含まれません）。独自の `decide` を使い、`appliedPolicyHash` を渡さない `withDcpReceipt` は、呼び出
+  のどのバージョンにも含まれず、2.1.0 にはこの欠陥が残っています）。独自の `decide` を使い、`appliedPolicyHash` を渡さない `withDcpReceipt` は、呼び出
   しを決定していない既定のポリシーのハッシュを `applied_policy_hash` とする受領書に署名していました。今後は、ツールをラ
   ップするときにエラーを投げます。**動作の変更：** `decide` を使う場合は、それが適用するポリシーの `sha256:` ハッシュを
   `appliedPolicyHash` に渡してください。`decide` を使わない場合は何も変わりません。発行済みの受領書はこれまでどおり検証
