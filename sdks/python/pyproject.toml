@@ -46,6 +46,8 @@ fastapi = [
 langchain = ["langchain>=0.1.0", "langchain-core>=0.1.0"]
 openai = ["openai>=1.0.0"]
 crewai = ["crewai>=0.1.0"]
+# Signed receipts for MCP tool calls: dcp_ai.mcp is an MCP extension, which the 1.x SDK does not have.
+mcp = ["mcp>=2.0,<3"]
 otlp = [
     "opentelemetry-api>=1.25,<2",
     "opentelemetry-sdk>=1.25,<2",
@@ -63,6 +65,7 @@ dev = [
     "langchain>=0.1.0",
     "langchain-core>=0.1.0",
     "openai>=1.0.0",
+    "mcp>=2.0,<3",
     # Same exclusion as the fastapi extra.
     "opentelemetry-api!=1.46.0",
 ]

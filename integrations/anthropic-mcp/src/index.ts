@@ -13,6 +13,9 @@ import { isSignedBundleShape } from './receipt.js';
 export {
   withDcpReceipt,
   verifyDcpReceipt,
+  receiptRequest,
+  receiptFrom,
+  DCP_RECEIPT_KEY,
   createReceiptIdentity,
   defaultPolicy,
   hashEvidence,
@@ -27,6 +30,7 @@ export {
   type PolicyVerdict,
   type CreateIdentityParams,
   type VerifyReceiptOptions,
+  type HeldReceipt,
 } from './receipt.js';
 
 type Args = Record<string, any>;
