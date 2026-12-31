@@ -182,6 +182,12 @@ describe('withDcpReceipt', () => {
 
   it('refuses options the schemas would reject', async () => {
     expect(() => withDcpReceipt('x', async () => ({}), { identity, appliedPolicyHash: 'sha256:…' })).toThrow('appliedPolicyHash');
+    // Another policy decides, so the receipt must not carry the hash of the default one.
+    const decide = () => ({ decision: 'approve' as const, risk_score: 0, reasons: [] });
+    for (const appliedPolicyHash of [undefined, null as unknown as undefined]) {
+      expect(() => withDcpReceipt('x', async () => ({}), { identity, decide, appliedPolicyHash })).toThrow('appliedPolicyHash is required');
+    }
+    expect(() => withDcpReceipt('x', async () => ({}), { identity, decide: defaultPolicy })).not.toThrow();
     await expect(createReceiptIdentity({ legalName: 'x', jurisdiction: 'CL', capabilities: ['data_retrieval'] })).rejects.toThrow('capabilities');
   });
 

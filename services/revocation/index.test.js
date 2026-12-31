@@ -169,11 +169,19 @@ test("revoking a kid revokes that key only, not the agent", async () => {
   const denyList = await (await get("/.well-known/dcp-revocations.json")).json();
   assert.ok(!denyList.revocations.some((r) => r.agent_id === "agent:kilo-0001"));
   assert.ok(denyList.kid_revocations.some((r) => r.revoked_kid === kilo.keys.pq.kid));
+  // The signature is in /v2/list, not in the list that every verifier downloads.
+  const { composite_sig: _sig, ...unsigned } = (await (await get("/v2/list")).json()).kid_revocations
+    .find((r) => r.revoked_kid === kilo.keys.pq.kid);
+  assert.ok(_sig.pq.sig_b64);
+  assert.deepEqual(denyList.kid_revocations.find((r) => r.revoked_kid === kilo.keys.pq.kid), unsigned);
 
   // The agent itself can still be revoked.
   const v1 = { dcp_version: "1.0", agent_id: "agent:kilo-0001", human_id: "human:test-owner", timestamp: new Date().toISOString(), reason: "retired" };
   assert.equal((await post("/revoke", { ...v1, signature: signObject(v1, kilo.keys.classical.secretKeyB64) })).status, 201);
   assert.equal((await (await get("/check/agent:kilo-0001")).json()).revoked, true);
+  const { revocations } = await (await get("/.well-known/dcp-revocations.json")).json();
+  assert.equal(revocations.find((r) => r.agent_id === "agent:kilo-0001").signature, undefined);
+  assert.ok((await (await get("/list")).json()).revocations.find((r) => r.agent_id === "agent:kilo-0001").signature);
 });
 
 test("key expiry comes from the signed passport, not an unauthenticated call", async () => {
