@@ -95,6 +95,7 @@ pip install "dcp-ai[otlp]>=2.13.0,<3"       # OpenTelemetry OTLP exporter
 | Multi-party authorization under the `mpa-v1` profile (`evaluate_multi_party_authorization`, spec/profiles/multi-party) | Yes (2.12.0). Earlier versions have only the structure check (`verify_multi_party_authorization`), which verifies no signature |
 | Canonical error codes (38 shared across all SDKs) + `detect_wire_format` | Yes |
 | OpenTelemetry / OTLP exporter (optional `[otlp]` extra) | Yes |
+| Signed [receipts for MCP tool calls](#receipts-for-mcp-tool-calls) (optional `[mcp]` extra) | In the source on `main`; not published yet |
 | Admission: trusted principals and the `strict-v1` profile | Yes (2.10.0) |
 | Canonicalization candidate `dcp-jcs-v2` (ingress, router, bytes verifier, producers) | Experimental and opt-in; not normative |
 
@@ -305,6 +306,70 @@ result = await verify_signed_bundle_v2(signed, registry)  # DEFAULT_VERIFIER_POL
 **Session expiry (2.13.0 and later).** Without `session_expires_at`, `sign_bundle_v2` and `sign_bundle_v2_classical_only` give a manifest that has no `session_expires_at` the signing time plus the default duration of the bundle's security tier, as the verifier computes it from the intent and the policy decision: 86400 s routine, 14400 s standard, 3600 s elevated, 900 s maximum (`session_issued_at` is the signing time). An expiry already in the manifest is kept; `session_expires_at="<RFC 3339>"` sets another; `session_expires_at=None` signs without one, as passing `None` did before, so a wrapper that passes on its own `None` default signs without one too. Under `strict-v1`, which allows at most 300 s, pass the expiry explicitly.
 
 The verifier also checks each artifact's own composite signature (the RPR against the principal's `binding_keys`, the rest against the passport keys) and, in every policy mode, rejects a PQ signature that is present but invalid. The mode is the stricter of the policy mode and the security tier's mode (spec §14.3), and `details["resolved_tier"]` reports the tier.
+
+### Receipts for MCP tool calls
+
+**Not published yet: in the source on `main`.** `dcp_ai.mcp` adds a signed receipt to every tool call of an MCP server
+made with the `mcp` package 2.x. They are the receipts of
+[`@dcp-ai/anthropic-mcp`](../../integrations/anthropic-mcp/README.md): each package verifies those of the other. From a
+checkout:
+
+```bash
+pip install -e "dcp-ai/sdks/python[mcp]"
+```
+
+```python
+import asyncio
+
+from mcp.server.mcpserver import MCPServer
+
+from dcp_ai.mcp import DcpReceipts, create_receipt_identity
+
+# New keys on every start. To keep the same ones, load yours and pass them with keys=...
+identity = asyncio.run(create_receipt_identity("Example Operator", "ES"))
+server = MCPServer("weather", extensions=[DcpReceipts(identity, short_receipts=True)])
+
+
+@server.tool()
+def get_weather(city: str) -> str:
+    return f"Sunny in {city}"
+
+
+if __name__ == "__main__":
+    server.run()
+```
+
+The client asks for short receipts and checks each one:
+
+```python
+# Fragment, in a coroutine: client is a connected mcp.Client; trusted_keys, the keys of this server that you already trust
+from dcp_ai.v2.receipt import receipt_from, receipt_request, verify_dcp_receipt
+
+held = None  # the last receipt of this tool
+arguments = {"city": "Madrid"}
+result = await client.call_tool("get_weather", arguments, meta=receipt_request(held))
+got = receipt_from(result, held)  # ValueError if it does not follow the one held
+check = await verify_dcp_receipt(
+    got.receipt, tool="get_weather", arguments=arguments, result=result, trusted_keys=trusted_keys
+)
+if check["verified"] and check["anchored"]:
+    held = got  # the next call brings only what this receipt lacks
+```
+
+A client that does not ask gets the whole receipt in `_meta.dcp_receipt`, and so does every client of a server without
+`short_receipts=True`. [Short receipts](../../integrations/anthropic-mcp/README.md#short-receipts)
+says how much they save, which calls carry both signatures, why the cursor in `held` is private and what a restart of
+the server costs.
+
+`DcpReceipts` takes the options of `ReceiptIssuer`: `classify(tool, arguments)` says what a call does, and
+`decide(intent)` approves, escalates or blocks it, with `applied_policy_hash` as the hash of your policy, which is required with your own
+`decide`. A call that is not approved does not run, and its error result has a receipt too. `ReceiptIssuer` and the client's functions are in
+`dcp_ai.v2.receipt`, which does not need the `mcp` package, for a server or a client made with something else.
+
+Three limits come from the `mcp` package: a protocol error (`MCPError`) has no result, so it carries no receipt; the
+client drops the fields of a result that it does not know, so the receipt of such a result does not match it; and an
+extension does not see the server's list of tools, so a call to a tool that does not exist gets a receipt too, with the
+name that the client sent and the outcome `failed`.
 
 <a id="admission-trusted-principals-and-strict-v1-unreleased"></a>
 

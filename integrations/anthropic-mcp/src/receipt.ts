@@ -7,16 +7,23 @@
  * entry carrying the SHA-256 of the tool's arguments and result. Any DCP verifier
  * checks it offline with `verifySignedBundleV2`; `verifyDcpReceipt` also recomputes
  * the evidence hash from the arguments and result the caller saw.
+ *
+ * With the option `shortReceipts`, a client that keeps the last receipt of a tool can ask for short ones
+ * (`receiptRequest`, `receiptFrom`): the server then sends only what that receipt lacks, about 2 KB instead of 35, and
+ * both together are again an ordinary signed bundle, with one audit entry per call.
  */
 import crypto from 'crypto';
 import {
   BundleBuilderV2,
   signBundleV2,
+  signBundleV2ClassicalOnly,
   verifySignedBundleV2,
   compositeSign,
   preparePayload,
+  computeBundleHash,
   computeSecurityTier,
-  maxTier,
+  presentFull,
+  tierToCheckpointInterval,
   canonicalizeV2,
   sha256Hex,
   generateSessionNonce,
@@ -35,22 +42,15 @@ import {
   type AuditEventV2,
   type SignedBundleV2,
   type KeyEntry,
+  type FullPresentation,
+  type IncrementalPresentation,
   type ActionType,
   type DataClass,
   type Impact,
-  type SecurityTier,
 } from '@dcp-ai/sdk';
 
 type Channel = IntentV2['target']['channel'];
 type VerifierPolicy = Parameters<typeof verifySignedBundleV2>[2];
-// @dcp-ai/sdk releases after 2.1.2 read risk_score from the policy decision (spec §14.2);
-// earlier ones ignore the second argument.
-const computeTier = computeSecurityTier as (intent: IntentV2, policyDecision?: Pick<PolicyDecisionV2, 'risk_score'>) => SecurityTier;
-
-/** The tier a risk score alone implies (spec §14.2: 200 standard, 500 elevated, 800 maximum); the same on every SDK version. */
-function riskTier(risk: number): SecurityTier {
-  return risk >= 800 ? 'maximum' : risk >= 500 ? 'elevated' : risk >= 200 ? 'standard' : 'routine';
-}
 
 const SHA256_PATTERN = /^sha256:[0-9a-f]{64}$/;
 const PASSPORT_CAPABILITIES: ReadonlySet<string> = new Set(['browse', 'api_call', 'email', 'calendar', 'payments', 'crm', 'file_write', 'code_exec']);
@@ -97,6 +97,11 @@ export interface DcpReceiptOptions {
   decide?: (intent: IntentV2) => PolicyVerdict;
   /** `applied_policy_hash` of the decisions, `sha256:<64 hex>`. Required with your own `decide`; else the hash of `defaultPolicy`'s rules, which decide whatever hash you pass. */
   appliedPolicyHash?: string;
+  /**
+   * Give short receipts to the clients that ask for them; default false. Such a result carries its receipt under
+   * `DCP_RECEIPT_KEY` and has no `_meta.dcp_receipt`: leave it off in a server that keeps the receipts it returns.
+   */
+  shortReceipts?: boolean;
 }
 
 /** An MCP `CallToolResult`: what a wrapped handler returns when the call does not run or fails. */
@@ -107,7 +112,8 @@ export interface DcpReceiptResult {
 
 /**
  * What a wrapped handler returns: the handler's own result, or a `DcpReceiptResult` with
- * `isError` when the call was escalated, blocked or failed; always with the receipt in `_meta`.
+ * `isError` when the call was escalated, blocked or failed; with the receipt in `_meta.dcp_receipt`, unless it is a
+ * short one (see `shortReceipts`).
  */
 export type WithDcpReceipt<R> = ([R] extends [never] ? DcpReceiptResult : R extends object ? R : DcpReceiptResult) & {
   isError?: boolean;
@@ -154,12 +160,18 @@ export function hashEvidence(value: unknown): string {
   return `sha256:${sha256Hex(new TextEncoder().encode(stableJson(value)))}`;
 }
 
-/** The result as the caller sees it, minus `_meta` (transport metadata, where the receipt itself travels): what the receipt hashes. */
-export function resultSeen<T>(result: T): Omit<T, '_meta'> {
-  if (!isObject(result)) return result as Omit<T, '_meta'>;
-  const { _meta: _ignored, ...seen } = result;
-  return seen as Omit<T, '_meta'>;
+/**
+ * The result as the caller sees it, minus what the transport adds: `_meta`, where the receipt itself travels, and
+ * `resultType`, which MCP 2026-07-28 servers put on every result after the tool has returned. It is what the receipt hashes.
+ */
+export function resultSeen<T>(result: T): Omit<T, '_meta' | 'resultType'> {
+  if (!isObject(result)) return result as Omit<T, '_meta' | 'resultType'>;
+  const { _meta: _ignored, resultType: _added, ...seen } = result;
+  return seen as Omit<T, '_meta' | 'resultType'>;
 }
+
+/** `sha256:<hex>` over the canonical form, as the audit chain links entries. */
+const sha256Of = (value: unknown): string => `sha256:${sha256Hex(new TextEncoder().encode(canonicalizeV2(value)))}`;
 
 function defaultRegistry(): AlgorithmRegistry {
   registerDefaultProviders();
@@ -182,11 +194,13 @@ export interface CreateIdentityParams {
   agentId?: string;
   capabilities?: string[];
   riskTier?: 'low' | 'medium' | 'high';
+  /** Keys to sign with, for example those of an earlier session, so that whoever trusts them recognizes this one; default: new keys. */
+  keys?: CompositeKeyPair;
   registry?: AlgorithmRegistry;
 }
 
 /**
- * A fresh identity for a session: new Ed25519 + ML-DSA-65 keys, a new session nonce,
+ * A fresh identity for a session: new Ed25519 + ML-DSA-65 keys (or the given ones), a new session nonce,
  * and the RPR and passport signed with them. Production deployments bring their own
  * signed RPR and passport; this is for tests and first runs.
  */
@@ -195,12 +209,8 @@ export async function createReceiptIdentity(params: CreateIdentityParams): Promi
   const unknown = capabilities.filter((c) => !PASSPORT_CAPABILITIES.has(c));
   if (unknown.length > 0) throw new Error(`capabilities not in the passport schema: ${unknown.join(', ')} (allowed: ${[...PASSPORT_CAPABILITIES].join(', ')})`);
   const registry = params.registry ?? defaultRegistry();
-  const classicalKp = await registry.getSigner('ed25519').generateKeypair();
-  const pqKp = await registry.getSigner('ml-dsa-65').generateKeypair();
-  const keys: CompositeKeyPair = {
-    classical: { kid: classicalKp.kid, alg: 'ed25519', secretKeyB64: classicalKp.secretKeyB64, publicKeyB64: classicalKp.publicKeyB64 },
-    pq: { kid: pqKp.kid, alg: 'ml-dsa-65', secretKeyB64: pqKp.secretKeyB64, publicKeyB64: pqKp.publicKeyB64 },
-  };
+  const generate = async (alg: string) => ({ ...(await registry.getSigner(alg).generateKeypair()), alg });
+  const keys: CompositeKeyPair = params.keys ?? { classical: await generate('ed25519'), pq: await generate('ml-dsa-65') };
   const now = new Date().toISOString();
   const keyEntries: KeyEntry[] = [keys.classical, keys.pq].map((k) => ({
     kid: k.kid,
@@ -247,12 +257,51 @@ export async function createReceiptIdentity(params: CreateIdentityParams): Promi
 }
 
 /**
- * A receipt is verified later, offline, so it carries no session expiry. The SDK's next minor version after
- * 2.5.0 gives a manifest without one the default expiry of its security tier unless `sessionExpiresAt` is null;
+ * A receipt is verified later, offline, so it carries no session expiry. Since 2.6.0, the SDK gives a manifest
+ * without one the default expiry of its security tier unless `sessionExpiresAt` is null;
  * earlier versions, such as the 2.2.0 this package's lock resolves, type the option as a string and add none,
  * hence the cast.
  */
 const NO_SESSION_EXPIRY = { sessionExpiresAt: null } as unknown as Pick<Parameters<typeof signBundleV2>[1], 'sessionExpiresAt'>;
+
+/**
+ * The `_meta` key of short receipts, in the request and in the result, and the identifier of that MCP extension.
+ * The request carries `{ cursor?, hybrid? }` (see `receiptRequest`); the result, the receipt as a presentation of the
+ * SDK, `full` or `incremental` over the receipt that the cursor stands for, and the `nextCursor` of this one. Without the
+ * key in the request, the result carries the whole receipt in `_meta.dcp_receipt`.
+ */
+export const DCP_RECEIPT_KEY = 'org.dcp-ai/receipt';
+
+/** Calls to one tool that share a signed intent and policy decision, because they declare and get the same ones. */
+interface ReceiptThread {
+  /** What they share: the declared intent, the verdict and the tier. */
+  key: string;
+  intent: SignedPayload<IntentV2>;
+  policy: SignedPayload<PolicyDecisionV2>;
+  entries: AuditEventV2[];
+  /** Calls that joined, the ones that are still running too. */
+  calls: number;
+  /** The hash of the last entry, for the `prev_hash` of the next. */
+  head: string;
+}
+
+/** Calls per thread; the next one starts another with a full receipt. A multiple of every checkpoint interval (50 and 10). */
+const MAX_THREAD_CALLS = 100;
+/**
+ * Cursors that a client can continue from, for all the wrapped tools of the process. A forgotten one costs a full
+ * receipt, never an error. They are random, and not in the receipt: whoever is handed a receipt must not get, or add to,
+ * the calls that follow it.
+ * ponytail: in memory and per process, the oldest goes first; share them in a store if a restart or a load balancer
+ * makes full receipts frequent.
+ */
+const MAX_CURSORS = 1000;
+const cursors = new Map<string, { thread: ReceiptThread; count: number; hash: string }>();
+
+/** The request in what the MCP SDK hands a tool besides its arguments: `extra` in 1.x, `ctx.mcpReq` in 2.x. */
+function requestOf(context: unknown): { id?: unknown; _meta?: unknown; signal?: unknown } {
+  if (!isObject(context)) return {};
+  return isObject(context.mcpReq) ? context.mcpReq : { ...context, id: context.requestId };
+}
 
 /**
  * Wrap an MCP tool handler so every call returns a signed receipt in `_meta.dcp_receipt`.
@@ -261,12 +310,20 @@ const NO_SESSION_EXPIRY = { sessionExpiresAt: null } as unknown as Pick<Paramete
  * policy decides. An approved call runs (`outcome: "completed"`). An escalated or blocked call
  * does not run and the wrapper returns an `isError` result instead (`outcome: "escalated"` /
  * `"blocked"`), so the refusal is evidence too. A handler that throws yields an `isError`
- * result with `outcome: "failed"`. The receipt is a V2 signed bundle with one audit entry,
- * verifiable on its own; `receipt.bundle.audit_entries[0].evidence` holds `tool`,
- * `result_ref` (the hash of the result when the tool ran, else null), `evidence_hash` (the
- * hash of `{ arguments, result }`) and, when the MCP `extra` carries one, `request_id`.
+ * result with `outcome: "failed"`, the outcome of a handler that returns such a result too. The
+ * receipt is a V2 signed bundle with one audit entry, verifiable on its own;
+ * `receipt.bundle.audit_entries[0].evidence` holds `tool`, `result_ref` (the hash of the result
+ * when the tool ran, else null), `evidence_hash` (the hash of `{ arguments, result }`) and, when
+ * the MCP SDK passes the request, `request_id`.
  * `arguments` are hashed as received, before the handler can touch them; `result` is what the
- * wrapper returns minus `_meta` (see `resultSeen`), whatever the outcome.
+ * wrapper returns, as `resultSeen` gives it, whatever the outcome.
+ *
+ * With `shortReceipts`, a call whose request `_meta` has `DCP_RECEIPT_KEY` gets its receipt under that key instead. When
+ * it has the cursor of a receipt of this tool and the new call declares the same intent and gets the same verdict, the
+ * call is one more audit entry of that bundle, and only the new entries, the manifest and its signature travel. That
+ * signature is Ed25519 alone except every `tierToCheckpointInterval` calls, or when the request asks for `hybrid`. The
+ * elevated and maximum tiers and an agent with `riskTier` `high` need both signatures in every call: they always get a
+ * full receipt.
  */
 export function withDcpReceipt<A, R>(
   toolName: string,
@@ -289,14 +346,17 @@ export function withDcpReceipt<A, R>(
     const now = new Date().toISOString();
     // The arguments as received, as JSON (what travelled on the wire: a Date is its string, a function
     // or an AbortSignal is dropped): a handler that mutates them must not change what the receipt attests.
-    const argumentsJson = JSON.stringify(args);
+    // A tool without an input schema gets the SDK's context alone, told apart by its AbortSignal: no JSON has one.
+    const alone = extra === undefined && requestOf(args).signal instanceof AbortSignal;
+    const { id, _meta } = requestOf(alone ? args : extra);
+    const input = alone ? ({} as A) : args;
+    const argumentsJson = JSON.stringify(input);
     const argumentsSeen: unknown = argumentsJson === undefined ? undefined : JSON.parse(argumentsJson);
-    const c = options.classify?.(toolName, args) ?? {};
+    const c = options.classify?.(toolName, input) ?? {};
     const impact = c.estimated_impact ?? 'low';
-    const intentId = `intent:${crypto.randomUUID()}`;
     const draft: IntentV2 = {
       dcp_version: '2.0',
-      intent_id: intentId,
+      intent_id: `intent:${crypto.randomUUID()}`,
       session_nonce: identity.sessionNonce,
       agent_id: agentId,
       human_id: humanId,
@@ -308,15 +368,22 @@ export function withDcpReceipt<A, R>(
       requires_consent: c.requires_consent ?? impact === 'high',
     };
     const verdict = decide(draft);
-    // The SDK's tier from the intent, never below what the risk score implies (the published
-    // 2.1.x SDK reads no risk score; 2.2.0 does; both end here with the same tier).
-    const tier = maxTier(computeTier(draft, { risk_score: verdict.risk_score }), riskTier(verdict.risk_score));
-    const intent: IntentV2 = { ...draft, security_tier: tier };
-    const signedIntent = await sign(registry, DCP_CONTEXTS.Intent, intent, identity.keys);
+    const tier = computeSecurityTier(draft, { risk_score: verdict.risk_score });
 
+    const asked = options.shortReceipts && isObject(_meta) ? _meta[DCP_RECEIPT_KEY] : undefined;
+    const request = isObject(asked) ? asked : undefined;
+    const { intent_id: _id, timestamp: _at, ...declared } = draft;
+    const key = stableJson([declared, verdict, tier, appliedPolicyHash, identity.signedRpr.payload_hash, identity.signedPassport.payload_hash]);
+    // The client chooses the request id, and what the operator's functions echo: they must not decide how much is kept.
+    const bounded = key.length <= 4096 && toolName.length + String(id ?? '').length <= 256;
+    // Every how many calls both signatures are needed: a verifier asks for them too when the passport says `high`.
+    const interval = !bounded || identity.signedPassport.payload.risk_tier === 'high' ? 1 : tierToCheckpointInterval(tier);
+    const named = interval > 1 && typeof request?.cursor === 'string' ? cursors.get(request.cursor) : undefined;
+    const base = named && named.thread.key === key && named.thread.calls < MAX_THREAD_CALLS ? named : undefined;
+    if (base) base.thread.calls++;
     const policy: PolicyDecisionV2 = {
       dcp_version: '2.0',
-      intent_id: intentId,
+      intent_id: draft.intent_id,
       session_nonce: identity.sessionNonce,
       decision: verdict.decision,
       risk_score: verdict.risk_score,
@@ -327,7 +394,15 @@ export function withDcpReceipt<A, R>(
       timestamp: now,
       resolved_tier: tier,
     };
-    const signedPolicy = await sign(registry, DCP_CONTEXTS.PolicyDecision, policy, identity.keys);
+    // Signed before the tool runs: now, or for the first call of the thread this one continues.
+    const thread: ReceiptThread = base?.thread ?? {
+      key,
+      intent: await sign(registry, DCP_CONTEXTS.Intent, { ...draft, security_tier: tier }, identity.keys),
+      policy: await sign(registry, DCP_CONTEXTS.PolicyDecision, policy, identity.keys),
+      entries: [],
+      calls: 1,
+      head: 'GENESIS',
+    };
 
     // Run the tool only on approval; a refusal or a failure is still a receipt.
     let outcome: string;
@@ -340,7 +415,12 @@ export function withDcpReceipt<A, R>(
       ran = true;
       try {
         response = await handler(args, extra);
-        outcome = 'completed';
+        // Not the end of the call: the client is asked for input and calls again with it. That call gets the receipt.
+        if (isObject(response) && response.resultType === 'input_required') {
+          thread.calls--; // it adds no entry
+          return response as WithDcpReceipt<R>;
+        }
+        outcome = isObject(response) && response.isError === true ? 'failed' : 'completed';
       } catch (e) {
         const message = e instanceof Error ? e.message : String(e);
         outcome = 'failed';
@@ -348,46 +428,112 @@ export function withDcpReceipt<A, R>(
       }
     }
     // What the caller gets back: an MCP result object; a bare value becomes a text content.
-    const base: Record<string, unknown> = isObject(response)
-      ? response
+    const returned: Record<string, unknown> = isObject(response)
+      ? { ...response, ...((response.resultType ?? 'complete') === 'complete' && { content: response.content ?? [] }) } // MCP requires it, and clients add it
       : { content: response == null ? [] : [{ type: 'text', text: String(response) }] };
-    const result = resultSeen(base);
-    const requestId = isObject(extra) && extra.requestId !== undefined ? String(extra.requestId) : undefined;
+    const result = JSON.parse(JSON.stringify(resultSeen(returned))); // as it travels: a Date is its string
 
+    // From here to the copy of the entries nothing awaits, so calls that run at the same time still form one chain.
     const entry: AuditEventV2 = {
       dcp_version: '2.0',
       audit_id: `audit:${crypto.randomUUID()}`,
       session_nonce: identity.sessionNonce,
-      prev_hash: 'GENESIS',
+      prev_hash: thread.head,
       hash_alg: 'sha256',
       timestamp: new Date().toISOString(),
       agent_id: agentId,
       human_id: humanId,
-      intent_id: intentId,
-      intent_hash: `sha256:${sha256Hex(new TextEncoder().encode(canonicalizeV2(intent)))}`,
+      intent_id: thread.intent.payload.intent_id,
+      intent_hash: thread.intent.payload_hash,
       policy_decision: verdict.decision === 'approve' ? 'approved' : verdict.decision === 'escalate' ? 'escalated' : 'blocked',
       outcome,
       evidence: {
         tool: toolName,
         result_ref: ran ? hashEvidence(result) : null,
         evidence_hash: hashEvidence({ arguments: argumentsSeen, result }),
-        ...(requestId !== undefined ? { request_id: requestId } : {}),
+        ...(id !== undefined ? { request_id: String(id) } : {}),
       },
       pq_checkpoint_ref: null,
     };
+    thread.head = sha256Of(entry); // before the entry is added: one that has no canonical form must not spoil the thread
+    thread.entries.push(entry);
+    const entries = [...thread.entries];
 
     const bundle = new BundleBuilderV2(identity.sessionNonce)
       .responsiblePrincipalRecord(identity.signedRpr)
       .agentPassport(identity.signedPassport)
-      .intent(signedIntent)
-      .policyDecision(signedPolicy)
-      .addAuditEntry(entry)
+      .intent(thread.intent)
+      .policyDecision(thread.policy)
+      .addAuditEntries(entries)
       .build();
-    const receipt = await signBundleV2(bundle, { registry, signerType: 'human', signerId: humanId, keys: identity.keys, ...NO_SESSION_EXPIRY });
+    const signer = { registry, signerType: 'human' as const, signerId: humanId, ...NO_SESSION_EXPIRY };
+    const receipt =
+      base && request?.hybrid !== true && entries.length % interval !== 0
+        ? await signBundleV2ClassicalOnly(bundle, { ...signer, key: identity.keys.classical })
+        : await signBundleV2(bundle, { ...signer, keys: identity.keys });
 
-    const meta = isObject(base._meta) ? base._meta : {};
-    return { ...base, _meta: { ...meta, dcp_receipt: receipt } } as WithDcpReceipt<R>;
+    const meta: Record<string, unknown> = isObject(returned._meta) ? { ...returned._meta } : {};
+    if (!request) {
+      meta.dcp_receipt = receipt;
+    } else {
+      const presented: FullPresentation | IncrementalPresentation = base
+        ? {
+            mode: 'incremental',
+            base_bundle_hash: base.hash,
+            delta: { new_audit_entries: entries.slice(base.count), updated_manifest: receipt.bundle.manifest, signature: receipt.signature },
+          }
+        : presentFull(receipt);
+      let nextCursor: string | undefined;
+      if (interval > 1) {
+        nextCursor = crypto.randomUUID();
+        if (cursors.size >= MAX_CURSORS) cursors.delete(cursors.keys().next().value as string);
+        cursors.set(nextCursor, { thread, count: entries.length, hash: computeBundleHash(receipt) });
+      }
+      meta[DCP_RECEIPT_KEY] = { ...presented, ...(nextCursor && { nextCursor }) };
+    }
+    return { ...returned, _meta: meta } as unknown as WithDcpReceipt<R>;
   };
+}
+
+/** What a client keeps of the last call to a tool, to ask for a short receipt in the next one. */
+export interface HeldReceipt {
+  /** A signed bundle like any other: verify it, store it, hand it on. */
+  receipt: SignedBundleV2;
+  /** Where the server continues from. Keep it to yourself: whoever has it can get, and add to, the calls that follow. */
+  cursor?: string;
+}
+
+/**
+ * The `_meta` of a `tools/call` request that asks for a short receipt. `held` is what `receiptFrom` gave for the last
+ * call to this tool whose receipt verified, if there is one: the server sends only what that receipt lacks. `hybrid`
+ * asks for the ML-DSA-65 signature on this call too: use it on the last call, or on every one under a policy that
+ * requires both signatures.
+ */
+export function receiptRequest(held?: HeldReceipt, options: { hybrid?: boolean } = {}): Record<string, unknown> {
+  return { [DCP_RECEIPT_KEY]: { ...(held?.cursor && { cursor: held.cursor }), ...(options.hybrid && { hybrid: true }) } };
+}
+
+/**
+ * The receipt in the `_meta` of a result, as a signed bundle. `held` is what the request was made with; its audit
+ * entries come first, as the client holds them, and the entry of this call is the last one. It only puts the parts
+ * together: check the receipt with `verifyDcpReceipt`. Throws when there is none or it does not follow `held`.
+ */
+export function receiptFrom(meta: unknown, held?: HeldReceipt): HeldReceipt {
+  const presented = isObject(meta) ? meta[DCP_RECEIPT_KEY] : undefined;
+  if (presented === undefined && isObject(meta) && isObject(meta.dcp_receipt)) return { receipt: meta.dcp_receipt as unknown as SignedBundleV2 }; // a server without short receipts
+  if (!isObject(presented)) throw new Error('the result carries no DCP receipt');
+  const cursor = typeof presented.nextCursor === 'string' ? presented.nextCursor : undefined;
+  if (presented.mode === 'full') {
+    if (!isObject(presented.bundle)) throw new Error('the receipt carries no bundle');
+    return { receipt: presented.bundle as unknown as SignedBundleV2, cursor };
+  }
+  if (presented.mode !== 'incremental') throw new Error(`unsupported receipt mode: ${String(presented.mode)}`);
+  if (!held || presented.base_bundle_hash !== computeBundleHash(held.receipt)) throw new Error('the receipt does not follow the one held');
+  const delta = (presented as unknown as IncrementalPresentation).delta;
+  if (!isObject(delta) || !Array.isArray(delta.new_audit_entries) || delta.new_audit_entries.length === 0) throw new Error('the receipt adds no audit entry');
+  const { bundle } = held.receipt;
+  const audit_entries = [...bundle.audit_entries, ...delta.new_audit_entries];
+  return { receipt: { bundle: { ...bundle, manifest: delta.updated_manifest, audit_entries }, signature: delta.signature }, cursor };
 }
 
 export interface VerifyReceiptOptions {
@@ -413,17 +559,18 @@ export interface VerifyReceiptOptions {
   expectedHumanId?: string;
   /**
    * Given together, the receipt's `evidence_hash` must be the hash of `{ arguments, result }`,
-   * where `result` is what the caller received minus `_meta` (`resultSeen`). One without the
-   * other is an error.
+   * where `result` is what the caller received (its `_meta` and `resultType` are left out, see
+   * `resultSeen`). One without the other is an error.
    */
   arguments?: unknown;
   result?: unknown;
 }
 
 /**
- * Verify a receipt: the full V2 bundle verification, plus that it has exactly one audit entry
- * and, when asked, that it names `tool` and that its `evidence_hash` is the hash of the given
- * `arguments` and `result`. Returns the verifier's result with any extra errors appended.
+ * Verify a receipt: the full V2 bundle verification and, when asked, that its last audit entry
+ * names `tool` and that its `evidence_hash` is the hash of the given `arguments` and `result`.
+ * The last entry is the one of the call; a short receipt also carries those of the calls before it.
+ * Returns the verifier's result with any extra errors appended.
  */
 export async function verifyDcpReceipt(receipt: SignedBundleV2, options: VerifyReceiptOptions = {}) {
   const wantAnchor = options.trustedKeys !== undefined;
@@ -451,8 +598,9 @@ export async function verifyDcpReceipt(receipt: SignedBundleV2, options: VerifyR
   errors.push(...anchorErrs);
   const anchored = wantAnchor && anchorErrs.length === 0;
   const entries = receipt.bundle.audit_entries;
-  const entry = entries.length === 1 && isObject(entries[0]) ? entries[0] : undefined;
-  if (!entry) errors.push('a receipt carries exactly one audit entry');
+  const last: unknown = entries.at(-1);
+  const entry = isObject(last) ? last : undefined;
+  if (!entry) errors.push('a receipt carries an audit entry');
   const evidence = isObject(entry?.evidence) ? entry.evidence : {};
   if (entry && options.tool !== undefined && evidence.tool !== options.tool) {
     errors.push(`receipt names tool ${String(evidence.tool)}, expected ${options.tool}`);
@@ -464,8 +612,10 @@ export async function verifyDcpReceipt(receipt: SignedBundleV2, options: VerifyR
   const hasResult = 'result' in options;
   if (hasArgs !== hasResult) errors.push('arguments and result must be given together to check the evidence_hash');
   if (entry && hasArgs && hasResult) {
-    const expected = hashEvidence({ arguments: options.arguments, result: options.result });
-    if (evidence.evidence_hash !== expected) errors.push('evidence_hash does not match the given arguments and result');
+    const seen = [resultSeen(options.result)];
+    // 2.2.0 and earlier hashed the `resultType` that a tool gave itself.
+    if (isObject(options.result) && 'resultType' in options.result) seen.push({ ...seen[0], resultType: options.result.resultType } as object);
+    if (!seen.some((result) => evidence.evidence_hash === hashEvidence({ arguments: options.arguments, result }))) errors.push('evidence_hash does not match the given arguments and result');
   }
   return { ...result, anchored, verified: result.verified && errors.length === 0, errors };
 }

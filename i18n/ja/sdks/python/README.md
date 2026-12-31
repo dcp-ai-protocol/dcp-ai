@@ -103,6 +103,7 @@ pip install "dcp-ai[otlp]>=2.13.0,<3"       # OpenTelemetry OTLP exporter
 | `mpa-v1` のプロファイルによる複数当事者の認可（`evaluate_multi_party_authorization`、spec/profiles/multi-party） | あり（2.12.0）。それより前のバージョンにあるのは構造の確認（`verify_multi_party_authorization`）だけで、署名は 1 つも検証しません |
 | 正規のエラーコード（全 SDK で共通の 38 個）+ `detect_wire_format` | あり |
 | OpenTelemetry / OTLP エクスポーター（オプションの `[otlp]` extra） | あり |
+| [MCP のツール呼び出しの署名付き受領書](#receipts-for-mcp-tool-calls)（オプションの `[mcp]` extra） | `main` のソースにあり、未公開 |
 | アドミッション：信頼済みのプリンシパルと `strict-v1` プロファイル | あり（2.10.0） |
 | 正規化の候補 `dcp-jcs-v2`（入口、ルーター、バイト列の検証器、生成器） | 実験的でオプトイン。規範ではない |
 
@@ -332,6 +333,70 @@ result = await verify_signed_bundle_v2(signed, registry)  # DEFAULT_VERIFIER_POL
 **セッションの有効期限（2.13.0 以降）。** `session_expires_at` がなければ、`sign_bundle_v2` と `sign_bundle_v2_classical_only` は、`session_expires_at` のないマニフェストに、署名時刻にバンドルのセキュリティティアの既定の期間を加えた値を与えます。ティアは検証器が意図とポリシー判断から計算するとおりで、routine は 86400 s、standard は 14400 s、elevated は 3600 s、maximum は 900 s です（`session_issued_at` は署名時刻）。マニフェストにすでにある有効期限は保持されます。`session_expires_at="<RFC 3339>"` は別の有効期限を設定し、`session_expires_at=None` は、これまで `None` を渡したときと同じく、有効期限なしで署名します。そのため、自身の既定値の `None` をそのまま渡すラッパーも有効期限なしで署名します。最大 300 s までしか許さない `strict-v1` のもとでは、有効期限を明示的に渡してください。
 
 検証器は各アーティファクト自身の複合署名も確認します（RPR はプリンシパルの `binding_keys` で、それ以外はパスポートの鍵で）。また、どのポリシーモードでも、存在するが無効な PQ 署名は拒否します。モードはポリシーのモードとセキュリティティアのモードのうち厳しいほうで（仕様 §14.3）、`details["resolved_tier"]` がティアを報告します。
+
+<a id="receipts-for-mcp-tool-calls"></a>
+
+### MCP のツール呼び出しの受領書
+
+**未公開：`main` のソースにあります。** `dcp_ai.mcp` は、`mcp` パッケージ 2.x で作った MCP サーバーのすべてのツール呼び出しに、
+署名付き受領書を加えます。[`@dcp-ai/anthropic-mcp`](../../integrations/anthropic-mcp/README.md) と同じ受領書で、
+それぞれのパッケージが相手の受領書を検証します。チェックアウトから：
+
+```bash
+pip install -e "dcp-ai/sdks/python[mcp]"
+```
+
+```python
+import asyncio
+
+from mcp.server.mcpserver import MCPServer
+
+from dcp_ai.mcp import DcpReceipts, create_receipt_identity
+
+# New keys on every start. To keep the same ones, load yours and pass them with keys=...
+identity = asyncio.run(create_receipt_identity("Example Operator", "ES"))
+server = MCPServer("weather", extensions=[DcpReceipts(identity, short_receipts=True)])
+
+
+@server.tool()
+def get_weather(city: str) -> str:
+    return f"Sunny in {city}"
+
+
+if __name__ == "__main__":
+    server.run()
+```
+
+クライアントは短い受領書を求め、1 つずつ確認します：
+
+```python
+# Fragment, in a coroutine: client is a connected mcp.Client; trusted_keys, the keys of this server that you already trust
+from dcp_ai.v2.receipt import receipt_from, receipt_request, verify_dcp_receipt
+
+held = None  # the last receipt of this tool
+arguments = {"city": "Madrid"}
+result = await client.call_tool("get_weather", arguments, meta=receipt_request(held))
+got = receipt_from(result, held)  # ValueError if it does not follow the one held
+check = await verify_dcp_receipt(
+    got.receipt, tool="get_weather", arguments=arguments, result=result, trusted_keys=trusted_keys
+)
+if check["verified"] and check["anchored"]:
+    held = got  # the next call brings only what this receipt lacks
+```
+
+求めないクライアントは、`_meta.dcp_receipt` で完全な受領書を受け取ります。`short_receipts=True` のないサーバーでは、すべての
+クライアントがそうです。どれだけ節約できるか、どの呼び出しが両方の署名を持つか、
+`held` のカーソルがなぜ非公開なのか、サーバーの再起動で何が必要になるかは、
+[短い受領書](../../integrations/anthropic-mcp/README.md#short-receipts)で説明しています。
+
+`DcpReceipts` は `ReceiptIssuer` のオプションを受け取ります。`classify(tool, arguments)` は呼び出しが何をするかを示し、
+`decide(intent)` はそれを承認、エスカレーション、またはブロックします。`applied_policy_hash` はあなたのポリシーのハッシュで、独自の `decide` を使う場合は必須です。
+承認されない呼び出しは実行されず、そのエラーの結果にも受領書が付きます。`ReceiptIssuer` とクライアントの関数は、`mcp` パッケージを
+必要としない `dcp_ai.v2.receipt` にあるため、ほかのもので作ったサーバーやクライアントでも使えます。
+
+`mcp` パッケージに由来する制限が 3 つあります。プロトコルのエラー（`MCPError`）には結果がないため、受領書が付きません。
+クライアントは結果のうち知らないフィールドを捨てるため、そのような結果の受領書は結果と一致しません。また、拡張はサーバーのツールの一覧を
+見られないため、存在しないツールの呼び出しにも、クライアントが送った名前と結末 `failed` を持つ受領書が付きます。
 
 <a id="admission-trusted-principals-and-strict-v1"></a>
 <a id="admission-trusted-principals-and-strict-v1-unreleased"></a>

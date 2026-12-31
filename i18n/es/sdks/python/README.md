@@ -106,6 +106,7 @@ pip install "dcp-ai[otlp]>=2.13.0,<3"       # OpenTelemetry OTLP exporter
 | Autorización multiparte bajo el perfil `mpa-v1` (`evaluate_multi_party_authorization`, spec/profiles/multi-party) | Sí (2.12.0). Las versiones anteriores solo tienen la comprobación de la estructura (`verify_multi_party_authorization`), que no verifica ninguna firma |
 | Códigos de error canónicos (38 compartidos por todos los SDK) + `detect_wire_format` | Sí |
 | Exportador OpenTelemetry / OTLP (extra opcional `[otlp]`) | Sí |
+| [Recibos firmados de llamadas a herramientas MCP](#receipts-for-mcp-tool-calls) (extra opcional `[mcp]`) | En el código fuente de `main`; todavía sin publicar |
 | Admisión: principales de confianza y el perfil `strict-v1` | Sí (2.10.0) |
 | Candidato de canonicalización `dcp-jcs-v2` (entrada, enrutador, verificador de bytes, productores) | Experimental y opt-in; no normativo |
 
@@ -335,6 +336,72 @@ result = await verify_signed_bundle_v2(signed, registry)  # DEFAULT_VERIFIER_POL
 **Caducidad de la sesión (2.13.0 y posteriores).** Sin `session_expires_at`, `sign_bundle_v2` y `sign_bundle_v2_classical_only` dan a un manifiesto que no tiene `session_expires_at` el momento de la firma más la duración predeterminada del nivel de seguridad del bundle, tal como lo calcula el verificador a partir de la intención y de la decisión de política: 86400 s routine, 14400 s standard, 3600 s elevated, 900 s maximum (`session_issued_at` es el momento de la firma). Una caducidad que ya esté en el manifiesto se conserva; `session_expires_at="<RFC 3339>"` fija otra; `session_expires_at=None` firma sin ella, como ya ocurría al pasar `None`, así que un wrapper que transmite su propio `None` por defecto también firma sin ella. Con `strict-v1`, que permite 300 s como máximo, pasa la caducidad de forma explícita.
 
 El verificador también comprueba la firma compuesta propia de cada artefacto (el RPR con las `binding_keys` del principal y el resto con las claves del pasaporte) y, en todos los modos de política, rechaza una firma PQ presente pero no válida. El modo es el más estricto entre el modo de la política y el del nivel de seguridad (spec §14.3), y `details["resolved_tier"]` informa del nivel.
+
+<a id="receipts-for-mcp-tool-calls"></a>
+
+### Recibos de llamadas a herramientas MCP
+
+**Todavía sin publicar: en el código fuente de `main`.** `dcp_ai.mcp` añade un recibo firmado a cada llamada a una herramienta de
+un servidor MCP hecho con el paquete `mcp` 2.x. Son los recibos de
+[`@dcp-ai/anthropic-mcp`](../../integrations/anthropic-mcp/README.md): cada paquete verifica los del otro. Desde una copia
+del repositorio:
+
+```bash
+pip install -e "dcp-ai/sdks/python[mcp]"
+```
+
+```python
+import asyncio
+
+from mcp.server.mcpserver import MCPServer
+
+from dcp_ai.mcp import DcpReceipts, create_receipt_identity
+
+# New keys on every start. To keep the same ones, load yours and pass them with keys=...
+identity = asyncio.run(create_receipt_identity("Example Operator", "ES"))
+server = MCPServer("weather", extensions=[DcpReceipts(identity, short_receipts=True)])
+
+
+@server.tool()
+def get_weather(city: str) -> str:
+    return f"Sunny in {city}"
+
+
+if __name__ == "__main__":
+    server.run()
+```
+
+El cliente pide recibos cortos y comprueba cada uno:
+
+```python
+# Fragment, in a coroutine: client is a connected mcp.Client; trusted_keys, the keys of this server that you already trust
+from dcp_ai.v2.receipt import receipt_from, receipt_request, verify_dcp_receipt
+
+held = None  # the last receipt of this tool
+arguments = {"city": "Madrid"}
+result = await client.call_tool("get_weather", arguments, meta=receipt_request(held))
+got = receipt_from(result, held)  # ValueError if it does not follow the one held
+check = await verify_dcp_receipt(
+    got.receipt, tool="get_weather", arguments=arguments, result=result, trusted_keys=trusted_keys
+)
+if check["verified"] and check["anchored"]:
+    held = got  # the next call brings only what this receipt lacks
+```
+
+Un cliente que no los pide recibe el recibo completo en `_meta.dcp_receipt`, igual que todos los clientes de un servidor sin
+`short_receipts=True`. [Recibos cortos](../../integrations/anthropic-mcp/README.md#short-receipts)
+explica cuánto ahorran, qué llamadas llevan las dos firmas, por qué el cursor de `held` es privado y qué cuesta un reinicio
+del servidor.
+
+`DcpReceipts` acepta las opciones de `ReceiptIssuer`: `classify(tool, arguments)` dice qué hace una llamada, y
+`decide(intent)` la aprueba, la escala o la bloquea, con `applied_policy_hash` como hash de tu política, obligatorio con un
+`decide` propio. Una llamada que no se aprueba no se ejecuta, y su resultado de error también lleva recibo. `ReceiptIssuer` y las funciones del cliente están en
+`dcp_ai.v2.receipt`, que no necesita el paquete `mcp`, para un servidor o un cliente hechos con otra cosa.
+
+Tres límites vienen del paquete `mcp`: un error de protocolo (`MCPError`) no tiene resultado, así que no lleva recibo; el
+cliente descarta los campos de un resultado que no conoce, así que el recibo de un resultado así no coincide con él; y una
+extensión no ve la lista de herramientas del servidor, así que una llamada a una herramienta que no existe también recibe
+un recibo, con el nombre que envió el cliente y el resultado `failed`.
 
 <a id="admission-trusted-principals-and-strict-v1"></a>
 <a id="admission-trusted-principals-and-strict-v1-unreleased"></a>
