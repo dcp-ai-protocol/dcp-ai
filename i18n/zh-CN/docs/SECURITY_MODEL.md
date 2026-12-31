@@ -4,7 +4,7 @@
 
 # 安全模型
 
-> 本文是[英文版](../../../docs/SECURITY_MODEL.md)的参考译文，更新于 24/11/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
+> 本文是[英文版](../../../docs/SECURITY_MODEL.md)的参考译文，更新于 31/12/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
 
 协议如何防范各种攻击，从伪造的 bundle 到协议分叉。
 
@@ -386,7 +386,7 @@ Layer 14: Delegation Control (DCP-09)
 
 本仓库没有 HSM/TPM 集成；TypeScript 源码中直到2026 年 11 月 6 日都存在的模拟 `HsmCryptoProvider` 已被移除（[NIST_CONFORMITY.md](../../../docs/NIST_CONFORMITY.md) §2.2）。elevated 和 maximum 两行需要你自己的集成。
 
-参考 CLI（`bin/dcp.js`）和 Python SDK 的 CLI 以 `0600` 模式（所有者可读写，组和其他用户没有权限）写出私钥文件。交互式的 `@dcp-ai/cli init` 不会这样做：它以默认权限写出（在常见的 umask `022` 下为 `0644`），因此请运行 `chmod 600 .dcp/keys/*_secret.key`。运营方不得（MUST NOT）放宽这些权限。
+参考 CLI（`bin/dcp.js`）和 Python SDK 的 CLI 以 `0600` 模式（所有者可读写，组和其他用户没有权限）写出私钥文件。`@dcp-ai/cli init` 从 2.3.0 版起也是如此；2.2.0 及更早版本以默认权限写出（在常见的 umask `022` 下为 `0644`），因此请在那里运行 `chmod 600 .dcp/keys/*_secret.key`。运营方不得（MUST NOT）放宽这些权限。
 
 <a id="revocation-propagation-slas"></a>
 

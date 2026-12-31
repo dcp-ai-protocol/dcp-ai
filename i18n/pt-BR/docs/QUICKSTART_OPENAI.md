@@ -5,7 +5,7 @@
 
 # DCP-AI + OpenAI: início rápido
 
-> Tradução informativa da [versão em inglês](../../../docs/QUICKSTART_OPENAI.md), atualizada em 30/11/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
+> Tradução informativa da [versão em inglês](../../../docs/QUICKSTART_OPENAI.md), atualizada em 31/12/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
 
 Adicione identidade criptográfica, controle por política e trilhas de auditoria a agentes da OpenAI com chamadas de função.
 
@@ -31,12 +31,10 @@ npm install @dcp-ai/sdk@^2.5.0 openai
 npm create @dcp-ai/openai my-app
 cd my-app
 npm install
+npm start
 ```
 
-Gera um `index.js` executável que percorre o fluxo DCP com um agente da OpenAI com chamadas de função (identidade,
-intenções, decisões de política, entradas de auditoria) com chaves e assinaturas de preenchimento (`«generated»`, `«sig»`): ele não
-gera chaves, não assina nada e seus bundles não são evidência verificável (veja
-[templates/openai](../../../templates/openai/README.md)). Os exemplos abaixo usam chaves e assinaturas reais.
+Gera um exemplo de chamadas de função da OpenAI em que cada chamada deixa um recibo assinado, e verifica os recibos. Funciona com ou sem chave de API (veja [templates/openai](../templates/openai/README.md)). As versões do `@dcp-ai/create-openai` anteriores à 2.1.0 geram, em vez disso, um roteiro com chaves e assinaturas de preenchimento. A 2.1.0 ainda não foi publicada; até lá, copie o template de uma cópia do repositório.
 
 ---
 

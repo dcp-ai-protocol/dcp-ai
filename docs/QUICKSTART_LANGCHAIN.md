@@ -21,14 +21,10 @@ npm install @dcp-ai/sdk@^2.5.0 langchain @langchain/core @langchain/openai zod
 npm create @dcp-ai/langchain my-app
 cd my-app
 npm install
+npm start
 ```
 
-Produces a runnable `index.js` that walks a LangChain.js call through the DCP flow with placeholder keys and
-signatures (`«generated»`, `«sig»`): it generates no keys, signs nothing, and its bundles are not verifiable
-evidence (see [templates/langchain](../templates/langchain/README.md)); the examples below use real keys and
-signatures. The scaffold pins LangChain.js **0.3**
-(`langchain` and `@langchain/openai` `^0.3.0`) and uses `ChatOpenAI` directly; the agent APIs of that line
-(`AgentExecutor`, `createOpenAIFunctionsAgent`) moved to `@langchain/classic` in LangChain.js v1; this guide follows the v1 API.
+Produces a LangChain.js v1 agent whose tools leave a signed receipt for every call, and verifies the receipts. It runs with or without an API key (see [templates/langchain](../templates/langchain/README.md)). Versions of `@dcp-ai/create-langchain` before 2.1.0 produce a LangChain.js 0.3 walkthrough with placeholder keys and signatures instead. 2.1.0 is not published yet; until it is, copy the template from a checkout. This guide follows the v1 API.
 
 ---
 

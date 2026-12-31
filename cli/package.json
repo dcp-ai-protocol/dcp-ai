@@ -4,6 +4,7 @@
   "description": "Interactive CLI for DCP-AI Digital Citizenship Protocol",
   "type": "module",
   "bin": {
+    "cli": "./bin/dcp-ai.js",
     "dcp-init": "./bin/dcp-init.js",
     "dcp-ai": "./bin/dcp-ai.js"
   },
@@ -13,7 +14,7 @@
     "templates"
   ],
   "scripts": {
-    "test": "node --test __tests__/verify-s-range.test.mjs __tests__/verify-v2-normative.test.mjs __tests__/verify-ped1.test.mjs __tests__/version.test.mjs",
+    "test": "node --test __tests__/verify-s-range.test.mjs __tests__/verify-v2-normative.test.mjs __tests__/verify-ped1.test.mjs __tests__/version.test.mjs __tests__/init-sign.test.mjs",
     "test:negative-control": "node __tests__/negative-control.mjs"
   },
   "dependencies": {
@@ -22,7 +23,6 @@
     "ajv-formats": "^3.0.1",
     "chalk": "^5.3.0",
     "json-stable-stringify": "^1.1.1",
-    "ora": "^8.0.1",
     "prompts": "^2.4.2",
     "tweetnacl": "^1.0.3",
     "tweetnacl-util": "^0.15.1"

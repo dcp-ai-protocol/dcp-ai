@@ -5,41 +5,53 @@
 
 # DCP-AI + OpenAI 函数调用模板
 
-> 本文是[英文版](../../../../templates/openai/README.md)的参考译文，更新于 25/10/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
+> 本文是[英文版](../../../../templates/openai/README.md)的参考译文，更新于 31/12/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
 
-围绕 OpenAI 函数调用演练 DCP 流程。
-
-> **只是演练，不做签名。** `index.js` 中的密钥和签名都是占位符（`«generated»`、`«sig»`）：模板展示 DCP v2.0 流程的形态，但它不生成密钥，不签名任何内容，其 bundle 也无法通过验证。它不从 `.dcp/` 读取任何内容。如需真实的密钥和签名，请参照 [docs/QUICKSTART_OPENAI.md](https://github.com/dcp-ai-protocol/dcp-ai/blob/main/docs/QUICKSTART_OPENAI.md)。
+OpenAI 函数调用，每次调用都会留下一份签名的 DCP 收据。[OpenAI 指南](https://github.com/dcp-ai-protocol/dcp-ai/blob/main/docs/QUICKSTART_OPENAI.md)介绍了 Python 集成和更多选项。
 
 <a id="quick-start"></a>
 
 ## 快速开始
 
-1. 安装依赖项：
-   ```bash
-   npm install
-   ```
+```bash
+npm install
+npm start
+```
 
-2. 运行它。有 `OPENAI_API_KEY` 时，模板会调用 OpenAI API（由 OpenAI 计费）。如果第一次调用因任何原因（没有密钥、网络、配额、模型）失败，它会改用模拟的函数调用；它打印的缺少密钥的提示并不能诊断原因。请在环境中设置该密钥，而不是写在命令里：
-   ```bash
-   node index.js
-   ```
+没有 `OPENAI_API_KEY` 时，它直接调用函数，不使用模型。环境中有该密钥时，由模型决定，OpenAI 会对每次运行计费。两种情况下收据都会签名。
 
 <a id="what-this-template-does"></a>
 
-## 此模板做什么
+## 此模板的作用
 
-- 将支持 DCP 的工具注册为 OpenAI 函数
-- 每次函数调用都会在执行前创建一个 DCP Intent；策略步骤是始终返回 `approve`
-  （风险 120）的桩，因此不会执行到 "blocked by policy" 分支
-- 这些工具（`lookupWeather`、`sendEmail`、`searchWeb`）始终返回模拟数据，即使真实调用了模型也是如此：
-  它们的结果和审计条目并不能表明发生了任何外部操作
-- 每个响应都会得到一个审计条目，并以哈希链连接到前一个
-- 对话结束后会打印一个带占位符签名的 Citizenship Bundle
+- 创建 Ed25519 和 ML-DSA-65 密钥，并用它们签署主体记录和智能体护照
+- 用 `withDcpReceipt` 包装每个函数：在调用前签署意图并应用策略，在调用后签署收据
+- 对照参数和结果验证每份收据，若有一份失败则以 1 退出
+- 把收据写入 `receipts.json`
+
+天气是示例数据。收据证明由谁签署以及此后没有任何改动，但不证明工具说的是真话。
+
+<a id="make-it-yours"></a>
+
+## 改成你自己的
+
+- **你的函数。** 用 `withDcpReceipt` 包装后把每个函数加入 `functions`，并在 `tools` 中描述它。
+- **你的策略。** 默认情况下，每次调用都视为低影响并获批准。向 `withDcpReceipt` 传入 `classify` 和 `decide` 即可更改（[选项](https://github.com/dcp-ai-protocol/dcp-ai/blob/main/integrations/anthropic-mcp/README.md#classification-and-policy)）。
+- **你的密钥。** 模板每次运行都会生成新密钥，因此之后没有人能认出它们。只创建一次身份，然后加载它：
+
+  ```js
+  // Once: save the identity, readable only by you
+  writeFileSync('identity.json', JSON.stringify(identity), { flag: 'wx', mode: 0o600 });
+
+  // Later runs: load it instead of calling createReceiptIdentity
+  const identity = JSON.parse(readFileSync('identity.json', 'utf8'));
+  ```
+
+  该文件包含未加密的私钥：请不要将其纳入版本控制。保存的记录也保留其会话 nonce，因此 DCP 把这些运行都算作同一个会话。
 
 <a id="files"></a>
 
 ## 文件
 
-- `index.js` — 带 DCP 流程的 OpenAI 函数调用
-- `package.json` — 依赖项
+- `index.js`：函数和对话循环
+- `package.json`：依赖项

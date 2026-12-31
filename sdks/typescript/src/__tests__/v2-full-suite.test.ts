@@ -1247,6 +1247,45 @@ describe('Unit: PQ Checkpoints', () => {
     expect(mgr.getPendingCount()).toBe(0);
   });
 
+  it('PQCheckpointManager covers each event once when events are recorded while it signs', async () => {
+    const sn = generateSessionNonce();
+    const mgr = new PQCheckpointManager(3, registry, sn, keys);
+    const events = buildAuditChain(sn, 'agent-1', 'intent-1', 9);
+
+    const first = events.slice(0, 4).map((e) => mgr.recordEvent(e));
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.all([...first, ...events.slice(4).map((e) => mgr.recordEvent(e))]);
+    const [a, b] = await Promise.all([mgr.flush(), mgr.flush()]);
+    expect(a === null || b === null).toBe(true);
+
+    expect(mgr.getPendingCount()).toBe(0);
+    const ids = events.map((e) => e.audit_id);
+    let next = 0;
+    for (const { event_range: range } of mgr.getCheckpoints()) {
+      expect(range.from_audit_id).toBe(ids[next]);
+      next += range.count;
+      expect(range.to_audit_id).toBe(ids[next - 1]);
+    }
+    expect(next).toBe(events.length);
+  });
+
+  it('PQCheckpointManager keeps the events of a checkpoint it could not sign', async () => {
+    const sn = generateSessionNonce();
+    let fail = true;
+    const failing = {
+      getSigner: (alg: string) => {
+        if (fail) throw new Error('signer unavailable');
+        return registry.getSigner(alg);
+      },
+    } as unknown as typeof registry;
+    const mgr = new PQCheckpointManager(10, failing, sn, keys);
+    for (const e of buildAuditChain(sn, 'agent-1', 'intent-1', 2)) await mgr.recordEvent(e);
+    await expect(mgr.flush()).rejects.toThrow('signer unavailable');
+    fail = false;
+    expect((await mgr.flush())!.event_range.count).toBe(2);
+  });
+
   it('auditEventsMerkleRoot is deterministic', () => {
     const sn = generateSessionNonce();
     const events = buildAuditChain(sn, 'agent-1', 'intent-1', 4);

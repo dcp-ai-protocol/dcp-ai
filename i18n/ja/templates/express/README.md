@@ -5,56 +5,53 @@
 
 # DCP-AI + Express の API サーバーのテンプレート
 
-> [英語版](../../../../templates/express/README.md)の参考訳です（26/10/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
+> [英語版](../../../../templates/express/README.md)の参考訳です（31/12/2026 更新）。内容が異なる場合は英語版が優先されます。識別子、コマンド、コードブロックは翻訳せずにそのまま掲載しています。
 
-サーバーの中で DCP のバンドルの確認がどこに入るかを示す Express の API です。
-
-> **署名は検証しません。** テンプレートの `verifyBundle` はバンドルの構造（バージョン、マニフェストのフィールド、複合署名の有無、セッションの nonce）だけを確認します。署名は 1 つも検証しないため、偽造または改変されたバンドルが通ってしまいます。ルートと流れを見るために使い、検証器としては使わないでください。バンドルを検証するには、[`@dcp-ai/express`](https://github.com/dcp-ai-protocol/dcp-ai/blob/main/integrations/express/README.md) 2.1.0か SDK の `verifySignedBundleV2` を、[docs/QUICKSTART_EXPRESS.md](https://github.com/dcp-ai-protocol/dcp-ai/blob/main/docs/QUICKSTART_EXPRESS.md) のように使ってください。
+信頼するプリンシパルのエージェントだけを通す Express API と、それを示すクライアントです。[`@dcp-ai/express`](https://github.com/dcp-ai-protocol/dcp-ai/blob/main/integrations/express/README.md) が各リクエストの署名付きバンドルを検証します。その他のオプションは [Express ガイド](https://github.com/dcp-ai-protocol/dcp-ai/blob/main/docs/QUICKSTART_EXPRESS.md)にあります。
 
 <a id="quick-start"></a>
 
 ## クイックスタート
 
-1. 依存関係をインストールします：
-   ```bash
-   npm install
-   ```
+```bash
+npm install
+npm start          # the API, on http://localhost:3100
+npm run client     # in another terminal
+```
 
-2. サーバーを起動します：
-   ```bash
-   node index.js
-   ```
+クライアントは API を 3 回呼び出し、応答が期待と違えば 1 で終了します。
 
-テンプレートは `.dcp/` を読まないため、`npx @dcp-ai/cli init` は不要です（また、そのウィザードはデモです：[エージェントの作成](https://github.com/dcp-ai-protocol/dcp-ai/blob/main/docs/AGENT_CREATION_AND_CERTIFICATION.md#cli-wizard-demo-only)）。
+```
+✓ a trusted principal: 200 …
+✓ the same bundle, altered: 403 …
+✓ an unknown principal: 403 …
+```
 
 <a id="what-this-template-does"></a>
 
-## このテンプレートがすること
+## このテンプレートの内容
 
-- バンドルの**構造**を確認する DCP のミドルウェアを持つ Express の API サーバーを実行する（上記参照）
-- エージェントは保護されたルートに届くために Citizenship Bundle を提示する
-- 公開のルートと保護されたルートのレートを制限する
-- 構造の確認を通ったバンドルが名乗るエージェントを、メモリー上のレジストリに保持する。その `agent_id` と
-  能力は自己申告で検証されておらず、レジストリは再起動で失われる
-- `/agents/action` は何も実行しない。行動をバンドルが自己申告した能力と照らし合わせ、
-  `action_id` を返す
-- `/verify`、`/health`、`/agents/*`、`/.well-known/dcp-capabilities.json` を提供する
+- `/agents/*` は本文で署名付きバンドルを受け取ります。ミドルウェアはスキーマ、ハッシュ、署名、監査チェーンを確認し、プリンシパルの鍵が `trusted-principals.json` にあることを確認します
+- レート制限が最初に来ます。バンドルの検証には複数の署名検証が必要だからです
+- `/agents/action` は、パスポートに `api_call` の能力があることを確認してから、エージェントとそのプリンシパルを返します。自分の処理と自分の認可に置き換えてください
+- `/health` は誰でも利用できます
 
-<a id="endpoints"></a>
+この例が単体で動くように、`trusted-principals.json` はクライアントが書き出し、終了時に削除します。既存のファイルを置き換えることはありません。本番では、API の運用者が信頼できる経路で受け取った鍵を使ってこのファイルを書きます。リクエストから受け取ることは決してありません。ファイルがなければ、API は 503 を返します。
 
-## エンドポイント
+<a id="before-production"></a>
 
-| メソッド | パス               | 認証     | 説明                               |
-|--------|--------------------|----------|------------------------------------|
-| GET    | `/health`          | なし     | ヘルスチェック                     |
-| POST   | `/verify`          | なし     | DCP のバンドルの構造の確認（署名の検証なし） |
-| POST   | `/agents/action`   | DCP      | 模擬的な受領確認：バンドルに対する能力の確認のみで、行動は実行しない（バンドルが必要） |
-| GET    | `/agents/registry` | DCP      | 登録されたエージェントを一覧する   |
-| GET    | `/.well-known/dcp-capabilities.json` | なし | 能力の発見 |
+## 本番の前に
+
+ここでのバンドルは、他人も持っているかもしれないパスワードのように働きます。信頼するプリンシパルのバンドルであれば、別の人に渡した別のアクションのレシートも含めて、どれでも受け入れられます。API は受け取ったバンドルを記憶しません。テンプレートが拒否するのは、ポリシー判定が `approve` でないものだけです。これを防ぐには：
+
+- 自分の API 向けに作られたバンドルだけを受け入れます。`verifierPolicy.require_audience_binding` と `verifier_id` を設定し、エージェントにその `intended_verifier` で署名させます（[方法](https://github.com/dcp-ai-protocol/dcp-ai/blob/main/integrations/express/README.md#what-verified-means)）
+- バンドルの有効期間を制限し、重複する `audit_id` を拒否します
+- HTTPS を使います
 
 <a id="files"></a>
 
 ## ファイル
 
-- `index.js` — DCP のミドルウェアを持つ Express のサーバー
-- `package.json` — 依存関係
+- `index.js`：API
+- `client.js`：信頼済み、改変済み、未知の 3 つの呼び出し
+- `package.json`：依存パッケージ

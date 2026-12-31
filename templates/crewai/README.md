@@ -1,55 +1,32 @@
 # DCP-AI + CrewAI Template
 
-Demonstrates the DCP v2.0 protocol flow for multi-agent crews. This template simulates a CrewAI-style multi-agent workflow where every agent receives a DCP passport and all actions are audited.
-
-> **Note:** This template demonstrates the DCP data structures and lifecycle without depending on the CrewAI or dcp-ai libraries at runtime. It is a standalone Python simulation intended as a reference for integrating DCP into your own CrewAI projects. For real keys and signatures, follow [docs/QUICKSTART_CREWAI.md](https://github.com/dcp-ai-protocol/dcp-ai/blob/main/docs/QUICKSTART_CREWAI.md).
+A CrewAI crew whose members sign every tool call. Each member has its own passport and keys under one responsible principal. The [CrewAI guide](https://github.com/dcp-ai-protocol/dcp-ai/blob/main/docs/QUICKSTART_CREWAI.md) has more options.
 
 ## Quick Start
 
-1. Install dependencies (optional — the template runs without them):
-   ```bash
-   pip install -r requirements.txt
-   ```
+```bash
+pip install -r requirements.txt
+python main.py
+```
 
-2. Run the simulation:
-   ```bash
-   python main.py
-   ```
+Python 3.10 or later. Without `OPENAI_API_KEY` it calls the tools directly, without CrewAI or a model. With the key in your environment the crew runs, and OpenAI bills each run. The bundles are signed either way.
 
 ## What this template does
 
-- Simulates a multi-agent crew where every agent has a DCP v2.0 passport
-- Each agent action generates an Intent → PolicyDecision → AuditEntry. The policy step is a stub: `evaluate_policy`
-  always returns `approve` (risk 75)
-- The crew execution produces a Citizenship Bundle with **placeholder** keys and signatures (`«generated»`, `«sig»`): nothing is signed, and the bundle does not verify
-- Shows the DCP v2.0 data flow: session nonce, key entries, manifest, composite signature fields
+- Creates Ed25519 and ML-DSA-65 keys for the principal and for each member, and signs their records with `dcp-ai`
+- Signs the intent and the policy decision of each call, runs the tool if the policy approves, and seals the call into a signed bundle
+- Shows both outcomes: `search_web` runs, and `publish` is escalated, because the policy approves low-impact calls only
+- Verifies every bundle, writes them to `bundles.json` and exits with 1 if one fails
+
+The search results are sample data. A bundle proves who signed it and that nothing changed since, not that the tool told the truth.
+
+## Make it yours
+
+- **Your tools.** Give each one to `Member.call`, as `search_web` does, and to the crew.
+- **Your policy.** It is the line `approved = impact == "low"` of `Member.call`.
+- **Your keys.** The template makes new keys on every run, so nobody can recognize them later. Save the four values of each `CompositeKeyInfo` once, in a file only you can read or a key manager, and load them.
 
 ## Files
 
-- `main.py` — Multi-agent DCP flow simulation (standalone Python)
-- `requirements.txt` — Python dependencies (for real CrewAI + DCP SDK integration)
-
-## Integrating with real CrewAI
-
-To integrate DCP with a real CrewAI crew, wrap each agent's task execution with the DCP lifecycle shown in `main.py`:
-
-```python
-# Fragment: agent and task are your CrewAI objects; DCPCrewMember comes from main.py
-from crewai import Agent, Task, Crew
-
-# Use the DCP helpers from main.py to wrap agent actions
-member = DCPCrewMember(name="researcher", role="analyst")
-
-# Before each task: declare intent + get policy
-intent = member.declare_intent("api_call", "api", "api.openai.com")
-policy = member.evaluate_policy(intent)
-if policy["decision"] != "approve":
-    raise RuntimeError(f"DCP policy decision: {policy['decision']}")  # do not run the task
-
-# Execute the CrewAI task
-crew = Crew(agents=[agent], tasks=[task])
-result = crew.kickoff()
-
-# After each task: log audit entry
-member.log_action(intent, policy, str(result), "crewai.task")
-```
+- `main.py`: the crew, its tools and the signing
+- `requirements.txt`: dependencies

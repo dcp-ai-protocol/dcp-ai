@@ -115,6 +115,7 @@ node server/index.js
 | `DCP_REVOCATION_LIST_URL` | — | strict-v1 のための、失効サービスの `/.well-known/dcp-revocations.json` 形式の完全な拒否リスト：`https`（平文の `http` はループバックのホストだけ）、リダイレクトなし、最大 16 MiB。`DCP_REVOCATION_LIST_AUTHORIZATION` で `Authorization` ヘッダーを設定し、`DCP_REVOCATION_TIMEOUT_MS`（既定 5000）でリクエストの時間を制限します |
 | `DCP_MULTI_PARTY_POLICY_FILE` | — | `POST /v2/multi-party/authorize` のポリシーセット（`schemas/v2/multi_party_policy_set.schema.json`）：対象ごとの当事者と役割、そして操作ごとに必要なしきい値と役割。起動時に 1 回だけ読み込みます。当事者の鍵を持つ `DCP_TRUSTED_PRINCIPALS_FILE` が必要です（この変数は `POST /v2/admit` も有効にします）。RFC 6750 の b64token で 32 文字以上の `OPERATOR_TOKEN` も必要で、エンドポイントへのすべてのリクエストがこれを送ります。読み込めないファイル、または信頼セットやそのトークンのないこの変数は、サーバーを停止させます。この変数がなければエンドポイントは存在せず、`features.multi_party_auth` は `false` です |
 | `MAX_KEYS_PER_AGENT` | `64` | エージェントが生涯で登録できる鍵の数。それ以降のローテーションには 409 が返ります。頻繁にローテーションするエージェントでは引き上げてください（引退した鍵ごとに約 100 バイトの墓標がかかります） |
+| `MAX_PQ_CHECKPOINTS` | `16` | `POST /verify`、`POST /v2/bundle/verify`、`POST /v2/admit` で、bundle が持つ、またはマニフェストに列挙できる PQ チェックポイントの数。それより多いと、どの署名も検証する前に 413 が返ります。この 3 つのルートが読むボディは最大 512 KiB（413）、ほかのルートは 1 MB です。ML-DSA-65 で署名した bundle は約 35 KB、チェックポイントは 1 つ約 5 KB です。SLH-DSA-192f では約 250 KB と約 48 KB です。elevated と maximum のティアは監査エントリーごとにチェックポイントを 1 つ作るため、そこで 16 個を超えるアクションを持つ意図には、より高い上限が必要です。512 KiB は変わらず、その範囲に収まるのは、こうしたアクションが ML-DSA-65 で約 80 個、SLH-DSA-192f で 5 個です |
 
 `REQUIRE_SESSION_BINDING`、`REQUIRE_COMPOSITE_BINDING`、`MAX_KEY_AGE_DAYS`、`PQ_CHECKPOINT_INTERVAL`、
 `ADVISORY_POLL_INTERVAL_MS` は Docker と Fly の設定に出てきますが、まだ読まれていません。組み込みのポリシー

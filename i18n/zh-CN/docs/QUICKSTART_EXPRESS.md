@@ -5,7 +5,7 @@
 
 # DCP-AI + Express 快速开始
 
-> 本文是[英文版](../../../docs/QUICKSTART_EXPRESS.md)的参考译文，更新于 30/11/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
+> 本文是[英文版](../../../docs/QUICKSTART_EXPRESS.md)的参考译文，更新于 31/12/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
 
 使用 `@dcp-ai/express` 中间件，在你的 Express.js API 中验证 DCP 已签名 bundle。
 
@@ -29,11 +29,11 @@ npm install @dcp-ai/express@^2.1.0 @dcp-ai/sdk@^2.5.0 express
 npm create @dcp-ai/express my-api
 cd my-api
 npm install
+npm start          # the API
+npm run client     # in another terminal
 ```
 
-生成一个可运行的 `index.js`，其中有发现端点，以及在一个示例路由上只检查 bundle
-结构的中间件：它不验证任何签名，因此伪造或被篡改的 bundle 也能通过（参见
-[templates/express](../../../templates/express/README.md)）。要验证已签名的 bundle，请按下文使用 `@dcp-ai/express`。
+生成一个用 `@dcp-ai/express` 验证签名 bundle、只放行其信任文件中主体的 API，以及一个分别用受信任、被改动和未知的 bundle 调用它的客户端（见 [templates/express](../templates/express/README.md)）。`@dcp-ai/create-express` 2.1.0 之前的版本只检查 bundle 的结构，因此伪造的 bundle 也能通过。2.1.0 尚未发布；在此之前，请从检出的仓库中复制该模板。
 
 <a id="python-equivalent-fastapi"></a>
 

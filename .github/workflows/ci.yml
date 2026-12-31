@@ -29,6 +29,7 @@ jobs:
       wasm: ${{ steps.filter.outputs.wasm }}
       integrations: ${{ steps.filter.outputs.integrations }}
       cli: ${{ steps.filter.outputs.cli }}
+      first_use: ${{ steps.filter.outputs.first_use }}
       schema_ir: ${{ steps.filter.outputs.schema_ir }}
       publish: ${{ steps.filter.outputs.publish }}
     steps:
@@ -93,6 +94,11 @@ jobs:
               - 'sdks/typescript/**'
               - 'schemas/**'
               - 'tests/**'
+              - '.github/workflows/ci.yml'
+            first_use:
+              - 'cli/**'
+              - 'templates/**'
+              - 'packages/**'
               - '.github/workflows/ci.yml'
             publish:
               - '.github/workflows/publish.yml'
@@ -173,10 +179,9 @@ jobs:
       - name: Ed25519 S range and P-ED-1 (reference and playground)
         run: node --test tools/crypto-s-range.test.mjs tools/playground-s-range.test.mjs tools/ed25519-ped1-consumers.test.mjs
 
-      # The canonicalize copies of the playground and of the scaffold templates (templates/, packages/create-*/template/):
-      # a hole or an undefined in an array is written as null and an undefined member is left out, as JSON.stringify
-      # does; a JSON value keeps the bytes it had, and each template is the text of its scaffold copy.
-      - name: Canonicalize copies of the playground and the templates
+      # The canonicalize copy of the playground: a hole or an undefined in an array is written as null and an undefined
+      # member is left out, as JSON.stringify does; a JSON value keeps the bytes it had.
+      - name: Canonicalize copy of the playground
         run: node --test tools/demo-canonicalize.test.mjs
 
       - name: Generate V2 examples
@@ -670,8 +675,9 @@ jobs:
           git diff --exit-code -- package.json
           test ! -e package-lock.json
 
-      # Both suites: verify-s-range (V1, the Ed25519 S range, exit codes) and verify-v2-normative
-      # (the normative V2 verifier, the pre-normative envelope, the key pin, the packaged files).
+      # verify-s-range (V1, the Ed25519 S range, exit codes), verify-v2-normative (the normative V2 verifier, the
+      # pre-normative envelope, the key pin, the packaged files), verify-ped1, version and init-sign (the identity
+      # and the signature of `init` and `sign`).
       - name: Run the CLI tests
         run: npm test
 
@@ -689,13 +695,74 @@ jobs:
           npm pack --dry-run --json --ignore-scripts --offline > "$RUNNER_TEMP/pack.json"
           node -e "
             const files = require(process.env.RUNNER_TEMP + '/pack.json')[0].files.map((f) => f.path);
-            const need = ['bin/dcp-ai.js', 'lib/verify-v2.js', 'lib/ed25519-ped1.js', 'lib/schemas/v2/signed_bundle.schema.json'];
+            const need = ['bin/dcp-ai.js', 'lib/verify-v2.js', 'lib/ed25519-ped1.js', 'lib/schemas/v2/signed_bundle.schema.json',
+              ...['server.js', 'client.js', 'package.json'].map((f) => 'templates/mcp-receipt/' + f)];
             const missing = need.filter((f) => !files.includes(f));
             const tests = files.filter((f) => f.startsWith('__tests__/'));
             const schemas = files.filter((f) => f.startsWith('lib/schemas/v2/'));
             if (missing.length || tests.length || schemas.length !== 11) throw new Error(JSON.stringify({ missing, tests, schemas }));
             console.log(files.length + ' files packed');
           "
+
+  # What a newcomer runs, with the packages published on npm and PyPI, not the workspace ones: `dcp-ai demo`, an identity
+  # and a signature with the CLI, and the four templates without a model. Each program exits with 1 if a receipt it made
+  # does not verify. An API key is never set here.
+  first-use:
+    name: First use (published packages)
+    needs: changes
+    if: ${{ needs.changes.outputs.first_use == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: The scaffolds are the templates
+        run: for t in langchain openai express crewai; do diff -r "templates/$t" "packages/create-$t/template"; done
+
+      - name: Install the CLI of the checkout with the published SDK
+        working-directory: cli
+        run: npm install --no-save --package-lock=false --ignore-scripts
+
+      - name: One command from nothing to a verified receipt
+        working-directory: ${{ runner.temp }}
+        run: |
+          npx --yes "$GITHUB_WORKSPACE/cli" demo
+          npx --yes "$GITHUB_WORKSPACE/cli" verify dcp-mcp-demo/receipt.json
+
+      - name: An identity and a signature with the CLI
+        working-directory: cli
+        run: node --test __tests__/init-sign.test.mjs
+
+      - name: LangChain and OpenAI templates
+        run: |
+          for t in langchain openai; do
+            node "packages/create-$t/bin.js" "$RUNNER_TEMP/$t"
+            (cd "$RUNNER_TEMP/$t" && npm install --no-audit --no-fund --ignore-scripts && npm start)
+          done
+
+      - name: Express template
+        run: |
+          node packages/create-express/bin.js "$RUNNER_TEMP/express"
+          cd "$RUNNER_TEMP/express"
+          npm install --no-audit --no-fund --ignore-scripts
+          npm start &
+          curl --silent --fail --retry 20 --retry-connrefused --retry-delay 1 http://localhost:3100/health
+          npm run client
+
+      # Without CrewAI: the template needs it only for the run with a model.
+      - name: CrewAI template
+        run: |
+          node packages/create-crewai/bin.js "$RUNNER_TEMP/crewai"
+          cd "$RUNNER_TEMP/crewai"
+          pip install "$(grep '^dcp-ai' requirements.txt)"
+          python main.py
 
   python-sdk:
     name: Python SDK (${{ matrix.python }})

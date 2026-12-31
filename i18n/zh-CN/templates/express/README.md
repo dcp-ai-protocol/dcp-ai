@@ -5,56 +5,53 @@
 
 # DCP-AI + Express API 服务器模板
 
-> 本文是[英文版](../../../../templates/express/README.md)的参考译文，更新于 26/10/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
+> 本文是[英文版](../../../../templates/express/README.md)的参考译文，更新于 31/12/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
 
-一个 Express API，展示 DCP bundle 检查在服务器中的位置。
-
-> **它不验证签名。** 模板的 `verifyBundle` 只检查 bundle 的结构（版本、清单字段、是否存在复合签名、会话 nonce）。它不验证任何签名，因此伪造或被篡改的 bundle 会通过。请用它来查看路由和流程，而不要把它当作验证器。要验证 bundle，请像 [docs/QUICKSTART_EXPRESS.md](https://github.com/dcp-ai-protocol/dcp-ai/blob/main/docs/QUICKSTART_EXPRESS.md) 那样使用 [`@dcp-ai/express`](https://github.com/dcp-ai-protocol/dcp-ai/blob/main/integrations/express/README.md) 2.1.0或 SDK 的 `verifySignedBundleV2`。
+一个只放行受信任主体的智能体的 Express API，以及演示这一点的客户端。[`@dcp-ai/express`](https://github.com/dcp-ai-protocol/dcp-ai/blob/main/integrations/express/README.md) 验证每个请求中的签名 bundle；[Express 指南](https://github.com/dcp-ai-protocol/dcp-ai/blob/main/docs/QUICKSTART_EXPRESS.md)有更多选项。
 
 <a id="quick-start"></a>
 
 ## 快速开始
 
-1. 安装依赖项：
-   ```bash
-   npm install
-   ```
+```bash
+npm install
+npm start          # the API, on http://localhost:3100
+npm run client     # in another terminal
+```
 
-2. 启动服务器：
-   ```bash
-   node index.js
-   ```
+客户端调用 API 三次，如果有一个回答与预期不符，则以 1 退出：
 
-模板不读取 `.dcp/`，因此不需要 `npx @dcp-ai/cli init`（而且该向导只是演示：[代理创建](https://github.com/dcp-ai-protocol/dcp-ai/blob/main/docs/AGENT_CREATION_AND_CERTIFICATION.md#cli-wizard-demo-only)）。
+```
+✓ a trusted principal: 200 …
+✓ the same bundle, altered: 403 …
+✓ an unknown principal: 403 …
+```
 
 <a id="what-this-template-does"></a>
 
-## 此模板做什么
+## 此模板的作用
 
-- 运行一个 Express API 服务器，其 DCP 中间件检查 bundle 的**结构**（见上文）
-- 代理出示 Citizenship Bundle 以访问受保护的路由
-- 对公开路由和受保护路由进行限流
-- 在内存中保存一个注册表，记录通过结构检查的 bundle 所声称的代理：它们的 `agent_id` 和
-  能力是自行声明且未经验证的，注册表在重启后会丢失
-- `/agents/action` 不执行任何操作：它把操作与 bundle 自行声明的能力进行比对，并返回
-  一个 `action_id`
-- 提供 `/verify`、`/health`、`/agents/*` 和 `/.well-known/dcp-capabilities.json`
+- `/agents/*` 在请求体中接收签名的 bundle。中间件检查其 schema、哈希、签名和审计链，并检查其主体的密钥是否在 `trusted-principals.json` 中
+- 速率限制排在最前：验证一个 bundle 需要多次验签
+- `/agents/action` 先检查护照是否具有 `api_call` 能力，再返回智能体及其主体。请换成你自己的操作和授权逻辑
+- `/health` 对所有人开放
 
-<a id="endpoints"></a>
+客户端会写出 `trusted-principals.json`，以便示例能独立运行，并在结束时将其删除；它绝不会替换已存在的文件。在生产环境中，该文件由 API 的运营方编写，其中的密钥通过其信任的渠道获得，绝不来自请求。没有该文件时，API 返回 503。
 
-## 端点
+<a id="before-production"></a>
 
-| 方法 | 路径               | 认证     | 说明                               |
-|--------|--------------------|----------|------------------------------------|
-| GET    | `/health`          | 无       | 健康检查                           |
-| POST   | `/verify`          | 无       | DCP bundle 的结构检查（不验证签名） |
-| POST   | `/agents/action`   | DCP      | 模拟确认：仅对照 bundle 检查能力，不执行任何操作（需要 bundle） |
-| GET    | `/agents/registry` | DCP      | 列出已注册的代理                   |
-| GET    | `/.well-known/dcp-capabilities.json` | 无 | 能力发现 |
+## 投入生产之前
+
+在这里，bundle 的作用就像一个别人也可能持有的密码。受信任主体的任何 bundle 都会被接受，包括它交给别人的另一次操作的收据，而且 API 不会记住见过的 bundle。模板只拒绝策略决定不是 `approve` 的 bundle。要解决这个问题：
+
+- 只接受为你的 API 制作的 bundle：设置 `verifierPolicy.require_audience_binding` 和 `verifier_id`，并让智能体用该 `intended_verifier` 签名（[方法](https://github.com/dcp-ai-protocol/dcp-ai/blob/main/integrations/express/README.md#what-verified-means)）
+- 限制 bundle 的有效时间，并拒绝重复的 `audit_id`
+- 使用 HTTPS
 
 <a id="files"></a>
 
 ## 文件
 
-- `index.js` — 带 DCP 中间件的 Express 服务器
-- `package.json` — 依赖项
+- `index.js`：API
+- `client.js`：受信任、被改动和未知的三次调用
+- `package.json`：依赖项

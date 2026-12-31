@@ -30,9 +30,9 @@ const RUNNER = path.join(REPO_ROOT, 'tools', 'conformance-external.js');
 const PENDING = path.join(HERE, 'fixtures', 'pending.mjs');
 const tmp = () => fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'dcp-rv-test-'));
 const node = (code, ...args) => [process.execPath, '-e', code, ...args];
-const alive = (pid) => {
-  try { process.kill(pid, 0); return true; } catch { return false; }
-};
+// A killed process that its new parent has not reaped yet (a zombie) still answers kill(pid, 0);
+// like the supervisor, the tests count it as gone.
+const alive = (pid) => processTable().some((p) => p.pid === pid && !p.stat.startsWith('Z'));
 const waitFor = async (file) => {
   for (let i = 0; i < 100 && !fs.existsSync(file); i++) await new Promise((r) => setTimeout(r, 50));
   return Number(fs.readFileSync(file, 'utf8'));

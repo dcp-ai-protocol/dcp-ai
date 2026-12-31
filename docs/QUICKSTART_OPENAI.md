@@ -20,12 +20,10 @@ npm install @dcp-ai/sdk@^2.5.0 openai
 npm create @dcp-ai/openai my-app
 cd my-app
 npm install
+npm start
 ```
 
-Produces a runnable `index.js` that walks an OpenAI function-calling agent through the DCP flow (identity,
-intents, policy decisions, audit entries) with placeholder keys and signatures (`«generated»`, `«sig»`): it
-generates no keys, signs nothing, and its bundles are not verifiable evidence (see
-[templates/openai](../templates/openai/README.md)). The examples below use real keys and signatures.
+Produces an OpenAI function-calling example where every call leaves a signed receipt, and verifies the receipts. It runs with or without an API key (see [templates/openai](../templates/openai/README.md)). Versions of `@dcp-ai/create-openai` before 2.1.0 produce a walkthrough with placeholder keys and signatures instead. 2.1.0 is not published yet; until it is, copy the template from a checkout.
 
 ---
 

@@ -11,23 +11,31 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 /** This checkout: where the fixtures, the reference copies and schemas/ are. */
 export const REPO = fileURLToPath(new URL('../..', import.meta.url));
 export const INSTALLED = (process.env.DCP_CLI_ROOT ?? '') !== '';
-export const CLI = INSTALLED ? realpathSync(resolve(process.env.DCP_CLI_ROOT)) + sep : fileURLToPath(new URL('..', import.meta.url));
+export const CLI = INSTALLED
+  ? realpathSync(resolve(process.env.DCP_CLI_ROOT)) + sep
+  : fileURLToPath(new URL('..', import.meta.url));
 export const BIN = join(CLI, 'bin', 'dcp-ai.js');
 
 const inCheckout = (p) => realpathSync(p).startsWith(realpathSync(REPO) + sep);
-if (INSTALLED && inCheckout(CLI)) throw new Error(`DCP_CLI_ROOT (${CLI}) is inside this checkout: it must be an installed package`);
+if (INSTALLED && inCheckout(CLI))
+  throw new Error(`DCP_CLI_ROOT (${CLI}) is inside this checkout: it must be an installed package`);
 
 // Resolved from the CLI under test, as the CLI itself resolves them: cli/node_modules here, or wherever the package
 // manager installed them for the installed package. An installed CLI never gets a module of this checkout.
 const require = createRequire(join(CLI, 'package.json'));
 function locate(name) {
   const file = require.resolve(name);
-  if (INSTALLED && inCheckout(file)) throw new Error(`${name} of the installed CLI resolves to ${file}, inside this checkout`);
+  if (INSTALLED && inCheckout(file))
+    throw new Error(`${name} of the installed CLI resolves to ${file}, inside this checkout`);
   return file;
 }
-/** The default export of one of the CLI's dependencies. */
-export const dependency = async (name) => (await import(pathToFileURL(locate(name)).href)).default;
-export const { findConfigDir } = await import(pathToFileURL(join(CLI, 'lib', 'config.js')).href);
+/** One of the CLI's dependencies. */
+export const load = (name) => import(pathToFileURL(locate(name)).href);
+/** Its default export. */
+export const dependency = async (name) => (await load(name)).default;
+/** A module of the CLI's lib/. */
+export const lib = (file) => import(pathToFileURL(join(CLI, 'lib', file)).href);
+export const { findConfigDir } = await lib('config.js');
 
 /**
  * The node_modules directories that hold the CLI's dependencies, outermost first: its own in this checkout; for an

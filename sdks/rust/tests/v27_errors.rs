@@ -50,3 +50,13 @@ fn detect_wire_format_routing() {
     assert_eq!(detect_wire_format(&[0xa3, 0x01, 0x02]), "cbor");
     assert_eq!(detect_wire_format(&[0xd8, 0x1e]), "cbor");
 }
+
+/// A secret key too short to hold the 32-byte seed is an error, not a panic.
+#[test]
+fn sign_object_refuses_a_short_secret_key() {
+    use base64::{engine::general_purpose::STANDARD, Engine};
+    for n in [0, 5, 31] {
+        let key = STANDARD.encode(vec![0u8; n]);
+        assert!(dcp_ai::sign_object(&serde_json::json!({"a": 1}), &key).is_err(), "{n} bytes");
+    }
+}

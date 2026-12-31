@@ -127,3 +127,18 @@ func TestMlKem768_InvalidSecretKey(t *testing.T) {
 		t.Fatal("expected error for invalid secret key")
 	}
 }
+
+// circl panics on a ciphertext of the wrong length, so the provider refuses it first.
+func TestMlKem768_WrongCiphertextLength(t *testing.T) {
+	p := &MlKem768Provider{}
+	kp, err := p.GenerateKeypair()
+	if err != nil {
+		t.Fatalf("keygen: %v", err)
+	}
+	for _, n := range []int{0, 1, 1087, 1089} {
+		ss, err := p.Decapsulate(base64.StdEncoding.EncodeToString(make([]byte, n)), kp.SecretKeyB64)
+		if err == nil || ss != nil {
+			t.Errorf("%d bytes: got secret %x, error %v; want an error", n, ss, err)
+		}
+	}
+}

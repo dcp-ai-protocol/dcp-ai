@@ -5,7 +5,7 @@
 
 # DCP-AI + LangChain 快速开始
 
-> 本文是[英文版](../../../docs/QUICKSTART_LANGCHAIN.md)的参考译文，更新于 30/11/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
+> 本文是[英文版](../../../docs/QUICKSTART_LANGCHAIN.md)的参考译文，更新于 31/12/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
 
 将 Digital Citizenship Protocol 集成到你的 LangChain 智能体中，加入密码学身份、策略管控和审计轨迹。
 
@@ -32,14 +32,10 @@ npm install @dcp-ai/sdk@^2.5.0 langchain @langchain/core @langchain/openai zod
 npm create @dcp-ai/langchain my-app
 cd my-app
 npm install
+npm start
 ```
 
-生成一个可运行的 `index.js`，用一次 LangChain.js 调用走完 DCP 流程，但密钥和签名
-都是占位符（`«generated»`、`«sig»`）：它不生成密钥、不签署任何内容，其 bundle 也不是可验证的
-证据（参见 [templates/langchain](../../../templates/langchain/README.md)）；下面的示例使用真实的密钥和
-签名。该脚手架固定使用 LangChain.js **0.3**
-（`langchain` 和 `@langchain/openai` 的 `^0.3.0`），并直接使用 `ChatOpenAI`；该版本线的智能体 API
-（`AgentExecutor`、`createOpenAIFunctionsAgent`）在 LangChain.js v1 中已移至 `@langchain/classic`；本指南遵循 v1 的 API。
+生成一个 LangChain.js v1 智能体，其工具每次调用都会留下签名收据，并验证这些收据。有没有 API 密钥都能运行（见 [templates/langchain](../templates/langchain/README.md)）。`@dcp-ai/create-langchain` 2.1.0 之前的版本生成的则是使用占位密钥和签名的 LangChain.js 0.3 演练。2.1.0 尚未发布；在此之前，请从检出的仓库中复制该模板。本指南遵循 v1 API。
 
 ---
 

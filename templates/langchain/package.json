@@ -1,10 +1,16 @@
 {
   "name": "dcp-langchain-template",
   "version": "1.0.0",
+  "private": true,
   "type": "module",
-  "scripts": { "start": "node index.js" },
+  "scripts": {
+    "start": "node index.js"
+  },
   "dependencies": {
-    "langchain": "^0.3.0",
-    "@langchain/openai": "^0.3.0"
+    "@dcp-ai/anthropic-mcp": "^2.1.0",
+    "@langchain/core": "^1.0.0",
+    "@langchain/openai": "^1.0.0",
+    "langchain": "^1.0.0",
+    "zod": "^4.0.0"
   }
 }

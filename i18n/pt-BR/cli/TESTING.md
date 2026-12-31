@@ -4,7 +4,7 @@
 
 # Testes do `@dcp-ai/cli`
 
-> Tradução informativa da [versão em inglês](../../../cli/TESTING.md), atualizada em 10/11/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
+> Tradução informativa da [versão em inglês](../../../cli/TESTING.md), atualizada em 31/12/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
 
 A CLI 2.2.0 requer `@dcp-ai/sdk` `^2.4.0`. Estes testes do repositório usam deliberadamente o SDK compilado do mesmo checkout para cobrir mudanças de código antes de uma publicação.
 
@@ -12,7 +12,7 @@ A CLI 2.2.0 requer `@dcp-ai/sdk` `^2.4.0`. Estes testes do repositório usam del
 cd sdks/typescript && npm install && npm run build
 cd ../../cli
 npm install --no-save --package-lock=false --ignore-scripts --install-links ../sdks/typescript
-npm test                        # the four suites
+npm test                        # every suite
 npm run test:negative-control   # must print "failed as required"
 ```
 
@@ -24,6 +24,7 @@ npm run test:negative-control   # must print "failed as required"
 - `__tests__/verify-ped1.test.mjs`: verificação V1 sob Ed25519 P-ED-1 contra o corpus congelado `tests/interop/v2/ed25519_ped1_vectors.json`.
 - `__tests__/version.test.mjs`: `--version` imprime a versão do `package.json` a partir de outro diretório de trabalho.
 - `__tests__/verify-v2-normative.test.mjs`: bundles V2 com o verificador normativo (os vetores entre SDKs, o envelope pré-normativo, a fixação de chave do `.dcp`), as cópias dos schemas em `lib/schemas/v2` e os arquivos empacotados executados por conta própria. Os seus processos filhos rodam com `Date.now` fixo, então o resultado não depende da data.
+- `__tests__/init-sign.test.mjs`: a identidade que o `init` grava e os bundles que o `sign` assina com ela, verificados pela CLI. Não tem controle negativo e, contra um pacote instalado, precisa da CLI 2.3.0 ou posterior. `dcp-ai demo` precisa do registro do npm, então o job `first-use` do `ci.yml` o executa, com os pacotes publicados.
 
 Cada caso executa `bin/dcp-ai.js` em um processo filho, em um diretório temporário novo sem nenhum `.dcp/` acima dele.
 

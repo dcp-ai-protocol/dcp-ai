@@ -8,6 +8,7 @@ the batch. Gives real-time classical security with periodic PQ assurance.
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import uuid
 from typing import Any
@@ -73,7 +74,10 @@ async def create_pq_checkpoint(
 
 
 class PQCheckpointManager:
-    """Collect audit events and produce PQ checkpoints at a configurable interval."""
+    """Collect audit events and produce PQ checkpoints at a configurable interval.
+
+    Not thread-safe: use a manager from one event loop at a time.
+    """
 
     def __init__(
         self,
@@ -98,6 +102,8 @@ class PQCheckpointManager:
         self._pq_key = pq_key
         self._pending: list[dict[str, Any]] = []
         self._checkpoints: list[dict[str, Any]] = []
+        self._loop: asyncio.AbstractEventLoop | None = None
+        self._signing = asyncio.Lock()
 
     @property
     def interval(self) -> int:
@@ -115,24 +121,34 @@ class PQCheckpointManager:
     async def record_event(self, event: dict[str, Any]) -> dict[str, Any] | None:
         """Record an event; when pending reaches interval, emit a checkpoint."""
         self._pending.append(event)
-        if len(self._pending) >= self._interval:
-            return await self.flush()
-        return None
+        return await self._checkpoint(self._interval)
 
     async def flush(self) -> dict[str, Any] | None:
         """Force a checkpoint over all pending events (e.g. at session end)."""
-        if not self._pending:
+        return await self._checkpoint(1)
+
+    async def _checkpoint(self, minimum: int) -> dict[str, Any] | None:
+        """A checkpoint over all pending events, if there are at least ``minimum``. One is signed at a time: the
+        events recorded while it is being signed stay pending, so each event is covered by exactly one."""
+        if len(self._pending) < minimum:
             return None
-        checkpoint = await create_pq_checkpoint(
-            self._registry,
-            self._pending,
-            self._session_nonce,
-            self._classical_key,
-            self._pq_key,
-        )
-        self._checkpoints.append(checkpoint)
-        self._pending = []
-        return checkpoint
+        loop = asyncio.get_running_loop()
+        if self._loop is not loop:  # a lock belongs to one event loop, and a program may run several, one after another
+            self._loop, self._signing = loop, asyncio.Lock()
+        async with self._signing:
+            events = list(self._pending)
+            if len(events) < minimum:
+                return None
+            checkpoint = await create_pq_checkpoint(
+                self._registry,
+                events,
+                self._session_nonce,
+                self._classical_key,
+                self._pq_key,
+            )
+            self._checkpoints.append(checkpoint)
+            del self._pending[: len(events)]
+            return checkpoint
 
     def get_checkpoints(self) -> list[dict[str, Any]]:
         return list(self._checkpoints)

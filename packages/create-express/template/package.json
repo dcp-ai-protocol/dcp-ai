@@ -1,10 +1,16 @@
 {
   "name": "dcp-express-template",
   "version": "1.0.0",
+  "private": true,
   "type": "module",
-  "scripts": { "start": "node index.js" },
+  "scripts": {
+    "start": "node index.js",
+    "client": "node client.js"
+  },
   "dependencies": {
-    "express": "^4.21.0",
-    "express-rate-limit": "^7.4.0"
+    "@dcp-ai/anthropic-mcp": "^2.1.0",
+    "@dcp-ai/express": "^2.1.0",
+    "express": "^5.0.0",
+    "express-rate-limit": "^8.0.0"
   }
 }

@@ -5,66 +5,43 @@
 
 # Template DCP-AI + CrewAI
 
-> Tradução informativa da [versão em inglês](../../../../templates/crewai/README.md), atualizada em 25/10/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
+> Tradução informativa da [versão em inglês](../../../../templates/crewai/README.md), atualizada em 31/12/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
 
-Mostra o fluxo do protocolo DCP v2.0 para equipes multiagente. Este template simula um fluxo de trabalho multiagente no estilo do CrewAI em que cada agente recebe um passaporte do DCP e todas as ações são auditadas.
-
-> **Nota:** Este template mostra as estruturas de dados e o ciclo de vida do DCP sem depender em tempo de execução das bibliotecas do CrewAI nem do dcp-ai. É uma simulação autônoma em Python pensada como referência para integrar o DCP nos seus próprios projetos do CrewAI. Para chaves e assinaturas reais, siga [docs/QUICKSTART_CREWAI.md](https://github.com/dcp-ai-protocol/dcp-ai/blob/main/docs/QUICKSTART_CREWAI.md).
+Uma equipe CrewAI cujos membros assinam cada chamada a uma ferramenta. Cada membro tem seu próprio passaporte e suas chaves sob um mesmo principal responsável. O [guia do CrewAI](https://github.com/dcp-ai-protocol/dcp-ai/blob/main/docs/QUICKSTART_CREWAI.md) tem mais opções.
 
 <a id="quick-start"></a>
 
 ## Início rápido
 
-1. Instale as dependências (opcional — o template roda sem elas):
-   ```bash
-   pip install -r requirements.txt
-   ```
+```bash
+pip install -r requirements.txt
+python main.py
+```
 
-2. Execute a simulação:
-   ```bash
-   python main.py
-   ```
+Python 3.10 ou posterior. Sem `OPENAI_API_KEY`, ele chama as ferramentas diretamente, sem CrewAI nem modelo. Com a chave no seu ambiente a equipe roda, e a OpenAI cobra cada execução. Os bundles são assinados nos dois casos.
 
 <a id="what-this-template-does"></a>
 
 ## O que este template faz
 
-- Simula uma equipe multiagente em que cada agente tem um passaporte do DCP v2.0
-- Cada ação de um agente gera uma Intent → PolicyDecision → AuditEntry. A etapa de política é um esboço: `evaluate_policy`
-  sempre devolve `approve` (risco 75)
-- A execução da equipe produz um Citizenship Bundle com chaves e assinaturas de **marcador de posição** (`«generated»`, `«sig»`): nada é assinado e o bundle não é verificado
-- Mostra o fluxo de dados do DCP v2.0: nonce de sessão, entradas de chaves, manifesto, campos de assinatura composta
+- Cria chaves Ed25519 e ML-DSA-65 para o principal e para cada membro, e assina seus registros com `dcp-ai`
+- Assina a intenção e a decisão da política de cada chamada, executa a ferramenta se a política aprovar e sela a chamada em um bundle assinado
+- Mostra os dois resultados: `search_web` roda e `publish` é escalada, porque a política só aprova chamadas de baixo impacto
+- Verifica cada bundle, grava-os em `bundles.json` e sai com 1 se algum falhar
+
+Os resultados da busca são dados de exemplo. Um bundle prova quem o assinou e que nada mudou desde então, não que a ferramenta disse a verdade.
+
+<a id="make-it-yours"></a>
+
+## Adapte-o
+
+- **Suas ferramentas.** Passe cada uma a `Member.call`, como faz `search_web`, e à equipe.
+- **Sua política.** É a linha `approved = impact == "low"` de `Member.call`.
+- **Suas chaves.** O template cria chaves novas a cada execução, então ninguém consegue reconhecê-las depois. Guarde uma vez os quatro valores de cada `CompositeKeyInfo`, em um arquivo que só você possa ler ou em um gerenciador de chaves, e carregue-os.
 
 <a id="files"></a>
 
 ## Arquivos
 
-- `main.py` — simulação do fluxo do DCP multiagente (Python autônomo)
-- `requirements.txt` — dependências Python (para uma integração real com o CrewAI e o SDK do DCP)
-
-<a id="integrating-with-real-crewai"></a>
-
-## Integração com o CrewAI real
-
-Para integrar o DCP com uma equipe real do CrewAI, envolva a execução da tarefa de cada agente com o ciclo de vida do DCP mostrado em `main.py`:
-
-```python
-# Fragment: agent and task are your CrewAI objects; DCPCrewMember comes from main.py
-from crewai import Agent, Task, Crew
-
-# Use the DCP helpers from main.py to wrap agent actions
-member = DCPCrewMember(name="researcher", role="analyst")
-
-# Before each task: declare intent + get policy
-intent = member.declare_intent("api_call", "api", "api.openai.com")
-policy = member.evaluate_policy(intent)
-if policy["decision"] != "approve":
-    raise RuntimeError(f"DCP policy decision: {policy['decision']}")  # do not run the task
-
-# Execute the CrewAI task
-crew = Crew(agents=[agent], tasks=[task])
-result = crew.kickoff()
-
-# After each task: log audit entry
-member.log_action(intent, policy, str(result), "crewai.task")
-```
+- `main.py`: a equipe, suas ferramentas e a assinatura
+- `requirements.txt`: dependências

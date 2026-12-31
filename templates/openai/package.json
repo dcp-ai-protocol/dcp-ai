@@ -1,9 +1,13 @@
 {
   "name": "dcp-openai-template",
   "version": "1.0.0",
+  "private": true,
   "type": "module",
-  "scripts": { "start": "node index.js" },
+  "scripts": {
+    "start": "node index.js"
+  },
   "dependencies": {
+    "@dcp-ai/anthropic-mcp": "^2.1.0",
     "openai": "^4.50.0"
   }
 }

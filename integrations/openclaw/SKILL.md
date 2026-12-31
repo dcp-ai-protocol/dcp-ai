@@ -85,11 +85,15 @@ permission to act.
 
 ## End of session
 
-Build and sign the complete CitizenshipBundle for the session:
+Build and sign a CitizenshipBundle for each intent whose actions you logged: a bundle carries one intent, with
+its own audit entries and PQ checkpoints. Without `intent_id`, it is the most recent intent. In the elevated and
+maximum tiers every action adds a checkpoint, and the reference gateway accepts 16 per bundle by default: for more
+actions, declare another intent.
 
 ```
 dcp_sign_bundle({
-  session_id: "<session id>"
+  session_id: "<session id>",
+  intent_id: "<intent_id from dcp_declare_intent>"
 })
 ```
 
@@ -111,4 +115,4 @@ dcp_sign_bundle({
 3. **Always** log actions after completion for the audit trail.
 4. If an intent is **blocked**, do NOT perform the action. Explain to the user why.
 5. If an intent is **escalated**, ask the user for explicit confirmation before proceeding.
-6. The audit trail is **immutable** — each entry is hash-chained to the previous one.
+6. The audit trail is **immutable** — each entry is hash-chained to the previous entry of its intent.

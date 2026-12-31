@@ -334,7 +334,7 @@ For migration from V1.0 security model, see [MIGRATION_V1_V2.md](MIGRATION_V1_V2
 
 This repository has no HSM/TPM integration; the simulated `HsmCryptoProvider` that the TypeScript source contained until 06/11/2026 was removed ([NIST_CONFORMITY.md](NIST_CONFORMITY.md) §2.2). The elevated and maximum rows need an integration of your own.
 
-The reference CLI (`bin/dcp.js`) and the Python SDK's CLI write secret key files with mode `0600` (owner read and write, no permissions for group or others). The interactive `@dcp-ai/cli init` does not: it writes them with default permissions (`0644` with the usual umask `022`), so run `chmod 600 .dcp/keys/*_secret.key`. Operators MUST NOT relax these permissions.
+The reference CLI (`bin/dcp.js`) and the Python SDK's CLI write secret key files with mode `0600` (owner read and write, no permissions for group or others). `@dcp-ai/cli init` does too from version 2.3.0 on; 2.2.0 and earlier write them with default permissions (`0644` with the usual umask `022`), so run `chmod 600 .dcp/keys/*_secret.key` there. Operators MUST NOT relax these permissions.
 
 ### Revocation Propagation SLAs
 

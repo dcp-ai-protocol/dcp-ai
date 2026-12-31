@@ -4,7 +4,7 @@ A system that creates agents can produce **DCP-certified** agents by default: hu
 
 "DCP-certified" on this page means that a bundle passes the local checks defined below. It is not a certificate issued by an authority, it does not confirm who the principal really is, and it does not decide whether a verifier should accept the agent: that is admission, a separate step ([ADMISSION.md](ADMISSION.md)).
 
-> **Tools on this page.** `dcp` is the reference CLI of a source checkout, `node /path/to/dcp-ai/bin/dcp.js`; it reads and writes only inside the current directory. The interactive wizard `@dcp-ai/cli init` is a demo that does not create a valid V2 identity: see [CLI wizard (demo only)](#cli-wizard-demo-only).
+> **Tools on this page.** `dcp` is the reference CLI of a source checkout, `node /path/to/dcp-ai/bin/dcp.js`; it reads and writes only inside the current directory. `dcp-ai` is a separate command, from the package `@dcp-ai/cli`: its `init` creates a signed V2 identity from version 2.3.0 on, see [Identity with the command line](#identity-with-the-command-line).
 
 ## Certification flow (P2P, no registry)
 
@@ -91,22 +91,22 @@ These follow `main`: build the SDK from a checkout as each README's *Release sta
 
 To generate real hybrid keys from a checkout, `dcp keygen --hybrid <out_dir>` writes an Ed25519 and an ML-DSA-65 keypair (ML-DSA-65 from `@noble/post-quantum`) with their kids, and writes the secret key files with mode `0600`.
 
-### CLI wizard (demo only)
+### Identity with the command line
 
-`npx @dcp-ai/cli init` (the published `@dcp-ai/cli` was 2.1.0 on 26/10/2026, and its `init` files were identical to this repository's) asks a few questions and writes:
+`dcp-ai init` (`@dcp-ai/cli` 2.3.0 or later, or `node /path/to/dcp-ai/cli/bin/dcp-ai.js init` from a checkout, after `npm install` in `cli/`) asks a few questions and writes:
 
-- `.dcp/config.json` — Agent configuration
-- `.dcp/keys/` — an Ed25519 keypair, plus an "ML-DSA-65" keypair if you choose hybrid keys
-- `.dcp/identity.json` — an RPR-like record
-- `.dcp/passport.json` — a passport-like record
+- `.dcp/keys/` — an Ed25519 and an ML-DSA-65 keypair, the secret keys with mode `0600`
+- `.dcp/identity.json` — the RPR, signed with both keys
+- `.dcp/passport.json` — the passport, signed with both keys
+- `.dcp/config.json` — your answers
 
-Use it to look around, not to create an agent identity:
+Before you rely on it:
 
-- **The "ML-DSA-65" keys are simulated.** They are random bytes of the right length, not ML-DSA keys; the wizard says so when it runs. Do not sign with them or publish them as post-quantum keys.
-- **`identity.json` and `passport.json` are not V2 artifacts.** They are unsigned and do not match the V2 schemas: the RPR has `entity_name` and `keys` where the schema requires `legal_name`, `binding_keys`, `liability_mode`, `override_rights`, `issued_at` and `expires_at`; the passport has `owner_rpr_hash` where the schema requires `principal_binding_reference` and `risk_tier`. A bundle built from them fails validation.
-- **Their revocation tokens cannot be used.** The RPR's `revocation_token` is the hash of a secret that is not kept, and the passport's `emergency_revocation_token` is random, not the hash of any secret you hold.
-- **The secret key files get default permissions** (`0644` with the usual umask `022`). Run `chmod 600 .dcp/keys/*_secret.key`, and keep `.dcp/keys/` out of version control.
-- **`dcp-ai sign` is not a DCP bundle signature.** It signs `JSON.stringify` of the file, not its `dcp-jcs-v1` canonical form, and appends to a `signatures` array.
+- **The principal and the agent share the keys.** To keep them apart, sign the RPR and the passport with the SDK.
+- **One identity serves one session.** Both records carry the same session nonce, and `init` never replaces an existing identity.
+- **The secret keys are not encrypted.** For the `elevated` and `maximum` tiers, see [key storage](SECURITY_MODEL.md).
+- **The records carry no revocation token.** Create them with the SDK if you need `revocation_token` or `emergency_revocation_token`.
+- **2.2.0 and earlier write something else.** Their "ML-DSA-65" keys are random bytes, their records are unsigned and do not match the V2 schemas, and their `dcp-ai sign` writes a signature that no DCP verifier accepts. Do not use those files: move `.dcp/` away and run `init` again.
 
 ### V2 Certification Flow
 
@@ -185,7 +185,7 @@ The tier determines: verification mode, PQ checkpoint frequency, and the suggest
 
 ### V2 Checklist for Agent-Creation Systems
 
-1. Generate hybrid keypair: Ed25519 + ML-DSA-65 (SDK providers, or `dcp keygen --hybrid` from a checkout; not `@dcp-ai/cli init`, whose ML-DSA keys are simulated)
+1. Generate hybrid keypair: Ed25519 + ML-DSA-65 (SDK providers, `dcp keygen --hybrid` from a checkout, or `dcp-ai init` of `@dcp-ai/cli` 2.3.0 or later)
 2. Build RPR with `binding_keys[]` array (KeyEntry format), sign with composite signature
 3. Optionally put an `emergency_revocation_token` on the passport (spec §11.3): `generateEmergencyRevocationToken()` returns the token and its secret, which you keep offline; optionally configure Shamir SSS recovery (`RecoveryConfig`, spec §11.2)
 4. Build AgentPassport with `keys[]`, `principal_binding_reference`, `capabilities` and `risk_tier`

@@ -4,7 +4,7 @@
 
 # 变更日志
 
-> 本文是[英文版](../../CHANGELOG.md)的参考译文，更新于 02/12/2026。每个条目（包括 `[Unreleased]` 下的条目）描述的是当时所作的变更，并不保证当前行为；已发布的各版本是**带日期的历史记录**。如有出入，以英文版为准。
+> 本文是[英文版](../../CHANGELOG.md)的参考译文，更新于 31/12/2026。每个条目（包括 `[Unreleased]` 下的条目）描述的是当时所作的变更，并不保证当前行为；已发布的各版本是**带日期的历史记录**。如有出入，以英文版为准。
 
 **已发布版本（2026 年 10 月 26 日）。** npm（13 个软件包，包括 `@dcp-ai/sdk` 2.2.0）、Python `dcp-ai` 2.10.0、Go `v2.11.0` 和 Rust `dcp-ai` 2.11.0 均已发布，包含验证器修复、准入功能和实验性的选择启用 API；`dcp-jcs-v1` 仍是规范性默认值。见[已发布版本](../../docs/README.md#published-versions)。以下条目保留开发历史；`[Unreleased]` 不表示这些功能尚未发布。2026 年 10 月 28 日的六个修复版本见[单独的章节](#2026-10-28-sha3-patch-releases)。05/11/2026 的五个版本见[其单独的章节](#2026-11-05-auditable-releases)。09/11/2026 的六个版本见[其单独的章节](#2026-11-09-six-releases)。30/11/2026 的安全版本见[其单独的章节](#2026-11-30-security-releases)。
 
@@ -133,6 +133,22 @@
 <a id="security"></a>
 
 ### 安全
+
+- **参考网关：为验证单个 bundle 的工作量设定上限**（仅 `main` 上的源代码，不在任何已发布版本中；版本号不变）。bundle
+  携带的每个 PQ 检查点都会多出一个要验证的复合签名。现在，`POST /verify`、`POST /v2/bundle/verify` 和 `POST /v2/admit`
+  会在验证任何内容之前，以 413 拒绝携带或在其清单中列出超过 16 个 PQ 检查点的 bundle（可用 `MAX_PQ_CHECKPOINTS` 修改
+  此上限），并且读取的请求体最多为 512 KiB，而不再是 1 MB。elevated 和 maximum 层级为每个审计条目生成一个检查点，因此在
+  这两个层级中，超过 16 个操作的意图需要更高的上限。用 ML-DSA-65 签名的 bundle 约 35 KB，用 SLH-DSA-192f 签名的约
+  250 KB。**行为变更：** 在这三个路由上，更大的请求体或带有更多检查点的 bundle 会得到 413；其他路由仍为 1 MB。SDK、模式、
+  传输格式和 `dcp-jcs-v1` 均不变。
+
+- **Go SDK 使用 OpenTelemetry Go v1.48.0**（`main` 上的源代码，不在已发布版本中；版本号不变）。
+  五个 `go.opentelemetry.io/otel` 模块从 v1.47.0 升级，两个 OTLP HTTP 导出器从 v1.46.0 升级。
+  此次升级修复了影响导出器的 [GHSA-49pp-h3pg-v763](https://github.com/advisories/GHSA-49pp-h3pg-v763)、
+  [GHSA-fjhj-hvgg-j937](https://github.com/advisories/GHSA-fjhj-hvgg-j937) 和
+  [GHSA-g3pw-h497-xqr9](https://github.com/advisories/GHSA-g3pw-h497-xqr9)（均为中等严重性）。
+  SDK 只在可选的遥测桥接（构建标签 `otlp`）中编译这些模块。
+  `golang.org/x/crypto` 从 v0.55.0 升级到 v0.59.0。Go 的最低版本仍为 1.26。v2.15.0 保留之前的版本。
 
 - **撤销服务：损坏的状态文件会阻止启动，而不是丢掉一行**（仅 `main` 上的源代码，不在任何已发布版本中；版本号不变）。服务
   在启动时重放其 `REVOCATION_STATE_PATH` 文件时，会跳过无法读取的行，无论它在什么位置，随后的压缩会把该行从文件中永久删除，
@@ -1015,6 +1031,17 @@
 
 ### 变更
 
+- **`dcp-ai init`、`dcp-ai sign` 和起步模板产生真实的证据，`dcp-ai demo` 对此加以演示**（源码在 `main` 上，不在已发布的版本中；
+  不更改版本号）。以前 `init` 把随机字节写成“ML-DSA-65”密钥，并写出不符合任何 V2 模式的未签名记录；`sign` 写出的签名没有任何
+  DCP 验证器接受；模板打印的 bundle 使用占位签名。现在 `init` 创建 Ed25519 和 ML-DSA-65 密钥，以及用它们签名的主体记录和
+  智能体护照；`sign` 用该身份签署未签名的 V2 bundle，并在写入文件之前加以验证；LangChain、OpenAI 和 CrewAI 模板为每次工具
+  调用签名；Express 模板用 `@dcp-ai/express` 验证签名的 bundle，只放行其信任文件中的主体。新的 `dcp-ai demo` 创建一个带有
+  两个工具的 MCP 服务器，运行它并验证其收据。`init` 还可以用选项给出回答，并以 `0600` 模式写出私钥。`npx @dcp-ai/cli <command>`
+  现在可以运行（以前以“could not determine executable to run”告终），`verify --no-pin` 可在带有自己 `.dcp/` 的目录中检查他人签署的
+  bundle。CI 使用已发布的软件包运行
+  演示和模板。**行为变更：** `init` 拒绝替换已有的身份，并始终创建两种密钥；`sign` 接收包含该身份自身记录的未签名 V2 bundle，
+  拒绝任何其他文件；模板需要先安装依赖，LangChain 模板使用 LangChain.js v1。
+
 - 验证者策略，带日期的澄清（05/11/2026，规范性）：`spec/VERIFICATION.md` 步骤 V2-10 解决了策略语料留下的三个问题。
   - Q1：在实际模式 `pq_only` 下，经典算法列表和安全通告不适用于经典组件。
   - Q2：在 `pq_only` 下，未通过密码学验证的经典组件不会拒绝其 PQ 组件对这些经典字节验证通过的 bundle。规范
@@ -1075,6 +1102,25 @@
 <a id="fixed"></a>
 
 ### 修复
+
+- **TypeScript 和 Python SDK：检查点管理器对每个审计事件恰好覆盖一次**（`main` 上的源代码，尚未发布；`@dcp-ai/sdk` 2.5.0 和 `dcp-ai` 2.12.0 仍有此缺陷；版本号不变）。
+  `PQCheckpointManager` 以异步方式签名检查点，之后会丢弃所有待处理事件，包括签名期间记录的事件，因此没有任何检查点覆盖它们；同时进行的两次调用也可能把同一事件覆盖两次。
+  现在它一次只签名一个检查点，并且只丢弃该检查点所覆盖的事件。依次进行的调用得到的检查点与以前相同。Go 和 Rust 的管理器同步签名，因此不变。
+
+- **`@dcp-ai/openclaw`：带 PQ 检查点的 bundle 可以通过验证**（`main` 上的源代码，尚未发布；`@dcp-ai/openclaw` 2.1.0 及更早版本仍有这些缺陷；版本号不变）。
+  `dcp_sign_bundle` 签名的带 PQ 检查点的 bundle 因三个原因都无法通过 `verifySignedBundleV2`。`dcp_log_action` 在签名检查点之后，
+  把检查点的 ID 写入它所覆盖条目的 `pq_checkpoint_ref`，这改变了这些条目的 Merkle 根，因此验证方拒绝每一个检查点（V2-12）：
+  在 elevated 和 maximum 层级中每个操作都会如此，在 standard 层级中从第十个操作开始。由于检查点签名的是它所覆盖条目的根，
+  这些条目现在保持 `pq_checkpoint_ref` 为 null。策略决定此前只用 Ed25519 签名，而 `hybrid_required` 模式（elevated 和 maximum
+  层级，或要求该模式的策略）会拒绝它；现在它与意图一样使用复合签名（Ed25519 + ML-DSA-65）。此外，bundle 带有会话的全部审计条目
+  和检查点，因此有两个意图的会话得不到任何有效的 bundle（V2-14）。现在每个意图都有自己的、从 `GENESIS` 开始的审计链和自己的
+  检查点，一个意图的 bundle 只带这些；`dcp_sign_bundle` 会先为该意图尚未被任何检查点覆盖的条目生成检查点。`dcp_get_audit_trail`
+  仍返回会话的全部条目。**行为变更：** 每个意图第一个条目的 `prev_hash` 为 `GENESIS`，`dcp_log_action` 的 `chain_length` 统计该意图的条目数，并且每个 bundle 至少带一个检查点。
+
+- **Go 和 Rust SDK：长度错误的私钥或 ML-KEM-768 密文返回错误，而不再引发 panic**（`main` 上的源代码，尚未发布；Go SDK v2.15.0 和 `dcp-ai` crate 2.15.0 仍会 panic；版本号不变）。
+  在 Go 中，`MlKem768Provider.Decapsulate` 把任何有效的 Base64 密文都交给 `circl`，而密文不是 1088 字节时 `circl` 会 panic；
+  `SignObject` 把任何私钥都交给 `ed25519.Sign`，而私钥不是 64 字节时它会 panic。在 Rust 中，`sign_object` 遇到不足 32 字节的私钥会 panic。
+  现在三者都返回错误。TypeScript、Python 和 Rust 此前已经拒绝长度错误的 ML-KEM-768 密文。Go 密文的问题由 #167 报告。
 
 - **CI：PR 标签器改为在 `pull_request` 上运行**（仅 CI；不改变任何包或版本）。GitHub 现在默认限制公开仓库中的
   `pull_request_target`，因此标签器在启动时即停止，自 03/12/2026 起没有任何 pull request 获得 `area/*` 标签。现在它在

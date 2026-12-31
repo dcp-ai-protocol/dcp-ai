@@ -31,7 +31,7 @@ Do DCP-01 ao DCP-09, de forma parcial: as ferramentas abaixo criam registros nos
 - **Sucessão (DCP-06)** — testamento digital com preferências de sucessor e classificação da memória
 - **Delegação (DCP-09)** — criação de mandatos de delegação para transferir autoridade de humano para agente
 - **Verificação de bundles** — os Signed Bundles V2 são verificados por `verifySignedBundleV2` do SDK (assinaturas, hashes, vinculação de sessão, cadeia de auditoria, validade das chaves) sob a política de verificador do operador
-- **Assinatura de bundles** — constrói e assina um CitizenshipBundle no fim da sessão: uma intenção e a sua decisão de política, com as entradas de auditoria da sessão (veja a nota em [Pontuação de risco](#risk-scoring))
+- **Assinatura de bundles** — constrói e assina um CitizenshipBundle no fim da sessão: uma intenção e a sua decisão de política, com as entradas de auditoria e os checkpoints PQ dessa intenção (veja a nota em [Pontuação de risco](#risk-scoring))
 - **Registros do DCP-05 ao DCP-09** — os registros de colocação em serviço, vitalidade, desativação, testamento e mandato ficam no estado da sessão; `dcp_sign_bundle` não os adiciona ao bundle e o plugin não os envia a lugar nenhum
 - **SKILL.md** — skill complementar que ensina o agente a usar as ferramentas do DCP
 
@@ -82,7 +82,7 @@ plugins:
 | `dcp_decommission_agent` | Desativa um agente (graceful/immediate/emergency) | DCP-05 |
 | `dcp_create_testament` | Cria um testamento digital com preferências de sucessor | DCP-06 |
 | `dcp_create_mandate` | Cria um mandato de delegação de humano para agente | DCP-09 |
-| `dcp_sign_bundle` | Constrói e assina o CitizenshipBundle a partir do estado da sessão | BUNDLE |
+| `dcp_sign_bundle` | Constrói e assina o CitizenshipBundle de uma intenção | BUNDLE |
 
 <a id="usage-flow"></a>
 
@@ -288,9 +288,18 @@ Decisões de política:
 A pontuação é um inteiro em milirrisco, de 0 a 1000 (`risk: 650/1000` na resposta da ferramenta). A decisão é um conselho para o agente: nada no plugin interrompe uma ação que foi escalada ou bloqueada, nem
 uma que nunca foi declarada.
 
-`dcp_sign_bundle` pega uma intenção (o seu `intent_id`, ou a mais recente) e **todas** as entradas de auditoria da sessão.
-O verificador exige que cada entrada de auditoria traga o `intent_id` do bundle, então uma sessão que registrou ações sob
-mais de uma intenção produz um bundle que `verifySignedBundleV2` recusa; a ferramenta não separa um bundle por intenção.
+`dcp_sign_bundle` pega uma intenção (o seu `intent_id`, ou a mais recente) com a sua decisão de política, as entradas
+de auditoria registradas sob ela e os checkpoints PQ sobre essas entradas. Cada intenção tem a sua própria cadeia de
+auditoria, que começa em `GENESIS`, então uma sessão com várias intenções dá um bundle válido por intenção.
+`dcp_log_action` produz um checkpoint no intervalo do nível de segurança da intenção (a cada 50 ações em routine, a
+cada 10 em standard, a cada ação em elevated e maximum), e `dcp_sign_bundle` antes cobre com um checkpoint as
+entradas da intenção que nenhum cobre ainda. As entradas mantêm `pq_checkpoint_ref` como null: um checkpoint assina a
+raiz Merkle das entradas que cobre, então elas não podem nomeá-lo. A intenção e a decisão de política levam
+assinatura composta (Ed25519 + ML-DSA-65).
+
+O gateway de referência recusa com 413 um bundle com mais de 16 checkpoints, que nos níveis elevated e maximum é uma
+intenção com mais de 16 ações. Para as mais longas, aumente o seu `MAX_PQ_CHECKPOINTS` ou divida o trabalho em várias
+intenções. No seu limite de 512 KiB por corpo, que essa variável não muda, cabem cerca de 80 dessas ações.
 
 <a id="programmatic-usage"></a>
 

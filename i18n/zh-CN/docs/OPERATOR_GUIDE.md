@@ -169,6 +169,7 @@ go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.15.0
 | 网关 | 每个智能体保留 4 个轮换下来的密钥；更早的密钥作为墓碑保持吊销状态 | — |
 | 网关 | 每个智能体在其生命周期内最多 64 个密钥；之后的轮换会得到 409（对频繁轮换的智能体请调高此值） | `MAX_KEYS_PER_AGENT` |
 | 网关 | 每个客户端每分钟 100 个 POST 请求，每分钟 5 次紧急吊销 | — |
+| 网关 | `POST /verify`、`POST /v2/bundle/verify` 和 `POST /v2/admit`：请求体最多 512 KiB，bundle 携带或在清单中列出的 PQ 检查点最多 16 个；超过时，在验证任何签名之前就会得到 413（elevated 和 maximum 层级为每个操作生成一个检查点，在这两个层级中，超过 16 个操作的意图需要调高它） | `MAX_PQ_CHECKPOINTS` |
 | 吊销 | 注册新的 `agent_id` 需要运营方令牌（401） | `OPERATOR_TOKEN` |
 | 吊销 | 每个客户端每小时 20 次注册（429） | `REGISTRATIONS_PER_HOUR` |
 | 吊销 | 最多 10,000 个已注册智能体；超过后新的会得到 507 | `MAX_AGENTS` |
@@ -176,7 +177,7 @@ go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.15.0
 | 透明度日志 | 添加条目需要运营方令牌（401）；最多 100,000 个条目，超过后得到 507 | `OPERATOR_TOKEN`、`MAX_LOG_ENTRIES` |
 | 锚定 | 提交哈希需要运营方令牌（401）；最多接受 100,000 个哈希，超过后得到 507 | `OPERATOR_TOKEN`、`MAX_HASHES` |
 | 透明度日志 | gossip 交换需要由固定的对等方签名的树头（`GOSSIP_PEERS=<url>#<key>`）；请求体 16 KB；保留最近 100 条不同的告警；轮询最多读取 16 KB，在一个间隔后超时，且从不重叠；每个已固定密钥最多见证 8 个日志、每个日志 256 个树大小，保存在内存中 | `GOSSIP_PEERS` |
-| 读取请求体的端点 | 请求体 1 MB（413）；`POST /v2/disputes/:id/escalate` 和 `POST /v2/delegation/mandate/:id/revoke` 不读取请求体 | — |
+| 读取请求体的端点 | 请求体 1 MB（413），上面三个验证路由除外；`POST /v2/disputes/:id/escalate` 和 `POST /v2/delegation/mandate/:id/revoke` 不读取请求体 | — |
 
 网关有两部分的行为不同：
 
@@ -194,7 +195,7 @@ go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.15.0
 - `VERIFIER_MODE` — `classical_only` | `hybrid_preferred` | `hybrid_required` | `pq_only`
 - `ALLOW_V1_BUNDLES` — `false` 会拒绝所有 V1 bundle；`true`（默认值）也只有在策略会接受仅经典签名 bundle 的情况下才接受，即在 `hybrid_required` 和 `pq_only` 下不接受
 - `DCP_DEMO_ENDPOINTS` — `off`（默认）或 `dcp-05-09`，后者启用 [DCP-05–09 演示端点](#dcp-0509-service-endpoints)，并需要至少 32 个字符的 RFC 6750 b64token 形式的 `OPERATOR_TOKEN`；任何其他值都会让服务器停止
-- `TRUST_PROXY`、`REGISTRATIONS_PER_HOUR`、`MAX_REGISTERED_KEYS`、`MAX_KEYS_PER_AGENT` — 见上文
+- `TRUST_PROXY`、`REGISTRATIONS_PER_HOUR`、`MAX_REGISTERED_KEYS`、`MAX_KEYS_PER_AGENT`、`MAX_PQ_CHECKPOINTS` — 见上文
 - `DCP_TRUSTED_PRINCIPALS_FILE`、`DCP_ADMISSION_PROFILE_FILE`、`DCP_REVOCATION_LIST_URL`、`DCP_REVOCATION_LIST_AUTHORIZATION`、`DCP_REVOCATION_TIMEOUT_MS` — 用于 `POST /v2/admit` 的准入，参见 [ADMISSION.md](../../../docs/ADMISSION.md)
 - `DCP_MULTI_PARTY_POLICY_FILE` — 用于 `POST /v2/multi-party/authorize`（`mpa-v1` 配置文件）的运营方策略集；需要 `DCP_TRUSTED_PRINCIPALS_FILE` 和至少 32 个字符的 `OPERATOR_TOKEN`。不设置时该路由不存在。参见[服务器 README](../server/README.md)
 - `REQUIRE_SESSION_BINDING`、`REQUIRE_COMPOSITE_BINDING`、`MAX_KEY_AGE_DAYS` 和 `PQ_CHECKPOINT_INTERVAL` 出现在部署配置中，但尚未被读取

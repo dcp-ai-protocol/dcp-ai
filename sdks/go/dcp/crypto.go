@@ -61,8 +61,14 @@ func SignObject(obj interface{}, secretKeyB64 string) (string, error) {
 		tel.EndSpanWith(spanID, observability.SpanError, err.Error())
 		return "", fmt.Errorf("decode secret key: %w", err)
 	}
-	privKey := ed25519.PrivateKey(sk)
-	sig := ed25519.Sign(privKey, []byte(canon))
+	// ed25519.Sign panics on a secret key that is not 64 bytes long.
+	if len(sk) != ed25519.PrivateKeySize {
+		err := fmt.Errorf("invalid secret key length: got %d, want %d", len(sk), ed25519.PrivateKeySize)
+		tel.RecordError("sign", err.Error())
+		tel.EndSpanWith(spanID, observability.SpanError, err.Error())
+		return "", err
+	}
+	sig := ed25519.Sign(ed25519.PrivateKey(sk), []byte(canon))
 
 	tel.RecordSignLatency(float64(time.Since(start).Microseconds())/1000.0, "ed25519")
 	tel.EndSpan(spanID)

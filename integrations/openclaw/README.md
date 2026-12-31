@@ -20,7 +20,7 @@ DCP-01 through DCP-09, partially: the tools below create records in the shapes o
 - **Succession (DCP-06)** — Digital testament with successor preferences and memory classification
 - **Delegation (DCP-09)** — Create delegation mandates for human→agent authority transfer
 - **Bundle Verification** — V2 Signed Bundles are verified by the SDK's `verifySignedBundleV2` (signatures, hashes, session binding, audit chain, key validity) under the operator's verifier policy
-- **Bundle Signing** — Build and sign a CitizenshipBundle at session end: one intent and its policy decision, with the session's audit entries (see the note under [Risk Scoring](#risk-scoring))
+- **Bundle Signing** — Build and sign a CitizenshipBundle at session end: one intent and its policy decision, with that intent's audit entries and PQ checkpoints (see the note under [Risk Scoring](#risk-scoring))
 - **DCP-05 to DCP-09 records** — Commissioning, vitality, decommissioning, testament and mandate records are kept in the session state; `dcp_sign_bundle` does not add them to the bundle and the plugin sends them nowhere
 - **SKILL.md** — Companion skill that teaches the agent how to use DCP tools
 
@@ -67,7 +67,7 @@ plugins:
 | `dcp_decommission_agent` | Decommission an agent (graceful/immediate/emergency) | DCP-05 |
 | `dcp_create_testament` | Create digital testament with successor preferences | DCP-06 |
 | `dcp_create_mandate` | Create human→agent delegation mandate | DCP-09 |
-| `dcp_sign_bundle` | Build + sign CitizenshipBundle from session state | BUNDLE |
+| `dcp_sign_bundle` | Build + sign the CitizenshipBundle of one intent | BUNDLE |
 
 ## Usage Flow
 
@@ -249,10 +249,17 @@ Policy decisions:
 The score is an integer in millirisk, from 0 to 1000 (`risk: 650/1000` in the tool's answer). The decision is advice to the agent: nothing in the plugin stops an action that was escalated or
 blocked, or one that was never declared.
 
-`dcp_sign_bundle` takes one intent (its `intent_id`, or the most recent one) and **all** the session's audit
-entries. The verifier requires every audit entry to carry the bundle's `intent_id`, so a session that logged actions
-under more than one intent produces a bundle that `verifySignedBundleV2` refuses; the tool does not split one bundle
-per intent.
+`dcp_sign_bundle` takes one intent (its `intent_id`, or the most recent one) with its policy decision, the audit
+entries logged under it and the PQ checkpoints over them. Each intent has its own audit chain, starting at `GENESIS`,
+so a session with several intents gives one valid bundle per intent. `dcp_log_action` produces a checkpoint at the
+interval of the intent's security tier (every 50 actions in routine, every 10 in standard, every action in elevated
+and maximum), and `dcp_sign_bundle` first checkpoints the intent's entries that no checkpoint covers yet. The entries
+keep `pq_checkpoint_ref` null: a checkpoint signs the Merkle root of the entries it covers, so they cannot name it.
+The intent and the policy decision are composite-signed (Ed25519 + ML-DSA-65).
+
+The reference gateway refuses with 413 a bundle of more than 16 checkpoints, which in the elevated and maximum tiers is
+an intent of more than 16 actions. For longer ones raise its `MAX_PQ_CHECKPOINTS`, or split the work into several
+intents. Its 512 KiB body limit, which that variable does not change, leaves room for about 80 such actions.
 
 ## Programmatic Usage
 

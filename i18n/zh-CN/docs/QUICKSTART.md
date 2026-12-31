@@ -4,7 +4,7 @@
 
 # DCP-AI 快速开始指南
 
-> 本文是[英文版](../../../docs/QUICKSTART.md)的参考译文，更新于 30/11/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
+> 本文是[英文版](../../../docs/QUICKSTART.md)的参考译文，更新于 31/12/2026。如有出入，以英文版为准。标识符、命令和代码块保持原文，不作翻译。
 
 本指南说明如何用 SDK 生成并验证 DCP 证据，以及哪些工具只是演示。
 
@@ -15,9 +15,9 @@
 - **用 SDK 生成并验证证据。** 安装已发布的 SDK。[§3 TypeScript](#3-typescript-sdk) 和 [§4 Python](#4-python-sdk) 的
   示例会创建已签名的 bundle 并加以验证；[其他 SDK](#other-sdks) 给出 Go、Rust 和 WebAssembly 的安装方法和参考。
   验证检查完整性和签名；它不建立对主体的信任，也不构成准入或授权（见[准入](../../../docs/ADMISSION.md)）。
-- **通过演示了解概念。** [免安装的捷径](#zero-install-shortcuts)中的 playground 和起步项目，以及
-  [§1](#1-install-the-cli) 和 [§2](#2-initialize-your-agent) 的 CLI 向导，用于展示概念。它们的限制各不相同（模拟的 PQ
-  密钥或签名、占位密钥、未签名的记录、仅检查结构），其产出不是验证证据。
+- **先看它运行。** `dcp-ai demo`（[§1](#1-install-the-cli)）运行一个 MCP 服务器，其工具调用会留下签名收据，并验证这些
+  收据。[免安装的捷径](#zero-install-shortcuts)中的起步项目为 LangChain、OpenAI 和 CrewAI 做同样的事，Express 项目则验证
+  bundle。playground 只用于了解概念：它的 PQ 签名是模拟的。
 - **不安装 SDK 运行验证器。** 同一组捷径和[运行参考服务](#run-the-reference-services)中提到的参考验证服务器的可选
   Docker 镜像可以验证 bundle，但不创建 bundle。
 
@@ -61,13 +61,13 @@ pip install -e /path/to/dcp-ai/sdks/python                                  # Py
 
 ## 免安装的捷径
 
-这些捷径使用的是已发布的软件包和镜像，而不是 `main`。playground 和起步项目是演示，不产生 SDK 的验证证据（限制见下文）；Docker 镜像运行参考验证服务器，它验证 bundle，但不创建 bundle：
+这些捷径使用的是已发布的软件包和镜像，而不是 `main`。playground 是演示，2.1.0 之前版本的起步项目也是演示（限制见下文）；Docker 镜像运行参考验证服务器，它验证 bundle，但不创建 bundle：
 
 - **交互式 playground：** https://docs.dcp-ai.org/playground/ — 在浏览器中生成身份、构建 bundle、验证签名。
 - **脚手架起步项目：** 运行 `npm create @dcp-ai/langchain my-app`（或 `/crewai`、`/openai`、`/express`），即可生成一个起步项目。
 - **Docker 一行命令：** `docker run -p 3000:3000 ghcr.io/dcp-ai-protocol/dcp-ai/verification:latest` 无需克隆任何内容即可启动参考验证服务器。
 
-[playground](../../../playground/README.md) 仅为演示：其 PQ 签名是模拟的，规范化和 Merkle 处理也经过简化，因此其 bundle 不能作为供 SDK 验证的证据。[起步模板](../../../templates/README.md) 也有限制：LangChain、CrewAI 和 OpenAI 使用占位密钥和签名；Express 只检查结构。要生成可验证的 bundle，请使用下面的 SDK 示例。
+[playground](../../../playground/README.md) 仅为演示：其 PQ 签名是模拟的，规范化和 Merkle 处理也经过简化，因此其 bundle 不能作为供 SDK 验证的证据。[起步模板](../../../templates/README.md)从各 `@dcp-ai/create-*` 软件包的 2.1.0 版（尚未发布）起使用真实密钥签名；更早的版本使用占位密钥和签名，其 Express 模板只检查结构。
 
 ---
 
@@ -75,39 +75,40 @@ pip install -e /path/to/dcp-ai/sdks/python                                  # Py
 
 ## 1. 安装 CLI
 
-CLI 向导只是用来四处看看的演示：它的“ML-DSA-65”密钥是模拟的（随机字节），它写出的 RPR 和护照没有签名，也不符合 V2 模式。要创建可以通过验证的身份和 bundle，请跳到 [§3](#3-typescript-sdk) 或 [§4](#4-python-sdk)；限制列在[智能体创建](../../../docs/AGENT_CREATION_AND_CERTIFICATION.md#cli-wizard-demo-only)中。
-
-已发布的版本，可以安装或直接运行：
+`@dcp-ai/cli` 创建已签名的身份，用它签署 bundle 并加以验证（[CLI 指南](../cli/README.md)）。此处所述的 `init`、`sign` 和 `demo` 需要检出副本或尚未发布的 2.3.0 版：在 2.2.0 及更早版本中，`init` 写出的是模拟密钥和未签名的记录（[智能体创建](AGENT_CREATION_AND_CERTIFICATION.md#identity-with-the-command-line)）。
 
 ```bash
 npm install -g @dcp-ai/cli
+dcp-ai --version
 ```
+
+在检出副本中，先在 `cli/` 中运行 `npm install`，之后 `node /path/to/dcp-ai/cli/bin/dcp-ai.js` 就是同一个命令。在 2.3.0 发布之前，后面的步骤请使用这种形式；它显示的版本号仍是 2.2.0。
+
+想先看到签名收据，请运行演示。它需要 Node.js 20 或更高版本：
 
 ```bash
-npx @dcp-ai/cli init
+dcp-ai demo   # or: node /path/to/dcp-ai/cli/bin/dcp-ai.js demo
 ```
-
-使用检出副本（见上文）时，请在你的项目目录中运行仓库自带的向导：`node /path/to/dcp-ai/cli/bin/dcp-ai.js init`。
 
 <a id="2-initialize-your-agent"></a>
 
 ## 2. 初始化你的智能体
 
 ```bash
-npx @dcp-ai/cli init   # or: node /path/to/dcp-ai/cli/bin/dcp-ai.js init
+dcp-ai init   # or: node /path/to/dcp-ai/cli/bin/dcp-ai.js init
 ```
 
-这会在你的项目中创建以下演示文件：
+它会询问谁为该智能体负责，并写出：
 
 | 文件 | 用途 |
 |------|---------|
-| `.dcp/config.json` | 智能体配置和元数据 |
-| `.dcp/keys/ed25519_public.key`、`.dcp/keys/ed25519_secret.key` | Ed25519 密钥对 |
-| `.dcp/keys/ml_dsa_65_public.key`、`.dcp/keys/ml_dsa_65_secret.key` | 选择后量子密钥时生成的模拟“ML-DSA-65”密钥对（随机字节） |
-| `.dcp/identity.json` | 类似 RPR 的记录（未签名，不符合模式） |
-| `.dcp/passport.json` | 类似护照的记录（未签名，不符合模式） |
+| `.dcp/config.json` | 你的回答 |
+| `.dcp/keys/ed25519_public.key`, `.dcp/keys/ed25519_secret.key` | Ed25519 密钥对 |
+| `.dcp/keys/ml_dsa_65_public.key`, `.dcp/keys/ml_dsa_65_secret.key` | ML-DSA-65 密钥对 |
+| `.dcp/identity.json` | Responsible Principal Record，由两把密钥签名 |
+| `.dcp/passport.json` | Agent Passport，由两把密钥签名 |
 
-私钥文件以默认权限写出（在常见的 umask `022` 下为 `0644`）：请运行 `chmod 600 .dcp/keys/*_secret.key`，并将 `.dcp/keys/` 加入 `.gitignore`，使其不进入版本控制。
+私钥文件只有你能读取（模式 `0600`，Windows 会忽略它），并且未加密。`.dcp/keys/` 中的 `.gitignore` 使该文件夹不进入 Git。两份记录带有同一个会话 nonce，因此一个身份只用于一个会话。
 
 ---
 

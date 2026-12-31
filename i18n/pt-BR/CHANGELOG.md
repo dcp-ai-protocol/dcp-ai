@@ -4,7 +4,7 @@
 
 # Registro de alterações
 
-> Tradução informativa da [versão em inglês](../../CHANGELOG.md), atualizada em 02/12/2026. Cada entrada, inclusive as de `[Unreleased]`, descreve uma mudança no momento em que foi feita e não garante o comportamento atual; as versões publicadas são **registro histórico datado**. Em caso de divergência, prevalece a versão em inglês.
+> Tradução informativa da [versão em inglês](../../CHANGELOG.md), atualizada em 31/12/2026. Cada entrada, inclusive as de `[Unreleased]`, descreve uma mudança no momento em que foi feita e não garante o comportamento atual; as versões publicadas são **registro histórico datado**. Em caso de divergência, prevalece a versão em inglês.
 
 **Versões publicadas (26/10/2026).** Estão publicados npm (13 pacotes, incluindo `@dcp-ai/sdk` 2.2.0), Python `dcp-ai` 2.10.0, Go `v2.11.0` e Rust `dcp-ai` 2.11.0, com as correções do verificador, a admissão e as APIs experimentais opt-in; `dcp-jcs-v1` continua sendo o padrão normativo. Veja [Versões publicadas](../../docs/README.md#published-versions). As entradas abaixo mantêm seu histórico de desenvolvimento; `[Unreleased]` não significa que essas funcionalidades não estejam publicadas. As seis publicações de correção de 28/10/2026 estão em [sua própria seção](#2026-10-28-sha3-patch-releases). As cinco publicações de 05/11/2026 estão na [delas](#2026-11-05-auditable-releases), as seis de 09/11/2026, na [delas](#2026-11-09-six-releases), e as de segurança de 30/11/2026, na [delas](#2026-11-30-security-releases).
 
@@ -138,6 +138,25 @@ Publicado em 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 e `@dcp-ai/cl
 <a id="security"></a>
 
 ### Segurança
+
+- **Gateway de referência: um limite ao trabalho de verificar um bundle** (código-fonte na `main`, não está em nenhuma
+  versão publicada; sem mudança de versão). Cada checkpoint PQ que um bundle carrega é mais uma assinatura composta a
+  verificar. `POST /verify`, `POST /v2/bundle/verify` e `POST /v2/admit` agora recusam com 413, antes de verificar
+  qualquer coisa, um bundle que carrega, ou lista no seu manifesto, mais de 16 checkpoints PQ (`MAX_PQ_CHECKPOINTS` muda
+  o limite), e leem corpos de no máximo 512 KiB em vez de 1 MB. Os níveis elevated e maximum fazem um checkpoint por
+  entrada de auditoria, portanto ali uma intenção com mais de 16 ações precisa de um limite maior. Um bundle assinado com
+  ML-DSA-65 tem cerca de 35 KB, e um assinado com SLH-DSA-192f, cerca de 250 KB. **Mudança de comportamento:** nessas
+  três rotas, um corpo maior ou um bundle com mais checkpoints recebe 413; as demais rotas mantêm 1 MB. Sem mudanças nos
+  SDKs, nos esquemas, no formato de transmissão nem em `dcp-jcs-v1`.
+
+- **OpenTelemetry Go v1.48.0 no SDK de Go** (código-fonte em `main`, não em uma versão publicada; sem mudança de versão).
+  Os cinco módulos `go.opentelemetry.io/otel` sobem da v1.47.0, e os dois exportadores OTLP HTTP, da v1.46.0. Corrige
+  [GHSA-49pp-h3pg-v763](https://github.com/advisories/GHSA-49pp-h3pg-v763),
+  [GHSA-fjhj-hvgg-j937](https://github.com/advisories/GHSA-fjhj-hvgg-j937) e
+  [GHSA-g3pw-h497-xqr9](https://github.com/advisories/GHSA-g3pw-h497-xqr9) (os três de gravidade média), que afetam os
+  exportadores. O SDK compila esses módulos somente na ponte de telemetria opcional (tag de compilação `otlp`).
+  `golang.org/x/crypto` passa da v0.55.0 para a v0.59.0. A versão mínima do Go continua sendo a 1.26. A v2.15.0 mantém as
+  versões anteriores.
 
 - **Serviço de revogação: um arquivo de estado danificado impede a inicialização em vez de perder uma linha**
   (código-fonte na `main`, não está em nenhuma versão publicada; sem mudança de versão). Quando o serviço reproduzia o
@@ -1363,6 +1382,21 @@ Publicado em 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 e `@dcp-ai/cl
 
 ### Alterado
 
+- **`dcp-ai init`, `dcp-ai sign` e os templates iniciais produzem evidência real, e `dcp-ai demo` mostra isso** (código em
+  `main`, não em uma versão publicada; sem mudança de versão). `init` gravava bytes aleatórios como chaves «ML-DSA-65» e
+  registros sem assinatura que não seguem nenhum esquema V2, `sign` gravava uma assinatura que nenhum verificador DCP
+  aceita, e os templates imprimiam bundles com assinaturas de preenchimento. Agora `init` cria chaves Ed25519 e
+  ML-DSA-65, e um registro do principal e um passaporte do agente assinados com elas; `sign` assina um bundle V2 sem
+  assinatura com essa identidade e o verifica antes de gravar o arquivo; os templates de LangChain, OpenAI e CrewAI
+  assinam cada chamada a uma ferramenta; e o do Express verifica bundles assinados com `@dcp-ai/express` e só deixa
+  entrar os principais do seu arquivo de confiança. O novo `dcp-ai demo` cria um servidor MCP com duas ferramentas, o
+  executa e verifica seus recibos. `init` também aceita as respostas como opções e grava as chaves secretas com modo
+  `0600`. `npx @dcp-ai/cli <command>` agora funciona (terminava em «could not determine executable to run»), e
+  `verify --no-pin` confere um bundle que outra pessoa assinou a partir de um diretório com seu próprio `.dcp/`. A CI executa a demonstração e os templates com os pacotes publicados. **Mudanças de comportamento:** `init` se
+  recusa a substituir uma identidade existente e sempre cria as duas chaves; `sign` recebe um bundle V2 sem assinatura com
+  os registros da própria identidade e recusa qualquer outro arquivo; os templates precisam das suas dependências
+  instaladas, e o do LangChain usa LangChain.js v1.
+
 - Política do verificador, um esclarecimento datado (05/11/2026, normativo): o passo V2-10 do `spec/VERIFICATION.md`
   resolve três questões que o corpus de políticas deixava em aberto.
   - Q1: sob um modo efetivo `pq_only`, as listas e os advisories de algoritmos clássicos não se aplicam ao componente
@@ -1442,6 +1476,38 @@ Publicado em 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 e `@dcp-ai/cl
 <a id="fixed"></a>
 
 ### Corrigido
+
+- **SDKs de TypeScript e de Python: o gerenciador de checkpoints cobre cada evento de auditoria uma vez** (código-fonte
+  em `main`, não publicado; o `@dcp-ai/sdk` 2.5.0 e o `dcp-ai` 2.12.0 mantêm o defeito; sem mudança de versão). O
+  `PQCheckpointManager` assina um checkpoint de forma assíncrona e depois descartava todos os eventos pendentes, também
+  os registrados enquanto assinava, então nenhum checkpoint os cobria; duas chamadas ao mesmo tempo também podiam cobrir
+  um evento duas vezes. Agora ele assina um checkpoint por vez e descarta só os eventos que esse checkpoint cobre. As
+  chamadas feitas uma após a outra dão os mesmos checkpoints que antes. Os gerenciadores de Go e de Rust assinam de
+  forma síncrona e não mudam.
+
+- **`@dcp-ai/openclaw`: os bundles com checkpoints PQ passam na verificação** (código-fonte em `main`, não publicado;
+  o `@dcp-ai/openclaw` 2.1.0 e anteriores mantêm os defeitos; sem mudança de versão). Nenhum bundle com checkpoints PQ
+  assinado por `dcp_sign_bundle` passava no `verifySignedBundleV2`, por três motivos. `dcp_log_action` escrevia o id de
+  um checkpoint no `pq_checkpoint_ref` das entradas que ele cobre depois de assiná-lo, o que mudava a raiz Merkle
+  delas, então o verificador recusava todos os checkpoints (V2-12): a cada ação nos níveis elevated e maximum, e a
+  partir da décima no nível standard. As entradas agora mantêm `pq_checkpoint_ref` como null, porque um checkpoint
+  assina a raiz das entradas que cobre. A decisão de política era assinada só com Ed25519, que o modo
+  `hybrid_required` recusa (os níveis elevated e maximum, ou uma política que o exija); agora leva assinatura composta
+  (Ed25519 + ML-DSA-65), como a intenção. E o bundle levava todas as entradas de auditoria e todos os checkpoints da
+  sessão, então uma sessão com duas intenções não dava nenhum bundle válido (V2-14). Cada intenção tem agora a sua
+  própria cadeia de auditoria, que começa em `GENESIS`, e os seus próprios checkpoints; o bundle de uma intenção leva
+  só os seus, e `dcp_sign_bundle` antes cobre com um checkpoint as entradas da intenção que nenhum cobre ainda.
+  `dcp_get_audit_trail` continua devolvendo todas as entradas da sessão. **Mudança de comportamento:** a primeira
+  entrada de cada intenção tem `prev_hash` `GENESIS`, o `chain_length` de `dcp_log_action` conta as entradas da
+  intenção, e todo bundle leva pelo menos um checkpoint.
+
+- **SDKs de Go e de Rust: uma chave secreta ou um texto cifrado ML-KEM-768 de comprimento incorreto é um erro, não um
+  pânico** (código-fonte em `main`, não publicado; o SDK de Go v2.15.0 e o crate `dcp-ai` 2.15.0 continuam entrando em
+  pânico; sem mudança de versão). Em Go, `MlKem768Provider.Decapsulate` passava qualquer texto cifrado em Base64 válido
+  ao `circl`, que entra em pânico se ele não tiver 1088 bytes, e `SignObject` passava qualquer chave secreta a
+  `ed25519.Sign`, que entra em pânico se ela não tiver 64 bytes. Em Rust, `sign_object` entrava em pânico com uma chave
+  secreta de menos de 32 bytes. As três agora retornam um erro. TypeScript, Python e Rust já recusavam um texto cifrado
+  ML-KEM-768 de comprimento incorreto. O caso do texto cifrado em Go foi relatado em #167.
 
 - **CI: o rotulador de PR roda com `pull_request`** (somente CI; nenhum pacote ou versão muda). O GitHub agora
   restringe por padrão `pull_request_target` em repositórios públicos, então o rotulador parava ao iniciar e desde

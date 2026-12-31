@@ -2,10 +2,10 @@
 
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { parseArgs } from 'node:util';
 import prompts from 'prompts';
 import chalk from 'chalk';
-import ora from 'ora';
-import { generateKeys, generateHybridKeys, generateRPR, generatePassport, generateSessionNonce } from '../lib/identity.js';
+import { createIdentity, identityFiles, saveIdentity } from '../lib/identity.js';
 import { saveConfig, ensureDcpDir } from '../lib/config.js';
 
 const BANNER = `
@@ -14,6 +14,11 @@ ${chalk.cyan('║')}  ${chalk.bold.white('DCP-AI')} ${chalk.gray('Digital Citize
 ${chalk.cyan('║')}  ${chalk.yellow('v2.0')}  ${chalk.gray('— Interactive Setup Wizard')}                   ${chalk.cyan('║')}
 ${chalk.cyan('╚══════════════════════════════════════════════════════╝')}
 `;
+
+const ENTITY_TYPES = [
+  { title: 'A person', value: 'natural_person' },
+  { title: 'An organization', value: 'organization' },
+];
 
 const JURISDICTIONS = [
   { title: 'United States', value: 'US' },
@@ -47,18 +52,75 @@ const SECURITY_TIERS = [
   { title: 'Maximum    — Critical infrastructure / PII', value: 'maximum' },
 ];
 
+// With --name and --jurisdiction the wizard asks nothing: the rest takes the flag or the default.
+function answersFromFlags() {
+  const { values } = parseArgs({
+    options: {
+      name: { type: 'string' },
+      jurisdiction: { type: 'string' },
+      'entity-type': { type: 'string' },
+      framework: { type: 'string' },
+      tier: { type: 'string' },
+      help: { type: 'boolean', short: 'h' },
+    },
+  });
+  if (values.help) {
+    console.log(`Usage: dcp-init [--name <name> --jurisdiction <code>] [flags]
+
+Creates a signed identity in .dcp/. With --name and --jurisdiction it asks nothing.
+
+  --entity-type  ${ENTITY_TYPES.map((c) => c.value).join(', ')}
+  --framework    ${FRAMEWORKS.map((c) => c.value).join(', ')}
+  --tier         ${SECURITY_TIERS.map((c) => c.value).join(', ')}`);
+    process.exit(0);
+  }
+  const choice = (flag, choices) => {
+    const value = values[flag];
+    if (value !== undefined && !choices.some((c) => c.value === value)) {
+      throw new Error(`--${flag} must be one of: ${choices.map((c) => c.value).join(', ')}`);
+    }
+    return value;
+  };
+  if (values.name !== undefined && !values.name.trim()) throw new Error('--name is empty');
+  if (values.jurisdiction !== undefined && values.jurisdiction.trim().length < 2)
+    throw new Error('--jurisdiction needs a code such as ES');
+  const quiet = values.name !== undefined && values.jurisdiction !== undefined;
+  return {
+    entityName: values.name,
+    entityType: choice('entity-type', ENTITY_TYPES) ?? (quiet ? 'natural_person' : undefined),
+    jurisdiction: values.jurisdiction,
+    framework: choice('framework', FRAMEWORKS) ?? (quiet ? 'none' : undefined),
+    securityTier: choice('tier', SECURITY_TIERS) ?? (quiet ? 'standard' : undefined),
+  };
+}
+
 async function run() {
+  process.exitCode = 1; // until the identity is written: also when the questions get no answer (end of the input)
+  prompts.override(answersFromFlags());
+  const existing = identityFiles(join(process.cwd(), '.dcp'));
+  if (existing.length > 0) {
+    throw new Error(
+      `.dcp/ already has an identity, or part of one (${existing.join(', ')}). Move it away first: a replaced secret key cannot be recovered.`,
+    );
+  }
+
   console.log(BANNER);
-  console.log(chalk.gray('  This wizard will set up DCP digital citizenship in the'));
-  console.log(chalk.gray('  current directory. You can change settings later in .dcp/config.json\n'));
+  console.log(chalk.gray('  This wizard creates the signed identity of an agent and its'));
+  console.log(chalk.gray('  responsible principal in .dcp/ of the current directory.\n'));
 
   const response = await prompts(
     [
       {
         type: 'text',
         name: 'entityName',
-        message: 'Entity name (your name or org)',
-        validate: (v) => (v.trim().length > 0 ? true : 'Entity name is required'),
+        message: 'Legal name of the responsible person or organization',
+        validate: (v) => (v.trim().length > 0 ? true : 'A name is required'),
+      },
+      {
+        type: 'select',
+        name: 'entityType',
+        message: 'It is',
+        choices: ENTITY_TYPES,
       },
       {
         type: 'select',
@@ -85,124 +147,68 @@ async function run() {
         choices: SECURITY_TIERS,
         initial: 1,
       },
-      {
-        type: 'confirm',
-        name: 'hybridKeys',
-        message: 'Generate hybrid keys (Ed25519 + ML-DSA-65 post-quantum)?',
-        initial: (prev) => prev === 'elevated' || prev === 'maximum',
-      },
     ],
     {
       onCancel: () => {
         console.log(chalk.yellow('\n  Setup cancelled.\n'));
-        process.exit(0);
+        process.exit(1);
       },
-    }
+    },
   );
 
-  const jurisdiction =
-    response.jurisdiction === '__other__'
-      ? response.jurisdictionCustom.trim().toUpperCase()
-      : response.jurisdiction;
+  const legalName = response.entityName.trim();
+  const jurisdiction = (
+    response.jurisdiction === '__other__' ? response.jurisdictionCustom : response.jurisdiction
+  )
+    .trim()
+    .toUpperCase();
 
-  console.log();
-  const sessionNonce = generateSessionNonce();
-  const useHybrid = response.hybridKeys;
-
-  const spinner = ora('Generating Ed25519 keypair...').start();
-  let keys;
-
-  if (useHybrid) {
-    const hybrid = generateHybridKeys();
-    keys = {
-      publicKey: hybrid.classical.publicKey,
-      secretKey: hybrid.classical.secretKey,
-      publicKeyRaw: hybrid.classical.publicKeyRaw,
-      secretKeyRaw: hybrid.classical.secretKeyRaw,
-      pq: hybrid.pq,
-    };
-    spinner.succeed('Ed25519 keypair generated');
-
-    const spinnerPQ = ora('Generating ML-DSA-65 post-quantum keypair...').start();
-    await new Promise((r) => setTimeout(r, 300));
-    spinnerPQ.succeed(
-      'ML-DSA-65 hybrid keypair generated ' + chalk.gray('(simulated — production requires FIPS 204 library)')
-    );
-  } else {
-    keys = generateKeys();
-    spinner.succeed('Ed25519 keypair generated');
-  }
-
-  const spinnerFiles = ora('Creating .dcp/ directory structure...').start();
+  const identity = await createIdentity({
+    legalName,
+    entityType: response.entityType,
+    jurisdiction,
+  });
   const { dcpDir, keysDir } = await ensureDcpDir();
-
-  const config = {
+  await writeFile(join(keysDir, '.gitignore'), '*\n'); // before the secret keys
+  await saveIdentity(dcpDir, identity);
+  await saveConfig({
     dcp_version: '2.0',
-    entity_name: response.entityName,
+    entity_name: legalName,
     jurisdiction,
     framework: response.framework,
     default_security_tier: response.securityTier,
-    hybrid_keys: useHybrid,
-    session_nonce: sessionNonce,
-    created_at: new Date().toISOString(),
-  };
-  await saveConfig(config);
+    session_nonce: identity.sessionNonce,
+    created_at: identity.signedRpr.payload.issued_at,
+  });
 
-  await writeFile(join(keysDir, 'ed25519_public.key'), keys.publicKey + '\n', 'utf-8');
-  await writeFile(join(keysDir, 'ed25519_secret.key'), keys.secretKey + '\n', 'utf-8');
-
-  if (useHybrid && keys.pq) {
-    await writeFile(join(keysDir, 'ml_dsa_65_public.key'), keys.pq.publicKey + '\n', 'utf-8');
-    await writeFile(join(keysDir, 'ml_dsa_65_secret.key'), keys.pq.secretKey + '\n', 'utf-8');
-  }
-
-  const rpr = generateRPR(response.entityName, jurisdiction, keys, { sessionNonce });
-  await writeFile(
-    join(dcpDir, 'identity.json'),
-    JSON.stringify(rpr, null, 2) + '\n',
-    'utf-8'
-  );
-
-  const agentName = `${response.entityName.toLowerCase().replace(/\s+/g, '-')}-agent-001`;
-  const passport = generatePassport(
-    agentName,
-    ['api_call', 'data_retrieval'],
-    jurisdiction,
-    keys,
-    rpr,
-    { sessionNonce }
-  );
-  await writeFile(
-    join(dcpDir, 'passport.json'),
-    JSON.stringify(passport, null, 2) + '\n',
-    'utf-8'
-  );
-
-  spinnerFiles.succeed('DCP directory created');
-
-  console.log();
-  console.log(chalk.green.bold('  ✓ DCP Digital Citizenship initialized!\n'));
-  console.log(chalk.white('  Created files:'));
-  console.log(chalk.gray('    .dcp/config.json          — DCP configuration'));
-  console.log(chalk.gray('    .dcp/keys/ed25519_public.key'));
-  console.log(chalk.gray('    .dcp/keys/ed25519_secret.key'));
-  if (useHybrid) {
-    console.log(chalk.gray('    .dcp/keys/ml_dsa_65_public.key'));
-    console.log(chalk.gray('    .dcp/keys/ml_dsa_65_secret.key'));
-  }
-  console.log(chalk.gray('    .dcp/identity.json        — Responsible Principal Record (RPR)'));
-  console.log(chalk.gray('    .dcp/passport.json        — Agent Passport'));
+  console.log(chalk.green.bold('\n  ✓ Identity created and signed (Ed25519 + ML-DSA-65)\n'));
+  console.log(`  ${chalk.cyan('Principal:')} ${identity.signedRpr.payload.human_id}`);
+  console.log(`  ${chalk.cyan('Agent:')}     ${identity.signedPassport.payload.agent_id}\n`);
+  console.log(chalk.gray('    .dcp/identity.json   signed Responsible Principal Record (RPR)'));
+  console.log(chalk.gray('    .dcp/passport.json   signed Agent Passport'));
+  console.log(chalk.gray('    .dcp/config.json     settings of this wizard'));
+  console.log(chalk.gray('    .dcp/keys/           key files; Git ignores this folder'));
   console.log();
   console.log(chalk.white('  Next steps:'));
-  console.log(chalk.cyan('    1.') + ' Review .dcp/config.json and adjust settings');
-  console.log(chalk.cyan('    2.') + ' Keep .dcp/keys/*_secret.key safe — ' + chalk.red('do not commit them'));
-  console.log(chalk.cyan('    3.') + ' Add .dcp/keys/ to your .gitignore');
-  console.log(chalk.cyan('    4.') + ' Integrate with your agent using @dcp-ai/sdk');
-  console.log(chalk.cyan('    5.') + ' Run ' + chalk.bold('dcp-ai status') + ' to verify your setup');
-  console.log();
+  console.log(
+    chalk.cyan('    1.') + ' Keep .dcp/keys/*_secret.key private: they are not encrypted',
+  );
+  console.log(
+    chalk.cyan('    2.') +
+      ' Run ' +
+      chalk.bold('dcp-ai demo') +
+      ' to see an MCP server that signs a receipt per call',
+  );
+  console.log(
+    chalk.cyan('    3.') +
+      ' Build a bundle with @dcp-ai/sdk and sign it with ' +
+      chalk.bold('dcp-ai sign') +
+      '\n',
+  );
+  process.exitCode = 0;
 }
 
 run().catch((err) => {
-  console.error(chalk.red('\n  Error: ') + err.message);
+  console.error(chalk.red('\n  Error: ') + err.message + '\n');
   process.exit(1);
 });
