@@ -116,6 +116,14 @@ Published on 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/
 
 ### Security
 
+- **OpenTelemetry Go v1.48.0 in the Go SDK** (source on `main`, not in a published version; no version bump). The five
+  `go.opentelemetry.io/otel` modules move from v1.47.0 and the two OTLP HTTP exporters from v1.46.0. It fixes
+  [GHSA-49pp-h3pg-v763](https://github.com/advisories/GHSA-49pp-h3pg-v763),
+  [GHSA-fjhj-hvgg-j937](https://github.com/advisories/GHSA-fjhj-hvgg-j937) and
+  [GHSA-g3pw-h497-xqr9](https://github.com/advisories/GHSA-g3pw-h497-xqr9) (all medium), which affect the exporters. The
+  SDK compiles these modules only into the optional telemetry bridge (build tag `otlp`). `golang.org/x/crypto` moves from
+  v0.55.0 to v0.59.0. The minimum Go version stays at 1.26. v2.15.0 keeps the previous versions.
+
 - **Revocation service: a damaged state file stops the start instead of losing a line** (source on `main`, not in a
   published version; no version bump). When the service replayed its `REVOCATION_STATE_PATH` file at start, it skipped
   a line it could not read, wherever it was, and the compaction that follows removed that line from the file for good,

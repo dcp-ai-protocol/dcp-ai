@@ -139,6 +139,15 @@ Publicado em 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 e `@dcp-ai/cl
 
 ### Segurança
 
+- **OpenTelemetry Go v1.48.0 no SDK de Go** (código-fonte em `main`, não em uma versão publicada; sem mudança de versão).
+  Os cinco módulos `go.opentelemetry.io/otel` sobem da v1.47.0, e os dois exportadores OTLP HTTP, da v1.46.0. Corrige
+  [GHSA-49pp-h3pg-v763](https://github.com/advisories/GHSA-49pp-h3pg-v763),
+  [GHSA-fjhj-hvgg-j937](https://github.com/advisories/GHSA-fjhj-hvgg-j937) e
+  [GHSA-g3pw-h497-xqr9](https://github.com/advisories/GHSA-g3pw-h497-xqr9) (os três de gravidade média), que afetam os
+  exportadores. O SDK compila esses módulos somente na ponte de telemetria opcional (tag de compilação `otlp`).
+  `golang.org/x/crypto` passa da v0.55.0 para a v0.59.0. A versão mínima do Go continua sendo a 1.26. A v2.15.0 mantém as
+  versões anteriores.
+
 - **Serviço de revogação: um arquivo de estado danificado impede a inicialização em vez de perder uma linha**
   (código-fonte na `main`, não está em nenhuma versão publicada; sem mudança de versão). Quando o serviço reproduzia o
   seu arquivo `REVOCATION_STATE_PATH` na inicialização, pulava uma linha que não conseguia ler, estivesse onde

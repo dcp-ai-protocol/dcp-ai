@@ -134,6 +134,14 @@
 
 ### 安全
 
+- **Go SDK 使用 OpenTelemetry Go v1.48.0**（`main` 上的源代码，不在已发布版本中；版本号不变）。
+  五个 `go.opentelemetry.io/otel` 模块从 v1.47.0 升级，两个 OTLP HTTP 导出器从 v1.46.0 升级。
+  此次升级修复了影响导出器的 [GHSA-49pp-h3pg-v763](https://github.com/advisories/GHSA-49pp-h3pg-v763)、
+  [GHSA-fjhj-hvgg-j937](https://github.com/advisories/GHSA-fjhj-hvgg-j937) 和
+  [GHSA-g3pw-h497-xqr9](https://github.com/advisories/GHSA-g3pw-h497-xqr9)（均为中等严重性）。
+  SDK 只在可选的遥测桥接（构建标签 `otlp`）中编译这些模块。
+  `golang.org/x/crypto` 从 v0.55.0 升级到 v0.59.0。Go 的最低版本仍为 1.26。v2.15.0 保留之前的版本。
+
 - **撤销服务：损坏的状态文件会阻止启动，而不是丢掉一行**（仅 `main` 上的源代码，不在任何已发布版本中；版本号不变）。服务
   在启动时重放其 `REVOCATION_STATE_PATH` 文件时，会跳过无法读取的行，无论它在什么位置，随后的压缩会把该行从文件中永久删除，
   因此该行上的撤销不再生效。能读取但无法使用的行（例如缺少登记该智能体的那一行的更新）会使每次启动都失败。现在，如果最后
