@@ -1437,6 +1437,13 @@ Publicado em 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 e `@dcp-ai/cl
 
 ### Corrigido
 
+- **Recibos MCP: uma política própria precisa do seu hash** (`@dcp-ai/anthropic-mcp`, código-fonte na `main`, não está em
+  nenhuma versão publicada). `withDcpReceipt` com um `decide` próprio e sem `appliedPolicyHash` assinava recibos cujo
+  `applied_policy_hash` era o hash da política padrão, que não tinha decidido a chamada. Agora lança um erro ao envolver a
+  ferramenta. **Mudança de comportamento:** com `decide`, passe `appliedPolicyHash`, o hash `sha256:` da política que ele
+  aplica. Sem `decide`, nada muda. Os recibos já emitidos são verificados como antes, mas o hash de política dos que foram
+  emitidos assim não identifica a política que decidiu.
+
 - **SDKs de TypeScript e de Python: o gerenciador de checkpoints cobre cada evento de auditoria uma vez** (código-fonte
   em `main`, não publicado; o `@dcp-ai/sdk` 2.5.0 e o `dcp-ai` 2.12.0 mantêm o defeito; sem mudança de versão). O
   `PQCheckpointManager` assina um checkpoint de forma assíncrona e depois descartava todos os eventos pendentes, também

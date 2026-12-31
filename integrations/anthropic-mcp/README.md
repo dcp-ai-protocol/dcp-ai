@@ -94,12 +94,12 @@ withDcpReceipt('pay_invoice', payInvoice, {
   // Default policy: risk = impact (low 200 / medium 500 / high 900) + 150 per sensitive data class, capped at 1000;
   // approve < 500, escalate < 800, block >= 800. Replace it with your own:
   decide: (intent) => ({ decision: 'escalate', risk_score: 900, reasons: ['payments need a human'] }),
-  appliedPolicyHash: 'sha256:…', // hash of the policy you applied (default: hash of the default rules)
+  appliedPolicyHash: 'sha256:…', // hash of the policy that `decide` applies
 });
 ```
 
-The `'sha256:…'` above is a placeholder: pass the real `sha256:` and 64 hex characters of your policy, or leave
-`appliedPolicyHash` out.
+The `'sha256:…'` above is a placeholder: pass the real `sha256:` and 64 hex characters of your policy. With your own
+`decide`, `appliedPolicyHash` is required: without it, the receipt would name the default policy, which did not decide.
 
 The intent's `security_tier` (and the decision's `resolved_tier`) is the SDK's tier for the intent
 (DCP-AI v2.0 §14.2), never below what the risk score implies (200 standard, 500 elevated, 800

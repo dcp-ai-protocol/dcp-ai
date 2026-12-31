@@ -95,7 +95,7 @@ export interface DcpReceiptOptions {
   classify?: (toolName: string, args: unknown) => ToolCallClassification;
   /** Decides whether the call runs; the default is `defaultPolicy`. */
   decide?: (intent: IntentV2) => PolicyVerdict;
-  /** `applied_policy_hash` of the decisions, `sha256:<64 hex>`; default: the hash of `defaultPolicy`'s rules. */
+  /** `applied_policy_hash` of the decisions, `sha256:<64 hex>`. Required with your own `decide`; else the hash of `defaultPolicy`'s rules. */
   appliedPolicyHash?: string;
 }
 
@@ -276,6 +276,10 @@ export function withDcpReceipt<A, R>(
   const registry = options.registry ?? defaultRegistry();
   const { identity } = options;
   const decide = options.decide ?? defaultPolicy;
+  // The receipt is evidence: it must not name the default policy when another one decided.
+  if (decide !== defaultPolicy && options.appliedPolicyHash === undefined) {
+    throw new Error('appliedPolicyHash is required with your own decide: the hash of the policy it applies');
+  }
   const appliedPolicyHash = options.appliedPolicyHash ?? DEFAULT_POLICY_HASH;
   if (!SHA256_PATTERN.test(appliedPolicyHash)) throw new Error('appliedPolicyHash must be sha256:<64 hex digits>');
   const agentId = identity.signedPassport.payload.agent_id;

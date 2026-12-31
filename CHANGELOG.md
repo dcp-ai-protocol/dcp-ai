@@ -1378,6 +1378,13 @@ Published on 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/
 
 ### Fixed
 
+- **MCP receipts: a policy of your own needs its hash** (`@dcp-ai/anthropic-mcp`, source on `main`, not in a published
+  version). `withDcpReceipt` with its own `decide` and no `appliedPolicyHash` signed receipts whose `applied_policy_hash`
+  was the hash of the default policy, which had not decided the call. It now throws when the tool is wrapped.
+  **Behaviour change:** with `decide`, pass `appliedPolicyHash`, the `sha256:` hash of the policy that it applies.
+  Without `decide`, nothing changes. Receipts already issued verify as before, but the policy hash of those issued that
+  way does not identify the policy that decided.
+
 - **TypeScript and Python SDKs: a checkpoint manager covers each audit event once** (source on `main`, not published;
   `@dcp-ai/sdk` 2.5.0 and `dcp-ai` 2.12.0 keep the defect; no version bump). `PQCheckpointManager` signs a checkpoint
   asynchronously and then dropped every pending event, also those recorded while it signed, so no checkpoint covered
