@@ -65,6 +65,10 @@ func (p *MlKem768Provider) Decapsulate(ciphertextB64 string, secretKeyB64 string
 	if err != nil {
 		return nil, fmt.Errorf("decode ciphertext: %w", err)
 	}
+	// DecapsulateTo panics on a ciphertext of the wrong length.
+	if len(ctBytes) != mlkem768.CiphertextSize {
+		return nil, fmt.Errorf("invalid ciphertext length: got %d, want %d", len(ctBytes), mlkem768.CiphertextSize)
+	}
 	skBytes, err := base64.StdEncoding.DecodeString(secretKeyB64)
 	if err != nil {
 		return nil, fmt.Errorf("decode secret key: %w", err)

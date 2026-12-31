@@ -156,3 +156,12 @@ func TestV1VerifyObjectKeyLengthTelemetry(t *testing.T) {
 		t.Fatalf("want 1 verify latency and an ok span, got %d, %d spans", verifyMetrics, len(spans))
 	}
 }
+
+func TestV1SignObjectRejectsSecretKeyLengths(t *testing.T) {
+	for _, n := range []int{0, 5, 32, 63, 65} {
+		sig, err := SignObject(map[string]interface{}{"a": 1}, keyOfLength(n))
+		if err == nil || sig != "" {
+			t.Errorf("%d bytes: got signature %q, error %v; want an error", n, sig, err)
+		}
+	}
+}

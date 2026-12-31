@@ -56,8 +56,11 @@ pub fn sign_object(obj: &Value, secret_key_b64: &str) -> Result<String, String> 
     let inner = || -> Result<String, String> {
         let canon = canonicalize(obj);
         let sk_bytes = BASE64.decode(secret_key_b64).map_err(|e| e.to_string())?;
-        let key_bytes: [u8; 32] =
-            sk_bytes[..32].try_into().map_err(|_| "invalid key length".to_string())?;
+        // The first 32 bytes are the seed; a shorter key is an error, not a panic.
+        let key_bytes: [u8; 32] = sk_bytes
+            .get(..32)
+            .and_then(|seed| seed.try_into().ok())
+            .ok_or_else(|| "invalid key length".to_string())?;
         let signing_key = SigningKey::from_bytes(&key_bytes);
         let sig = signing_key.sign(canon.as_bytes());
         Ok(BASE64.encode(sig.to_bytes()))

@@ -1038,6 +1038,11 @@
 
 ### 修复
 
+- **Go 和 Rust SDK：长度错误的私钥或 ML-KEM-768 密文返回错误，而不再引发 panic**（`main` 上的源代码，尚未发布；Go SDK v2.15.0 和 `dcp-ai` crate 2.15.0 仍会 panic；版本号不变）。
+  在 Go 中，`MlKem768Provider.Decapsulate` 把任何有效的 Base64 密文都交给 `circl`，而密文不是 1088 字节时 `circl` 会 panic；
+  `SignObject` 把任何私钥都交给 `ed25519.Sign`，而私钥不是 64 字节时它会 panic。在 Rust 中，`sign_object` 遇到不足 32 字节的私钥会 panic。
+  现在三者都返回错误。TypeScript、Python 和 Rust 此前已经拒绝长度错误的 ML-KEM-768 密文。Go 密文的问题由 #167 报告。
+
 - **CI：PR 标签器改为在 `pull_request` 上运行**（仅 CI；不改变任何包或版本）。GitHub 现在默认限制公开仓库中的
   `pull_request_target`，因此标签器在启动时即停止，自 03/12/2026 起没有任何 pull request 获得 `area/*` 标签。现在它在
   `pull_request` 上运行，可以为来自本仓库分支的 pull request 添加标签；来自 fork 的 pull request 会被跳过，需手动添加标签。
