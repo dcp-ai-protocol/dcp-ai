@@ -639,8 +639,12 @@ class R2Session:
         send_secret, receive_secret = (i2r, r2i) if self.role == "initiator" else (r2i, i2r)
         key, iv = traffic_keys(send_secret)
         self._send = _SendState(epoch=nxt, key=bytearray(key), iv=bytearray(iv))
-        old = self._receive.get(epoch)
-        if old is not None:
-            old.retire_at = self._now() + R2_DEFAULTS.rekey_grace_seconds * 1000
+        # Only the epoch just left stays, for its grace period: an older one still in its own is erased now (§ 9.5).
+        for n, state in list(self._receive.items()):
+            if n == epoch:
+                state.retire_at = self._now() + R2_DEFAULTS.rekey_grace_seconds * 1000
+            else:
+                _wipe(state.key, state.iv)
+                del self._receive[n]
         rkey, riv = traffic_keys(receive_secret)
         self._receive[nxt] = _ReceiveState(bytearray(rkey), bytearray(riv), _ReceiveWindow(R2_DEFAULTS.receive_window))

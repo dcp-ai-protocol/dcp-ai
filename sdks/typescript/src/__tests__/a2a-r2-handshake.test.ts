@@ -638,6 +638,19 @@ describe('dcp-a2a/r2 rekey', () => {
     expect(request).toMatchObject({ contentType: 'rekey_request', body: {} });
   });
 
+  it('accepts the current epoch and the previous one only, also when two rekeys fit in one grace period', async () => {
+    const { i, r } = await establish(cast);
+    const rekey = () => i.receive(r.receive(i.startRekey()).reply as Uint8Array);
+    const epoch0 = [i.send({ n: 0 }), r.send({ n: 0 })];
+    rekey();
+    const epoch1 = [i.send({ n: 1 }), r.send({ n: 1 })];
+    rekey();
+    expect(sessionError(() => r.receive(epoch0[0]))).toBe('unknown_epoch');
+    expect(sessionError(() => i.receive(epoch0[1]))).toBe('unknown_epoch');
+    expect(r.receive(epoch1[0]).body).toEqual({ n: 1 });
+    expect(i.receive(epoch1[1]).body).toEqual({ n: 1 });
+  });
+
   it('one rekey outstanding, started by the initiator only', async () => {
     const { i, r } = await establish(cast);
     i.startRekey();

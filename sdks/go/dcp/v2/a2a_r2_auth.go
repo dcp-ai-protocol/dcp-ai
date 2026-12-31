@@ -315,7 +315,11 @@ func (c *a2aR2Config) authenticate(in a2aR2AuthInput, now time.Time) (*a2aR2Peer
 		}
 	}
 	sort.Strings(subjects.Kids)
-	checkedAt, bad := c.revocationError(subjects, now)
+	snapshot, bad := c.askRevocation(subjects)
+	var checkedAt time.Time
+	if bad == "" {
+		checkedAt, bad = c.judgeRevocation(snapshot, subjects, now)
+	}
 	if bad != "" {
 		return nil, a2aR2Err(A2AR2CodeAdmissionFailed, "%s", bad)
 	}
@@ -329,11 +333,9 @@ func (c *a2aR2Config) authenticate(in a2aR2AuthInput, now time.Time) (*a2aR2Peer
 	return &a2aR2Peer{pair: pair, subjects: subjects, expiresAt: expiresAt, capabilities: capabilities, checkedAt: checkedAt}, nil
 }
 
-// revocationError asks the revocation source about subjects and says why the answer does not clear them ("" when
-// it does): no answer, a malformed or future snapshot, one older than the maximum age, or a subject not
-// not_revoked. It also returns the snapshot's checked_at, from which the session measures the age of its last
-// successful check.
-func (c *a2aR2Config) revocationError(subjects RevocationSubjectSet, now time.Time) (time.Time, string) {
+// askRevocation asks the revocation source about subjects. The string says why there is no answer ("" when there
+// is one): the source panicked or returned nothing.
+func (c *a2aR2Config) askRevocation(subjects RevocationSubjectSet) (json.RawMessage, string) {
 	query := RevocationSubjectSet{AgentIDs: slices.Clone(subjects.AgentIDs), Kids: slices.Clone(subjects.Kids)}
 	raw, panicked := func() (raw json.RawMessage, panicked bool) {
 		defer func() {
@@ -344,11 +346,18 @@ func (c *a2aR2Config) revocationError(subjects RevocationSubjectSet, now time.Ti
 		return c.revocation(query), false
 	}()
 	if panicked {
-		return time.Time{}, "the revocation source failed"
+		return nil, "the revocation source failed"
 	}
 	if trimmed := bytes.TrimSpace(raw); len(trimmed) == 0 || string(trimmed) == "null" {
-		return time.Time{}, "no revocation status could be obtained"
+		return nil, "no revocation status could be obtained"
 	}
+	return raw, ""
+}
+
+// judgeRevocation says why the source's answer does not clear subjects ("" when it does): a malformed or future
+// snapshot, one older than the maximum age, or a subject not not_revoked. It also returns the snapshot's
+// checked_at, from which the session measures the age of its last successful check.
+func (c *a2aR2Config) judgeRevocation(raw json.RawMessage, subjects RevocationSubjectSet, now time.Time) (time.Time, string) {
 	snapshot, ok := parseRevocationSnapshot(raw)
 	switch {
 	case !ok:

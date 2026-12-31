@@ -586,6 +586,22 @@ async def test_rekey_request_and_roles(c):
 
 
 @pytest.mark.asyncio
+async def test_only_the_current_and_the_previous_epoch_are_accepted(c):
+    # Two rekeys within one grace period: epoch 0 goes with the second one.
+    i, r, _ = await _sessions(c)
+    epoch0 = (i.send({"n": 0}), r.send({"n": 0}))
+    i.receive(r.receive(i.start_rekey()).reply)
+    epoch1 = (i.send({"n": 1}), r.send({"n": 1}))
+    i.receive(r.receive(i.start_rekey()).reply)
+    for receiver, record in ((r, epoch0[0]), (i, epoch0[1])):
+        with pytest.raises(R2SessionError) as caught:
+            receiver.receive(record)
+        assert caught.value.code == "unknown_epoch"
+    assert r.receive(epoch1[0]).body == {"n": 1}
+    assert i.receive(epoch1[1]).body == {"n": 1}
+
+
+@pytest.mark.asyncio
 async def test_control_records_in_the_wrong_direction_are_protocol_violations(c):
     # A rekey sent to the initiator (only the responder may receive one).
     i, r, _ = await _sessions(c)
@@ -746,6 +762,22 @@ async def test_13_2_check_revocation_validates_its_argument_first(c):
         with pytest.raises(TypeError):
             await i.check_revocation(bad)  # type: ignore[arg-type]
     assert i.state == "open" and r.receive(i.send({"still": "open"})).body == {"still": "open"}
+
+
+@pytest.mark.asyncio
+async def test_a_source_that_raises_during_the_handshake_is_unavailable(c):
+    def down(subjects):
+        raise ConnectionError("down")
+
+    ini, res = initiator_of(c, revocation=down), responder_of(c)
+    welcome = (await res.on_hello(ini.hello())).data
+    with pytest.raises(R2HandshakeError) as caught:
+        await ini.on_welcome(welcome)
+    assert caught.value.code == "admission_failed"
+
+    ini, res = initiator_of(c), responder_of(c, revocation=down)
+    confirm = await ini.on_welcome((await res.on_hello(ini.hello())).data)
+    assert (await res.on_confirm(confirm)).code == "admission_failed"
 
 
 @pytest.mark.asyncio

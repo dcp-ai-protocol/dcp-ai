@@ -731,8 +731,15 @@ export class R2Session {
     const [sendSecret, receiveSecret] =
       this.role === 'initiator' ? [secrets.i2r, secrets.r2i] : [secrets.r2i, secrets.i2r];
     this.#send = { epoch: next, ...trafficKeys(sendSecret), seq: 0, bytes: 0 };
-    const old = this.#receive.get(epoch);
-    if (old) old.retireAt = this.#now() + R2_DEFAULTS.rekeyGraceSeconds * 1000;
+    // Only the epoch just left stays, for its grace period: an older one still in its own is erased now (§ 9.5).
+    for (const [n, state] of this.#receive) {
+      if (n === epoch) {
+        state.retireAt = this.#now() + R2_DEFAULTS.rekeyGraceSeconds * 1000;
+      } else {
+        wipe(state.key, state.iv);
+        this.#receive.delete(n);
+      }
+    }
     this.#receive.set(next, {
       ...trafficKeys(receiveSecret),
       window: new ReceiveWindow(R2_DEFAULTS.receiveWindow),

@@ -280,10 +280,13 @@ func a2aR2Time(t time.Time) string {
 	return t.UTC().Format("2006-01-02T15:04:05Z")
 }
 
-// a2aR2Instant reads an RFC 3339 UTC timestamp ending in Z (fractional seconds allowed, +00:00 refused).
+// a2aR2InstantMaxLen is the length of a timestamp with nine fractional digits, the most this layer takes.
+const a2aR2InstantMaxLen = len("2006-01-02T15:04:05.999999999Z")
+
+// a2aR2Instant reads an RFC 3339 UTC timestamp ending in Z (1 to 9 fractional digits allowed, +00:00 refused).
 func a2aR2Instant(v interface{}) (time.Time, bool) {
 	s, ok := v.(string)
-	if !ok || len(s) == 0 || s[len(s)-1] != 'Z' {
+	if !ok || len(s) == 0 || len(s) > a2aR2InstantMaxLen || s[len(s)-1] != 'Z' {
 		return time.Time{}, false
 	}
 	return parseRFC3339(s)

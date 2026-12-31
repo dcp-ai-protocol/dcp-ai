@@ -635,9 +635,12 @@ async def _authenticate_peer(
         "agent_ids": list(base["agent_ids"]),
         "kids": sorted({*base["kids"], info.classical_kid, info.pq_kid}),
     }
-    snapshot = await _maybe_await(
-        policy.revocation({"agent_ids": list(subjects["agent_ids"]), "kids": list(subjects["kids"])})
-    )
+    try:
+        snapshot = await _maybe_await(
+            policy.revocation({"agent_ids": list(subjects["agent_ids"]), "kids": list(subjects["kids"])})
+        )
+    except Exception:  # noqa: BLE001 — a source that raises could not answer: unavailable
+        snapshot = None
     codes: list[str] = []
     _revocation_checks(subjects, snapshot, policy.max_revocation_age_seconds, now, lambda c, _m: codes.append(c))
     if codes:

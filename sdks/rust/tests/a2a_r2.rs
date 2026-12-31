@@ -509,6 +509,25 @@ fn a_full_handshake_then_records_rekey_and_close() {
     };
     assert_eq!(old, "unknown_epoch");
 
+    // Only the current epoch and the previous one are accepted, also when two rekeys fit in one grace period.
+    {
+        let (mut i2, mut r2) = handshake(&mut w.initiator(), &mut w.responder()).unwrap();
+        let mut sent = Vec::new();
+        for n in 0..2 {
+            sent.push((
+                i2.send(&json!({ "n": n })).unwrap(),
+                r2.send(&json!({ "n": n })).unwrap(),
+            ));
+            let rekey = i2.start_rekey().unwrap();
+            let reply = r2.receive(&rekey).unwrap().reply.unwrap();
+            i2.receive(&reply).unwrap();
+        }
+        assert_eq!(session_code(r2.receive(&sent[0].0)), "unknown_epoch");
+        assert_eq!(session_code(i2.receive(&sent[0].1)), "unknown_epoch");
+        assert_eq!(r2.receive(&sent[1].0).unwrap().body["n"], 1);
+        assert_eq!(i2.receive(&sent[1].1).unwrap().body["n"], 1);
+    }
+
     // Close: final_seq is the close record's own sequence number.
     let close = is.close(R2CloseReason::Complete, HASH).unwrap();
     assert!(!is.is_open());

@@ -34,7 +34,8 @@ type A2AR2Local struct {
 // part of the public options (implementation contract § 13.4); only the test build can replace it, for
 // reproducible runs and the shared vectors (a2a_r2_export_test.go).
 type a2aR2Random interface {
-	// XWingSeed returns the 32-byte seed of an ephemeral X-Wing key (the initiator's HELLO and rekeys).
+	// XWingSeed returns the 32-byte seed of an ephemeral X-Wing key (the initiator's HELLO and rekeys), in a slice
+	// of its own: the caller erases it once used.
 	XWingSeed() ([]byte, error)
 	// EncapsulationSeed returns the 64-byte X-Wing encapsulation randomness (the responder's WELCOME and rekey
 	// responses): the ML-KEM message, then the X25519 ephemeral scalar. nil lets the standard library draw it.
@@ -240,7 +241,8 @@ func (i *A2AR2Initiator) Hello() ([]byte, error) {
 	if err != nil {
 		return nil, a2aR2Err(A2AR2CodeInvalidArgument, "randomness: %v", err)
 	}
-	key, err := xwingKeyFromSeed(seed) // copies the seed; the caller's buffer is not modified
+	key, err := xwingKeyFromSeed(seed) // copies the seed
+	clear(seed)
 	if err != nil {
 		return nil, a2aR2Err(A2AR2CodeInvalidArgument, "%v", err)
 	}

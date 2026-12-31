@@ -1024,6 +1024,9 @@ impl R2Session {
             bytes: 0,
         };
         let retire_at = (self.now)().saturating_add(R2_REKEY_GRACE_SECONDS as i64 * 1000);
+        // Only the epoch just left stays, for its grace period: an older one still in its own is dropped, and so
+        // erased, now (§ 9.5).
+        self.receive.retain(|n, _| *n == epoch);
         if let Some(old) = self.receive.get_mut(&epoch) {
             old.retire_at = Some(retire_at);
         }

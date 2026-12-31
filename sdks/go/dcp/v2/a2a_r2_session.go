@@ -207,13 +207,15 @@ func (s *A2AR2Session) fatal(code, format string, args ...interface{}) *A2AR2Err
 // sealA2AR2Record seals plaintext under t for (sid, direction, epoch, seq) and encodes the A2A_RECORD.
 func sealA2AR2Record(t *a2aR2Traffic, sid []byte, direction byte, epoch uint32, seq uint64, plaintext []byte) ([]byte, error) {
 	ct := t.aead.Seal(nil, recordNonce(t.iv, seq), plaintext, recordAAD(sid, direction, epoch, seq))
-	return a2aR2Encode(map[string]interface{}{
+	// Every member is made here, and a plaintext of at most 2^20 bytes keeps the record under its size limit: only
+	// the plaintext, which holds the caller's body, goes through the ingress check of a2aR2Encode.
+	return a2aR2Canonical(map[string]interface{}{
 		"type":           "A2A_RECORD",
 		"session_id":     hex.EncodeToString(sid),
 		"epoch":          int64(epoch),
 		"seq":            int64(seq),
 		"ciphertext_b64": b64(ct),
-	}, A2AR2MaxRecordBytes)
+	})
 }
 
 // a2aR2ControlReserve keeps the last sequence numbers and bytes of a key for rekey and close records: data stops at
@@ -540,7 +542,8 @@ func (s *A2AR2Session) startRekey(now time.Time) ([]byte, *A2AR2Error) {
 	if err != nil {
 		return nil, a2aR2Err(A2AR2CodeInvalidArgument, "randomness: %v", err)
 	}
-	key, err := xwingKeyFromSeed(bytes.Clone(seed))
+	key, err := xwingKeyFromSeed(seed) // copies the seed
+	clear(seed)
 	if err != nil {
 		return nil, a2aR2Err(A2AR2CodeInvalidArgument, "%v", err)
 	}
@@ -700,13 +703,22 @@ func (s *A2AR2Session) CheckRevocation(auditSummaryHash string) (*A2AR2Revocatio
 	if !a2aR2DigestPattern.MatchString(auditSummaryHash) {
 		return nil, a2aR2Err(A2AR2CodeInvalidArgument, "the audit summary hash must be sha256:<64 hex>")
 	}
+	if s.Closed() {
+		return nil, a2aR2Err(A2AR2CodeSessionClosed, "the session is closed")
+	}
+	// The source is the caller's code: the lock is not held while it answers, so a slow one does not stop the
+	// session and one that uses the session does not deadlock. The subjects never change.
+	snapshot, bad := s.cfg.askRevocation(s.subjects)
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.closed {
-		return nil, a2aR2Err(A2AR2CodeSessionClosed, "the session is closed")
+		return nil, a2aR2Err(A2AR2CodeSessionClosed, "the session closed during the check")
 	}
 	now := s.cfg.instant()
-	checkedAt, bad := s.cfg.revocationError(s.subjects, now)
+	var checkedAt time.Time
+	if bad == "" {
+		checkedAt, bad = s.cfg.judgeRevocation(snapshot, s.subjects, now)
+	}
 	if bad == "" {
 		s.checkedAt = checkedAt
 		return &A2AR2RevocationCheck{OK: true}, nil

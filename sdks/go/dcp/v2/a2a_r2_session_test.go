@@ -132,11 +132,13 @@ func TestA2AR2RecordFailuresCloseTheSession(t *testing.T) {
 	unknownType, _ := v2.RecordPlaintextForTests("mystery", "2026-12-01T10:00:00Z", map[string]interface{}{})
 	establishedAgain, _ := v2.RecordPlaintextForTests("established", "2026-12-01T10:00:00Z", map[string]interface{}{})
 	noZ, _ := v2.RecordPlaintextForTests("data", "2026-12-01T10:00:00+00:00", map[string]interface{}{})
+	tenDigits, _ := v2.RecordPlaintextForTests("data", "2026-12-01T10:00:00.1234567890Z", map[string]interface{}{})
 	rekeyFromR, _ := v2.RecordPlaintextForTests("rekey", "2026-12-01T10:00:00Z", map[string]interface{}{})
 	codes := map[string]string{
 		"tag flipped": v2.A2AR2CodeRecordAuthenticationFailed, "record reflected to its sender": v2.A2AR2CodeRecordAuthenticationFailed,
 		"seq changed in the header": v2.A2AR2CodeRecordAuthenticationFailed, "non-canonical plaintext": v2.A2AR2CodeMalformedPlaintext,
-		"sent_at not in UTC Z form": v2.A2AR2CodeMalformedPlaintext, "unknown content type": v2.A2AR2CodeProtocolViolation,
+		"sent_at with 10 fractional digits": v2.A2AR2CodeMalformedPlaintext,
+		"sent_at not in UTC Z form":         v2.A2AR2CodeMalformedPlaintext, "unknown content type": v2.A2AR2CodeProtocolViolation,
 		"established after the handshake": v2.A2AR2CodeProtocolViolation, "rekey sent by the responder": v2.A2AR2CodeProtocolViolation,
 		"close with another final_seq": v2.A2AR2CodeProtocolViolation,
 	}
@@ -174,6 +176,9 @@ func TestA2AR2RecordFailuresCloseTheSession(t *testing.T) {
 		},
 		"sent_at not in UTC Z form": func(run *r2Run) ([]byte, *v2.A2AR2Session) {
 			return r2Forge(t, run.is, true, 0, noZ), run.rs
+		},
+		"sent_at with 10 fractional digits": func(run *r2Run) ([]byte, *v2.A2AR2Session) {
+			return r2Forge(t, run.is, true, 0, tenDigits), run.rs
 		},
 		"rekey sent by the responder": func(run *r2Run) ([]byte, *v2.A2AR2Session) {
 			return r2Forge(t, run.rs, false, 1, rekeyFromR), run.is
@@ -663,5 +668,96 @@ func TestA2AR2ResponderCapIsWholeSeconds(t *testing.T) {
 	want := r2Start.Add(61 * time.Second) // 10:01:01.500 rounded down
 	if !run.rs.ExpiresAt().Equal(want) || !run.is.ExpiresAt().Equal(want) {
 		t.Fatalf("caps %v / %v, want %v", run.rs.ExpiresAt(), run.is.ExpiresAt(), want)
+	}
+}
+
+// r2SeedSpy keeps the X-Wing seeds it hands out, to look at them once they are used.
+type r2SeedSpy struct {
+	*r2Random
+	seeds [][]byte
+}
+
+func (r *r2SeedSpy) XWingSeed() ([]byte, error) {
+	seed, err := r.r2Random.XWingSeed()
+	r.seeds = append(r.seeds, seed)
+	return seed, err
+}
+
+func TestA2AR2XWingSeedsAreErased(t *testing.T) {
+	f := newR2Fixture(t)
+	spy := &r2SeedSpy{r2Random: newR2Random("initiator")}
+	ini, res := mustInitiatorWith(t, f.initiatorConfig(), spy), mustResponder(t, f.responderConfig())
+	hello, err := ini.Hello()
+	if err != nil {
+		t.Fatal(err)
+	}
+	welcome, _ := res.OnHello(hello)
+	confirm, _ := ini.OnWelcome(welcome)
+	_, est, err := res.OnConfirm(confirm)
+	if err != nil {
+		t.Fatal(err)
+	}
+	is, err := ini.OnEstablished(est)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := is.StartRekey(); err != nil {
+		t.Fatal(err)
+	}
+	if len(spy.seeds) != 2 {
+		t.Fatalf("%d seeds drawn, want 2 (HELLO and rekey)", len(spy.seeds))
+	}
+	for n, seed := range spy.seeds {
+		if !bytes.Equal(seed, make([]byte, len(seed))) {
+			t.Errorf("seed %d is not erased", n)
+		}
+	}
+}
+
+// The revocation source is the caller's code and may be slow or use the session: CheckRevocation does not hold the
+// session's lock while it answers.
+func TestA2AR2CheckRevocationDoesNotBlockTheSession(t *testing.T) {
+	f := newR2Fixture(t)
+	ic := f.initiatorConfig()
+	good := ic.Policy.Revocation
+	var during func()
+	ic.Policy.Revocation = func(s v2.RevocationSubjectSet) json.RawMessage {
+		if during != nil {
+			during()
+		}
+		return good(s)
+	}
+	run := r2Handshake(t, ic, f.responderConfig())
+	check := func() (*v2.A2AR2RevocationCheck, error) {
+		t.Helper()
+		type result struct {
+			check *v2.A2AR2RevocationCheck
+			err   error
+		}
+		done := make(chan result, 1)
+		go func() {
+			c, err := run.is.CheckRevocation("")
+			done <- result{c, err}
+		}()
+		select {
+		case r := <-done:
+			return r.check, r.err
+		case <-time.After(10 * time.Second):
+			t.Fatal("CheckRevocation blocks a source that uses the session")
+			return nil, nil
+		}
+	}
+	during = func() {
+		if _, err := run.is.Send(map[string]interface{}{"during": "the check"}); err != nil {
+			t.Errorf("send during the check: %v", err)
+		}
+	}
+	if c, err := check(); err != nil || !c.OK {
+		t.Fatalf("%+v %v", c, err)
+	}
+	// A session closed while the source answered stays closed, and the check says so.
+	during = func() { _, _ = run.is.Close("complete", r2AuditHash) }
+	if _, err := check(); r2Code(err) != v2.A2AR2CodeSessionClosed {
+		t.Fatalf("closed during the check: %v", err)
 	}
 }
