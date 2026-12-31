@@ -169,6 +169,7 @@ go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.15.0
 | ゲートウェイ | エージェントごとにローテーションで外した鍵を 4 個保持。それより古いものは墓標として失効状態のまま残る | — |
 | ゲートウェイ | エージェントごとに生涯で 64 個の鍵。それ以上のローテーションは 409（頻繁にローテーションするエージェントでは引き上げる） | `MAX_KEYS_PER_AGENT` |
 | ゲートウェイ | クライアントごとに 1 分あたり 100 件の POST リクエスト、1 分あたり 5 件の緊急失効 | — |
+| ゲートウェイ | `POST /verify`、`POST /v2/bundle/verify`、`POST /v2/admit`：ボディは最大 512 KiB、bundle が持つまたはマニフェストに列挙する PQ チェックポイントは最大 16 個。それを超えると、どの署名も検証する前に 413（elevated と maximum のティアはアクションごとにチェックポイントを 1 つ作るため、そこで 16 個を超えるアクションを持つ意図には引き上げてください） | `MAX_PQ_CHECKPOINTS` |
 | 失効 | 新しい `agent_id` の登録にはオペレーターのトークンが必要（401） | `OPERATOR_TOKEN` |
 | 失効 | クライアントごとに 1 時間あたり 20 件の登録（429） | `REGISTRATIONS_PER_HOUR` |
 | 失効 | 登録できるエージェントは 10,000。それを超えると新しいものは 507 | `MAX_AGENTS` |
@@ -176,7 +177,7 @@ go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.15.0
 | 透明性ログ | エントリの追加にはオペレーターのトークンが必要（401）。エントリは 100,000 件まで、それを超えると 507 | `OPERATOR_TOKEN`、`MAX_LOG_ENTRIES` |
 | アンカー | ハッシュの送信にはオペレーターのトークンが必要（401）。受け付けるハッシュは 100,000 個まで、それを超えると 507 | `OPERATOR_TOKEN`、`MAX_HASHES` |
 | 透明性ログ | ゴシップの交換には、固定されたピアが署名したツリーヘッドが必要（`GOSSIP_PEERS=<url>#<key>`）。ボディは 16 KB。直近の異なるアラートを 100 件。ポーリングは最大 16 KB を読み、1 間隔でタイムアウトし、重複して実行されない。固定した鍵ごとに、証人となるログは最大 8 個、各ログ 256 サイズまで、メモリー上 | `GOSSIP_PEERS` |
-| ボディを読むエンドポイント | リクエストボディは 1 MB（413）。`POST /v2/disputes/:id/escalate` と `POST /v2/delegation/mandate/:id/revoke` はボディを読まない | — |
+| ボディを読むエンドポイント | リクエストボディは 1 MB（413）。ただし上記の 3 つの検証ルートは除く。`POST /v2/disputes/:id/escalate` と `POST /v2/delegation/mandate/:id/revoke` はボディを読まない | — |
 
 ゲートウェイの 2 つの部分は動作が異なります。
 
@@ -194,7 +195,7 @@ go get github.com/dcp-ai-protocol/dcp-ai/sdks/go/v2@v2.15.0
 - `VERIFIER_MODE` — `classical_only` | `hybrid_preferred` | `hybrid_required` | `pq_only`
 - `ALLOW_V1_BUNDLES` — `false` で V1 バンドルをすべて拒否。`true`（既定）でも、受け入れるのはポリシーが古典のみのバンドルを受け入れる場合だけで、`hybrid_required` と `pq_only` では受け入れない
 - `DCP_DEMO_ENDPOINTS` — `off`（デフォルト）または `dcp-05-09`。後者は [DCP-05–09 のデモのエンドポイント](#dcp-0509-service-endpoints) を有効にし、RFC 6750 の b64token で 32 文字以上の `OPERATOR_TOKEN` を必要とします。ほかの値ではサーバーが停止します
-- `TRUST_PROXY`、`REGISTRATIONS_PER_HOUR`、`MAX_REGISTERED_KEYS`、`MAX_KEYS_PER_AGENT` — 上記を参照
+- `TRUST_PROXY`、`REGISTRATIONS_PER_HOUR`、`MAX_REGISTERED_KEYS`、`MAX_KEYS_PER_AGENT`、`MAX_PQ_CHECKPOINTS` — 上記を参照
 - `DCP_TRUSTED_PRINCIPALS_FILE`、`DCP_ADMISSION_PROFILE_FILE`、`DCP_REVOCATION_LIST_URL`、`DCP_REVOCATION_LIST_AUTHORIZATION`、`DCP_REVOCATION_TIMEOUT_MS` — `POST /v2/admit` のアドミッション。[ADMISSION.md](../../../docs/ADMISSION.md) を参照
 - `DCP_MULTI_PARTY_POLICY_FILE` — `POST /v2/multi-party/authorize`（`mpa-v1` のプロファイル）のためのオペレーターのポリシーセット。`DCP_TRUSTED_PRINCIPALS_FILE` と 32 文字以上の `OPERATOR_TOKEN` が必要。未設定ならこのルートは存在しない。[サーバーの README](../server/README.md) を参照
 - `REQUIRE_SESSION_BINDING`、`REQUIRE_COMPOSITE_BINDING`、`MAX_KEY_AGE_DAYS`、`PQ_CHECKPOINT_INTERVAL` はデプロイの設定に現れるが、まだ読み込まれない

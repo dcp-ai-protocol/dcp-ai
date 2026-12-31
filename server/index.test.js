@@ -1302,6 +1302,68 @@ test("admission: the server refuses to start with a contradictory or invalid con
   }
 });
 
+// ── Verification cost: PQ checkpoints and body size ──
+
+// The example bundle with `count` PQ checkpoints listed in its manifest, each over its audit entries and carrying a
+// copy of the passport's composite signature: as anyone can make them without the agent's keys, every one a full
+// composite signature to check, none valid. `listedOnly` lists them without carrying them.
+const withCheckpoints = (count, { listedOnly = false } = {}) => {
+  const copy = structuredClone(signedBundle);
+  const { bundle } = copy;
+  const checkpoints = Array.from({ length: count }, (_, i) => ({
+    checkpoint_id: `ckpt-${i}-test`,
+    session_nonce: bundle.manifest.session_nonce,
+    event_range: { from_audit_id: bundle.audit_entries[0].audit_id, to_audit_id: bundle.audit_entries.at(-1).audit_id, count: bundle.audit_entries.length },
+    merkle_root: bundle.manifest.audit_merkle_root,
+    composite_sig: bundle.agent_passport.composite_sig,
+  }));
+  bundle.manifest.pq_checkpoints = checkpoints.map((checkpoint) => checkpoint.checkpoint_id);
+  if (!listedOnly) bundle.pq_checkpoints = checkpoints;
+  return copy;
+};
+const checkedCheckpoints = (errors) => new Set(errors.filter((e) => e.startsWith("pq_checkpoints[")).map((e) => e.split(":")[0])).size;
+
+test("the verification routes verify at most 16 PQ checkpoints, carried or listed, and refuse more before verifying", async () => {
+  for (const path of ["/verify", "/v2/bundle/verify"]) {
+    for (const bundle of [withCheckpoints(17), withCheckpoints(17, { listedOnly: true })]) {
+      const refused = await post(path, { signed_bundle: bundle });
+      assert.deepEqual([refused.status, refused.body.verified, refused.body.errors],
+        [413, false, ["The bundle has more PQ checkpoints than this gateway verifies (at most 16)"]], path);
+    }
+    const checked = await post(path, { signed_bundle: withCheckpoints(16) });
+    assert.deepEqual([checked.status, checked.body.verified, checkedCheckpoints(checked.body.errors)], [200, false, 16], path);
+  }
+});
+
+test("MAX_PQ_CHECKPOINTS sets the limit, also on /v2/admit, and the verification routes read at most 512 KiB", async () => {
+  const files = await writeJson("dcp-checkpoints-", { trust: { trust_set_version: "v1", principals: [] } });
+  const { base: url, proc } = await startService(SERVER, { MAX_PQ_CHECKPOINTS: "2", DCP_TRUSTED_PRINCIPALS_FILE: files.trust });
+  // A body of `bytes` bytes around the example bundle.
+  const padded = (bytes) => {
+    const body = { signed_bundle: signedBundle, padding: "" };
+    body.padding = "x".repeat(bytes - Buffer.byteLength(JSON.stringify(body)));
+    return body;
+  };
+  try {
+    for (const path of ["/verify", "/v2/bundle/verify", "/v2/admit"]) {
+      const refused = await postTo(url, path, { signed_bundle: withCheckpoints(3) });
+      assert.deepEqual([refused.status, refused.body.errors], [413, ["The bundle has more PQ checkpoints than this gateway verifies (at most 2)"]], path);
+      assert.equal(refused.body[path === "/v2/admit" ? "admitted" : "verified"], false, path);
+      const checked = await postTo(url, path, { signed_bundle: withCheckpoints(2) });
+      assert.equal(checked.status, 200, path);
+      if (path !== "/v2/admit") assert.equal(checkedCheckpoints(checked.body.errors), 2, path);
+
+      assert.equal((await postTo(url, path, padded(512 * 1024))).status, 200, path);
+      const tooLarge = await postTo(url, path, padded(512 * 1024 + 1));
+      assert.deepEqual([tooLarge.status, tooLarge.body], [413, { error: "Request body too large (max 512 KiB)" }], path);
+    }
+    // The other routes keep their 1 MB.
+    assert.equal((await postTo(url, "/v2/intent/declare", padded(768 * 1024))).status, 400);
+  } finally {
+    proc.kill();
+  }
+});
+
 test("capabilities do not advertise an HSM provider, governance keys or advisory auto-response", async () => {
   const res = await fetch(`${base}/.well-known/dcp-capabilities.json`);
   assert.equal(res.status, 200);

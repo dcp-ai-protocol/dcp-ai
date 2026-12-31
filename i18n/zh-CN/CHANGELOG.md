@@ -134,6 +134,14 @@
 
 ### 安全
 
+- **参考网关：为验证单个 bundle 的工作量设定上限**（仅 `main` 上的源代码，不在任何已发布版本中；版本号不变）。bundle
+  携带的每个 PQ 检查点都会多出一个要验证的复合签名。现在，`POST /verify`、`POST /v2/bundle/verify` 和 `POST /v2/admit`
+  会在验证任何内容之前，以 413 拒绝携带或在其清单中列出超过 16 个 PQ 检查点的 bundle（可用 `MAX_PQ_CHECKPOINTS` 修改
+  此上限），并且读取的请求体最多为 512 KiB，而不再是 1 MB。elevated 和 maximum 层级为每个审计条目生成一个检查点，因此在
+  这两个层级中，超过 16 个操作的意图需要更高的上限。用 ML-DSA-65 签名的 bundle 约 35 KB，用 SLH-DSA-192f 签名的约
+  250 KB。**行为变更：** 在这三个路由上，更大的请求体或带有更多检查点的 bundle 会得到 413；其他路由仍为 1 MB。SDK、模式、
+  传输格式和 `dcp-jcs-v1` 均不变。
+
 - **Go SDK 使用 OpenTelemetry Go v1.48.0**（`main` 上的源代码，不在已发布版本中；版本号不变）。
   五个 `go.opentelemetry.io/otel` 模块从 v1.47.0 升级，两个 OTLP HTTP 导出器从 v1.46.0 升级。
   此次升级修复了影响导出器的 [GHSA-49pp-h3pg-v763](https://github.com/advisories/GHSA-49pp-h3pg-v763)、

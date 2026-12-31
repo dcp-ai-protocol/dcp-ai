@@ -17,9 +17,9 @@ The [sample configuration](#a-sample-configuration) at the end is one starting p
 |---|---|
 | strict-v1 session length and revocation snapshot age: at most 300 s | The [admission profile](ADMISSION.md#the-strict-v1-profile) (normative) |
 | `sig_b64` at most 66 476 characters, a public key at most 3456, `intended_verifier` at most 256 | The V2 schemas (normative, per field) |
-| Number of audit entries, PQ checkpoints, keys, trusted principals, deny-list entries, mandates in a chain, delegator bundles | No schema or SDK limit: bounded only by what you let in. The verification cost grows with them |
+| Number of audit entries, PQ checkpoints, keys, trusted principals, deny-list entries, mandates in a chain, delegator bundles | No schema or SDK limit: bounded only by what you let in. The verification cost grows with them. The reference server verifies at most 16 PQ checkpoints per bundle (`MAX_PQ_CHECKPOINTS`) |
 | Nesting depth | No common budget. Each runtime's parser and stack refuse at their own level; the opt-in `admitSignedBundleV2FromBytes` refuses more than 64 levels |
-| Request body | Express: the `limit` of your body parser. FastAPI: `max_body_bytes`, opt-in, unset by default. Reference server: 1 MiB |
+| Request body | Express: the `limit` of your body parser. FastAPI: `max_body_bytes`, opt-in, unset by default. Reference server: 512 KiB on `POST /verify`, `POST /v2/bundle/verify` and `POST /v2/admit`, 1 MiB on the other routes |
 | Bundle in a header | The header limits of your server and every proxy (Node's default is 16 KiB); `max_body_bytes` does not cover headers |
 | Deny-list download | The deny-list helpers: at most 16 MiB, no redirects, a timeout you set |
 | Source deadlines and capacity | The source supervisor, opt-in, with no default capacity |
@@ -115,7 +115,7 @@ Once started, a verification runs to its end. Bound its cost with the input budg
 | Surface | Limits |
 |---|---|
 | OpenClaw (`@dcp-ai/openclaw`) | Same deadline, capacity and deny-list helper as Express. Its input is the object the host already parsed, with no budget of its own, and it has no `cancelOnDisconnect` |
-| Reference server (`/v2/admit`) | Bodies of at most 1 MiB. A 30 s socket inactivity timeout that answers 408 without cancelling work. Revocation within 5000 ms by default, aborting the download. The trust file is read on every admission. State in memory, one instance. For reproduction, not production |
+| Reference server (`/v2/admit`) | Bodies of at most 512 KiB, and bundles of at most 16 PQ checkpoints (`MAX_PQ_CHECKPOINTS`); 413 otherwise. A 30 s socket inactivity timeout that answers 408 without cancelling work. Revocation within 5000 ms by default, aborting the download. The trust file is read on every admission. State in memory, one instance. For reproduction, not production |
 | CLI (`dcp-ai`) | One invocation per process, with no deadline and no budget of its own: the caller has to impose them |
 
 ## A sample configuration

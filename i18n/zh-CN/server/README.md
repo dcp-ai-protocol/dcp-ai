@@ -115,6 +115,7 @@ node server/index.js
 | `DCP_REVOCATION_LIST_URL` | — | 用于 strict-v1 的、采用撤销服务 `/.well-known/dcp-revocations.json` 格式的完整拒绝列表：`https`（明文 `http` 仅限回环主机），不跟随重定向，最多 16 MiB。`DCP_REVOCATION_LIST_AUTHORIZATION` 设置 `Authorization` 请求头；`DCP_REVOCATION_TIMEOUT_MS`（默认 5000）限制请求时长 |
 | `DCP_MULTI_PARTY_POLICY_FILE` | — | 用于 `POST /v2/multi-party/authorize` 的策略集（`schemas/v2/multi_party_policy_set.schema.json`）：每个目标的参与方及其角色，以及每项操作所需的阈值和角色。启动时读取一次。需要 `DCP_TRUSTED_PRINCIPALS_FILE`，其中保存参与方的密钥（该变量同时会启用 `POST /v2/admit`），还需要一个至少 32 个字符的 RFC 6750 b64token 形式的 `OPERATOR_TOKEN`，发往该端点的每个请求都要携带它。无法加载的文件，或缺少信任集或这样的令牌而单独设置该变量，都会使服务器停止。没有该变量时端点不存在，`features.multi_party_auth` 为 `false` |
 | `MAX_KEYS_PER_AGENT` | `64` | 一个智能体在其生命周期内可登记的密钥数；之后的轮换会得到 409。对于经常轮换的智能体请调高它（每个退役密钥占用约 100 字节的墓碑） |
+| `MAX_PQ_CHECKPOINTS` | `16` | 在 `POST /verify`、`POST /v2/bundle/verify` 和 `POST /v2/admit` 上，bundle 可携带或在其清单中列出的 PQ 检查点数量；超过时，在验证任何签名之前就会得到 413。这三个路由读取的请求体最多 512 KiB（413），其他路由为 1 MB。用 ML-DSA-65 签名的 bundle 约 35 KB，每个检查点约 5 KB；用 SLH-DSA-192f 时分别约 250 KB 和 48 KB。elevated 和 maximum 层级为每个审计条目生成一个检查点，因此在这两个层级中，超过 16 个操作的意图需要更高的上限；512 KiB 不变，其中可容纳约 80 个此类操作（ML-DSA-65）或 5 个（SLH-DSA-192f） |
 
 `REQUIRE_SESSION_BINDING`、`REQUIRE_COMPOSITE_BINDING`、`MAX_KEY_AGE_DAYS`、`PQ_CHECKPOINT_INTERVAL` 和
 `ADVISORY_POLL_INTERVAL_MS` 出现在 Docker 和 Fly 的配置中，但目前还不会被读取：适用的是内置策略（`server/index.js` 中的

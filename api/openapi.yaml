@@ -243,6 +243,17 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "413":
+          description: |
+            The body is larger than 512 KiB (`error`), or the bundle carries or lists in its manifest more PQ
+            checkpoints than the gateway verifies, 16 unless MAX_PQ_CHECKPOINTS says otherwise (`verified` false,
+            `errors`). Nothing is verified.
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/ErrorResponse"
+                  - $ref: "#/components/schemas/VerificationResult"
 
   /anchor:
     post:
@@ -924,6 +935,17 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "413":
+          description: |
+            The body is larger than 512 KiB (`error`), or the bundle carries or lists in its manifest more PQ
+            checkpoints than the gateway verifies, 16 unless MAX_PQ_CHECKPOINTS says otherwise (`verified` false,
+            `errors`). Nothing is verified.
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/ErrorResponse"
+                  - $ref: "#/components/schemas/VerificationResult"
 
   /v2/keys/{kid}:
     get:
