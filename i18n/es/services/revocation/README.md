@@ -4,7 +4,7 @@
 
 # Servicio de revocación
 
-> Traducción informativa de [la versión en inglés](../../../../services/revocation/README.md), actualizada el 18/11/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
+> Traducción informativa de [la versión en inglés](../../../../services/revocation/README.md), actualizada el 31/12/2026. Si difieren, prevalece la versión en inglés. Los identificadores, comandos y bloques de código se conservan sin traducir.
 
 Servicio HTTP para publicar y consultar revocaciones de agentes de DCP. Admite tanto V1 (a nivel de agente) como V2 (a nivel de kid, revocación de emergencia, seguimiento de certificados de corta duración). Expone un endpoint `.well-known` para consultas normalizadas.
 
@@ -393,7 +393,7 @@ Este endpoint puede:
 - Almacenarse en caché en CDN
 - Servirse como archivo estático en producción
 
-La lista no lleva firma: un verificador confía en ella por la URL y el HTTPS de los que procede, así que una copia en una CDN o estática debe conservar esa confianza. Una copia en caché solo está tan al día como su última actualización: una revocación recién añadida no se refleja hasta que la copia se actualiza. Siguen aplicándose las demás comprobaciones de admisión y los requisitos de frescura. La fuente de revocación de la admisión lee este formato como una lista de denegación completa y falla cuando no puede obtenerla ([docs/ADMISSION.md](../../../../docs/ADMISSION.md#revocation-sources)).
+Ni la lista ni cada una de sus entradas llevan firma (`GET /list` y `GET /v2/list` devuelven cada revocación con la suya): un verificador confía en ella por la URL y el HTTPS de los que procede, así que una copia en una CDN o estática debe conservar esa confianza. Una copia en caché solo está tan al día como su última actualización: una revocación recién añadida no se refleja hasta que la copia se actualiza. Siguen aplicándose las demás comprobaciones de admisión y los requisitos de frescura. La fuente de revocación de la admisión lee este formato como una lista de denegación completa y falla cuando no puede obtenerla ([docs/ADMISSION.md](../../../../docs/ADMISSION.md#revocation-sources)).
 
 <a id="configuration"></a>
 

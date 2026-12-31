@@ -1450,6 +1450,15 @@ Publicado el 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 y `@dcp-ai/cl
 
 ### Corregido
 
+- **Servicio de revocaciones: la lista de denegación ya no lleva la firma de cada revocación** (código fuente en `main`,
+  no está en ninguna versión publicada; sin cambio de versión). `/.well-known/dcp-revocations.json` repetía la firma
+  compuesta de cada clave revocada, unos 4,7 KB por clave. Las fuentes de revocación que leen esa lista admiten como
+  mucho 16 MiB, así que con unas 3400 claves revocadas ya no podían leerla, y toda admisión `strict-v1` que dependía de
+  ella fallaba con `REVOCATION_UNAVAILABLE`. Las entradas ya no incluyen `signature` ni `composite_sig`, que ningún
+  lector de la lista usa, y en los mismos 16 MiB caben unas 82 000 claves revocadas. `GET /list` y `GET /v2/list` siguen
+  devolviendo cada revocación con su firma. **Cambio de comportamiento:** un cliente que tomaba las firmas de la lista de
+  denegación debe leerlas ahí.
+
 - **SDK de TypeScript y de Python: el gestor de checkpoints cubre cada evento de auditoría una vez** (código fuente en
   `main`, no publicado; `@dcp-ai/sdk` 2.5.0 y `dcp-ai` 2.12.0 mantienen el defecto; sin cambio de versión).
   `PQCheckpointManager` firma un checkpoint de forma asíncrona y después descartaba todos los eventos pendientes,
