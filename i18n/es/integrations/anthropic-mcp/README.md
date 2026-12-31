@@ -134,8 +134,8 @@ reescribe su entrada no puede cambiar lo que atestigua el recibo. `result` es ex
 menos `_meta` y `resultType` (`resultSeen(result)`): el recibo viaja en `_meta`, el `_meta` propio de un manejador
 son metadatos de transporte, no evidencia, y `resultType` es lo que los servidores de MCP 2026-07-28 añaden a cada resultado. A un manejador que devuelve un valor desnudo se le envuelve como
 `{ content: [{ type: "text", text }] }`, y ese envoltorio es lo que se resume con hash. Los argumentos y el resultado se
-resumen como el JSON que viaja, así que un `Date` es su cadena ISO y las funciones se descartan, y un resultado con
-`structuredContent` y sin `content` sale, y se resume, con `content: []`, que MCP exige. Una herramienta sin
+resumen como el JSON que viaja, así que un `Date` es su cadena ISO y las funciones se descartan, y un resultado
+sin `content` sale, y se resume, con `content: []`, que MCP exige. Una herramienta sin
 esquema de entrada tiene `{}` como argumentos. El id de la petición MCP (`extra.requestId`, o `ctx.mcpReq.id` en el SDK de MCP 2.x) se registra
 como `evidence.request_id`, y `verifyDcpReceipt(receipt, { requestId })` lo comprueba.
 
@@ -211,9 +211,10 @@ Lo que conviene saber antes de usarlos:
 - **Un recibo muestra las llamadas anteriores.** Quien recibe `held.receipt` ve la hora, el resultado y los hashes de cada
   llamada anterior de la serie, y puede reconocer una si calcula el hash de los argumentos y el resultado que supone. Para
   mostrar una sola llamada, hazla sin `held`.
-- **El estado está en memoria.** El proceso conserva los últimos 1000 recibos desde los que un cliente puede continuar, unos
-  110 MB en el peor caso. Cuando ese ya no está, tras un reinicio o en otro proceso detrás de un balanceador, el cliente
-  recibe un recibo completo; también una llamada cuyo id de petición y nombre de herramienta superan los 256 caracteres.
+- **El estado está en memoria.** El proceso conserva los últimos 1000 recibos desde los que un cliente puede continuar, hasta
+  unos 125 MB (180 MB en el SDK de Python). Cuando ese ya no está, tras un reinicio o en otro proceso detrás de un balanceador, el cliente
+  recibe un recibo completo; también una llamada cuyo id de petición y nombre de herramienta superan los 256 caracteres, o
+  cuya intención y veredicto superan los 4096.
 
 En el formato de transmisión, con las [presentaciones](../../../../spec/DCP-AI-v2.0.md#146-bundle-presentation-modes) `full` e
 `incremental` de la especificación:

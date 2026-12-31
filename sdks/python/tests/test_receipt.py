@@ -133,7 +133,12 @@ def test_a_full_receipt_when_the_call_cannot_continue(identity, monkeypatch):
 
     async def main():
         nonlocal risk
-        call = Caller(identity, classify=lambda tool, a: {"channel": "web" if a["n"] == 2 else "api"}, decide=decide)
+        call = Caller(
+            identity,
+            classify=lambda tool, a: {"channel": "web" if a["n"] == 2 else "api"},
+            decide=decide,
+            applied_policy_hash="sha256:" + "a" * 64,
+        )
         first, _ = await call(1)
         assert (await call(2, first))[1]["mode"] == "full"  # another intent
         assert (await call(3, first))[1]["mode"] == "incremental"
@@ -193,6 +198,13 @@ def test_a_client_does_not_decide_how_much_the_server_keeps(identity):
             await presented(2, tool="x" * 300),
         ):
             assert sent["mode"] == "full" and "nextCursor" not in sent
+        # Nor does a long verdict, which may echo what the client sent.
+        wordy = Caller(
+            identity,
+            decide=lambda _: {"decision": "approve", "risk_score": 200, "reasons": ["x" * 5000]},
+            applied_policy_hash="sha256:" + "a" * 64,
+        )
+        assert (await wordy(1))[0].cursor is None
         # Calls at the same time count before they end: the first one and 99 more.
         together = await asyncio.gather(*(presented(i, first["nextCursor"]) for i in range(150)))
         assert sum(sent["mode"] == "incremental" for sent in together) == 99
@@ -311,6 +323,9 @@ def test_what_the_evidence_covers(identity):
         issuer = ReceiptIssuer(identity)
         arguments = {"n": 1}
 
+        async def answers():
+            return {"content": []}
+
         async def rewrites_its_input():
             arguments["n"] = 2
             return {"content": []}
@@ -328,6 +343,30 @@ def test_what_the_evidence_covers(identity):
         # The client calls again with the input, and that call gets the receipt.
         assert await issuer.call("count", {}, asks_for_input) == await asks_for_input()
 
+        async def breaks():
+            raise RuntimeError("a protocol error")
+
+        # Neither counts among the 100 calls of a series.
+        short = ReceiptIssuer(identity, short_receipts=True)
+        held = receipt_from(await short.call("count", {}, answers, request_meta=receipt_request()))
+        for _ in range(50):
+            await short.call("count", {}, asks_for_input, request_meta=receipt_request(held))
+            with pytest.raises(RuntimeError):
+                await short.call("count", {}, breaks, request_meta=receipt_request(held))
+        again = await short.call("count", {}, answers, request_meta=receipt_request(held))
+        assert again["_meta"][DCP_RECEIPT_KEY]["mode"] == "incremental"
+
+        # A result goes out with the content that MCP requires, and is hashed with it.
+        for given in ({}, {"isError": True}, {"content": None, "structuredContent": None}):
+
+            async def bare(given=given):
+                return dict(given)
+
+            result = await issuer.call("count", {}, bare)
+            assert result["content"] == []
+            checked = await verify_dcp_receipt(receipt_from(result).receipt, arguments={}, result=result)
+            assert checked["errors"] == []
+
         async def starts_a_task():
             return {"resultType": "task", "task": {"taskId": "t"}}
 
@@ -343,6 +382,8 @@ def test_what_the_evidence_covers(identity):
 def test_configuration_errors(identity):
     with pytest.raises(ValueError, match="applied_policy_hash"):
         ReceiptIssuer(identity, applied_policy_hash="sha256:x")
+    with pytest.raises(ValueError, match="applied_policy_hash is required"):
+        ReceiptIssuer(identity, decide=lambda intent: {"decision": "approve", "risk_score": 0, "reasons": []})
     with pytest.raises(ValueError, match="fly"):
         asyncio.run(create_receipt_identity("Test Operator", "ES", capabilities=["fly"]))
     assert identity.keys[0].secret_key_b64 not in repr(identity)

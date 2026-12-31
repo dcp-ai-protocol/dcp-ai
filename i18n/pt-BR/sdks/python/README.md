@@ -381,8 +381,8 @@ explica quanto eles economizam, quais chamadas levam as duas assinaturas, por qu
 custa uma reinicialização do servidor.
 
 `DcpReceipts` aceita as opções de `ReceiptIssuer`: `classify(tool, arguments)` diz o que uma chamada faz, e
-`decide(intent)` a aprova, escala ou bloqueia, com `applied_policy_hash` como hash da sua política. Uma chamada que não é
-aprovada não é executada, e o seu resultado de erro também leva recibo. `ReceiptIssuer` e as funções do cliente estão em
+`decide(intent)` a aprova, escala ou bloqueia, com `applied_policy_hash` como hash da sua política, obrigatório com um
+`decide` próprio. Uma chamada que não é aprovada não é executada, e o seu resultado de erro também leva recibo. `ReceiptIssuer` e as funções do cliente estão em
 `dcp_ai.v2.receipt`, que não precisa do pacote `mcp`, para um servidor ou um cliente feitos com outra coisa.
 
 Três limites vêm do pacote `mcp`: um erro de protocolo (`MCPError`) não tem resultado, então não leva recibo; o cliente

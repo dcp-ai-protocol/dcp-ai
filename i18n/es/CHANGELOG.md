@@ -1371,7 +1371,7 @@ Publicado el 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 y `@dcp-ai/cl
   entradas de auditoría y compara la última. **Correcciones:** el envoltorio lee la petición también del contexto del
   SDK de MCP 2.x, y el recibo de una herramienta sin esquema de entrada tiene `{}` como argumentos; antes resumía en su
   lugar el contexto del SDK de MCP, así que no coincidía con la llamada. Un resultado se resume como el JSON que viaja,
-  así que uno con un `Date` coincide, y uno con `structuredContent` y sin `content` sale con `content: []`.
+  así que uno con un `Date` coincide, y uno sin `content` sale con `content: []`.
 
 - **`dcp-ai init`, `dcp-ai sign` y las plantillas iniciales producen evidencia real, y `dcp-ai demo` lo muestra** (código
   en `main`, no en una versión publicada; sin cambio de versión). `init` escribía bytes aleatorios como claves

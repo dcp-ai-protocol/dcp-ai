@@ -256,7 +256,7 @@ class ReceiptIssuer:
     ``channel`` (``api``), ``data_classes`` (``["none"]``), ``estimated_impact`` (``low``) and ``requires_consent``
     (whether the impact is ``high``). ``decide(intent)`` returns ``decision`` (``approve``, ``escalate`` or ``block``),
     ``risk_score`` (an integer from 0 to 1000) and ``reasons``; the default is ``default_policy``.
-    ``applied_policy_hash`` is the hash of the policy behind it.
+    ``applied_policy_hash``, the hash of the policy behind it, is required with your own ``decide``.
 
     With ``short_receipts``, a client that asks for a short receipt gets it under ``DCP_RECEIPT_KEY``, and that result has
     no ``_meta.dcp_receipt``: leave it off in a server that keeps the receipts it returns.
@@ -268,10 +268,15 @@ class ReceiptIssuer:
         *,
         classify: Callable[[str, dict[str, Any]], Mapping[str, Any]] | None = None,
         decide: Callable[[dict[str, Any]], Mapping[str, Any]] = default_policy,
-        applied_policy_hash: str = _DEFAULT_POLICY_HASH,
+        applied_policy_hash: str | None = None,
         short_receipts: bool = False,
         registry: AlgorithmRegistry | None = None,
     ) -> None:
+        if applied_policy_hash is None:
+            # The receipt is evidence: it must not name the default policy when another one decided.
+            if decide is not default_policy:
+                raise ValueError("applied_policy_hash is required with your own decide: the hash of the policy it applies")
+            applied_policy_hash = _DEFAULT_POLICY_HASH
         if not re.fullmatch("sha256:[0-9a-f]{64}", applied_policy_hash):
             raise ValueError("applied_policy_hash must be sha256:<64 hex digits>")
         self._identity = identity
@@ -367,9 +372,17 @@ class ReceiptIssuer:
             )
 
         if approved:
-            returned = await run()
-            if returned.get("resultType") == "input_required":
+            ended = False
+            try:
+                returned = await run()
+                ended = returned.get("resultType") != "input_required"
+            finally:
+                if not ended:
+                    thread.calls -= 1  # it adds no entry
+            if not ended:
                 return returned
+            if returned.get("resultType", "complete") == "complete" and returned.get("content") is None:
+                returned = {**returned, "content": []}  # MCP requires it, and clients add it
             outcome = "failed" if returned.get("isError") is True else "completed"
         else:
             outcome = "blocked" if decision == "block" else "escalated"

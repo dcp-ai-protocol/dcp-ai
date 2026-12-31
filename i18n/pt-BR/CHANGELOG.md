@@ -1359,7 +1359,7 @@ Publicado em 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 e `@dcp-ai/cl
   `verifyDcpReceipt` aceita um recibo com várias entradas de auditoria e compara a última. **Correções:** o wrapper lê a
   requisição também do contexto do SDK do MCP 2.x, e o recibo de uma ferramenta sem schema de entrada tem `{}` como
   argumentos; antes ele resumia no lugar deles o contexto do SDK do MCP, então não correspondia à chamada. Um resultado
-  é resumido como o JSON que viaja, então um com um `Date` corresponde, e um com `structuredContent` e sem `content` sai
+  é resumido como o JSON que viaja, então um com um `Date` corresponde, e um sem `content` sai
   com `content: []`.
 
 - **`dcp-ai init`, `dcp-ai sign` e os templates iniciais produzem evidência real, e `dcp-ai demo` mostra isso** (código em

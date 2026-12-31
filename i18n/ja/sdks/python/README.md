@@ -377,7 +377,7 @@ if check["verified"] and check["anchored"]:
 [短い受領書](../../integrations/anthropic-mcp/README.md#short-receipts)で説明しています。
 
 `DcpReceipts` は `ReceiptIssuer` のオプションを受け取ります。`classify(tool, arguments)` は呼び出しが何をするかを示し、
-`decide(intent)` はそれを承認、エスカレーション、またはブロックします。`applied_policy_hash` はあなたのポリシーのハッシュです。
+`decide(intent)` はそれを承認、エスカレーション、またはブロックします。`applied_policy_hash` はあなたのポリシーのハッシュで、独自の `decide` を使う場合は必須です。
 承認されない呼び出しは実行されず、そのエラーの結果にも受領書が付きます。`ReceiptIssuer` とクライアントの関数は、`mcp` パッケージを
 必要としない `dcp_ai.v2.receipt` にあるため、ほかのもので作ったサーバーやクライアントでも使えます。
 

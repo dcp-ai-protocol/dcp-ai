@@ -1003,7 +1003,7 @@
   **`@dcp-ai/anthropic-mcp` 的行为变更：** 返回带有 `isError: true` 的结果的工具，其结局现在是 `failed`，而不是 `completed`；证据不再包含 `resultType`，这是 MCP 2026-07-28 服务器给每个结果添加的内容；带有 `resultType: "input_required"`
   的结果会不带回执返回，由带来所需输入的那次调用得到回执；`verifyDcpReceipt` 接受带有多个审计条目的回执，并核对最后一个。**修复：** 包装器也会从 MCP SDK 2.x 的
   上下文中读取请求；没有输入 schema 的工具，其回执的参数为 `{}`，以前则在其位置上对 MCP SDK 的上下文计算哈希，因此与调用不匹配。结果按传输的 JSON 计算哈希，因此带有 `Date`
-  的结果可以匹配；有 `structuredContent` 而没有 `content` 的结果会带上 `content: []` 发出。
+  的结果可以匹配；没有 `content` 的结果会带上 `content: []` 发出。
 
 - **`dcp-ai init`、`dcp-ai sign` 和起步模板产生真实的证据，`dcp-ai demo` 对此加以演示**（源码在 `main` 上，不在已发布的版本中；
   不更改版本号）。以前 `init` 把随机字节写成“ML-DSA-65”密钥，并写出不符合任何 V2 模式的未签名记录；`sign` 写出的签名没有任何

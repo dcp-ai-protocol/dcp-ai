@@ -132,7 +132,7 @@ maximum），因此默认调用是 `standard`。`appliedPolicyHash` 必须是 `s
 因此改写其输入的处理器无法改变回执所证明的内容。`result` 恰好是包装器返回的内容去掉 `_meta` 和 `resultType`（`resultSeen(result)`）：
 回执通过 `_meta` 传递，处理器自己的 `_meta` 是传输元数据，而不是证据，`resultType` 则是 MCP 2026-07-28 服务器给每个结果添加的内容。返回裸值的处理器会被包装为
 `{ content: [{ type: "text", text }] }`，被哈希的就是这个包装。参数和结果都按传输的
-JSON 计算哈希，因此 `Date` 就是其 ISO 字符串，函数会被丢弃；有 `structuredContent` 而没有 `content` 的结果会带上 MCP 要求的 `content: []`
+JSON 计算哈希，因此 `Date` 就是其 ISO 字符串，函数会被丢弃；没有 `content` 的结果会带上 MCP 要求的 `content: []`
 发出，并以此形式计算哈希。没有输入 schema 的工具，其参数为 `{}`。
 MCP 请求的 id（`extra.requestId`，在 MCP SDK 2.x 中为 `ctx.mcpReq.id`）会被记录
 为 `evidence.request_id`，`verifyDcpReceipt(receipt, { requestId })` 会检查它。
@@ -199,8 +199,8 @@ const getWeather = withDcpReceipt('get_weather', handler, { identity, shortRecei
 - **游标是私有的。** `held.cursor` 不在回执中。持有它的人可以获取后续的调用，也可以添加调用，因此请转交 `held.receipt`，切勿转交 `held`。
 - **回执会显示之前的调用。** 得到 `held.receipt` 的人能看到该系列中之前每次调用的时间、结局和哈希，并且可以对猜测的参数和结果计算哈希，从而认出
   某次调用。如果只想展示一次调用，请在调用时不带 `held`。
-- **状态保存在内存中。** 进程保留客户端可以从中继续的最近 1000 张回执，最坏情况下约 110 MB。当那张回执已不在、重启之后，或在负载均衡器后面的
-  另一个进程上，客户端会得到一张完整回执；请求 id 与工具名合计超过 256 个字符的调用也是如此。
+- **状态保存在内存中。** 进程保留客户端可以从中继续的最近 1000 张回执，最多约 125 MB（Python SDK 中为 180 MB）。当那张回执已不在、重启之后，或在负载均衡器后面的
+  另一个进程上，客户端会得到一张完整回执；请求 id 与工具名合计超过 256 个字符，或者意图与裁决超过 4096 个字符的调用也是如此。
 
 传输格式使用规范中的 `full` 和 `incremental` [呈现模式](../../../../spec/DCP-AI-v2.0.md#146-bundle-presentation-modes)：
 

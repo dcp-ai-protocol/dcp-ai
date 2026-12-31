@@ -134,8 +134,8 @@ reescreve a sua entrada não pode mudar o que o recibo atesta. `result` é exata
 menos `_meta` e `resultType` (`resultSeen(result)`): o recibo viaja em `_meta`, o `_meta` próprio de um manipulador
 é metadado de transporte, não evidência, e `resultType` é o que os servidores do MCP 2026-07-28 acrescentam a cada resultado. Um manipulador que devolve um valor simples o tem envolvido como
 `{ content: [{ type: "text", text }] }`, e esse envoltório é o que é resumido por hash. Os argumentos e o resultado são
-resumidos como o JSON que viaja, então um `Date` é a sua string ISO e as funções são descartadas, e um resultado com
-`structuredContent` e sem `content` sai, e é resumido, com `content: []`, que o MCP exige. Uma ferramenta sem
+resumidos como o JSON que viaja, então um `Date` é a sua string ISO e as funções são descartadas, e um resultado
+sem `content` sai, e é resumido, com `content: []`, que o MCP exige. Uma ferramenta sem
 schema de entrada tem `{}` como argumentos. O id da requisição MCP (`extra.requestId`, ou `ctx.mcpReq.id` no SDK do MCP 2.x) é registrado
 como `evidence.request_id`, e `verifyDcpReceipt(receipt, { requestId })` o confere.
 
@@ -210,10 +210,10 @@ O que convém saber antes de usá-los:
 - **Um recibo mostra as chamadas anteriores.** Quem recebe `held.receipt` vê a hora, o resultado e os hashes de cada chamada
   anterior da série, e pode reconhecer uma se calcular o hash dos argumentos e do resultado que supõe. Para mostrar uma só
   chamada, faça-a sem `held`.
-- **O estado fica em memória.** O processo guarda os últimos 1000 recibos a partir dos quais um cliente pode continuar, cerca
-  de 110 MB no pior caso. Quando esse já não está, depois de uma reinicialização ou em outro processo atrás de um
+- **O estado fica em memória.** O processo guarda os últimos 1000 recibos a partir dos quais um cliente pode continuar, até
+  cerca de 125 MB (180 MB no SDK de Python). Quando esse já não está, depois de uma reinicialização ou em outro processo atrás de um
   balanceador, o cliente recebe um recibo completo; o mesmo vale para uma chamada cujo id de requisição e nome de
-  ferramenta passem de 256 caracteres.
+  ferramenta passem de 256 caracteres, ou cuja intenção e veredito passem de 4096.
 
 No formato de transmissão, com as [apresentações](../../../../spec/DCP-AI-v2.0.md#146-bundle-presentation-modes) `full` e
 `incremental` da especificação:

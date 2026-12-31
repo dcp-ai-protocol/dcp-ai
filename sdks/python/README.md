@@ -349,8 +349,8 @@ says how much they save, which calls carry both signatures, why the cursor in `h
 the server costs.
 
 `DcpReceipts` takes the options of `ReceiptIssuer`: `classify(tool, arguments)` says what a call does, and
-`decide(intent)` approves, escalates or blocks it, with `applied_policy_hash` as the hash of your policy. A call that is
-not approved does not run, and its error result has a receipt too. `ReceiptIssuer` and the client's functions are in
+`decide(intent)` approves, escalates or blocks it, with `applied_policy_hash` as the hash of your policy, which is required with your own
+`decide`. A call that is not approved does not run, and its error result has a receipt too. `ReceiptIssuer` and the client's functions are in
 `dcp_ai.v2.receipt`, which does not need the `mcp` package, for a server or a client made with something else.
 
 Three limits come from the `mcp` package: a protocol error (`MCPError`) has no result, so it carries no receipt; the

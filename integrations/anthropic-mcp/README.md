@@ -120,7 +120,7 @@ returns minus `_meta` and `resultType` (`resultSeen(result)`): the receipt trave
 `_meta` is transport metadata, not evidence, and `resultType` is what MCP 2026-07-28 servers add to every result. A handler that returns a bare value gets it wrapped as
 `{ content: [{ type: "text", text }] }`, and that wrapper is what is hashed. The arguments and
 the result are hashed as the JSON that travels, so a `Date` is its ISO string and functions are dropped, and a result with
-`structuredContent` and no `content` goes out, and is hashed, with `content: []`, which MCP requires. A tool without an input schema
+no `content` goes out, and is hashed, with `content: []`, which MCP requires. A tool without an input schema
 has `{}` as its arguments. The id of the MCP request (`extra.requestId`, or `ctx.mcpReq.id` in the MCP SDK 2.x) is recorded
 as `evidence.request_id`, and `verifyDcpReceipt(receipt, { requestId })` checks it.
 
@@ -192,9 +192,9 @@ What to know before you use them:
 - **A receipt shows the calls before it.** Whoever gets `held.receipt` sees the time, the outcome and the hashes of every
   earlier call of the series, and can recognize one by hashing the arguments and the result they suppose. To show one call
   alone, make it without `held`.
-- **The state is in memory.** The process keeps the last 1000 receipts that a client can continue from, about 110 MB at
-  worst. When that one is gone, after a restart or on another process behind a load balancer, the client gets a whole
-  receipt; so does a call whose request id and tool name pass 256 characters.
+- **The state is in memory.** The process keeps the last 1000 receipts that a client can continue from, up to about 125 MB
+  (180 MB in the Python SDK). When that one is gone, after a restart or on another process behind a load balancer, the client gets a whole
+  receipt; so does a call whose request id and tool name pass 256 characters, or whose intent and verdict pass 4096.
 
 On the wire, in the [presentations](../../spec/DCP-AI-v2.0.md#146-bundle-presentation-modes) `full` and `incremental` of
 the specification:

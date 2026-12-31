@@ -41,6 +41,8 @@ function connect(options: Partial<DcpReceiptOptions> = {}) {
   };
 }
 
+const appliedPolicyHash = `sha256:${'a'.repeat(64)}`;
+
 describe('short receipts', () => {
   it('sends the first receipt whole and then only what the client lacks; each one is a signed bundle of all the calls', async () => {
     const call = connect();
@@ -87,16 +89,31 @@ describe('short receipts', () => {
 
   it('starts again with a full receipt when the intent, the verdict or the server is another one', async () => {
     let risk = 200;
-    const call = connect({
+    const options: Partial<DcpReceiptOptions> = {
       classify: (_tool, args) => ({ channel: (args as Args).n === 2 ? 'web' : 'api' }),
       decide: () => ({ decision: 'approve', risk_score: risk, reasons: ['test'] }),
-    });
+      appliedPolicyHash,
+    };
+    const call = connect(options);
     const { held: first } = await call({ n: 1 });
     expect((await call({ n: 2 }, first)).sent.mode).toBe('full');
     expect((await call({ n: 3 }, first)).sent.mode).toBe('incremental');
     risk = 201;
     expect((await call({ n: 4 }, first)).sent.mode).toBe('full');
     expect((await connect()({ n: 5 }, first)).sent.mode).toBe('full'); // another server, or this one after a restart
+    risk = 200; // the same verdict, but of another policy, or signed by another agent with the same ids
+    expect((await connect({ ...options, appliedPolicyHash: `sha256:${'b'.repeat(64)}` })({ n: 6 }, first)).sent.mode).toBe('full');
+    const other = await createReceiptIdentity({ legalName: 'Test Operator', jurisdiction: 'ES' });
+    const { agent_id, session_nonce } = identity.signedPassport.payload;
+    const { human_id } = identity.signedRpr.payload;
+    const same = {
+      ...other,
+      sessionNonce: identity.sessionNonce,
+      signedRpr: { ...other.signedRpr, payload: { ...other.signedRpr.payload, human_id, session_nonce } },
+      signedPassport: { ...other.signedPassport, payload: { ...other.signedPassport.payload, agent_id, session_nonce } },
+    };
+    const wrapped = withDcpReceipt('count', tool, { ...options, identity: same, shortReceipts: true });
+    expect(((await wrapped({ n: 7 }, { _meta: receiptRequest(first) }))._meta as any)[DCP_RECEIPT_KEY].mode).toBe('full');
   }, 60_000);
 
   it('starts again with a full receipt after 100 calls', async () => {
@@ -107,7 +124,7 @@ describe('short receipts', () => {
   }, 120_000);
 
   it('always gives the elevated and maximum tiers a full receipt, with its own intent', async () => {
-    const call = connect({ classify: () => ({ action_type: 'initiate_payment' }), decide: () => ({ decision: 'approve', risk_score: 500, reasons: ['test'] }) });
+    const call = connect({ classify: () => ({ action_type: 'initiate_payment' }), decide: () => ({ decision: 'approve', risk_score: 500, reasons: ['test'] }), appliedPolicyHash });
     const { held: first } = await call({ n: 1 });
     expect(first.cursor).toBeUndefined();
     const { receipt: second, sent } = await call({ n: 2 }, first);
@@ -137,6 +154,9 @@ describe('short receipts', () => {
       expect([mode, nextCursor]).toEqual(['full', undefined]);
     }
     expect((await presented(2, { toString: 1, valueOf: 1 })).mode).toBe('full');
+    // Nor does a long verdict, which may echo what the client sent.
+    const wordy = connect({ decide: () => ({ decision: 'approve', risk_score: 200, reasons: ['x'.repeat(5000)] }), appliedPolicyHash });
+    expect((await wordy({ n: 1 })).cursor).toBeUndefined();
     // Calls at the same time count before they end: the first one and 99 more.
     const { nextCursor } = await presented(3);
     const together = await Promise.all(Array.from({ length: 150 }, (_, i) => presented(i, nextCursor)));
@@ -152,7 +172,7 @@ describe('short receipts', () => {
   }, 120_000);
 
   it('signs the routine tier with ML-DSA-65 on every fiftieth call', async () => {
-    const call = connect({ decide: () => ({ decision: 'approve', risk_score: 100, reasons: ['test'] }) });
+    const call = connect({ decide: () => ({ decision: 'approve', risk_score: 100, reasons: ['test'] }), appliedPolicyHash });
     let held: HeldReceipt | undefined;
     const hybrid: number[] = [];
     for (let n = 1; n <= 51; n++) {
@@ -163,7 +183,7 @@ describe('short receipts', () => {
   }, 60_000);
 
   it('keeps the refusals of a tool in one chain too', async () => {
-    const wrapped = withDcpReceipt('count', () => { throw new Error('it ran'); }, { identity, shortReceipts: true, decide: () => ({ decision: 'block', risk_score: 300, reasons: ['closed'] }) });
+    const wrapped = withDcpReceipt('count', () => { throw new Error('it ran'); }, { identity, shortReceipts: true, decide: () => ({ decision: 'block', risk_score: 300, reasons: ['closed'] }), appliedPolicyHash });
     const first = receiptFrom((await wrapped({ n: 1 }, { _meta: receiptRequest() }))._meta);
     const { receipt: second } = receiptFrom((await wrapped({ n: 2 }, { _meta: receiptRequest(first) }))._meta, first);
     expect((await verifyDcpReceipt(second)).errors).toEqual([]);
@@ -269,11 +289,30 @@ describe('what the evidence covers', () => {
     for (const [given, got] of [
       [{ content: [], structuredContent: { at } }, { content: [], structuredContent: { at: at.toISOString() } }],
       [{ structuredContent: { n: 1 } }, { content: [], structuredContent: { n: 1 } }],
+      [{}, { content: [] }],
+      [{ isError: true }, { content: [], isError: true }],
+      [{ content: null, structuredContent: null }, { content: [], structuredContent: null }],
     ]) {
       const { _meta, ...result } = await withDcpReceipt('count', () => given, { identity })({});
       expect(JSON.parse(JSON.stringify(result))).toEqual(got);
       expect((await verifyDcpReceipt(_meta.dcp_receipt, { arguments: {}, result: got })).errors).toEqual([]);
     }
+  }, 60_000);
+
+  it('gives a receipt to a result whose own _meta is not JSON', async () => {
+    const { _meta } = await withDcpReceipt('count', () => ({ content: [], _meta: { big: 1n } }), { identity })({});
+    expect((await verifyDcpReceipt(_meta.dcp_receipt, { arguments: {}, result: { content: [] } })).errors).toEqual([]);
+  }, 60_000);
+
+  it('does not count the requests for input among the 100 calls of a series', async () => {
+    let pending = false;
+    const wrapped = withDcpReceipt('ask', () => (pending ? { resultType: 'input_required' } : { content: [] }), { identity, shortReceipts: true });
+    const ask = async (cursor?: string) => ((await wrapped({}, { _meta: { [DCP_RECEIPT_KEY]: { cursor } } }))._meta as any)?.[DCP_RECEIPT_KEY];
+    const { nextCursor } = await ask();
+    pending = true;
+    for (let i = 0; i < 100; i++) await ask(nextCursor);
+    pending = false;
+    expect((await ask(nextCursor)).mode).toBe('incremental');
   }, 60_000);
 
   it('gives no receipt to a request for input, and calls an error result a failure', async () => {

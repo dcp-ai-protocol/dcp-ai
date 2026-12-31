@@ -369,7 +369,7 @@ export function withDcpReceipt<A, R>(
     const asked = options.shortReceipts && isObject(_meta) ? _meta[DCP_RECEIPT_KEY] : undefined;
     const request = isObject(asked) ? asked : undefined;
     const { intent_id: _id, timestamp: _at, ...declared } = draft;
-    const key = stableJson([declared, verdict, tier, appliedPolicyHash]);
+    const key = stableJson([declared, verdict, tier, appliedPolicyHash, identity.signedRpr.payload_hash, identity.signedPassport.payload_hash]);
     // The client chooses the request id, and what the operator's functions echo: they must not decide how much is kept.
     const bounded = key.length <= 4096 && toolName.length + String(id ?? '').length <= 256;
     // Every how many calls both signatures are needed: a verifier asks for them too when the passport says `high`.
@@ -412,7 +412,10 @@ export function withDcpReceipt<A, R>(
       try {
         response = await handler(args, extra);
         // Not the end of the call: the client is asked for input and calls again with it. That call gets the receipt.
-        if (isObject(response) && response.resultType === 'input_required') return response as WithDcpReceipt<R>;
+        if (isObject(response) && response.resultType === 'input_required') {
+          thread.calls--; // it adds no entry
+          return response as WithDcpReceipt<R>;
+        }
         outcome = isObject(response) && response.isError === true ? 'failed' : 'completed';
       } catch (e) {
         const message = e instanceof Error ? e.message : String(e);
@@ -422,9 +425,9 @@ export function withDcpReceipt<A, R>(
     }
     // What the caller gets back: an MCP result object; a bare value becomes a text content.
     const returned: Record<string, unknown> = isObject(response)
-      ? { ...response, ...(response.structuredContent !== undefined && { content: response.content ?? [] }) } // MCP requires it, and clients add it
+      ? { ...response, ...((response.resultType ?? 'complete') === 'complete' && { content: response.content ?? [] }) } // MCP requires it, and clients add it
       : { content: response == null ? [] : [{ type: 'text', text: String(response) }] };
-    const result = resultSeen(JSON.parse(JSON.stringify(returned))); // as it travels: a Date is its string
+    const result = JSON.parse(JSON.stringify(resultSeen(returned))); // as it travels: a Date is its string
 
     // From here to the copy of the entries nothing awaits, so calls that run at the same time still form one chain.
     const entry: AuditEventV2 = {
