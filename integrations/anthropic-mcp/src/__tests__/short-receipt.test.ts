@@ -284,7 +284,7 @@ describe('what the evidence covers', () => {
     expect((await verifyDcpReceipt(_meta.dcp_receipt, { arguments: { n: 1 }, result })).errors).toEqual([]);
   }, 60_000);
 
-  it('accepts a receipt of 2.1.0, which hashed the resultType that a tool gave itself', async () => {
+  it('accepts a receipt of 2.2.0 or earlier, which hashed the resultType that a tool gave itself', async () => {
     const result = { content: [], resultType: 'complete' };
     const { bundle } = (await withDcpReceipt('count', () => result, { identity })({}))._meta.dcp_receipt;
     const [entry] = bundle.audit_entries;

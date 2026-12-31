@@ -1395,8 +1395,8 @@ Publicado em 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 e `@dcp-ai/cl
   evidência deixa de fora `resultType`, que os servidores do MCP 2026-07-28 acrescentam a cada resultado; um resultado
   com `resultType: "input_required"` é devolvido sem recibo, que a chamada que traz os dados pedidos recebe; e
   `verifyDcpReceipt` aceita um recibo com várias entradas de auditoria e compara a última. Um
-  recibo que a 2.1.0 emitiu para uma ferramenta que dava ela mesma um `resultType` continua sendo verificado; um cliente
-  com a 2.1.0 rejeita os recibos novos de uma ferramenta assim quando confere o resultado. **Correções:** o wrapper lê a
+  recibo que a 2.2.0 ou uma anterior emitiu para uma ferramenta que dava ela mesma um `resultType` continua sendo verificado; um cliente
+  com a 2.2.0 ou uma anterior rejeita os recibos novos de uma ferramenta assim quando confere o resultado. **Correções:** o wrapper lê a
   requisição também do contexto do SDK do MCP 2.x, e o recibo de uma ferramenta sem schema de entrada tem `{}` como
   argumentos; antes ele resumia no lugar deles o contexto do SDK do MCP, então não correspondia à chamada. Um resultado
   é resumido como o JSON que viaja, então um com um `Date` corresponde, e um sem `content` sai

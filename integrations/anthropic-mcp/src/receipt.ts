@@ -257,8 +257,8 @@ export async function createReceiptIdentity(params: CreateIdentityParams): Promi
 }
 
 /**
- * A receipt is verified later, offline, so it carries no session expiry. The SDK's next minor version after
- * 2.5.0 gives a manifest without one the default expiry of its security tier unless `sessionExpiresAt` is null;
+ * A receipt is verified later, offline, so it carries no session expiry. Since 2.6.0, the SDK gives a manifest
+ * without one the default expiry of its security tier unless `sessionExpiresAt` is null;
  * earlier versions, such as the 2.2.0 this package's lock resolves, type the option as a string and add none,
  * hence the cast.
  */
@@ -613,7 +613,7 @@ export async function verifyDcpReceipt(receipt: SignedBundleV2, options: VerifyR
   if (hasArgs !== hasResult) errors.push('arguments and result must be given together to check the evidence_hash');
   if (entry && hasArgs && hasResult) {
     const seen = [resultSeen(options.result)];
-    // 2.1.0 hashed the `resultType` that a tool gave itself.
+    // 2.2.0 and earlier hashed the `resultType` that a tool gave itself.
     if (isObject(options.result) && 'resultType' in options.result) seen.push({ ...seen[0], resultType: options.result.resultType } as object);
     if (!seen.some((result) => evidence.evidence_hash === hashEvidence({ arguments: options.arguments, result }))) errors.push('evidence_hash does not match the given arguments and result');
   }

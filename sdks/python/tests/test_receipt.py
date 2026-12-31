@@ -381,7 +381,7 @@ def test_what_the_evidence_covers(identity):
 
 
 def test_a_receipt_of_the_published_package_whose_tool_gave_a_result_type(identity):
-    """2.1.0 of ``@dcp-ai/anthropic-mcp`` hashed the ``resultType`` that the tool itself returned."""
+    """2.2.0 and earlier of ``@dcp-ai/anthropic-mcp`` hashed the ``resultType`` that the tool itself returned."""
 
     async def main():
         given = {"content": [], "resultType": "complete"}

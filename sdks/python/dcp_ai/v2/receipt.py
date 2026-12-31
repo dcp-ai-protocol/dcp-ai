@@ -574,7 +574,7 @@ async def verify_dcp_receipt(
         result = _on_wire(result)
         seen = [result_seen(result)]
         if isinstance(result, Mapping) and "resultType" in result:
-            # 2.1.0 of the TypeScript package hashed the one that a tool gave itself.
+            # 2.2.0 and earlier of the TypeScript package hashed the one that a tool gave itself.
             seen.append({**seen[0], "resultType": result["resultType"]})
         if evidence.get("evidence_hash") not in [hash_evidence({"arguments": arguments, "result": r}) for r in seen]:
             errors.append("evidence_hash does not match the given arguments and result")
