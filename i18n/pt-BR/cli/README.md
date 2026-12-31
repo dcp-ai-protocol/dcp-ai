@@ -15,7 +15,7 @@ npm install -g @dcp-ai/cli@^2.3.0
 dcp-ai --version
 ```
 
-A versão 2.3.0 requer `@dcp-ai/sdk` `^2.4.0`, que o npm instala junto. Para as versões disponíveis no registro, veja [Versões publicadas](../../../docs/README.md#published-versions).
+A versão 2.3.0 requer `@dcp-ai/sdk` `^2.4.0`, que o npm instala junto. [Versões publicadas](../../../docs/README.md#published-versions) lista as versões disponíveis no registro; enquanto a 2.3.0 não estiver lá, instale a que ela indica.
 
 <a id="commands"></a>
 

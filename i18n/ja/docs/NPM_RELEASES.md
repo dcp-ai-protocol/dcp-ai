@@ -36,7 +36,7 @@
 
 ## 準備済み・未公開：10 の npm パッケージ
 
-31/12/2026 に準備し、公開していません。各パッケージが公開されて確認されるまで、上のバージョンがレジストリのものです：`@dcp-ai/sdk` 2.6.0、`@dcp-ai/wasm` と `@dcp-ai/cli` 2.3.0、`@dcp-ai/anthropic-mcp`、`@dcp-ai/express`、`@dcp-ai/openclaw` 2.2.0、4 つの `@dcp-ai/create-*` 2.1.0。`@dcp-ai/sdk` 2.6.0 では 2.1.0 の受領書が期限切れになるため、`@dcp-ai/anthropic-mcp` を最初に公開します。何が検証に通るか、セッションがどれだけ続くかが変わるため、更新の前に[変更点](../CHANGELOG.md#prepared-not-published-thirteen-packages)を読んでください。
+31/12/2026 に準備し、公開していません。各パッケージが公開されて確認されるまで、上のバージョンがレジストリのものです：`@dcp-ai/sdk` 2.6.0、`@dcp-ai/wasm` と `@dcp-ai/cli` 2.3.0、`@dcp-ai/anthropic-mcp`、`@dcp-ai/express`、`@dcp-ai/openclaw` 2.2.0、4 つの `@dcp-ai/create-*` 2.1.0。`@dcp-ai/sdk` 2.6.0 では 2.1.0 の受領書が期限切れになるため、`@dcp-ai/anthropic-mcp` を最初に公開します。`publish-integrations.yml` をパッケージ `anthropic-mcp` で手動で実行し、npm が配信するまで待ってください。GitHub Release とオプション `all` は、複数のパッケージを順序なしで同時に開始します。何が検証に通るか、セッションがどれだけ続くかが変わるため、更新の前に[変更点](../CHANGELOG.md#prepared-not-published-thirteen-packages)を読んでください。
 
 <a id="install-the-published-versions"></a>
 

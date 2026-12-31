@@ -18,6 +18,7 @@
 **`@dcp-ai/anthropic-mcp` 2.2.0。** 它在注册表中的可用情况见[已发布版本](../../../../docs/README.md#published-versions)。与 2.1.0 相比：
 
 - **使用 `@dcp-ai/sdk` 2.6.0 时，回执仍不会过期。** 从 2.6.0 起，SDK 会给会话设置默认期限，而此版本指定不过期。2.1.0 没有这样指定，因此与 npm 随之安装的该 SDK 一起使用时，其回执会在 15 分钟到 24 小时后（取决于等级）不再通过验证。请先于 SDK 或与 SDK 一起更新此软件包。
+- **行为变更：使用自己的策略时需要其哈希。** 使用你自己的 `decide` 时，如果不传入 `appliedPolicyHash`，`withDcpReceipt` 会抛出错误。2.1.0 签署的是默认策略的哈希，而该调用并不是由它决定的。
 - **打包。** 软件包包含 `LICENSE`。
 
 包含签名收据（`withDcpReceipt`、`createReceiptIdentity`、`verifyDcpReceipt`）。示例还需要 `@modelcontextprotocol/sdk` 和 `zod`，请另行安装。
@@ -112,12 +113,13 @@ withDcpReceipt('pay_invoice', payInvoice, {
   // Default policy: risk = impact (low 200 / medium 500 / high 900) + 150 per sensitive data class, capped at 1000;
   // approve < 500, escalate < 800, block >= 800. Replace it with your own:
   decide: (intent) => ({ decision: 'escalate', risk_score: 900, reasons: ['payments need a human'] }),
-  appliedPolicyHash: 'sha256:…', // hash of the policy you applied (default: hash of the default rules)
+  appliedPolicyHash: 'sha256:…', // hash of the policy that `decide` applies
 });
 ```
 
-上面的 `'sha256:…'` 是占位符：请传入你的策略真实的 `sha256:` 和 64 个十六进制字符，或者省略
-`appliedPolicyHash`。
+上面的 `'sha256:…'` 是占位符：请传入你的策略真实的 `sha256:` 和 64 个十六进制字符。使用你自己的
+`decide` 时，`appliedPolicyHash` 是必填项：否则回执会指明默认策略，而做出决定的并不是它。
+不传入 `decide` 时，无论传入什么哈希，都由默认策略做出决定。
 
 意图的 `security_tier`（以及决定的 `resolved_tier`）是 SDK 为该意图给出的等级
 （DCP-AI v2.0 §14.2），绝不低于风险评分所对应的等级（200 为 standard，500 为 elevated，800 为

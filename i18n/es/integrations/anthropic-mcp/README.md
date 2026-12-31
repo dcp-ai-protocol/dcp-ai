@@ -18,6 +18,7 @@ Recibos firmados de DCP para las llamadas a herramientas de MCP, además de herr
 **`@dcp-ai/anthropic-mcp` 2.2.0.** Para su disponibilidad en el registro, véase [Versiones publicadas](../../../../docs/README.md#published-versions). Frente a 2.1.0:
 
 - **Los recibos siguen sin caducar con `@dcp-ai/sdk` 2.6.0.** Desde la 2.6.0, el SDK da a una sesión una caducidad por defecto, y esta versión pide que no la haya. La 2.1.0 no lo pide, así que con ese SDK, que npm instala con ella, sus recibos dejan de verificarse entre 15 minutos y 24 horas después, según el nivel. Actualiza este paquete antes que el SDK, o junto con él.
+- **Cambio de comportamiento: una política propia necesita su hash.** Con un `decide` propio, `withDcpReceipt` lanza un error si no pasas `appliedPolicyHash`. La 2.1.0 firmaba el hash de la política por defecto, que no había decidido la llamada.
 - **Empaquetado.** El paquete incluye `LICENSE`.
 
 Incluye recibos firmados (`withDcpReceipt`, `createReceiptIdentity`, `verifyDcpReceipt`). Los ejemplos también necesitan `@modelcontextprotocol/sdk` y `zod`; instálalos por separado.
@@ -112,12 +113,13 @@ withDcpReceipt('pay_invoice', payInvoice, {
   // Default policy: risk = impact (low 200 / medium 500 / high 900) + 150 per sensitive data class, capped at 1000;
   // approve < 500, escalate < 800, block >= 800. Replace it with your own:
   decide: (intent) => ({ decision: 'escalate', risk_score: 900, reasons: ['payments need a human'] }),
-  appliedPolicyHash: 'sha256:…', // hash of the policy you applied (default: hash of the default rules)
+  appliedPolicyHash: 'sha256:…', // hash of the policy that `decide` applies
 });
 ```
 
-El `'sha256:…'` de arriba es un marcador de posición: pasa el `sha256:` real y los 64 caracteres hexadecimales de tu política, u omite
-`appliedPolicyHash`.
+El `'sha256:…'` de arriba es un marcador de posición: pasa el `sha256:` real y los 64 caracteres hexadecimales de tu política. Con tu
+propio `decide`, `appliedPolicyHash` es obligatorio: sin él, el recibo nombraría la política por defecto, que no es la que decidió.
+Sin `decide`, decide la política por defecto, pases el hash que pases.
 
 El `security_tier` de la intención (y el `resolved_tier` de la decisión) es el nivel que el SDK da a la intención
 (DCP-AI v2.0 §14.2), nunca por debajo de lo que implica la puntuación de riesgo (200 standard, 500 elevated, 800

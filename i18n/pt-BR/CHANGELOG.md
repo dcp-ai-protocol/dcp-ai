@@ -36,11 +36,15 @@ Preparados no repositório em 31/12/2026 e **não publicados**. [Versões public
 | `@dcp-ai/create-crewai`, `@dcp-ai/create-express` | 2.1.0 | 2.0.1 |
 | `@dcp-ai/create-langchain`, `@dcp-ai/create-openai` | 2.1.0 | 2.0.2 |
 
-- **Mudança de comportamento: uma sessão expira por padrão.** Sem um `session_expires_at` no manifesto, as funções que assinam bundles V2 nos SDKs agora escrevem a hora da assinatura mais a duração padrão do nível de segurança do bundle: 24 horas em `routine`, 4 horas em `standard`, 1 hora em `elevated` e 15 minutos em `maximum`. Depois disso, um verificador rejeita o bundle; antes ele não tinha fim. Para assinar evidência que é verificada mais tarde, como um recibo, peça que não expire: `sessionExpiresAt: null` (TypeScript, WASM), `session_expires_at=None` (Python), `v2.WithoutSessionExpiry()` (Go) ou `sign_bundle_v2_without_session_expiry` (Rust). Os bundles já emitidos são verificados como antes.
+- **Mudança de comportamento: uma sessão expira por padrão.** Sem um `session_expires_at` no manifesto, as funções que assinam bundles V2 nos SDKs agora escrevem a hora da assinatura mais a duração padrão do nível de segurança do bundle: 24 horas em `routine`, 4 horas em `standard`, 1 hora em `elevated` e 15 minutos em `maximum`. Depois disso, um verificador rejeita o bundle; antes ele não tinha fim. Para assinar evidência que é verificada mais tarde, como um recibo, peça que não expire: `sessionExpiresAt: null` (TypeScript, WASM), `session_expires_at=None` (Python), `v2.WithoutSessionExpiry()` (Go) ou `sign_bundle_v2_without_session_expiry` (Rust). Os bundles já emitidos são verificados como antes. Em Go, `v2.SignBundleV2` agora aceita opções, então um valor de função do seu tipo anterior já não serve.
 - **Mudança de aceitação: inteiros além de ±(2^53 − 1).** Os canonicalizadores dos SDKs e os verificadores os rejeitam, como rejeitam um número com decimais ([Errata 1](../../spec/CANONICALIZATION_PROFILE.md#8-errata) de `dcp-jcs-v1`). Cada linguagem lia um inteiro assim à sua maneira, então uma assinatura feita com um SDK podia falhar em outro. Um artefato assinado antes com um inteiro assim deixa de ser verificado; leve os inteiros maiores como strings decimais. Nenhum outro byte canônico muda.
 - **Mudança de aceitação: cadeias de mandatos.** `verifyMandateChain` (e as suas versões em Python, Go e Rust) rejeita uma cadeia em que um mandato, a sua `sub_delegation` ou uma entrada de `authority_scope` tem um membro que o esquema não define. Antes ele era ignorado, então um limite escrito com outro nome não obrigava ninguém. As cadeias que seguem o esquema não mudam.
 - **Mudança de comportamento: a vinculação de audiência precisa de `verifier_id`.** Com `require_audience_binding` e sem `verifier_id`, uma política de verificação aceitava um bundle vinculado a qualquer verificador. Agora é um erro de configuração.
 - **Mudança de aceitação: segredos de revogação de emergência.** `verifyEmergencyRevocationSecret` (e as suas versões em Python, Go e Rust) só aceita os 64 caracteres hexadecimais minúsculos que o gerador escreve; antes aceitava também outras grafias do mesmo segredo.
+- **Mudança de aceitação: `shamirReconstruct` (TypeScript).** Lança um erro com um índice repetido ou fora de 1 a 255, com uma parte vazia, com dados que não são um `Uint8Array` e, se recebe o limiar como novo segundo argumento, com menos partes que esse limiar. Antes, alguns desses casos davam um segredo errado.
+- **Mudança de comportamento: um nível desconhecido (Python, Go, Rust).** `generate_session_expiry` e `GenerateSessionExpiry` dão a ele a duração de `elevated` (3600 s) em vez de 14400 s, como o TypeScript já fazia.
+- **Mudança de comportamento: uma política própria precisa do seu hash (`@dcp-ai/anthropic-mcp`).** `withDcpReceipt` com um `decide` próprio e sem `appliedPolicyHash` lança um erro ao envolver a ferramenta. Antes, os seus recibos indicavam a política padrão, que não tinha decidido a chamada.
+- **Adicionado: a decisão registrada.** Os middlewares do Express e do FastAPI e a ferramenta de verificação do OpenClaw expõem a decisão de política de um bundle verificado (`recordedDecision`, `recorded_decision`) também sem uma admissão: um bundle verificado pode registrar `block`.
 - **Corrigido: `PQCheckpointManager` (TypeScript, Python)** cobre cada evento de auditoria com um checkpoint. Antes, um evento registrado enquanto um checkpoint era assinado ficava sem nenhum.
 - **Corrigido: comprimentos errados (Go).** `MlKem768Provider.Decapsulate` devolve um erro com um texto cifrado que não tem 1088 bytes, e `SignObject` com uma chave secreta que não tem 64 bytes. Antes, as duas terminavam em um panic.
 - **Corrigido: uma chave secreta curta (Rust).** `sign_object` devolve um erro com uma chave secreta de menos de 32 bytes. Antes terminava em um panic.
@@ -1469,6 +1473,22 @@ Publicado em 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 e `@dcp-ai/cl
 <a id="fixed"></a>
 
 ### Corrigido
+
+- **Recibos MCP: uma política própria precisa do seu hash** (`@dcp-ai/anthropic-mcp`, código-fonte na `main`, não está em
+  nenhuma versão publicada; a 2.1.0 mantém o defeito). `withDcpReceipt` com um `decide` próprio e sem `appliedPolicyHash` assinava recibos cujo
+  `applied_policy_hash` era o hash da política padrão, que não tinha decidido a chamada. Agora lança um erro ao envolver a
+  ferramenta. **Mudança de comportamento:** com `decide`, passe `appliedPolicyHash`, o hash `sha256:` da política que ele
+  aplica. Sem `decide`, nada muda. Os recibos já emitidos são verificados como antes, mas o hash de política dos que foram
+  emitidos assim não identifica a política que decidiu.
+
+- **Serviço de revogações: a lista de negação não traz mais a assinatura de cada revogação** (código-fonte na `main`, não
+  está em nenhuma versão publicada; sem mudança de versão). `/.well-known/dcp-revocations.json` repetia a assinatura
+  composta de cada chave revogada, cerca de 4,7 KB por chave. As fontes de revogação que leem essa lista aceitam no
+  máximo 16 MiB, então com umas 3.400 chaves revogadas não conseguiam mais lê-la, e toda admissão `strict-v1` que
+  dependia dela falhava com `REVOCATION_INVALID`. As entradas não incluem mais `signature` nem `composite_sig`, que
+  nenhum leitor da lista usa, e nos mesmos 16 MiB cabem umas 82.000 chaves revogadas. `GET /list` e `GET /v2/list`
+  continuam devolvendo cada revogação com a sua assinatura. **Mudança de comportamento:** um cliente que obtinha as
+  assinaturas da lista de negação precisa lê-las ali.
 
 - **SDKs de TypeScript e de Python: o gerenciador de checkpoints cobre cada evento de auditoria uma vez** (código-fonte
   em `main`, não publicado; o `@dcp-ai/sdk` 2.5.0 e o `dcp-ai` 2.12.0 mantêm o defeito; sem mudança de versão). O

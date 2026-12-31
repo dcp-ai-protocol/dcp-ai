@@ -36,7 +36,7 @@ Os três tarballs do registro são idênticos byte a byte aos artefatos revisado
 
 ## Preparados, não publicados: dez pacotes npm
 
-Preparados em 31/12/2026 e não publicados; as versões acima continuam sendo as do registro até que cada pacote seja publicado e verificado: `@dcp-ai/sdk` 2.6.0, `@dcp-ai/wasm` e `@dcp-ai/cli` 2.3.0, `@dcp-ai/anthropic-mcp`, `@dcp-ai/express` e `@dcp-ai/openclaw` 2.2.0, e os quatro `@dcp-ai/create-*` 2.1.0. `@dcp-ai/anthropic-mcp` é publicado primeiro, porque os recibos da sua 2.1.0 expiram com `@dcp-ai/sdk` 2.6.0. Mudam o que é verificado e quanto dura uma sessão: leia [o que muda](../CHANGELOG.md#prepared-not-published-thirteen-packages) antes de atualizar.
+Preparados em 31/12/2026 e não publicados; as versões acima continuam sendo as do registro até que cada pacote seja publicado e verificado: `@dcp-ai/sdk` 2.6.0, `@dcp-ai/wasm` e `@dcp-ai/cli` 2.3.0, `@dcp-ai/anthropic-mcp`, `@dcp-ai/express` e `@dcp-ai/openclaw` 2.2.0, e os quatro `@dcp-ai/create-*` 2.1.0. `@dcp-ai/anthropic-mcp` é publicado primeiro, porque os recibos da sua 2.1.0 expiram com `@dcp-ai/sdk` 2.6.0: execute `publish-integrations.yml` manualmente com o pacote `anthropic-mcp` e espere até que o npm o sirva. Uma GitHub Release, ou a opção `all`, inicia vários pacotes ao mesmo tempo, sem ordem. Mudam o que é verificado e quanto dura uma sessão: leia [o que muda](../CHANGELOG.md#prepared-not-published-thirteen-packages) antes de atualizar.
 
 <a id="install-the-published-versions"></a>
 

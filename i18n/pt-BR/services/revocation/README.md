@@ -4,7 +4,7 @@
 
 # Serviço de revogação
 
-> Tradução informativa da [versão em inglês](../../../../services/revocation/README.md), atualizada em 18/11/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
+> Tradução informativa da [versão em inglês](../../../../services/revocation/README.md), atualizada em 31/12/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
 
 Serviço HTTP para publicar e consultar revogações de agentes do DCP. Suporta tanto a V1 (no nível do agente) quanto a V2 (no nível do kid, revogação de emergência, acompanhamento de certificados de curta duração). Expõe um endpoint `.well-known` para consultas padronizadas.
 
@@ -370,7 +370,6 @@ curl http://localhost:3003/.well-known/dcp-revocations.json
       "human_id": "human-001",
       "timestamp": "2026-03-01T00:00:00.000Z",
       "reason": "key_compromise_emergency",
-      "signature": "emergency_revocation",
       "emergency": true
     }
   ],
@@ -392,7 +391,7 @@ Este endpoint pode ser:
 - Armazenado em cache por CDNs
 - Servido como arquivo estático em produção
 
-A lista não traz assinatura: um verificador confia nela por causa da URL e do HTTPS de onde vem, então uma cópia em CDN ou estática precisa manter essa confiança. Uma cópia em cache só está tão atualizada quanto a sua última atualização: uma revogação recém-adicionada não aparece até a cópia ser atualizada. As demais checagens de admissão e os requisitos de atualização continuam valendo. A fonte de revogação da admissão lê este formato como uma lista de negação completa e falha quando não consegue obtê-la ([docs/ADMISSION.md](../../../../docs/ADMISSION.md#revocation-sources)).
+Nem a lista nem cada uma das suas entradas trazem assinatura (`GET /list` e `GET /v2/list` devolvem cada revogação com a sua): um verificador confia nela por causa da URL e do HTTPS de onde vem, então uma cópia em CDN ou estática precisa manter essa confiança. Uma cópia em cache só está tão atualizada quanto a sua última atualização: uma revogação recém-adicionada não aparece até a cópia ser atualizada. As demais checagens de admissão e os requisitos de atualização continuam valendo. A fonte de revogação da admissão lê este formato como uma lista de negação completa e falha quando não consegue obtê-la ([docs/ADMISSION.md](../../../../docs/ADMISSION.md#revocation-sources)).
 
 <a id="configuration"></a>
 

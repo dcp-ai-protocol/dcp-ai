@@ -28,7 +28,7 @@ The three registry tarballs are byte-identical to the reviewed artifacts, with m
 
 ## Prepared, not published: ten npm packages
 
-Prepared on 31/12/2026 and not published; the versions above stay the registry's until each package is published and checked: `@dcp-ai/sdk` 2.6.0, `@dcp-ai/wasm` and `@dcp-ai/cli` 2.3.0, `@dcp-ai/anthropic-mcp`, `@dcp-ai/express` and `@dcp-ai/openclaw` 2.2.0, and the four `@dcp-ai/create-*` 2.1.0. `@dcp-ai/anthropic-mcp` is published first, because the receipts of its 2.1.0 expire with `@dcp-ai/sdk` 2.6.0. They change what verifies and how long a session lasts: read [what changes](../CHANGELOG.md#prepared-not-published-thirteen-packages) before you update.
+Prepared on 31/12/2026 and not published; the versions above stay the registry's until each package is published and checked: `@dcp-ai/sdk` 2.6.0, `@dcp-ai/wasm` and `@dcp-ai/cli` 2.3.0, `@dcp-ai/anthropic-mcp`, `@dcp-ai/express` and `@dcp-ai/openclaw` 2.2.0, and the four `@dcp-ai/create-*` 2.1.0. `@dcp-ai/anthropic-mcp` is published first, because the receipts of its 2.1.0 expire with `@dcp-ai/sdk` 2.6.0: run `publish-integrations.yml` by hand with the package `anthropic-mcp`, and wait until npm serves it. A GitHub Release, or the option `all`, starts several packages at the same time, in no order. They change what verifies and how long a session lasts: read [what changes](../CHANGELOG.md#prepared-not-published-thirteen-packages) before you update.
 
 ## Install the published versions
 

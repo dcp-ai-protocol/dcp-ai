@@ -15,7 +15,7 @@ npm install -g @dcp-ai/cli@^2.3.0
 dcp-ai --version
 ```
 
-2.3.0 版本要求 `@dcp-ai/sdk` `^2.4.0`，npm 会一并安装。注册表中可用的版本见[已发布版本](../../../docs/README.md#published-versions)。
+2.3.0 版本要求 `@dcp-ai/sdk` `^2.4.0`，npm 会一并安装。注册表中可用的版本见[已发布版本](../../../docs/README.md#published-versions)；在 2.3.0 列入其中之前，请安装那里所列的版本。
 
 <a id="commands"></a>
 

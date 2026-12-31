@@ -36,7 +36,7 @@
 
 ## 已准备、未发布：十个 npm 包
 
-于 31/12/2026 准备，未发布；在每个包发布并核对之前，上面的版本仍是注册表中的版本：`@dcp-ai/sdk` 2.6.0，`@dcp-ai/wasm` 和 `@dcp-ai/cli` 2.3.0，`@dcp-ai/anthropic-mcp`、`@dcp-ai/express` 和 `@dcp-ai/openclaw` 2.2.0，以及四个 `@dcp-ai/create-*` 2.1.0。首先发布 `@dcp-ai/anthropic-mcp`，因为使用 `@dcp-ai/sdk` 2.6.0 时其 2.1.0 版本的回执会过期。它们会改变哪些内容能通过验证以及会话持续多久：更新前请阅读[变更内容](../CHANGELOG.md#prepared-not-published-thirteen-packages)。
+于 31/12/2026 准备，未发布；在每个包发布并核对之前，上面的版本仍是注册表中的版本：`@dcp-ai/sdk` 2.6.0，`@dcp-ai/wasm` 和 `@dcp-ai/cli` 2.3.0，`@dcp-ai/anthropic-mcp`、`@dcp-ai/express` 和 `@dcp-ai/openclaw` 2.2.0，以及四个 `@dcp-ai/create-*` 2.1.0。首先发布 `@dcp-ai/anthropic-mcp`，因为使用 `@dcp-ai/sdk` 2.6.0 时其 2.1.0 版本的回执会过期。请手动运行 `publish-integrations.yml`，选择软件包 `anthropic-mcp`，并等到 npm 提供它为止。GitHub Release 或选项 `all` 会同时启动多个软件包，没有先后顺序。它们会改变哪些内容能通过验证以及会话持续多久：更新前请阅读[变更内容](../CHANGELOG.md#prepared-not-published-thirteen-packages)。
 
 <a id="install-the-published-versions"></a>
 

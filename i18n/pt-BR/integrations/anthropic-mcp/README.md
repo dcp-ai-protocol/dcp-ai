@@ -18,6 +18,7 @@ Recibos assinados do DCP para as chamadas de ferramentas do MCP, além de ferram
 **`@dcp-ai/anthropic-mcp` 2.2.0.** Para a disponibilidade dela no registro, veja [Versões publicadas](../../../../docs/README.md#published-versions). Em comparação com a 2.1.0:
 
 - **Os recibos continuam sem expirar com `@dcp-ai/sdk` 2.6.0.** A partir da 2.6.0, o SDK dá a uma sessão uma expiração padrão, e esta versão pede que não haja nenhuma. A 2.1.0 não pede, então com esse SDK, que o npm instala com ela, os seus recibos deixam de ser verificados entre 15 minutos e 24 horas depois, conforme o nível. Atualize este pacote antes do SDK, ou junto com ele.
+- **Mudança de comportamento: uma política própria precisa do seu hash.** Com um `decide` próprio, `withDcpReceipt` lança um erro se você não passar `appliedPolicyHash`. A 2.1.0 assinava o hash da política padrão, que não tinha decidido a chamada.
 - **Empacotamento.** O pacote inclui `LICENSE`.
 
 Inclui recibos assinados (`withDcpReceipt`, `createReceiptIdentity`, `verifyDcpReceipt`). Os exemplos também precisam de `@modelcontextprotocol/sdk` e `zod`; instale-os separadamente.
@@ -112,12 +113,13 @@ withDcpReceipt('pay_invoice', payInvoice, {
   // Default policy: risk = impact (low 200 / medium 500 / high 900) + 150 per sensitive data class, capped at 1000;
   // approve < 500, escalate < 800, block >= 800. Replace it with your own:
   decide: (intent) => ({ decision: 'escalate', risk_score: 900, reasons: ['payments need a human'] }),
-  appliedPolicyHash: 'sha256:…', // hash of the policy you applied (default: hash of the default rules)
+  appliedPolicyHash: 'sha256:…', // hash of the policy that `decide` applies
 });
 ```
 
-O `'sha256:…'` acima é um marcador de posição: passe o `sha256:` real e os 64 caracteres hexadecimais da sua política, ou omita
-`appliedPolicyHash`.
+O `'sha256:…'` acima é um marcador de posição: passe o `sha256:` real e os 64 caracteres hexadecimais da sua política. Com o
+seu próprio `decide`, `appliedPolicyHash` é obrigatório: sem ele, o recibo indicaria a política padrão, que não foi a que decidiu.
+Sem `decide`, quem decide é a política padrão, seja qual for o hash que você passar.
 
 O `security_tier` da intenção (e o `resolved_tier` da decisão) é o nível que o SDK dá à intenção
 (DCP-AI v2.0 §14.2), nunca abaixo do que a pontuação de risco implica (200 standard, 500 elevated, 800

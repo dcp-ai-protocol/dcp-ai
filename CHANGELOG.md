@@ -28,11 +28,15 @@ Prepared in the repository on 31/12/2026 and **not published**. [Published versi
 | `@dcp-ai/create-crewai`, `@dcp-ai/create-express` | 2.1.0 | 2.0.1 |
 | `@dcp-ai/create-langchain`, `@dcp-ai/create-openai` | 2.1.0 | 2.0.2 |
 
-- **Behaviour change: a session expires by default.** Without a `session_expires_at` in the manifest, the V2 bundle signers of the SDKs now write the signing time plus the default duration of the bundle's security tier: 24 hours for `routine`, 4 hours for `standard`, 1 hour for `elevated` and 15 minutes for `maximum`. A verifier rejects the bundle after that; before, it had no end. To sign evidence that is verified later, such as a receipt, ask for no expiry: `sessionExpiresAt: null` (TypeScript, WASM), `session_expires_at=None` (Python), `v2.WithoutSessionExpiry()` (Go) or `sign_bundle_v2_without_session_expiry` (Rust). Bundles already issued verify as before.
+- **Behaviour change: a session expires by default.** Without a `session_expires_at` in the manifest, the V2 bundle signers of the SDKs now write the signing time plus the default duration of the bundle's security tier: 24 hours for `routine`, 4 hours for `standard`, 1 hour for `elevated` and 15 minutes for `maximum`. A verifier rejects the bundle after that; before, it had no end. To sign evidence that is verified later, such as a receipt, ask for no expiry: `sessionExpiresAt: null` (TypeScript, WASM), `session_expires_at=None` (Python), `v2.WithoutSessionExpiry()` (Go) or `sign_bundle_v2_without_session_expiry` (Rust). Bundles already issued verify as before. In Go, `v2.SignBundleV2` takes options now, so a function value of its old type no longer fits.
 - **Acceptance change: integers past ±(2^53 − 1).** The canonicalizers of the SDKs and the verifiers reject them, as they reject a fraction ([Erratum 1](spec/CANONICALIZATION_PROFILE.md#8-errata) of `dcp-jcs-v1`). Each language read such an integer in its own way, so a signature made with one SDK could fail in another. An artifact signed earlier with such an integer no longer verifies; carry larger integers as decimal strings. No other canonical byte changes.
 - **Acceptance change: mandate chains.** `verifyMandateChain` (and its Python, Go and Rust ports) rejects a chain in which a mandate, its `sub_delegation` or an `authority_scope` entry has a member that the schema does not define. Before, such a member was ignored, so a limit written under another name bound nobody. Chains that follow the schema are not affected.
 - **Behaviour change: audience binding needs `verifier_id`.** With `require_audience_binding` and no `verifier_id`, a verifier policy accepted a bundle bound to any verifier. Now it is a configuration error.
 - **Acceptance change: emergency revocation secrets.** `verifyEmergencyRevocationSecret` (and its Python, Go and Rust ports) takes only the 64 lowercase hexadecimal characters that the generator writes; before, it took other spellings of the same secret too.
+- **Acceptance change: `shamirReconstruct` (TypeScript).** It throws for a repeated index or one outside 1 to 255, for an empty share, for data that is not a `Uint8Array` and, given the threshold as its new second argument, for fewer shares than that. Before, some of these gave a wrong secret.
+- **Behaviour change: an unknown tier name (Python, Go, Rust).** `generate_session_expiry` and `GenerateSessionExpiry` give it the elevated duration (3600 s) instead of 14400 s, as TypeScript already did.
+- **Behaviour change: a policy of your own needs its hash (`@dcp-ai/anthropic-mcp`).** `withDcpReceipt` with its own `decide` and no `appliedPolicyHash` throws when the tool is wrapped. Before, its receipts named the default policy, which had not decided the call.
+- **Added: the recorded decision.** The Express and FastAPI middlewares and the OpenClaw verification tool expose the policy decision of a verified bundle (`recordedDecision`, `recorded_decision`) without an admission too: a verified bundle can record `block`.
 - **Fixed: `PQCheckpointManager` (TypeScript, Python)** covers each audit event with one checkpoint. Before, an event recorded while a checkpoint was being signed was left without one.
 - **Fixed: wrong lengths (Go).** `MlKem768Provider.Decapsulate` returns an error for a ciphertext that is not 1088 bytes long, and `SignObject` for a secret key that is not 64 bytes long. Before, both panicked.
 - **Fixed: a short secret key (Rust).** `sign_object` returns an error for a secret key of fewer than 32 bytes. Before, it panicked.
@@ -1408,6 +1412,21 @@ Published on 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/
   after the first, which still compiles).
 
 ### Fixed
+
+- **MCP receipts: a policy of your own needs its hash** (`@dcp-ai/anthropic-mcp`, source on `main`, not in a published
+  version; 2.1.0 keeps the defect). `withDcpReceipt` with its own `decide` and no `appliedPolicyHash` signed receipts whose `applied_policy_hash`
+  was the hash of the default policy, which had not decided the call. It now throws when the tool is wrapped.
+  **Behaviour change:** with `decide`, pass `appliedPolicyHash`, the `sha256:` hash of the policy that it applies.
+  Without `decide`, nothing changes. Receipts already issued verify as before, but the policy hash of those issued that
+  way does not identify the policy that decided.
+
+- **Revocation service: the deny list no longer carries the signature of each revocation** (source on `main`, not in a
+  published version; no version bump). `/.well-known/dcp-revocations.json` repeated the composite signature of every
+  revoked key, about 4.7 KB each. The deny-list revocation sources read at most 16 MiB, so with some 3,400 revoked keys
+  they could no longer read the list, and every `strict-v1` admission that depended on it failed with
+  `REVOCATION_INVALID`. The entries now leave out `signature` and `composite_sig`, which no reader of the list uses,
+  and the same 16 MiB hold about 82,000 revoked keys. `GET /list` and `GET /v2/list` still return each revocation with
+  its signature. **Behaviour change:** a client that took the signatures from the deny list must read them there.
 
 - **TypeScript and Python SDKs: a checkpoint manager covers each audit event once** (source on `main`, not published;
   `@dcp-ai/sdk` 2.5.0 and `dcp-ai` 2.12.0 keep the defect; no version bump). `PQCheckpointManager` signs a checkpoint

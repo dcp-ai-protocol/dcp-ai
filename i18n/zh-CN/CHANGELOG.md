@@ -35,11 +35,15 @@
 | `@dcp-ai/create-crewai`, `@dcp-ai/create-express` | 2.1.0 | 2.0.1 |
 | `@dcp-ai/create-langchain`, `@dcp-ai/create-openai` | 2.1.0 | 2.0.2 |
 
-- **行为变更：会话默认会过期。** 如果清单中没有 `session_expires_at`，各 SDK 中签署 V2 bundle 的函数现在会写入签名时间加上 bundle 所属安全等级的默认时长：`routine` 为 24 小时，`standard` 为 4 小时，`elevated` 为 1 小时，`maximum` 为 15 分钟。此后验证器会拒绝该 bundle；以前它没有期限。如果要签署以后才验证的证据，例如回执，请指定不过期：`sessionExpiresAt: null` (TypeScript, WASM)、`session_expires_at=None` (Python)、`v2.WithoutSessionExpiry()` (Go) 或 `sign_bundle_v2_without_session_expiry` (Rust)。已签发的 bundle 仍像以前一样通过验证。
+- **行为变更：会话默认会过期。** 如果清单中没有 `session_expires_at`，各 SDK 中签署 V2 bundle 的函数现在会写入签名时间加上 bundle 所属安全等级的默认时长：`routine` 为 24 小时，`standard` 为 4 小时，`elevated` 为 1 小时，`maximum` 为 15 分钟。此后验证器会拒绝该 bundle；以前它没有期限。如果要签署以后才验证的证据，例如回执，请指定不过期：`sessionExpiresAt: null` (TypeScript, WASM)、`session_expires_at=None` (Python)、`v2.WithoutSessionExpiry()` (Go) 或 `sign_bundle_v2_without_session_expiry` (Rust)。已签发的 bundle 仍像以前一样通过验证。在 Go 中，`v2.SignBundleV2` 现在接受选项，因此其旧类型的函数值不再适用。
 - **接受范围变化：超出 ±(2^53 − 1) 的整数。** 各 SDK 的规范化函数和验证器会拒绝它们，就像拒绝小数一样（`dcp-jcs-v1` 的[勘误 1](../../spec/CANONICALIZATION_PROFILE.md#8-errata)）。以前每种语言读取这类整数的方式不同，因此用一个 SDK 生成的签名可能在另一个 SDK 中失败。以前签署的、含有这类整数的制品不再通过验证；请用十进制字符串携带更大的整数。其他规范化字节均不变。
 - **接受范围变化：委托书链。** 如果链中某个委托书、其 `sub_delegation` 或某个 `authority_scope` 条目带有模式未定义的成员，`verifyMandateChain`（以及 Python、Go 和 Rust 中的对应函数）会拒绝该链。以前这类成员会被忽略，因此用其他名称书写的限制对任何人都没有约束力。遵循模式的链不受影响。
 - **行为变更：受众绑定需要 `verifier_id`。** 设置了 `require_audience_binding` 而没有 `verifier_id` 的验证策略，以前会接受绑定到任何验证器的 bundle。现在，这是一个配置错误。
 - **接受范围变化：紧急吊销密钥。** `verifyEmergencyRevocationSecret`（以及 Python、Go 和 Rust 中的对应函数）只接受生成函数写出的 64 个小写十六进制字符；以前也接受同一密钥的其他写法。
+- **接受范围变化：`shamirReconstruct`（TypeScript）。** 对于重复的索引、1 到 255 之外的索引、空份额以及不是 `Uint8Array` 的数据，它会抛出错误；如果通过新的第二个参数传入阈值，份额少于该阈值时也会抛出错误。以前，其中一些情况会得到错误的密钥。
+- **行为变更：未知的等级名称（Python、Go、Rust）。** `generate_session_expiry` 和 `GenerateSessionExpiry` 会给它 `elevated` 的时长（3600 秒），而不是 14400 秒；TypeScript 早已如此。
+- **行为变更：使用自己的策略时需要其哈希（`@dcp-ai/anthropic-mcp`）。** `withDcpReceipt` 在使用自己的 `decide` 且未传入 `appliedPolicyHash` 时，会在包装工具时抛出错误。以前，其回执指明的是默认策略，而该调用并不是由它决定的。
+- **新增：记录的决定。** Express 和 FastAPI 中间件以及 OpenClaw 的验证工具在不进行准入时，也会公开已验证 bundle 的策略决定（`recordedDecision`、`recorded_decision`）：已验证的 bundle 可能记录的是 `block`。
 - **修复：`PQCheckpointManager`（TypeScript、Python）** 用一个检查点覆盖每个审计事件。以前，在签署检查点期间记录的事件不会被任何检查点覆盖。
 - **修复：长度错误（Go）。** 对于不是 1088 字节的密文，`MlKem768Provider.Decapsulate` 会返回错误；对于不是 64 字节的私钥，`SignObject` 会返回错误。以前两者都会 panic。
 - **修复：私钥过短（Rust）。** 对于少于 32 字节的私钥，`sign_object` 会返回错误。以前会 panic。
@@ -1097,6 +1101,19 @@
 <a id="fixed"></a>
 
 ### 修复
+
+- **MCP 回执：使用自己的策略时需要其哈希**（`@dcp-ai/anthropic-mcp`，仅为 `main` 上的源代码，不在任何已发布版本中；2.1.0 仍有此缺陷）。
+  `withDcpReceipt` 在使用自己的 `decide` 且未传入 `appliedPolicyHash` 时，签署的回执中 `applied_policy_hash` 是默认策略的
+  哈希，而该调用并不是由默认策略决定的。现在会在包装工具时抛出错误。**行为变更：** 使用 `decide` 时，请传入
+  `appliedPolicyHash`，即它所应用策略的 `sha256:` 哈希。不使用 `decide` 时没有任何变化。已签发的回执仍照常通过验证，但以
+  这种方式签发的回执，其策略哈希并不标识做出决定的策略。
+
+- **撤销服务：拒绝列表不再携带每条撤销的签名**（仅为 `main` 上的源代码，不在任何已发布版本中；版本号不变）。
+  `/.well-known/dcp-revocations.json` 此前会重复每个被撤销密钥的复合签名，每个约 4.7 KB。读取拒绝列表的撤销来源最多接受
+  16 MiB，因此当被撤销的密钥达到约 3,400 个时就无法再读取该列表，所有依赖它的 `strict-v1` 准入都会以
+  `REVOCATION_INVALID` 失败。条目现在不再包含 `signature` 和 `composite_sig`（该列表的读取方都不使用它们），同样的
+  16 MiB 可容纳约 82,000 个被撤销的密钥。`GET /list` 和 `GET /v2/list` 仍返回每条撤销及其签名。**行为变更：** 此前从拒绝
+  列表获取签名的客户端必须改从这两个接口读取。
 
 - **TypeScript 和 Python SDK：检查点管理器对每个审计事件恰好覆盖一次**（`main` 上的源代码，尚未发布；`@dcp-ai/sdk` 2.5.0 和 `dcp-ai` 2.12.0 仍有此缺陷；版本号不变）。
   `PQCheckpointManager` 以异步方式签名检查点，之后会丢弃所有待处理事件，包括签名期间记录的事件，因此没有任何检查点覆盖它们；同时进行的两次调用也可能把同一事件覆盖两次。

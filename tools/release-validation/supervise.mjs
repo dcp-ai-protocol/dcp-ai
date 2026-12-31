@@ -32,6 +32,14 @@ export function processTable() {
   return rows;
 }
 
+/**
+ * Whether the process `pid` is running. One that was killed and that its new parent has not reaped yet (a zombie)
+ * still answers kill(pid, 0); it is gone here, as for the supervisor.
+ */
+export function isRunning(pid) {
+  return processTable().some((p) => p.pid === pid && !p.stat.startsWith('Z'));
+}
+
 /** Every process of `table` that descends from one of `roots` (the roots themselves excluded). */
 export function descendantsOf(roots, table) {
   const seen = new Set(roots);

@@ -4,7 +4,7 @@
 
 # Documentação
 
-> Tradução informativa da [versão em inglês](../../../docs/README.md), atualizada em 01/12/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
+> Tradução informativa da [versão em inglês](../../../docs/README.md), atualizada em 31/12/2026. Em caso de divergência, prevalece a versão em inglês. Identificadores, comandos e blocos de código são mantidos sem tradução.
 
 Este índice organiza a documentação do DCP-AI por tarefa: primeiros passos, arquitetura e segurança, testes, referência,
 operações, especificações e propostas. As versões atuais dos pacotes em cada registro estão em
@@ -87,6 +87,7 @@ Verificadas em 30/11/2026. As versões dos pacotes são independentes da versão
 - [API_REFERENCE.md](../../../docs/API_REFERENCE.md) — Referência da API do SDK TypeScript, como está em `main`
 - [NIST_CONFORMITY.md](../../../docs/NIST_CONFORMITY.md) — Declaração de conformidade com NIST FIPS 203/204/205
 - [EU_AI_ACT_MAPPING.md](../../../docs/EU_AI_ACT_MAPPING.md) — Obrigações de registro, supervisão humana e manutenção de registros do Regulamento de IA da UE (Regulamento (UE) 2024/1689) mapeadas para os artefatos DCP
+- [WIMSE_AIMS_MAPPING.md](../../../docs/WIMSE_AIMS_MAPPING.md) — O que um recibo DCP cobre dos registros de auditoria que o rascunho WIMSE AIMS do IETF exige, e o que não cobre
 - [MIGRATION_V1_V2.md](../../../docs/MIGRATION_V1_V2.md) — Migrar do DCP v1.0 para o v2.0
 
 <a id="operations"></a>

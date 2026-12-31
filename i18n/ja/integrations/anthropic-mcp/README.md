@@ -18,6 +18,7 @@ MCP のツール呼び出しに対する DCP の署名付き受領書と、MCP �
 **`@dcp-ai/anthropic-mcp` 2.2.0。** レジストリでの提供状況は[公開済みバージョン](../../../../docs/README.md#published-versions)を参照してください。2.1.0 との違い：
 
 - **`@dcp-ai/sdk` 2.6.0 でも、受領書は期限切れになりません。** 2.6.0 以降の SDK はセッションに既定の期限を付けますが、このバージョンは期限なしを指定します。2.1.0 は指定しないため、npm が一緒にインストールするその SDK では、受領書は階層に応じて 15 分から 24 時間で検証に通らなくなります。このパッケージを SDK より先に、または SDK と同時に更新してください。
+- **動作の変更：独自のポリシーにはそのハッシュが必要です。** 独自の `decide` を使う場合、`appliedPolicyHash` を渡さないと `withDcpReceipt` はエラーを投げます。2.1.0 は、呼び出しを決定していない既定のポリシーのハッシュに署名していました。
 - **パッケージング。** パッケージに `LICENSE` を含めます。
 
 署名付き受領書（`withDcpReceipt`、`createReceiptIdentity`、`verifyDcpReceipt`）を含みます。例には `@modelcontextprotocol/sdk` と `zod` も必要です。別途インストールしてください。
@@ -112,12 +113,13 @@ withDcpReceipt('pay_invoice', payInvoice, {
   // Default policy: risk = impact (low 200 / medium 500 / high 900) + 150 per sensitive data class, capped at 1000;
   // approve < 500, escalate < 800, block >= 800. Replace it with your own:
   decide: (intent) => ({ decision: 'escalate', risk_score: 900, reasons: ['payments need a human'] }),
-  appliedPolicyHash: 'sha256:…', // hash of the policy you applied (default: hash of the default rules)
+  appliedPolicyHash: 'sha256:…', // hash of the policy that `decide` applies
 });
 ```
 
-上の `'sha256:…'` はプレースホルダーです。ポリシーの本当の `sha256:` と 64 文字の 16 進数を渡すか、
-`appliedPolicyHash` を省いてください。
+上の `'sha256:…'` はプレースホルダーです。ポリシーの本当の `sha256:` と 64 文字の 16 進数を渡してください。
+独自の `decide` を使う場合、`appliedPolicyHash` は必須です。省くと、受領書は実際には決定していない既定のポリシーを示すことになります。
+`decide` を渡さない場合は、どのハッシュを渡しても、既定のポリシーが決定します。
 
 意図の `security_tier`（と判断の `resolved_tier`）は、SDK がその意図に与えるティア
 （DCP-AI v2.0 §14.2）で、リスクスコアが示すもの（200 で standard、500 で elevated、800 で
