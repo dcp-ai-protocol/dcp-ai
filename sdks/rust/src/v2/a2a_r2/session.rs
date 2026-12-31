@@ -497,7 +497,8 @@ impl R2Session {
         );
         if codes.is_empty() {
             if let Some(checked_at) = snapshot.as_ref().and_then(snapshot_checked_at) {
-                self.revocation_checked_at = checked_at;
+                // The newest snapshot stands, unless it is in the future, which a clock that was set back leaves.
+                self.revocation_checked_at = checked_at.max(self.revocation_checked_at.min(now));
                 return Ok(R2RevocationCheck::Ok);
             }
         }

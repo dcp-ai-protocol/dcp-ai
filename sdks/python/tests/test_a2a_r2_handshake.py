@@ -693,6 +693,47 @@ async def test_revocation_in_the_session(c):
 
 
 @pytest.mark.asyncio
+async def test_an_older_snapshot_after_a_newer_one_does_not_shorten_the_check(c):
+    source = SnapshotSource()
+    i, _, clock = await _sessions(c, i_source=source)
+    clock.now = NOW + 240_000
+    for checked_at in ("2026-12-01T10:04:00Z", "2026-12-01T10:00:00Z"):
+        source.checked_at = checked_at
+        assert (await i.check_revocation()).ok
+    clock.now += 100_000
+    i.send({})
+
+
+@pytest.mark.asyncio
+async def test_a_clock_set_back_does_not_lengthen_the_check(c):
+    source = SnapshotSource()
+    i, _, clock = await _sessions(c, i_source=source)
+    for now, checked_at in ((NOW + 1_500_000, "2026-12-01T10:25:00Z"), (NOW, "2026-12-01T10:00:00Z")):
+        clock.now, source.checked_at = now, checked_at
+        assert (await i.check_revocation()).ok
+    clock.now += 301_000
+    with pytest.raises(R2SessionError) as caught:
+        i.send({})
+    assert caught.value.code == "revocation_stale"
+
+
+@pytest.mark.asyncio
+async def test_a_session_closed_while_the_source_answers_stays_closed(c):
+    source = SnapshotSource()
+    session = None
+
+    async def closing(subjects):
+        if session is not None:
+            session.close("complete", "sha256:" + "ab" * 32)
+        return source(subjects)
+
+    session, _, _ = await _sessions(c, i_source=closing)
+    with pytest.raises(R2SessionError) as caught:
+        await session.check_revocation()
+    assert caught.value.code == "session_closed" and session.state == "closed"
+
+
+@pytest.mark.asyncio
 async def test_lifetime_cap(c):
     i, r, clock = await _sessions(c)
     in_flight = i.send({"late": True})

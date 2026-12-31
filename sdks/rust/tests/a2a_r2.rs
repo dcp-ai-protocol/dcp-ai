@@ -605,6 +605,20 @@ fn the_lifetime_cap_leaves_only_close() {
     assert!(!is.is_open());
 }
 
+/// A clock that jumps ahead and is set back must not leave a check time in the future, which would never get stale.
+#[test]
+fn a_clock_set_back_does_not_lengthen_the_check() {
+    let w = World::new();
+    let (mut is, _rs) = handshake(&mut w.initiator(), &mut w.responder()).unwrap();
+    for step in [1_500_000, -1_500_000] {
+        w.env.advance(step);
+        w.env.refresh();
+        assert_eq!(is.check_revocation(None).unwrap(), R2RevocationCheck::Ok);
+    }
+    w.env.advance(301_000);
+    assert_eq!(session_code(is.send(&json!({}))), "revocation_stale");
+}
+
 #[test]
 fn revocation_during_the_session() {
     let w = World::new();

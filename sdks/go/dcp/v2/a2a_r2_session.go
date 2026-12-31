@@ -720,7 +720,11 @@ func (s *A2AR2Session) CheckRevocation(auditSummaryHash string) (*A2AR2Revocatio
 		checkedAt, bad = s.cfg.judgeRevocation(snapshot, s.subjects, now)
 	}
 	if bad == "" {
-		s.checkedAt = checkedAt
+		// With concurrent checks, a slower one can bring an older snapshot: the newest stands, unless it is in the
+		// future, which a clock that was set back leaves.
+		if checkedAt.After(s.checkedAt) || s.checkedAt.After(now) {
+			s.checkedAt = checkedAt
+		}
 		return &A2AR2RevocationCheck{OK: true}, nil
 	}
 	record, _ := s.sealClose("revocation", auditSummaryHash, now)

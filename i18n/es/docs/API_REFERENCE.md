@@ -1395,8 +1395,8 @@ Después, `send` y `receive` rechazan con `session_expired`; solo se siguen envi
 etiqueta no verifica cierra la sesión. Un registro lleva como máximo 2^20 bytes de texto en claro
 (`record_too_large`). Una clave de envío lleva como máximo 2^24 registros y 2^34 bytes. Un poco antes de cualquiera de
 los dos límites, para que aún quepan los registros de renovación de claves y de cierre, `send` rechaza con `key_limit`
-hasta una renovación de claves. Después de una renovación, la época anterior se acepta durante 30 s. Un `close`
-recibido cierra la sesión.
+hasta una renovación de claves. Después de una renovación, la época anterior se acepta durante 30 s, o
+hasta la siguiente renovación si llega antes. Un `close` recibido cierra la sesión.
 
 **Errores de sesión.** `R2SessionError.code` es uno de los siguientes:
 

@@ -81,8 +81,8 @@ class R2Received:
 @dataclass(frozen=True)
 class R2RevocationCheck:
     """The outcome of R2Session.check_revocation. When ``ok`` is False, ``codes`` are the admission codes
-    (REVOCATION_*) and ``close`` the ``close`` record (reason ``revocation``) to send, or None when the
-    session was already closed."""
+    (REVOCATION_*) and ``close`` the ``close`` record (reason ``revocation``) to send, or None when it could
+    not be sealed."""
 
     ok: bool
     codes: tuple[str, ...] = ()
@@ -361,14 +361,19 @@ class R2Session:
                 )
             except Exception:  # noqa: BLE001 — a source that raises could not answer: unavailable
                 snapshot = None
+            if self._state == "closed":
+                raise R2SessionError("session_closed", "the session closed during the check")
+            now = self._now()
             _revocation_checks(
-                subjects, snapshot, self._max_revocation_age_seconds, self._now(), lambda code, _m: codes.append(code)
+                subjects, snapshot, self._max_revocation_age_seconds, now, lambda code, _m: codes.append(code)
             )
             if not codes:
                 checked_at = rfc3339_epoch_ms(snapshot["checked_at"])  # a valid snapshot: never None here
                 if checked_at is None:  # pragma: no cover - _revocation_checks refused it already
                     raise ValueError("revocation snapshot without checked_at")
-                self._revocation_checked_at = checked_at
+                # With concurrent checks, a slower one can bring an older snapshot: the newest stands, unless it is
+                # in the future, which a clock that was set back leaves.
+                self._revocation_checked_at = max(min(self._revocation_checked_at, now), checked_at)
                 ok = True
         finally:
             if not ok:

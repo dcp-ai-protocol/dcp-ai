@@ -1395,7 +1395,8 @@ Depois disso, `send` e `receive` recusam com `session_expired`; só registros `c
 verifica encerra a sessão. Um registro transporta no máximo 2^20 bytes de texto claro (`record_too_large`). Uma chave
 de envio transporta no máximo 2^24 registros e 2^34 bytes. Um pouco antes de qualquer um dos dois limites, para que os
 registros de renovação da chave e de encerramento ainda caibam, `send` recusa com `key_limit` até uma renovação da
-chave. Depois de uma renovação da chave, a época anterior é aceita durante 30 s. Um `close` recebido encerra a sessão.
+chave. Depois de uma renovação da chave, a época anterior é aceita durante 30 s, ou até a renovação seguinte se ela
+vier antes. Um `close` recebido encerra a sessão.
 
 **Erros da sessão.** `R2SessionError.code` é um dos seguintes:
 

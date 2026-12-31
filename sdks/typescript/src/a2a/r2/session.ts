@@ -389,9 +389,12 @@ export class R2Session {
       (code) => codes.push(code),
     );
     if (codes.length === 0) {
-      this.#revocationCheckedAt = parseRfc3339(
-        (snapshot as RevocationSnapshot).checked_at,
-      ) as number;
+      // With concurrent checks, a slower one can bring an older snapshot: the newest stands, unless it is in
+      // the future, which a clock that was set back leaves.
+      this.#revocationCheckedAt = Math.max(
+        Math.min(this.#revocationCheckedAt, now),
+        parseRfc3339((snapshot as RevocationSnapshot).checked_at) as number,
+      );
       return { ok: true };
     }
     let close: Uint8Array | null = null;

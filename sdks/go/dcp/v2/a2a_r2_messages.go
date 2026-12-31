@@ -275,7 +275,8 @@ func without(obj map[string]interface{}, name string) map[string]interface{} {
 }
 
 // a2aR2Time writes sent_at and session_expires_at: RFC 3339 in UTC with whole seconds, YYYY-MM-DDTHH:MM:SSZ, the
-// fraction dropped (rounded down) (implementation contract § 12.1). Receivers accept any RFC 3339 UTC time.
+// fraction dropped (rounded down) (implementation contract § 12.1). Receivers accept an RFC 3339 UTC
+// time with up to nine fractional digits.
 func a2aR2Time(t time.Time) string {
 	return t.UTC().Format("2006-01-02T15:04:05Z")
 }

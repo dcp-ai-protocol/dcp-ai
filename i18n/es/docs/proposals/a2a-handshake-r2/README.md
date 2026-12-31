@@ -635,7 +635,8 @@ nunca se cruzan.
    ```
 4. R envía con la época `n+1` después de enviar `rekey_response`; I, después de recibirlo. Como los registros pueden
    llegar desordenados, cada lado acepta registros de **ambas** épocas `n` y `n+1` durante 30 s después de su propio
-   cambio, y luego borra todos los secretos de la época `n` y `MS[n]`.
+   cambio, y luego borra todos los secretos de la época `n` y `MS[n]`. La siguiente renovación termina antes ese margen:
+   solo se conservan la época actual y la anterior (§9.5).
 
 Mezclar un secreto KEM nuevo permite recuperarse entre épocas frente a un atacante que conoció los secretos de la
 época `n` pero permanece pasivo durante la renovación; un atacante que tiene los secretos de la época `n` y es activo

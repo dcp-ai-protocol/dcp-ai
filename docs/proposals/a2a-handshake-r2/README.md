@@ -538,7 +538,8 @@ most one rekey is outstanding, so two rekeys never cross.
    ```
 4. R sends with epoch `n+1` after sending `rekey_response`; I after receiving it. Because records may arrive out of
    order, each side accepts records of **both** epochs `n` and `n+1` for 30 s after its own switch, then erases every
-   epoch-`n` secret and `MS[n]`.
+   epoch-`n` secret and `MS[n]`. The next rekey ends that grace early: only the current epoch and the previous one are
+   ever kept (§9.5).
 
 Mixing a fresh KEM secret gives recovery across epochs against an attacker who learned epoch-`n` secrets but stays
 passive during the rekey; an attacker who holds epoch-`n` secrets and is active can impersonate either side in the

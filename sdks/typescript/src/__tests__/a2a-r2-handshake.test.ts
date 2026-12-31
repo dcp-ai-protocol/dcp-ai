@@ -718,6 +718,28 @@ describe('dcp-a2a/r2 close, lifetime and revocation', () => {
     expect(sessionError(() => r.receive(rec))).toBe('revocation_stale');
   });
 
+  it('a clock that is set back does not lengthen the check', async () => {
+    const { i, clock, iRevocation } = await establish(cast);
+    for (const now of [NOW + 1_500_000, NOW]) {
+      clock.now = now;
+      iRevocation.state.checkedAt = new Date(now).toISOString();
+      expect(await i.checkRevocation()).toEqual({ ok: true });
+    }
+    clock.now += 301_000;
+    expect(() => i.send({})).toThrow(expect.objectContaining({ code: 'revocation_stale' }));
+  });
+
+  it('an older snapshot that arrives after a newer one does not shorten the check', async () => {
+    const { i, clock, iRevocation } = await establish(cast);
+    clock.now = NOW + 200_000;
+    iRevocation.state.checkedAt = new Date(clock.now).toISOString();
+    expect(await i.checkRevocation()).toEqual({ ok: true });
+    iRevocation.state.checkedAt = new Date(clock.now - 250_000).toISOString();
+    expect(await i.checkRevocation()).toEqual({ ok: true });
+    clock.now += 100_000;
+    i.send({ n: 0 });
+  });
+
   it('a revoked peer ends the session with a revocation close', async () => {
     const { i, r, rRevocation } = await establish(cast);
     rRevocation.state.revoked = [cast.initiatorAgent.pq.kid];

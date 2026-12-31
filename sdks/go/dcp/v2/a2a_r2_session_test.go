@@ -761,3 +761,34 @@ func TestA2AR2CheckRevocationDoesNotBlockTheSession(t *testing.T) {
 		t.Fatalf("closed during the check: %v", err)
 	}
 }
+
+// With concurrent checks, a slow answer with an older snapshot can come after a newer one: the newer one stands.
+func TestA2AR2OlderSnapshotDoesNotShortenTheCheck(t *testing.T) {
+	f := newR2Fixture(t)
+	run := r2Handshake(t, f.initiatorConfig(), f.responderConfig())
+	f.clock.Advance(240 * time.Second)
+	for _, age := range []time.Duration{0, 240 * time.Second} {
+		f.aliceRev.age = age
+		if check, err := run.is.CheckRevocation(""); err != nil || !check.OK {
+			t.Fatalf("a snapshot %s old: %+v %v", age, check, err)
+		}
+	}
+	f.clock.Advance(100 * time.Second)
+	mustSend(t, run.is, map[string]interface{}{})
+}
+
+// A clock that jumps ahead and is set back must not leave a check time in the future, which would never get stale.
+func TestA2AR2ClockSetBackDoesNotLengthenTheCheck(t *testing.T) {
+	f := newR2Fixture(t)
+	run := r2Handshake(t, f.initiatorConfig(), f.responderConfig())
+	for _, step := range []time.Duration{1500 * time.Second, -1500 * time.Second} {
+		f.clock.Advance(step)
+		if check, err := run.is.CheckRevocation(""); err != nil || !check.OK {
+			t.Fatalf("after %s: %+v %v", step, check, err)
+		}
+	}
+	f.clock.Advance(301 * time.Second)
+	if _, err := run.is.Send(map[string]interface{}{}); r2Code(err) != v2.A2AR2CodeRevocationStale {
+		t.Fatalf("send after the maximum age: %v", err)
+	}
+}

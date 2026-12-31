@@ -1361,8 +1361,8 @@ After that, `send` and `receive` refuse with `session_expired`; only `close` rec
 **Records.** Each sequence number is accepted once, within a window of 1000. A record whose tag does not verify
 closes the session. A record carries at most 2^20 bytes of plaintext (`record_too_large`). A sending key carries at
 most 2^24 records and 2^34 bytes. A little before either limit, so that the rekey and close records still fit, `send`
-refuses with `key_limit` until a rekey. After a rekey, the previous epoch is accepted for 30 s. A received `close`
-closes the session.
+refuses with `key_limit` until a rekey. After a rekey, the previous epoch is accepted for 30 s, or until the
+next rekey if that comes first. A received `close` closes the session.
 
 **Session errors.** `R2SessionError.code` is one of the following:
 
