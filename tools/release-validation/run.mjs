@@ -19,7 +19,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { REPO_ROOT, UsageError, sha256, runProcess } from '../conformance/external.js';
 import { EXIT, CONTROL_LANE, REQUIRED_CONTROLS, assessCell, assessCampaign, assessIdentity, scanNpm, scanPython, scanGo, scanCargo } from './assess.mjs';
-import { createSupervisor, supervised } from './supervise.mjs';
+import { createSupervisor, supervised, isRunning } from './supervise.mjs';
 import { HERE, IMPLEMENTED, WRAPPERS, expectedPlan, createWorkDir, cleanConsumers, isolatedEnv, installNpm, npmLaneArgv, checkDeclared } from './lanes.mjs';
 import { installPython, pythonLockKeys } from './lanes-python.mjs';
 import { installGo } from './lanes-go.mjs';
@@ -240,8 +240,11 @@ async function main(args) {
     const sdkArgv = npmLaneArgv('npm-sdk', npm.paths);
     const defaultCatalog = path.join(REPO_ROOT, manifest.catalogs.default.file);
     const pendingArgv = (pidFile) => [process.execPath, PENDING, pidFile];
+    // A pid file without a pid counts as alive: the control must not pass without having looked at a process.
     const alive = (pidFile) => {
-      try { process.kill(Number(fs.readFileSync(pidFile, 'utf8')), 0); return true; } catch { return false; }
+      if (!fs.existsSync(pidFile)) return false;
+      const pid = Number(fs.readFileSync(pidFile, 'utf8'));
+      return !(pid > 0) || isRunning(pid);
     };
     const strip = ({ _text, _expected, _observed, ...rest }) => rest;
 
