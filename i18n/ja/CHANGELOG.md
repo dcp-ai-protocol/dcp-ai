@@ -176,14 +176,25 @@
 
 ### セキュリティ
 
-- **SDK：値がない場合は拒否し、受け入れも panic もしません**（`main` のソースで、31/12/2026 の公開より後に追加され、その公開には
-  含まれません。バージョンの変更もありません）。`verifyRegistrationPoP`（TypeScript）、`verify_registration_pop`（Python）、
-  `v2.VerifyRegistrationPoP`（Go）は、照合するチャレンジがない場合（`null`、`None`、`nil`）、所持証明を拒否するようになりました。
-  以前は、アプリケーションが自分のチャレンジを検索して見つからず、それに気づかないと、どのチャレンジにも答えていない証明を受け入れる
-  可能性がありました。Go では、セッション、署名、記録、証明、チャレンジ、bundle が `nil` の場合、`v2.EncryptMessage`、
-  `v2.DecryptMessage`、`v2.CompositeVerify`、`v2.VerifyKeyRotation`、`v2.VerifyRegistrationPoP`、`v2.GenerateRegistrationPoP`、
-  `v2.SignBundleV2` がエラーを返し、`v2.VerifyResumeProof` と `v2.NeedsRekeying` は `nil` のセッションに対して `false` を返します。
-  これまでは panic していました。Rust SDK と `@dcp-ai/wasm` は影響を受けません。ワイヤーフォーマット、署名、`dcp-jcs-v1` は変わりません。
+- **SDK：検証は、値がない場合に受け入れず拒否します**（`main` のソースで、31/12/2026 の公開より後に追加され、その公開には含まれません。
+  バージョンの変更もありません）。一部の検証は、依存する値をアプリケーションが持っていない場合（たとえば検索で何も見つからなかった後）
+  でも成功することがありました。**動作の変更：** これらは失敗するようになりました。
+
+  - **所持証明**（`verifyRegistrationPoP` とその移植版、4 つの SDK と `@dcp-ai/wasm`）：チャレンジがない場合、または `kid`、
+    `agent_id`、`timestamp`、`nonce` のいずれかがない、もしくは空の場合。Rust と `@dcp-ai/wasm` は、メンバーがない場合はすでに拒否して
+    いましたが、空の場合は拒否していませんでした。
+  - **A2A の再開証明**（`verifyResumeProof` とその移植版、TypeScript、Python、Go）：32 バイトの鍵を持たないセッションの場合。
+    TypeScript の `createSession` は、Python や Go と同じように 32 バイトを要求するようになりました。
+  - **ブラインド化 RPR**（`verifyBlindedRpr` とその移植版、4 つの SDK）：完全な RPR に `human_id` がない場合。
+  - **セッションの有効期限**（Go、`v2.IsSessionExpired`）：RFC 3339 の日時でない値は、ほかの SDK と同じように期限切れとして扱います。
+  - **マンデートの失効**（Go、`v2.RevokeDelegation`）：記録先がない場合、またはマンデートに `mandate_id` がない場合、`Revoked` は
+    `false` になります。
+
+  また Go では、セッション、署名、記録、チャレンジ、bundle が `nil` の場合、`v2.EncryptMessage`、`v2.DecryptMessage`、
+  `v2.CompositeVerify`、`v2.VerifyKeyRotation`、`v2.GenerateRegistrationPoP`、`v2.SignBundleV2` がエラーを返し、`v2.NeedsRekeying` は
+  `nil` のセッションに対して `false` を返します。これまでは panic していました。`dcp.VerifySignedBundle`（V1）のコメントは、公開鍵が
+  ない場合は bundle 自体の中の鍵を使い、それは誰が署名したかの証明にならないことを説明するようになりました。ワイヤーフォーマット、署名、
+  `dcp-jcs-v1` は変わりません。
 
 - **リファレンスゲートウェイ：1 つの bundle の検証にかかる処理に上限を設けました**（`main` のソースのみで、公開済みの
   どのバージョンにも含まれません。バージョン番号は変わりません）。bundle が持つ PQ チェックポイントは、1 つごとに検証

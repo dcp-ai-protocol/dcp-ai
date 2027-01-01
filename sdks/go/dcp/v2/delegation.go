@@ -201,9 +201,11 @@ func RevokeDelegation(mandate map[string]interface{}, revokedMandateIDs map[stri
 	if !revocable {
 		return RevocationOutcome{Revoked: false, Reason: "Mandate is not revocable"}
 	}
-	if id, ok := mandate["mandate_id"].(string); ok && id != "" {
-		revokedMandateIDs[id] = true
+	id, _ := mandate["mandate_id"].(string)
+	if id == "" || revokedMandateIDs == nil {
+		return RevocationOutcome{Revoked: false, Reason: "Nothing recorded: no mandate_id, or a nil revokedMandateIDs"}
 	}
+	revokedMandateIDs[id] = true
 	return RevocationOutcome{Revoked: true}
 }
 

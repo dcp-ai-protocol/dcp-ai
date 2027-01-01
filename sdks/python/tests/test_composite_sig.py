@@ -190,6 +190,18 @@ async def test_registration_pop_refuses_a_missing_challenge(registry):
     assert await verify_registration_pop(registry, None, pop, kp["public_key_b64"]) is False
 
 
+@pytest.mark.asyncio
+@pytest.mark.parametrize("member", ["kid", "agent_id", "timestamp", "nonce"])
+@pytest.mark.parametrize("value", [None, ""])
+async def test_registration_pop_refuses_a_missing_member(registry, member, value):
+    p = Ed25519Provider()
+    kp = await p.generate_keypair()
+    full = {"kid": kp["kid"], "agent_id": "a", "timestamp": "2027-01-01T00:00:00Z", "nonce": "n"}
+    challenge = {**full, member: value}
+    pop = await generate_registration_pop(registry, challenge, "ed25519", kp["secret_key_b64"])
+    assert await verify_registration_pop(registry, challenge, pop, kp["public_key_b64"]) is False
+
+
 # ---------------------------------------------------------------------------
 # Key Rotation
 # ---------------------------------------------------------------------------

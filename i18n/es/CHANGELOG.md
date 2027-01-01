@@ -177,16 +177,27 @@ Publicado el 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 y `@dcp-ai/cl
 
 ### Seguridad
 
-- **SDK: un valor que falta se rechaza; ni se da por bueno ni causa un panic** (código fuente en `main`, añadido después
-  de las publicaciones del 31/12/2026 y que no está en ellas; sin cambio de versión). `verifyRegistrationPoP`
-  (TypeScript), `verify_registration_pop` (Python) y `v2.VerifyRegistrationPoP` (Go) ahora rechazan una prueba de
-  posesión cuando no hay un desafío con el que comprobarla (`null`, `None` o `nil`). Antes, una aplicación que buscaba su
-  desafío, no lo encontraba y no se daba cuenta podía aceptar una prueba que no respondía a ningún desafío. En Go,
-  `v2.EncryptMessage`, `v2.DecryptMessage`, `v2.CompositeVerify`, `v2.VerifyKeyRotation`, `v2.VerifyRegistrationPoP`,
-  `v2.GenerateRegistrationPoP` y `v2.SignBundleV2` devuelven un error cuando la sesión, la firma, el registro, la prueba,
-  el desafío o el bundle es `nil`, y `v2.VerifyResumeProof` y `v2.NeedsRekeying` devuelven `false` con una sesión `nil`.
-  Antes terminaban en un panic. El SDK de Rust y `@dcp-ai/wasm` no están afectados. El formato de transmisión, las firmas y
-  `dcp-jcs-v1` no cambian.
+- **SDK: una comprobación rechaza un valor que falta en vez de darlo por bueno** (código fuente en `main`, añadido después
+  de las publicaciones del 31/12/2026 y que no está en ellas; sin cambio de versión). Algunas comprobaciones podían pasar
+  cuando la aplicación no tenía el valor del que dependen, por ejemplo tras una búsqueda que no encontró nada.
+  **Cambio de comportamiento:** ahora fallan.
+
+  - **Prueba de posesión** (`verifyRegistrationPoP` y sus equivalentes, en los cuatro SDK y `@dcp-ai/wasm`): sin un
+    desafío, o con uno cuyo `kid`, `agent_id`, `timestamp` o `nonce` falta o está vacío. Rust y `@dcp-ai/wasm` ya
+    rechazaban un campo que falta, pero no uno vacío.
+  - **Prueba de reanudación A2A** (`verifyResumeProof` y sus equivalentes, en TypeScript, Python y Go): con una sesión sin
+    una clave de 32 bytes. En TypeScript, `createSession` ahora exige 32 bytes, como ya hacían Python y Go.
+  - **RPR cegado** (`verifyBlindedRpr` y sus equivalentes, en los cuatro SDK): con un RPR completo que no tiene `human_id`.
+  - **Caducidad de la sesión** (Go, `v2.IsSessionExpired`): un valor que no es una fecha RFC 3339 cuenta como caducado,
+    como en los demás SDK.
+  - **Revocación de un mandato** (Go, `v2.RevokeDelegation`): `Revoked` es `false` cuando no hay dónde registrarla o el
+    mandato no tiene `mandate_id`.
+
+  También en Go, `v2.EncryptMessage`, `v2.DecryptMessage`, `v2.CompositeVerify`, `v2.VerifyKeyRotation`,
+  `v2.GenerateRegistrationPoP` y `v2.SignBundleV2` devuelven un error con una sesión, firma, registro, desafío o bundle
+  `nil`, y `v2.NeedsRekeying` devuelve `false` con una sesión `nil`; antes terminaban en un panic. El comentario de
+  `dcp.VerifySignedBundle` (V1) ahora dice que, sin una clave pública, usa la que lleva el propio bundle, lo que no prueba
+  quién firmó. El formato de transmisión, las firmas y `dcp-jcs-v1` no cambian.
 
 - **Pasarela de referencia: un límite al trabajo de verificar un bundle** (código fuente en `main`, no está en ninguna
   versión publicada; sin cambio de versión). Cada checkpoint PQ que lleva un bundle es una firma compuesta más que

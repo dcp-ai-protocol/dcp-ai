@@ -88,10 +88,13 @@ type BlindedRprCheck struct {
 // VerifyBlindedRPR ensures a full RPR discloses the expected blinded commitment.
 // A full RPR without pii_salt is checked against the legacy unsalted
 // commitment and adds a deprecation warning; a present pii_salt that is not
-// 64 lowercase hex characters is an error.
+// 64 lowercase hex characters is an error, and so is a full RPR without human_id.
 func VerifyBlindedRPR(fullRPR, blinded map[string]interface{}) BlindedRprCheck {
 	errs := []string{}
 	warnings := []string{}
+	if id, _ := fullRPR["human_id"].(string); id == "" {
+		errs = append(errs, "full RPR has no human_id")
+	}
 	expected, err := ComputePIIHash(fullRPR)
 	if err != nil {
 		errs = append(errs, "compute pii_hash: "+err.Error())

@@ -69,15 +69,19 @@ func GenerateRegistrationPoP(
 }
 
 // VerifyRegistrationPoP verifies a proof-of-possession for key registration.
+// It returns an error for a nil challenge or one with an empty member: a proof
+// over it can be signed in advance.
 func VerifyRegistrationPoP(
 	provider CryptoProvider,
 	challenge *PopChallenge,
 	pop *SignatureEntry,
 	publicKeyB64 string,
 ) (bool, error) {
-	// A nil challenge would be read as null, which anyone can sign in advance.
 	if challenge == nil || pop == nil {
 		return false, errors.New("nil challenge or proof")
+	}
+	if challenge.Kid == "" || challenge.AgentID == "" || challenge.Timestamp == "" || challenge.Nonce == "" {
+		return false, errors.New("incomplete challenge: kid, agent_id, timestamp and nonce are required")
 	}
 	canonical, err := canonicalJSON(challenge)
 	if err != nil {

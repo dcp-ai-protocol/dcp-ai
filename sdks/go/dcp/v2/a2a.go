@@ -391,15 +391,17 @@ func NeedsRekeying(session *A2ASession) bool {
 }
 
 // GenerateResumeProof produces an HMAC-SHA256 proof binding session + last seq.
+// The session must not be nil.
 func GenerateResumeProof(session *A2ASession, lastSeenSequence int) string {
 	m := hmac.New(sha256.New, session.SessionKey)
 	m.Write([]byte(fmt.Sprintf("%s%d", session.SessionID, lastSeenSequence)))
 	return hex.EncodeToString(m.Sum(nil))
 }
 
-// VerifyResumeProof checks a resume proof. It is false for a nil session.
+// VerifyResumeProof checks a resume proof. It is false for a nil session and for
+// one without a 32-byte key, whose proof depends on no secret.
 func VerifyResumeProof(session *A2ASession, lastSeenSequence int, proof string) bool {
-	if session == nil {
+	if session == nil || len(session.SessionKey) != 32 {
 		return false
 	}
 	expected := GenerateResumeProof(session, lastSeenSequence)

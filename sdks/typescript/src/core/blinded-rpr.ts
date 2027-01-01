@@ -101,6 +101,9 @@ export function verifyBlindedRpr(
   const errors: string[] = [];
   const warnings: string[] = [];
 
+  if (typeof fullRpr.human_id !== 'string' || fullRpr.human_id === '') {
+    errors.push('full RPR has no human_id');
+  }
   const expectedPiiHash = computePiiHash(fullRpr);
   if (blindedRpr.pii_hash !== expectedPiiHash) {
     errors.push(

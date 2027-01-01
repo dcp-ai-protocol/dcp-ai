@@ -425,7 +425,21 @@ describe('Proof of Possession', () => {
     const sig = await ed25519.sign(dsm, kp.secretKeyB64);
     const pop = { alg: 'ed25519', kid: kp.kid, sig_b64: Buffer.from(sig).toString('base64') };
     for (const challenge of [null, undefined]) {
-      expect(await verifyRegistrationPoP(registry, challenge as never, pop, kp.publicKeyB64)).toBe(false);
+      const valid = await verifyRegistrationPoP(registry, challenge as never, pop, kp.publicKeyB64);
+      expect(valid).toBe(false);
+    }
+  });
+
+  it('refuses a challenge with a missing member, even when the proof signs it as it is', async () => {
+    const kp = await ed25519.generateKeypair();
+    const full = { kid: kp.kid, agent_id: 'a', timestamp: '2027-01-01T00:00:00Z', nonce: 'n' };
+    for (const member of ['kid', 'agent_id', 'timestamp', 'nonce'] as const) {
+      for (const value of [undefined, null, '']) {
+        const challenge = { ...full, [member]: value } as never;
+        const pop = await generateRegistrationPoP(registry, challenge, 'ed25519', kp.secretKeyB64);
+        const valid = await verifyRegistrationPoP(registry, challenge, pop, kp.publicKeyB64);
+        expect(valid, `${member}: ${value}`).toBe(false);
+      }
     }
   });
 });

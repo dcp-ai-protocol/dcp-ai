@@ -61,12 +61,20 @@ pub fn generate_registration_pop(
 }
 
 /// Verify a proof-of-possession for key registration.
+///
+/// Fails for a challenge with an empty member: a proof over it can be signed in advance.
 pub fn verify_registration_pop(
     provider: &dyn CryptoProvider,
     challenge: &PopChallenge,
     pop: &SignatureEntry,
     public_key_b64: &str,
 ) -> Result<bool, CryptoError> {
+    let required = [&challenge.kid, &challenge.agent_id, &challenge.timestamp, &challenge.nonce];
+    if required.iter().any(|v| v.is_empty()) {
+        return Err(CryptoError::SignatureError(
+            "incomplete challenge: kid, agent_id, timestamp and nonce are required".into(),
+        ));
+    }
     let canonical = canonicalize_v2(&serde_json::to_value(challenge)
         .map_err(|e| CryptoError::SignatureError(format!("serialize: {}", e)))?)
         .map_err(|e| CryptoError::SignatureError(e))?;

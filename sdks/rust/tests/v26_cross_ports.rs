@@ -230,6 +230,15 @@ fn blind_rpr_strips_pii() {
 }
 
 #[test]
+fn verify_blinded_rpr_refuses_a_full_rpr_without_human_id() {
+    for full in [serde_json::Value::Null, json!({}), json!({ "human_id": "" })] {
+        let mut blinded = if full.is_null() { json!({}) } else { full.clone() };
+        blinded["pii_hash"] = json!(compute_pii_hash(&full).unwrap());
+        assert!(!verify_blinded_rpr(&full, &blinded).valid, "{full}");
+    }
+}
+
+#[test]
 fn verify_blinded_rpr_happy_path() {
     let full = sample_rpr();
     let blinded = blind_rpr(&full).unwrap();

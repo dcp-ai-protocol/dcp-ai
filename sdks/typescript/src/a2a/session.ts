@@ -42,6 +42,7 @@ export function createSession(
   securityTier: string,
   rekeyingInterval = 1000,
 ): A2ASession {
+  if (sessionKey?.length !== 32) throw new Error('session_key must be 32 bytes (256 bits)');
   const now = new Date().toISOString();
   return {
     session_id: sessionId,
@@ -166,6 +167,8 @@ export function generateResumeProof(session: A2ASession, lastSeenSequence: numbe
 }
 
 export function verifyResumeProof(session: A2ASession, lastSeenSequence: number, proof: string): boolean {
+  // Without a 32-byte key the proof depends on no secret.
+  if (session.session_key?.length !== 32) return false;
   const expected = Buffer.from(generateResumeProof(session, lastSeenSequence));
   const given = Buffer.from(String(proof));
   return given.length === expected.length && timingSafeEqual(given, expected);

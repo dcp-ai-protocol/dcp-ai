@@ -338,6 +338,9 @@ def generate_resume_proof(session: A2ASession, last_seen_sequence: int) -> str:
 
 
 def verify_resume_proof(session: A2ASession, last_seen_sequence: int, proof: str) -> bool:
+    # Without a 32-byte key the proof depends on no secret.
+    if len(session.session_key or b"") != 32:
+        return False
     expected = generate_resume_proof(session, last_seen_sequence)
     return hmac.compare_digest(expected, proof)
 

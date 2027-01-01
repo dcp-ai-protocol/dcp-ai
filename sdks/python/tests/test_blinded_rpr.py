@@ -40,6 +40,11 @@ def test_blinded_rpr_parsed_from_json_verifies():
     assert verify_blinded_rpr(rpr, blinded) == {"valid": True, "errors": [], "warnings": []}
 
 
+def test_full_rpr_without_human_id_fails():
+    rpr = _rpr().model_copy(update={"human_id": ""})
+    assert verify_blinded_rpr(rpr, blind_rpr(rpr))["valid"] is False
+
+
 def test_different_binding_keys_fail():
     rpr = _rpr()
     blinded = blind_rpr(rpr).model_copy(update={"binding_keys": [_key("k2", "ml-dsa-65")]})

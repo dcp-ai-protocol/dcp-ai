@@ -98,6 +98,8 @@ def verify_blinded_rpr(
     errors: list[str] = []
     warnings: list[str] = []
 
+    if not full_rpr.human_id:
+        errors.append("full RPR has no human_id")
     expected_pii_hash = compute_pii_hash(full_rpr)
     if blinded_rpr.pii_hash != expected_pii_hash:
         errors.append(

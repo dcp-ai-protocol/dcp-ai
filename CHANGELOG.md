@@ -152,15 +152,26 @@ Published on 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/
 
 ### Security
 
-- **SDKs: a missing value is refused, not trusted and not a panic** (source on `main`, added after the releases of
-  31/12/2026 and not in them; no version bump). `verifyRegistrationPoP` (TypeScript), `verify_registration_pop`
-  (Python) and `v2.VerifyRegistrationPoP` (Go) now refuse a proof of possession when there is no challenge to check it
-  against (`null`, `None` or `nil`). Before, an application that looked up its challenge, did not find it and did not
-  notice could accept a proof that answered no challenge. In Go, `v2.EncryptMessage`, `v2.DecryptMessage`,
-  `v2.CompositeVerify`, `v2.VerifyKeyRotation`, `v2.VerifyRegistrationPoP`, `v2.GenerateRegistrationPoP` and
-  `v2.SignBundleV2` return an error when the session, signature, record, proof, challenge or bundle is `nil`, and
-  `v2.VerifyResumeProof` and `v2.NeedsRekeying` return `false` for a `nil` session. Before, they panicked. The Rust SDK
-  and `@dcp-ai/wasm` are not affected. The wire format, the signatures and `dcp-jcs-v1` do not change.
+- **SDKs: a check refuses a missing value instead of accepting it** (source on `main`, added after the releases of
+  31/12/2026 and not in them; no version bump). Some checks could pass when the application did not have the value they
+  depend on, for example after a lookup that found nothing. **Behaviour change:** they now fail.
+
+  - **Proof of possession** (`verifyRegistrationPoP` and its ports, in the four SDKs and `@dcp-ai/wasm`): without a
+    challenge, or with one whose `kid`, `agent_id`, `timestamp` or `nonce` is missing or empty. Rust and
+    `@dcp-ai/wasm` already refused a missing member, but not an empty one.
+  - **A2A resume proof** (`verifyResumeProof` and its ports, in TypeScript, Python and Go): for a session without a
+    32-byte key. `createSession` in TypeScript now requires 32 bytes, as Python and Go did.
+  - **Blinded RPR** (`verifyBlindedRpr` and its ports, in the four SDKs): with a full RPR that has no `human_id`.
+  - **Session expiry** (Go, `v2.IsSessionExpired`): a value that is not an RFC 3339 timestamp counts as expired, as in
+    the other SDKs.
+  - **Mandate revocation** (Go, `v2.RevokeDelegation`): `Revoked` is `false` when there is nowhere to record it or the
+    mandate has no `mandate_id`.
+
+  Also in Go, `v2.EncryptMessage`, `v2.DecryptMessage`, `v2.CompositeVerify`, `v2.VerifyKeyRotation`,
+  `v2.GenerateRegistrationPoP` and `v2.SignBundleV2` return an error for a `nil` session, signature, record, challenge
+  or bundle, and `v2.NeedsRekeying` returns `false` for a `nil` session; before, they panicked. The comment of
+  `dcp.VerifySignedBundle` (V1) now says that, without a public key, it uses the one inside the bundle, which does not
+  prove who signed. The wire format, the signatures and `dcp-jcs-v1` do not change.
 
 - **Reference gateway: a bound on the work of verifying one bundle** (source on `main`, not in a published version; no
   version bump). Each PQ checkpoint a bundle carries is one more composite signature to verify. `POST /verify`,
