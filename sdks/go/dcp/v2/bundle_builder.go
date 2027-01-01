@@ -138,6 +138,9 @@ func SignBundleV2(
 	pqKey *CompositeKeyInfo,
 	opts ...SignBundleV2Option,
 ) (*SignedBundleV2, error) {
+	if bundle == nil {
+		return nil, errors.New("nil bundle")
+	}
 	var cfg signBundleV2Config
 	for _, opt := range opts {
 		opt(&cfg)

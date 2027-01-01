@@ -880,7 +880,8 @@ pub struct RevocationOutcome {
 }
 
 /// Mark a mandate as revoked. Mutates `revoked_mandate_ids`. Non-revocable
-/// mandates are returned as `revoked: false` with a reason string.
+/// mandates, and those without a `mandate_id` to record, are returned as
+/// `revoked: false` with a reason string.
 pub fn revoke_delegation(
     mandate: &Value,
     revoked_mandate_ids: &mut HashSet<String>,
@@ -895,9 +896,14 @@ pub fn revoke_delegation(
             reason: Some("Mandate is not revocable".into()),
         };
     }
-    if let Some(id) = mandate.get("mandate_id").and_then(Value::as_str) {
-        revoked_mandate_ids.insert(id.to_string());
+    let id = mandate.get("mandate_id").and_then(Value::as_str).unwrap_or("");
+    if id.is_empty() {
+        return RevocationOutcome {
+            revoked: false,
+            reason: Some("Mandate has no mandate_id".into()),
+        };
     }
+    revoked_mandate_ids.insert(id.to_string());
     RevocationOutcome {
         revoked: true,
         reason: None,

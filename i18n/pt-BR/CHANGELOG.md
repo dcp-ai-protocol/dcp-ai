@@ -4,7 +4,7 @@
 
 # Registro de alterações
 
-> Tradução informativa da [versão em inglês](../../CHANGELOG.md), atualizada em 31/12/2026. Cada entrada, inclusive as de `[Unreleased]`, descreve uma mudança no momento em que foi feita e não garante o comportamento atual; as versões publicadas são **registro histórico datado**. Em caso de divergência, prevalece a versão em inglês.
+> Tradução informativa da [versão em inglês](../../CHANGELOG.md), atualizada em 01/01/2027. Cada entrada, inclusive as de `[Unreleased]`, descreve uma mudança no momento em que foi feita e não garante o comportamento atual; as versões publicadas são **registro histórico datado**. Em caso de divergência, prevalece a versão em inglês.
 
 **Versões publicadas (26/10/2026).** Estão publicados npm (13 pacotes, incluindo `@dcp-ai/sdk` 2.2.0), Python `dcp-ai` 2.10.0, Go `v2.11.0` e Rust `dcp-ai` 2.11.0, com as correções do verificador, a admissão e as APIs experimentais opt-in; `dcp-jcs-v1` continua sendo o padrão normativo. Veja [Versões publicadas](../../docs/README.md#published-versions). As entradas abaixo mantêm seu histórico de desenvolvimento; `[Unreleased]` não significa que essas funcionalidades não estejam publicadas. As seis publicações de correção de 28/10/2026 estão em [sua própria seção](#2026-10-28-sha3-patch-releases). As cinco publicações de 05/11/2026 estão na [delas](#2026-11-05-auditable-releases), as seis de 09/11/2026, na [delas](#2026-11-09-six-releases), as de segurança de 30/11/2026, na [delas](#2026-11-30-security-releases), e os treze pacotes de 31/12/2026, na [deles](#2026-12-31-thirteen-packages).
 
@@ -176,6 +176,29 @@ Publicado em 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 e `@dcp-ai/cl
 <a id="security"></a>
 
 ### Segurança
+
+- **SDKs: uma verificação recusa um valor ausente em vez de aceitá-lo** (código-fonte na `main`, adicionado depois das
+  publicações de 31/12/2026 e ausente delas; sem mudança de versão). Algumas verificações podiam passar quando o
+  aplicativo não tinha o valor do qual dependem, por exemplo depois de uma busca que não encontrou nada. **Mudança de
+  comportamento:** agora falham.
+
+  - **Prova de posse** (`verifyRegistrationPoP` e seus equivalentes, nos quatro SDKs e no `@dcp-ai/wasm`): sem um desafio,
+    ou com um cujo `kid`, `agent_id`, `timestamp` ou `nonce` está ausente ou vazio. O Rust e o `@dcp-ai/wasm` já recusavam
+    um campo ausente, mas não um vazio.
+  - **Prova de retomada A2A** (`verifyResumeProof` e seus equivalentes, em TypeScript, Python e Go): com uma sessão sem uma
+    chave de 32 bytes. Em TypeScript, `createSession` agora exige 32 bytes, como já faziam Python e Go.
+  - **RPR cego** (`verifyBlindedRpr` e seus equivalentes, nos quatro SDKs): com um RPR completo que não tem `human_id`.
+  - **Expiração da sessão** (Go, `v2.IsSessionExpired`): um valor que não é um carimbo de data/hora RFC 3339 conta
+    como expirado, como nos outros SDKs.
+  - **Revogação de um mandato** (`revokeDelegation` e seus equivalentes, nos quatro SDKs): `revoked` é `false` quando o
+    mandato não tem `mandate_id` e, em Go, também quando não há onde registrá-la. O Python lançava `KeyError` sem ele,
+    e o Go terminava em um panic com um mapa `nil`.
+
+  Também em Go, `v2.EncryptMessage`, `v2.DecryptMessage`, `v2.CompositeVerify`, `v2.VerifyKeyRotation`,
+  `v2.GenerateRegistrationPoP` e `v2.SignBundleV2` devolvem um erro com uma sessão, assinatura, registro, desafio ou bundle
+  `nil`, e `v2.NeedsRekeying` devolve `false` com uma sessão `nil`; antes terminavam em um panic. Nos
+  quatro SDKs, o comentário de `verifySignedBundle` (V1) agora diz que, sem uma chave pública, ele usa a que está dentro do
+  próprio bundle, o que não prova quem assinou. O formato de transmissão, as assinaturas e o `dcp-jcs-v1` não mudam.
 
 - **Gateway de referência: um limite ao trabalho de verificar um bundle** (código-fonte na `main`, não está em nenhuma
   versão publicada; sem mudança de versão). Cada checkpoint PQ que um bundle carrega é mais uma assinatura composta a

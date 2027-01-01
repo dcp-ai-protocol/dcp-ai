@@ -168,6 +168,13 @@ class TestSession:
         assert verify_resume_proof(left, 10, p) is True
         assert verify_resume_proof(left, 11, p) is False
 
+    @pytest.mark.parametrize("key", [b"", b"k" * 31])
+    def test_resume_proof_refuses_a_session_without_a_32_byte_key(self, key):
+        # Without a key the proof depends on no secret.
+        left, _ = _pair_sessions()
+        left.session_key = key
+        assert verify_resume_proof(left, 10, generate_resume_proof(left, 10)) is False
+
     def test_each_sequence_accepted_once_in_or_out_of_order(self):
         left, right = _pair_sessions()
         m0, m1, m2 = (encrypt_message(left, {"n": i}) for i in range(3))

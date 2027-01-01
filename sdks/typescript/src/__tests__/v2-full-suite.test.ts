@@ -1668,6 +1668,13 @@ describe('Negative: Blinded RPR', () => {
     expect(result.warnings).toHaveLength(0);
   });
 
+  it('verifyBlindedRpr fails for a full RPR that names no principal', () => {
+    for (const rpr of [{}, { human_id: '' }] as never[]) {
+      const blinded = { ...(rpr as object), pii_hash: computePiiHash(rpr) } as never;
+      expect(verifyBlindedRpr(rpr, blinded).valid).toBe(false);
+    }
+  });
+
   it('verifyBlindedRpr fails for wrong PII', () => {
     const rpr = saltedRpr();
     const blinded = blindRpr(rpr);

@@ -11,7 +11,7 @@ import { Ed25519Provider } from '../providers/ed25519.js';
 import { MlDsa65Provider } from '../providers/ml-dsa-65.js';
 import { SlhDsa192fProvider } from '../providers/slh-dsa-192f.js';
 import { canonicalizeV2 } from '../core/canonicalize.js';
-import { DCP_CONTEXTS } from '../core/domain-separation.js';
+import { DCP_CONTEXTS, domainSeparatedMessage } from '../core/domain-separation.js';
 import {
   compositeSign,
   compositeVerify,
@@ -414,6 +414,33 @@ describe('Proof of Possession', () => {
       kp.publicKeyB64,
     );
     expect(valid).toBe(true);
+  });
+
+  it('refuses a missing challenge, even with a signature over null', async () => {
+    const kp = await ed25519.generateKeypair();
+    const dsm = domainSeparatedMessage(
+      DCP_CONTEXTS.ProofOfPossession,
+      new TextEncoder().encode('null'),
+    );
+    const sig = await ed25519.sign(dsm, kp.secretKeyB64);
+    const pop = { alg: 'ed25519', kid: kp.kid, sig_b64: Buffer.from(sig).toString('base64') };
+    for (const challenge of [null, undefined]) {
+      const valid = await verifyRegistrationPoP(registry, challenge as never, pop, kp.publicKeyB64);
+      expect(valid).toBe(false);
+    }
+  });
+
+  it('refuses a challenge with a missing member, even when the proof signs it as it is', async () => {
+    const kp = await ed25519.generateKeypair();
+    const full = { kid: kp.kid, agent_id: 'a', timestamp: '2027-01-01T00:00:00Z', nonce: 'n' };
+    for (const member of ['kid', 'agent_id', 'timestamp', 'nonce'] as const) {
+      for (const value of [undefined, null, '']) {
+        const challenge = { ...full, [member]: value } as never;
+        const pop = await generateRegistrationPoP(registry, challenge, 'ed25519', kp.secretKeyB64);
+        const valid = await verifyRegistrationPoP(registry, challenge, pop, kp.publicKeyB64);
+        expect(valid, `${member}: ${value}`).toBe(false);
+      }
+    }
   });
 });
 

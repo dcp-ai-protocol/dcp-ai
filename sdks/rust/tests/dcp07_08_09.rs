@@ -283,6 +283,15 @@ fn delegation_mandate_lifecycle() {
 }
 
 #[test]
+fn a_revocation_that_was_not_recorded_is_not_reported() {
+    for mandate in [json!({ "revocable": true }), json!({ "revocable": true, "mandate_id": "" })] {
+        let mut revoked: HashSet<String> = HashSet::new();
+        assert!(!revoke_delegation(&mandate, &mut revoked).revoked);
+        assert!(revoked.is_empty());
+    }
+}
+
+#[test]
 fn non_revocable_mandate_cannot_be_revoked() {
     let (ed, pq, ck, pqk) = make_keys();
     let mandate = create_delegation_mandate(

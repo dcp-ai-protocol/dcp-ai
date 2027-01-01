@@ -11,7 +11,8 @@ import { merkleRootForAuditEntries, hashObject, intentHash } from './merkle.js';
 /**
  * Verify a Signed Bundle: schema + signature + bundle_hash + merkle_root + hash chains.
  * @param signedBundle - The signed bundle to verify
- * @param publicKeyB64 - Optional Ed25519 public key; falls back to signer.public_key_b64
+ * @param publicKeyB64 - Ed25519 public key. Without one, or with an empty string, it falls back to
+ *   signer.public_key_b64 inside the bundle, which does not prove who signed.
  */
 export function verifySignedBundle(
   signedBundle: SignedBundle,

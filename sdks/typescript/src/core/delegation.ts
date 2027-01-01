@@ -485,7 +485,8 @@ export async function verifyMandateChain(
 }
 
 /**
- * Revoke a delegation mandate.
+ * Revoke a delegation mandate. `revoked` is false, with a reason, for a mandate that
+ * is not revocable or has no `mandate_id` to record.
  */
 export function revokeDelegation(
   mandate: DelegationMandate,
@@ -493,6 +494,9 @@ export function revokeDelegation(
 ): { revoked: boolean; reason?: string } {
   if (!mandate.revocable) {
     return { revoked: false, reason: 'Mandate is not revocable' };
+  }
+  if (typeof mandate.mandate_id !== 'string' || mandate.mandate_id === '') {
+    return { revoked: false, reason: 'Mandate has no mandate_id' };
   }
 
   revokedMandateIds.add(mandate.mandate_id);

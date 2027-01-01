@@ -2,6 +2,7 @@ package v2
 
 import (
 	"encoding/base64"
+	"errors"
 	"fmt"
 )
 
@@ -45,6 +46,9 @@ func GenerateRegistrationPoP(
 	challenge *PopChallenge,
 	secretKeyB64 string,
 ) (*SignatureEntry, error) {
+	if challenge == nil {
+		return nil, errors.New("nil challenge")
+	}
 	canonical, err := canonicalJSON(challenge)
 	if err != nil {
 		return nil, fmt.Errorf("canonicalize challenge: %w", err)
@@ -65,12 +69,20 @@ func GenerateRegistrationPoP(
 }
 
 // VerifyRegistrationPoP verifies a proof-of-possession for key registration.
+// It returns an error for a nil challenge or one with an empty member: a proof
+// over it can be signed in advance.
 func VerifyRegistrationPoP(
 	provider CryptoProvider,
 	challenge *PopChallenge,
 	pop *SignatureEntry,
 	publicKeyB64 string,
 ) (bool, error) {
+	if challenge == nil || pop == nil {
+		return false, errors.New("nil challenge or proof")
+	}
+	if challenge.Kid == "" || challenge.AgentID == "" || challenge.Timestamp == "" || challenge.Nonce == "" {
+		return false, errors.New("incomplete challenge: kid, agent_id, timestamp and nonce are required")
+	}
 	canonical, err := canonicalJSON(challenge)
 	if err != nil {
 		return false, fmt.Errorf("canonicalize challenge: %w", err)
@@ -174,6 +186,9 @@ func VerifyKeyRotation(
 	oldPublicKeyB64 string,
 	newPublicKeyB64 string,
 ) (bool, bool, bool, error) {
+	if record == nil {
+		return false, false, false, errors.New("nil key rotation record")
+	}
 	payload := rotationPayload{
 		OldKid:    record.OldKid,
 		NewKid:    record.NewKid,

@@ -75,15 +75,9 @@ func GenerateSessionExpiry(duration int, tier string) string {
 	return time.Now().UTC().Add(time.Duration(duration) * time.Second).Format("2006-01-02T15:04:05.000Z")
 }
 
-// IsSessionExpired reports whether the ISO-8601 timestamp is in the past.
+// IsSessionExpired reports whether the RFC 3339 timestamp is in the past. A value
+// that is not one counts as expired, so a malformed expiry fails closed.
 func IsSessionExpired(expiresAt string) bool {
-	t, err := time.Parse(time.RFC3339, expiresAt)
-	if err != nil {
-		t2, err2 := time.Parse("2006-01-02T15:04:05.000Z", expiresAt)
-		if err2 != nil {
-			return false
-		}
-		t = t2
-	}
-	return t.Before(time.Now().UTC())
+	t, ok := parseRFC3339(expiresAt)
+	return !ok || t.Before(time.Now())
 }

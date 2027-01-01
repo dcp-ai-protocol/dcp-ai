@@ -73,7 +73,9 @@ export async function generateRegistrationPoP(
 }
 
 /**
- * Verify a proof-of-possession for key registration.
+ * Verify a proof-of-possession for key registration. False without a challenge, or
+ * with one whose kid, agent_id, timestamp or nonce is missing or empty: a proof
+ * over it can be signed in advance.
  */
 export async function verifyRegistrationPoP(
   registry: AlgorithmRegistry,
@@ -81,6 +83,8 @@ export async function verifyRegistrationPoP(
   pop: SignatureEntry,
   publicKeyB64: string,
 ): Promise<boolean> {
+  const required = [challenge?.kid, challenge?.agent_id, challenge?.timestamp, challenge?.nonce];
+  if (!required.every((v) => typeof v === 'string' && v !== '')) return false;
   const provider = registry.getSigner(pop.alg);
   const canonical = canonicalizeV2(challenge);
   const payloadBytes = new TextEncoder().encode(canonical);

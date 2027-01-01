@@ -4,7 +4,7 @@
 
 # 变更日志
 
-> 本文是[英文版](../../CHANGELOG.md)的参考译文，更新于 31/12/2026。每个条目（包括 `[Unreleased]` 下的条目）描述的是当时所作的变更，并不保证当前行为；已发布的各版本是**带日期的历史记录**。如有出入，以英文版为准。
+> 本文是[英文版](../../CHANGELOG.md)的参考译文，更新于 01/01/2027。每个条目（包括 `[Unreleased]` 下的条目）描述的是当时所作的变更，并不保证当前行为；已发布的各版本是**带日期的历史记录**。如有出入，以英文版为准。
 
 **已发布版本（2026 年 10 月 26 日）。** npm（13 个软件包，包括 `@dcp-ai/sdk` 2.2.0）、Python `dcp-ai` 2.10.0、Go `v2.11.0` 和 Rust `dcp-ai` 2.11.0 均已发布，包含验证器修复、准入功能和实验性的选择启用 API；`dcp-jcs-v1` 仍是规范性默认值。见[已发布版本](../../docs/README.md#published-versions)。以下条目保留开发历史；`[Unreleased]` 不表示这些功能尚未发布。2026 年 10 月 28 日的六个修复版本见[单独的章节](#2026-10-28-sha3-patch-releases)。05/11/2026 的五个版本见[其单独的章节](#2026-11-05-auditable-releases)。09/11/2026 的六个版本见[其单独的章节](#2026-11-09-six-releases)。30/11/2026 的安全版本见[其单独的章节](#2026-11-30-security-releases)。31/12/2026 的十三个软件包见[其单独的章节](#2026-12-31-thirteen-packages)。
 
@@ -171,6 +171,23 @@
 <a id="security"></a>
 
 ### 安全
+
+- **SDK：检查会拒绝缺少的值，而不是接受它**（`main` 上的源代码，于 31/12/2026 的发布之后加入，不在这些发布中；版本号不变）。当应用
+  没有检查所依赖的值时（例如查找后一无所获），某些检查以前可能会通过。**行为变更：** 现在它们会失败。
+
+  - **持有证明**（`verifyRegistrationPoP` 及其移植版本，四个 SDK 和 `@dcp-ai/wasm`）：没有挑战，或者挑战的 `kid`、`agent_id`、
+    `timestamp` 或 `nonce` 缺失或为空。Rust 和 `@dcp-ai/wasm` 以前已会拒绝缺失的成员，但不会拒绝空的成员。
+  - **A2A 恢复证明**（`verifyResumeProof` 及其移植版本，TypeScript、Python 和 Go）：会话没有 32 字节的密钥。TypeScript 的
+    `createSession` 现在要求 32 字节，与 Python 和 Go 一致。
+  - **盲化 RPR**（`verifyBlindedRpr` 及其移植版本，四个 SDK）：完整的 RPR 没有 `human_id`。
+  - **会话过期**（Go，`v2.IsSessionExpired`）：不是 RFC 3339 时间戳的值视为已过期，与其他 SDK 一致。
+  - **授权书撤销**（`revokeDelegation` 及其移植版本，四个 SDK）：当授权书没有 `mandate_id` 时，`revoked` 为 `false`；在 Go 中，没有地方
+    可以记录时也是如此。以前缺少它时，Python 会抛出 `KeyError`；map 为 `nil` 时，Go 会 panic。
+
+  同样在 Go 中，当会话、签名、记录、挑战或 bundle 为 `nil` 时，`v2.EncryptMessage`、`v2.DecryptMessage`、`v2.CompositeVerify`、
+  `v2.VerifyKeyRotation`、`v2.GenerateRegistrationPoP` 和 `v2.SignBundleV2` 会返回错误；对于 `nil` 会话，`v2.NeedsRekeying` 返回
+  `false`。以前它们会 panic。四个 SDK 中 `verifySignedBundle`（V1）的注释现在说明：没有公钥时，它使用 bundle 自身携带的公钥，这并不能证明
+  是谁签的名。传输格式、签名和 `dcp-jcs-v1` 不变。
 
 - **参考网关：为验证单个 bundle 的工作量设定上限**（仅 `main` 上的源代码，不在任何已发布版本中；版本号不变）。bundle
   携带的每个 PQ 检查点都会多出一个要验证的复合签名。现在，`POST /verify`、`POST /v2/bundle/verify` 和 `POST /v2/admit`

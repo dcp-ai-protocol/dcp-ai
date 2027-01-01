@@ -82,6 +82,9 @@ pub struct BlindedRprCheck {
 /// present `pii_salt` that is not 64 lowercase hex characters is an error.
 pub fn verify_blinded_rpr(full_rpr: &Value, blinded_rpr: &Value) -> BlindedRprCheck {
     let mut errors = Vec::new();
+    if full_rpr.get("human_id").and_then(Value::as_str).unwrap_or("").is_empty() {
+        errors.push("full RPR has no human_id".into());
+    }
     match compute_pii_hash(full_rpr) {
         Ok(expected) => {
             let got = blinded_rpr.get("pii_hash").and_then(Value::as_str).unwrap_or("");

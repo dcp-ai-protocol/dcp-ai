@@ -517,6 +517,16 @@ describe('A2A Session', () => {
       expect(verifyResumeProof(s, 42, 'forged-proof')).toBe(false);
     });
 
+    it('refuses a session without a 32-byte key, whose proof depends on no secret', () => {
+      const s = createSession(sessionId, sessionKey, 'a', 'b', 'standard');
+      for (const key of [new Uint8Array(), new Uint8Array(31)]) {
+        const weak = { ...s, session_key: key };
+        expect(verifyResumeProof(weak, 42, generateResumeProof(weak, 42))).toBe(false);
+        expect(() => createSession(sessionId, key, 'a', 'b', 'standard')).toThrow(/32 bytes/);
+      }
+      expect(verifyResumeProof({ ...s, session_key: undefined as never }, 42, '')).toBe(false);
+    });
+
     it('different sessions produce different proofs', () => {
       const s1 = createSession(sessionId, makeSessionKey(), 'a', 'b', 'standard');
       const s2 = createSession(sessionId, makeSessionKey(), 'a', 'b', 'standard');

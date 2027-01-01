@@ -556,10 +556,17 @@ def revoke_delegation(
     mandate: dict[str, Any],
     revoked_mandate_ids: set[str],
 ) -> dict[str, Any]:
-    """Revoke a delegation mandate; mutates `revoked_mandate_ids` in place."""
+    """Revoke a delegation mandate; mutates `revoked_mandate_ids` in place.
+
+    `revoked` is False, with a reason, for a mandate that is not revocable or has
+    no `mandate_id` to record.
+    """
     if not mandate.get("revocable", False):
         return {"revoked": False, "reason": "Mandate is not revocable"}
-    revoked_mandate_ids.add(mandate["mandate_id"])
+    mandate_id = mandate.get("mandate_id")
+    if not isinstance(mandate_id, str) or not mandate_id:
+        return {"revoked": False, "reason": "Mandate has no mandate_id"}
+    revoked_mandate_ids.add(mandate_id)
     return {"revoked": True}
 
 

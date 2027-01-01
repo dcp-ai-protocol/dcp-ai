@@ -4,7 +4,7 @@
 
 # Registro de cambios
 
-> Traducción informativa de [la versión en inglés](../../CHANGELOG.md), actualizada el 31/12/2026. Cada entrada, también las de `[Unreleased]`, describe un cambio en su momento y no garantiza el comportamiento actual; las versiones publicadas son **registro histórico con fecha**. Si difieren, prevalece la versión en inglés.
+> Traducción informativa de [la versión en inglés](../../CHANGELOG.md), actualizada el 01/01/2027. Cada entrada, también las de `[Unreleased]`, describe un cambio en su momento y no garantiza el comportamiento actual; las versiones publicadas son **registro histórico con fecha**. Si difieren, prevalece la versión en inglés.
 
 **Versiones publicadas (26/10/2026).** Están publicados npm (13 paquetes, incluido `@dcp-ai/sdk` 2.2.0), Python `dcp-ai` 2.10.0, Go `v2.11.0` y Rust `dcp-ai` 2.11.0, con las correcciones del verificador, la admisión y las API experimentales opt-in; `dcp-jcs-v1` sigue siendo el valor normativo predeterminado. Véase [Versiones publicadas](../../docs/README.md#published-versions). Las entradas siguientes conservan su historial de desarrollo; `[Unreleased]` no significa que estas funciones no estén publicadas. Las seis publicaciones de corrección del 28/10/2026 están en [su propia sección](#2026-10-28-sha3-patch-releases). Las cinco publicaciones del 05/11/2026 están en [la suya](#2026-11-05-auditable-releases), las seis del 09/11/2026, en [la suya](#2026-11-09-six-releases), las de seguridad del 30/11/2026, en [la suya](#2026-11-30-security-releases), y los trece paquetes del 31/12/2026, en [la suya](#2026-12-31-thirteen-packages).
 
@@ -176,6 +176,29 @@ Publicado el 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 y `@dcp-ai/cl
 <a id="security"></a>
 
 ### Seguridad
+
+- **SDK: una comprobación rechaza un valor que falta en vez de darlo por bueno** (código fuente en `main`, añadido después
+  de las publicaciones del 31/12/2026 y que no está en ellas; sin cambio de versión). Algunas comprobaciones podían pasar
+  cuando la aplicación no tenía el valor del que dependen, por ejemplo tras una búsqueda que no encontró nada.
+  **Cambio de comportamiento:** ahora fallan.
+
+  - **Prueba de posesión** (`verifyRegistrationPoP` y sus equivalentes, en los cuatro SDK y `@dcp-ai/wasm`): sin un
+    desafío, o con uno cuyo `kid`, `agent_id`, `timestamp` o `nonce` falta o está vacío. Rust y `@dcp-ai/wasm` ya
+    rechazaban un campo que falta, pero no uno vacío.
+  - **Prueba de reanudación A2A** (`verifyResumeProof` y sus equivalentes, en TypeScript, Python y Go): con una sesión sin
+    una clave de 32 bytes. En TypeScript, `createSession` ahora exige 32 bytes, como ya hacían Python y Go.
+  - **RPR cegado** (`verifyBlindedRpr` y sus equivalentes, en los cuatro SDK): con un RPR completo que no tiene `human_id`.
+  - **Caducidad de la sesión** (Go, `v2.IsSessionExpired`): un valor que no es una marca de tiempo RFC 3339 cuenta
+    como caducado, como en los demás SDK.
+  - **Revocación de un mandato** (`revokeDelegation` y sus equivalentes, en los cuatro SDK): `revoked` es `false` cuando el
+    mandato no tiene `mandate_id` y, en Go, también cuando no hay dónde registrarla. Python lanzaba `KeyError` si faltaba,
+    y Go terminaba en un panic con un mapa `nil`.
+
+  También en Go, `v2.EncryptMessage`, `v2.DecryptMessage`, `v2.CompositeVerify`, `v2.VerifyKeyRotation`,
+  `v2.GenerateRegistrationPoP` y `v2.SignBundleV2` devuelven un error con una sesión, firma, registro, desafío o bundle
+  `nil`, y `v2.NeedsRekeying` devuelve `false` con una sesión `nil`; antes terminaban en un panic. En los
+  cuatro SDK, el comentario de `verifySignedBundle` (V1) ahora dice que, sin una clave pública, usa la que lleva el propio
+  bundle, lo que no prueba quién firmó. El formato de transmisión, las firmas y `dcp-jcs-v1` no cambian.
 
 - **Pasarela de referencia: un límite al trabajo de verificar un bundle** (código fuente en `main`, no está en ninguna
   versión publicada; sin cambio de versión). Cada checkpoint PQ que lleva un bundle es una firma compuesta más que

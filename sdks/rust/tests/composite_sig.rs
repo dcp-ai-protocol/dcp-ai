@@ -135,6 +135,23 @@ fn registration_pop_round_trip() {
 }
 
 #[test]
+fn registration_pop_refuses_an_empty_challenge_member() {
+    let ed = Ed25519Provider;
+    let kp = ed.generate_keypair().unwrap();
+    for empty in 0..4 {
+        let v = |i: usize, s: &str| if i == empty { String::new() } else { s.to_string() };
+        let challenge = PopChallenge {
+            kid: v(0, &kp.kid),
+            agent_id: v(1, "a"),
+            timestamp: v(2, "2027-01-01T00:00:00Z"),
+            nonce: v(3, "n"),
+        };
+        let pop = generate_registration_pop(&ed, &challenge, &kp.secret_key_b64).unwrap();
+        assert!(verify_registration_pop(&ed, &challenge, &pop, &kp.public_key_b64).is_err());
+    }
+}
+
+#[test]
 fn registration_pop_wrong_key_fails() {
     let ed = Ed25519Provider;
     let kp1 = ed.generate_keypair().unwrap();

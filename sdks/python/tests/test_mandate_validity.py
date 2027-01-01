@@ -103,6 +103,12 @@ class TestInputs:
                 got = verify_mandate_validity(m, set(), now=NOW)
                 assert got["valid"] is False and isinstance(got["reason"], str)
 
+    def test_revoke_delegation_does_not_report_what_it_could_not_record(self):
+        for nameless in ({"revocable": True}, {"revocable": True, "mandate_id": None}, {"revocable": True, "mandate_id": ""}):
+            revoked: set[str] = set()
+            assert revoke_delegation(nameless, revoked)["revoked"] is False
+            assert revoked == set()
+
     def test_existing_reasons_and_revoke_delegation(self):
         revoked: set[str] = set()
         assert revoke_delegation({**mandate(), "revocable": True}, revoked)["revoked"] is True

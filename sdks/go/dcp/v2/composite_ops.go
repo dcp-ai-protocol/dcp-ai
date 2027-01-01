@@ -2,6 +2,7 @@ package v2
 
 import (
 	"encoding/base64"
+	"errors"
 	"fmt"
 )
 
@@ -128,6 +129,9 @@ func CompositeVerify(
 	classicalPubkeyB64 string,
 	pqPubkeyB64 string,
 ) (*CompositeVerifyResult, error) {
+	if compositeSig == nil {
+		return nil, errors.New("nil composite signature")
+	}
 	dsm, err := DomainSeparatedMessage(context, canonicalPayload)
 	if err != nil {
 		return nil, err

@@ -6,11 +6,12 @@ and key rotation using Ed25519 (PQ providers require pqcrypto).
 """
 
 import asyncio
+import base64
 import pytest
 
 from dcp_ai.providers.ed25519_provider import Ed25519Provider
 from dcp_ai.v2.crypto_registry import AlgorithmRegistry
-from dcp_ai.v2.domain_separation import DCP_CONTEXTS
+from dcp_ai.v2.domain_separation import DCP_CONTEXTS, domain_separated_message
 from dcp_ai.v2.canonicalize import canonicalize_v2
 from dcp_ai.v2.composite_ops import (
     CompositeKeyInfo,
@@ -177,6 +178,28 @@ async def test_registration_pop_wrong_key_fails(registry):
         registry, challenge, pop, kp2["public_key_b64"]
     )
     assert valid is False
+
+
+@pytest.mark.asyncio
+async def test_registration_pop_refuses_a_missing_challenge(registry):
+    p = Ed25519Provider()
+    kp = await p.generate_keypair()
+    dsm = domain_separated_message(DCP_CONTEXTS["ProofOfPossession"], b"null")
+    sig = await p.sign(dsm, kp["secret_key_b64"])
+    pop = {"alg": "ed25519", "kid": kp["kid"], "sig_b64": base64.b64encode(sig).decode()}
+    assert await verify_registration_pop(registry, None, pop, kp["public_key_b64"]) is False
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("member", ["kid", "agent_id", "timestamp", "nonce"])
+@pytest.mark.parametrize("value", [None, ""])
+async def test_registration_pop_refuses_a_missing_member(registry, member, value):
+    p = Ed25519Provider()
+    kp = await p.generate_keypair()
+    full = {"kid": kp["kid"], "agent_id": "a", "timestamp": "2027-01-01T00:00:00Z", "nonce": "n"}
+    challenge = {**full, member: value}
+    pop = await generate_registration_pop(registry, challenge, "ed25519", kp["secret_key_b64"])
+    assert await verify_registration_pop(registry, challenge, pop, kp["public_key_b64"]) is False
 
 
 # ---------------------------------------------------------------------------
