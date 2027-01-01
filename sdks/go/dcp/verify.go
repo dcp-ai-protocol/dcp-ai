@@ -10,9 +10,9 @@ import (
 // VerifySignedBundle performs full DCP verification on a signed bundle.
 // Checks signature, bundle_hash, merkle_root, intent_hash chain, and prev_hash chain.
 //
-// With an empty publicKeyB64 it uses the key inside the bundle, which proves that
-// the bundle is intact and not who signed it. To check the signer, pass a key you
-// trust, and make sure that a lookup that found none does not pass an empty one.
+// With an empty publicKeyB64 it uses the key inside the bundle, which does not
+// prove who signed. To check the signer, pass a key you trust, and make sure that
+// a lookup that found none does not pass an empty one.
 func VerifySignedBundle(sb *SignedBundle, publicKeyB64 string) *VerificationResult {
 	if sb == nil {
 		return &VerificationResult{Verified: false, Errors: []string{"nil signed bundle"}}

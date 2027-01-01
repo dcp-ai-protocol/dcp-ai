@@ -191,7 +191,8 @@ Publicado em 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 e `@dcp-ai/cl
   - **Expiração da sessão** (Go, `v2.IsSessionExpired`): um valor que não é um carimbo de data/hora RFC 3339 conta
     como expirado, como nos outros SDKs.
   - **Revogação de um mandato** (`revokeDelegation` e seus equivalentes, nos quatro SDKs): `revoked` é `false` quando o
-    mandato não tem `mandate_id` e, em Go, também quando não há onde registrá-la. O Python lançava `KeyError` sem ele.
+    mandato não tem `mandate_id` e, em Go, também quando não há onde registrá-la. O Python lançava `KeyError` sem ele,
+    e o Go terminava em um panic com um mapa `nil`.
 
   Também em Go, `v2.EncryptMessage`, `v2.DecryptMessage`, `v2.CompositeVerify`, `v2.VerifyKeyRotation`,
   `v2.GenerateRegistrationPoP` e `v2.SignBundleV2` devolvem um erro com uma sessão, assinatura, registro, desafio ou bundle

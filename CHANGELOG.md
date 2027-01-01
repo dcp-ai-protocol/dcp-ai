@@ -165,7 +165,8 @@ Published on 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/
   - **Session expiry** (Go, `v2.IsSessionExpired`): a value that is not an RFC 3339 timestamp counts as expired, as in
     the other SDKs.
   - **Mandate revocation** (`revokeDelegation` and its ports, in the four SDKs): `revoked` is `false` when the mandate has
-    no `mandate_id`, and in Go also when there is nowhere to record it. Python raised `KeyError` without one.
+    no `mandate_id`, and in Go also when there is nowhere to record it. Python raised `KeyError` without one, and Go
+    panicked with a `nil` map.
 
   Also in Go, `v2.EncryptMessage`, `v2.DecryptMessage`, `v2.CompositeVerify`, `v2.VerifyKeyRotation`,
   `v2.GenerateRegistrationPoP` and `v2.SignBundleV2` return an error for a `nil` session, signature, record, challenge

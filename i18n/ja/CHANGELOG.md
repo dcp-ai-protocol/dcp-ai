@@ -188,7 +188,8 @@
   - **ブラインド化 RPR**（`verifyBlindedRpr` とその移植版、4 つの SDK）：完全な RPR に `human_id` がない場合。
   - **セッションの有効期限**（Go、`v2.IsSessionExpired`）：RFC 3339 の日時でない値は、ほかの SDK と同じように期限切れとして扱います。
   - **マンデートの失効**（`revokeDelegation` とその移植版、4 つの SDK）：マンデートに `mandate_id` がない場合、`revoked` は `false` に
-    なります。Go では、記録先がない場合も同じです。Python はこれまで `mandate_id` がないと `KeyError` を送出していました。
+    なります。Go では、記録先がない場合も同じです。これまで、Python は `mandate_id` がないと `KeyError` を
+    送出し、Go はマップが `nil` だと panic していました。
 
   また Go では、セッション、署名、記録、チャレンジ、bundle が `nil` の場合、`v2.EncryptMessage`、`v2.DecryptMessage`、
   `v2.CompositeVerify`、`v2.VerifyKeyRotation`、`v2.GenerateRegistrationPoP`、`v2.SignBundleV2` がエラーを返し、`v2.NeedsRekeying` は

@@ -182,7 +182,7 @@
   - **盲化 RPR**（`verifyBlindedRpr` 及其移植版本，四个 SDK）：完整的 RPR 没有 `human_id`。
   - **会话过期**（Go，`v2.IsSessionExpired`）：不是 RFC 3339 时间戳的值视为已过期，与其他 SDK 一致。
   - **授权书撤销**（`revokeDelegation` 及其移植版本，四个 SDK）：当授权书没有 `mandate_id` 时，`revoked` 为 `false`；在 Go 中，没有地方
-    可以记录时也是如此。以前缺少它时，Python 会抛出 `KeyError`。
+    可以记录时也是如此。以前缺少它时，Python 会抛出 `KeyError`；map 为 `nil` 时，Go 会 panic。
 
   同样在 Go 中，当会话、签名、记录、挑战或 bundle 为 `nil` 时，`v2.EncryptMessage`、`v2.DecryptMessage`、`v2.CompositeVerify`、
   `v2.VerifyKeyRotation`、`v2.GenerateRegistrationPoP` 和 `v2.SignBundleV2` 会返回错误；对于 `nil` 会话，`v2.NeedsRekeying` 返回
