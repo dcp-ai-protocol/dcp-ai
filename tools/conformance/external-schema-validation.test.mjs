@@ -136,11 +136,11 @@ test("runner controls: a verifier that ignores one constraint fails exactly that
 
 test("runner controls: a missing, a duplicate and a malformed result are errors, never a pass", async () => {
   // Wire ids are random per run: the controlled implementation finds the case by the hash of its request.
-  const target = JSON.stringify(keyOf(plan().suites[0].cases.find((c) => c.id === NEGATIVES[0]).request));
-  const missing = await runWith(fake(`(${ANSWER}).filter((x, i) => key(r.cases[i]) !== ${target})`, lookup()));
+  const table = { ...lookup(), target: keyOf(plan().suites[0].cases.find((c) => c.id === NEGATIVES[0]).request) };
+  const missing = await runWith(fake(`(${ANSWER}).filter((x, i) => key(r.cases[i]) !== table.target)`, table));
   assert.equal(missing.status, "error");
   assert.equal(missing.suites[0].cases.find((c) => c.id === NEGATIVES[0]).kind, "missing");
-  const duplicate = await runWith(fake(`[...(${ANSWER}), (${ANSWER}).find((x, i) => key(r.cases[i]) === ${target})]`, lookup()));
+  const duplicate = await runWith(fake(`[...(${ANSWER}), (${ANSWER}).find((x, i) => key(r.cases[i]) === table.target)]`, table));
   assert.equal(duplicate.status, "error");
   assert.equal(duplicate.suites[0].cases.find((c) => c.id === NEGATIVES[0]).kind, "duplicate");
   const malformed = await runWith(fake(EACH("{ verified: 'no', errors: [] }")));

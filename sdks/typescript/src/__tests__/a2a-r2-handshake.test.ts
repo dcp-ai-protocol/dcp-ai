@@ -280,7 +280,7 @@ describe('dcp-a2a/r2 handshake', () => {
         'unsupported_protocol',
       ],
       [edit(hello, (h) => (h.extensions = [])), 'unsupported_protocol'],
-      [Buffer.from(text(hello).replace('{', '{"type":"A2A_HELLO",')), 'unsupported_protocol'], // duplicate key
+      [Buffer.from(`{"type":"A2A_HELLO",${text(hello).slice(1)}`), 'unsupported_protocol'], // duplicate key
       [Buffer.from('not json'), 'unsupported_protocol'],
       [Buffer.alloc(2 ** 20 + 1, 0x20), 'unsupported_protocol'],
       [edit(hello, (h) => (h.suites = ['OTHER'])), 'unsupported_suite'],
