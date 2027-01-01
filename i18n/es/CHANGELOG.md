@@ -188,16 +188,16 @@ Publicado el 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 y `@dcp-ai/cl
   - **Prueba de reanudación A2A** (`verifyResumeProof` y sus equivalentes, en TypeScript, Python y Go): con una sesión sin
     una clave de 32 bytes. En TypeScript, `createSession` ahora exige 32 bytes, como ya hacían Python y Go.
   - **RPR cegado** (`verifyBlindedRpr` y sus equivalentes, en los cuatro SDK): con un RPR completo que no tiene `human_id`.
-  - **Caducidad de la sesión** (Go, `v2.IsSessionExpired`): un valor que no es una fecha RFC 3339 cuenta como caducado,
-    como en los demás SDK.
-  - **Revocación de un mandato** (Go, `v2.RevokeDelegation`): `Revoked` es `false` cuando no hay dónde registrarla o el
-    mandato no tiene `mandate_id`.
+  - **Caducidad de la sesión** (Go, `v2.IsSessionExpired`): un valor que no es una marca de tiempo RFC 3339 cuenta
+    como caducado, como en los demás SDK.
+  - **Revocación de un mandato** (`revokeDelegation` y sus equivalentes, en los cuatro SDK): `revoked` es `false` cuando el
+    mandato no tiene `mandate_id` y, en Go, también cuando no hay dónde registrarla. Python lanzaba `KeyError` si faltaba.
 
   También en Go, `v2.EncryptMessage`, `v2.DecryptMessage`, `v2.CompositeVerify`, `v2.VerifyKeyRotation`,
   `v2.GenerateRegistrationPoP` y `v2.SignBundleV2` devuelven un error con una sesión, firma, registro, desafío o bundle
-  `nil`, y `v2.NeedsRekeying` devuelve `false` con una sesión `nil`; antes terminaban en un panic. El comentario de
-  `dcp.VerifySignedBundle` (V1) ahora dice que, sin una clave pública, usa la que lleva el propio bundle, lo que no prueba
-  quién firmó. El formato de transmisión, las firmas y `dcp-jcs-v1` no cambian.
+  `nil`, y `v2.NeedsRekeying` devuelve `false` con una sesión `nil`; antes terminaban en un panic. En los
+  cuatro SDK, el comentario de `verifySignedBundle` (V1) ahora dice que, sin una clave pública, usa la que lleva el propio
+  bundle, lo que no prueba quién firmó. El formato de transmisión, las firmas y `dcp-jcs-v1` no cambian.
 
 - **Pasarela de referencia: un límite al trabajo de verificar un bundle** (código fuente en `main`, no está en ninguna
   versión publicada; sin cambio de versión). Cada checkpoint PQ que lleva un bundle es una firma compuesta más que

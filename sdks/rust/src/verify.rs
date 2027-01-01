@@ -6,6 +6,8 @@ use crate::types::VerificationResult;
 
 /// Verify a signed bundle from its JSON Value representation.
 /// Checks signature, bundle_hash, merkle_root, intent_hash chain, and prev_hash chain.
+///
+/// With `None` it uses the key inside the bundle, which does not prove who signed.
 pub fn verify_signed_bundle(signed_bundle: &Value, public_key_b64: Option<&str>) -> VerificationResult {
     let bundle = match signed_bundle.get("bundle") {
         Some(b) => b,

@@ -104,4 +104,13 @@ describe('verifyMandateValidity inputs', () => {
     expect(revokeDelegation({ ...mandate(), revocable: true } as DelegationMandate, revoked)).toEqual({ revoked: true });
     expect(check(mandate(), revoked, NOW)).toEqual({ valid: false, reason: 'Mandate has been revoked' });
   });
+
+  it('revokeDelegation does not report a revocation that it could not record', () => {
+    for (const mandate_id of [undefined, null, '']) {
+      const revoked = new Set<string>();
+      const nameless = { ...mandate(), revocable: true, mandate_id } as never;
+      expect(revokeDelegation(nameless, revoked).revoked).toBe(false);
+      expect(revoked.size).toBe(0);
+    }
+  });
 });

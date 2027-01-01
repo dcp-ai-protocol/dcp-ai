@@ -95,9 +95,11 @@ func TestMissingInputsAreRefused(t *testing.T) {
 			t.Fatal("a proof for no session was accepted")
 		}
 		// Without a key the proof depends on no secret.
-		noKey := &v2.A2ASession{SessionID: "s"}
-		if v2.VerifyResumeProof(noKey, 0, v2.GenerateResumeProof(noKey, 0)) {
-			t.Fatal("a proof for a session without a key was accepted")
+		for _, key := range [][]byte{nil, make([]byte, 31)} {
+			weak := &v2.A2ASession{SessionID: "s", SessionKey: key}
+			if v2.VerifyResumeProof(weak, 0, v2.GenerateResumeProof(weak, 0)) {
+				t.Fatalf("a proof for a session with a %d-byte key was accepted", len(key))
+			}
 		}
 	})
 	t.Run("NeedsRekeying", func(t *testing.T) {

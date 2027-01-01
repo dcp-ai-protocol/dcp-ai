@@ -164,14 +164,14 @@ Published on 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/
   - **Blinded RPR** (`verifyBlindedRpr` and its ports, in the four SDKs): with a full RPR that has no `human_id`.
   - **Session expiry** (Go, `v2.IsSessionExpired`): a value that is not an RFC 3339 timestamp counts as expired, as in
     the other SDKs.
-  - **Mandate revocation** (Go, `v2.RevokeDelegation`): `Revoked` is `false` when there is nowhere to record it or the
-    mandate has no `mandate_id`.
+  - **Mandate revocation** (`revokeDelegation` and its ports, in the four SDKs): `revoked` is `false` when the mandate has
+    no `mandate_id`, and in Go also when there is nowhere to record it. Python raised `KeyError` without one.
 
   Also in Go, `v2.EncryptMessage`, `v2.DecryptMessage`, `v2.CompositeVerify`, `v2.VerifyKeyRotation`,
   `v2.GenerateRegistrationPoP` and `v2.SignBundleV2` return an error for a `nil` session, signature, record, challenge
-  or bundle, and `v2.NeedsRekeying` returns `false` for a `nil` session; before, they panicked. The comment of
-  `dcp.VerifySignedBundle` (V1) now says that, without a public key, it uses the one inside the bundle, which does not
-  prove who signed. The wire format, the signatures and `dcp-jcs-v1` do not change.
+  or bundle, and `v2.NeedsRekeying` returns `false` for a `nil` session; before, they panicked. In the
+  four SDKs, the comment of `verifySignedBundle` (V1) now says that, without a public key, it uses the one inside the
+  bundle, which does not prove who signed. The wire format, the signatures and `dcp-jcs-v1` do not change.
 
 - **Reference gateway: a bound on the work of verifying one bundle** (source on `main`, not in a published version; no
   version bump). Each PQ checkpoint a bundle carries is one more composite signature to verify. `POST /verify`,

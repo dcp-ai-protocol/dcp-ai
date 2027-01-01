@@ -188,16 +188,16 @@ Publicado em 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 e `@dcp-ai/cl
   - **Prova de retomada A2A** (`verifyResumeProof` e seus equivalentes, em TypeScript, Python e Go): com uma sessão sem uma
     chave de 32 bytes. Em TypeScript, `createSession` agora exige 32 bytes, como já faziam Python e Go.
   - **RPR cego** (`verifyBlindedRpr` e seus equivalentes, nos quatro SDKs): com um RPR completo que não tem `human_id`.
-  - **Expiração da sessão** (Go, `v2.IsSessionExpired`): um valor que não é uma data RFC 3339 conta como expirado, como nos
-    outros SDKs.
-  - **Revogação de um mandato** (Go, `v2.RevokeDelegation`): `Revoked` é `false` quando não há onde registrá-la ou o mandato
-    não tem `mandate_id`.
+  - **Expiração da sessão** (Go, `v2.IsSessionExpired`): um valor que não é um carimbo de data/hora RFC 3339 conta
+    como expirado, como nos outros SDKs.
+  - **Revogação de um mandato** (`revokeDelegation` e seus equivalentes, nos quatro SDKs): `revoked` é `false` quando o
+    mandato não tem `mandate_id` e, em Go, também quando não há onde registrá-la. O Python lançava `KeyError` sem ele.
 
   Também em Go, `v2.EncryptMessage`, `v2.DecryptMessage`, `v2.CompositeVerify`, `v2.VerifyKeyRotation`,
   `v2.GenerateRegistrationPoP` e `v2.SignBundleV2` devolvem um erro com uma sessão, assinatura, registro, desafio ou bundle
-  `nil`, e `v2.NeedsRekeying` devolve `false` com uma sessão `nil`; antes terminavam em um panic. O comentário de
-  `dcp.VerifySignedBundle` (V1) agora diz que, sem uma chave pública, ele usa a que está dentro do próprio bundle, o que não
-  prova quem assinou. O formato de transmissão, as assinaturas e o `dcp-jcs-v1` não mudam.
+  `nil`, e `v2.NeedsRekeying` devolve `false` com uma sessão `nil`; antes terminavam em um panic. Nos
+  quatro SDKs, o comentário de `verifySignedBundle` (V1) agora diz que, sem uma chave pública, ele usa a que está dentro do
+  próprio bundle, o que não prova quem assinou. O formato de transmissão, as assinaturas e o `dcp-jcs-v1` não mudam.
 
 - **Gateway de referência: um limite ao trabalho de verificar um bundle** (código-fonte na `main`, não está em nenhuma
   versão publicada; sem mudança de versão). Cada checkpoint PQ que um bundle carrega é mais uma assinatura composta a

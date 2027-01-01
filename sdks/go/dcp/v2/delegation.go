@@ -196,6 +196,8 @@ type RevocationOutcome struct {
 
 // RevokeDelegation marks a mandate as revoked, mutating `revokedMandateIDs`.
 // Non-revocable mandates return {Revoked: false, Reason: "Mandate is not revocable"}.
+// Revoked is also false, with a reason, when nothing was recorded: the mandate has
+// no mandate_id, or revokedMandateIDs is nil.
 func RevokeDelegation(mandate map[string]interface{}, revokedMandateIDs map[string]bool) RevocationOutcome {
 	revocable, _ := mandate["revocable"].(bool)
 	if !revocable {
