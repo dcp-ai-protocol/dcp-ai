@@ -4,7 +4,7 @@
 
 # Registro de cambios
 
-> Traducción informativa de [la versión en inglés](../../CHANGELOG.md), actualizada el 31/12/2026. Cada entrada, también las de `[Unreleased]`, describe un cambio en su momento y no garantiza el comportamiento actual; las versiones publicadas son **registro histórico con fecha**. Si difieren, prevalece la versión en inglés.
+> Traducción informativa de [la versión en inglés](../../CHANGELOG.md), actualizada el 01/01/2027. Cada entrada, también las de `[Unreleased]`, describe un cambio en su momento y no garantiza el comportamiento actual; las versiones publicadas son **registro histórico con fecha**. Si difieren, prevalece la versión en inglés.
 
 **Versiones publicadas (26/10/2026).** Están publicados npm (13 paquetes, incluido `@dcp-ai/sdk` 2.2.0), Python `dcp-ai` 2.10.0, Go `v2.11.0` y Rust `dcp-ai` 2.11.0, con las correcciones del verificador, la admisión y las API experimentales opt-in; `dcp-jcs-v1` sigue siendo el valor normativo predeterminado. Véase [Versiones publicadas](../../docs/README.md#published-versions). Las entradas siguientes conservan su historial de desarrollo; `[Unreleased]` no significa que estas funciones no estén publicadas. Las seis publicaciones de corrección del 28/10/2026 están en [su propia sección](#2026-10-28-sha3-patch-releases). Las cinco publicaciones del 05/11/2026 están en [la suya](#2026-11-05-auditable-releases), las seis del 09/11/2026, en [la suya](#2026-11-09-six-releases), las de seguridad del 30/11/2026, en [la suya](#2026-11-30-security-releases), y los trece paquetes del 31/12/2026, en [la suya](#2026-12-31-thirteen-packages).
 
@@ -176,6 +176,17 @@ Publicado el 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 y `@dcp-ai/cl
 <a id="security"></a>
 
 ### Seguridad
+
+- **SDK: un valor que falta se rechaza; ni se da por bueno ni causa un panic** (código fuente en `main`, añadido después
+  de las publicaciones del 31/12/2026 y que no está en ellas; sin cambio de versión). `verifyRegistrationPoP`
+  (TypeScript), `verify_registration_pop` (Python) y `v2.VerifyRegistrationPoP` (Go) ahora rechazan una prueba de
+  posesión cuando no hay un desafío con el que comprobarla (`null`, `None` o `nil`). Antes, una aplicación que buscaba su
+  desafío, no lo encontraba y no se daba cuenta podía aceptar una prueba que no respondía a ningún desafío. En Go,
+  `v2.EncryptMessage`, `v2.DecryptMessage`, `v2.CompositeVerify`, `v2.VerifyKeyRotation`, `v2.VerifyRegistrationPoP`,
+  `v2.GenerateRegistrationPoP` y `v2.SignBundleV2` devuelven un error cuando la sesión, la firma, el registro, la prueba,
+  el desafío o el bundle es `nil`, y `v2.VerifyResumeProof` y `v2.NeedsRekeying` devuelven `false` con una sesión `nil`.
+  Antes terminaban en un panic. El SDK de Rust y `@dcp-ai/wasm` no están afectados. El formato de transmisión, las firmas y
+  `dcp-jcs-v1` no cambian.
 
 - **Pasarela de referencia: un límite al trabajo de verificar un bundle** (código fuente en `main`, no está en ninguna
   versión publicada; sin cambio de versión). Cada checkpoint PQ que lleva un bundle es una firma compuesta más que

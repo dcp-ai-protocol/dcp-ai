@@ -11,7 +11,7 @@ import { Ed25519Provider } from '../providers/ed25519.js';
 import { MlDsa65Provider } from '../providers/ml-dsa-65.js';
 import { SlhDsa192fProvider } from '../providers/slh-dsa-192f.js';
 import { canonicalizeV2 } from '../core/canonicalize.js';
-import { DCP_CONTEXTS } from '../core/domain-separation.js';
+import { DCP_CONTEXTS, domainSeparatedMessage } from '../core/domain-separation.js';
 import {
   compositeSign,
   compositeVerify,
@@ -414,6 +414,19 @@ describe('Proof of Possession', () => {
       kp.publicKeyB64,
     );
     expect(valid).toBe(true);
+  });
+
+  it('refuses a missing challenge, even with a signature over null', async () => {
+    const kp = await ed25519.generateKeypair();
+    const dsm = domainSeparatedMessage(
+      DCP_CONTEXTS.ProofOfPossession,
+      new TextEncoder().encode('null'),
+    );
+    const sig = await ed25519.sign(dsm, kp.secretKeyB64);
+    const pop = { alg: 'ed25519', kid: kp.kid, sig_b64: Buffer.from(sig).toString('base64') };
+    for (const challenge of [null, undefined]) {
+      expect(await verifyRegistrationPoP(registry, challenge as never, pop, kp.publicKeyB64)).toBe(false);
+    }
   });
 });
 

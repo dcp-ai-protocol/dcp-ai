@@ -152,6 +152,16 @@ Published on 28/10/2026: `@dcp-ai/sdk` 2.2.1, `@dcp-ai/wasm` 2.1.1 and `@dcp-ai/
 
 ### Security
 
+- **SDKs: a missing value is refused, not trusted and not a panic** (source on `main`, added after the releases of
+  31/12/2026 and not in them; no version bump). `verifyRegistrationPoP` (TypeScript), `verify_registration_pop`
+  (Python) and `v2.VerifyRegistrationPoP` (Go) now refuse a proof of possession when there is no challenge to check it
+  against (`null`, `None` or `nil`). Before, an application that looked up its challenge, did not find it and did not
+  notice could accept a proof that answered no challenge. In Go, `v2.EncryptMessage`, `v2.DecryptMessage`,
+  `v2.CompositeVerify`, `v2.VerifyKeyRotation`, `v2.VerifyRegistrationPoP`, `v2.GenerateRegistrationPoP` and
+  `v2.SignBundleV2` return an error when the session, signature, record, proof, challenge or bundle is `nil`, and
+  `v2.VerifyResumeProof` and `v2.NeedsRekeying` return `false` for a `nil` session. Before, they panicked. The Rust SDK
+  and `@dcp-ai/wasm` are not affected. The wire format, the signatures and `dcp-jcs-v1` do not change.
+
 - **Reference gateway: a bound on the work of verifying one bundle** (source on `main`, not in a published version; no
   version bump). Each PQ checkpoint a bundle carries is one more composite signature to verify. `POST /verify`,
   `POST /v2/bundle/verify` and `POST /v2/admit` now refuse with 413, before verifying anything, a bundle that carries,

@@ -4,7 +4,7 @@
 
 # 变更日志
 
-> 本文是[英文版](../../CHANGELOG.md)的参考译文，更新于 31/12/2026。每个条目（包括 `[Unreleased]` 下的条目）描述的是当时所作的变更，并不保证当前行为；已发布的各版本是**带日期的历史记录**。如有出入，以英文版为准。
+> 本文是[英文版](../../CHANGELOG.md)的参考译文，更新于 01/01/2027。每个条目（包括 `[Unreleased]` 下的条目）描述的是当时所作的变更，并不保证当前行为；已发布的各版本是**带日期的历史记录**。如有出入，以英文版为准。
 
 **已发布版本（2026 年 10 月 26 日）。** npm（13 个软件包，包括 `@dcp-ai/sdk` 2.2.0）、Python `dcp-ai` 2.10.0、Go `v2.11.0` 和 Rust `dcp-ai` 2.11.0 均已发布，包含验证器修复、准入功能和实验性的选择启用 API；`dcp-jcs-v1` 仍是规范性默认值。见[已发布版本](../../docs/README.md#published-versions)。以下条目保留开发历史；`[Unreleased]` 不表示这些功能尚未发布。2026 年 10 月 28 日的六个修复版本见[单独的章节](#2026-10-28-sha3-patch-releases)。05/11/2026 的五个版本见[其单独的章节](#2026-11-05-auditable-releases)。09/11/2026 的六个版本见[其单独的章节](#2026-11-09-six-releases)。30/11/2026 的安全版本见[其单独的章节](#2026-11-30-security-releases)。31/12/2026 的十三个软件包见[其单独的章节](#2026-12-31-thirteen-packages)。
 
@@ -171,6 +171,14 @@
 <a id="security"></a>
 
 ### 安全
+
+- **SDK：缺少的值会被拒绝，既不会被接受，也不会 panic**（`main` 上的源代码，于 31/12/2026 的发布之后加入，不在这些发布中；版本号
+  不变）。当没有可供核对的挑战（`null`、`None` 或 `nil`）时，`verifyRegistrationPoP`（TypeScript）、`verify_registration_pop`
+  （Python）和 `v2.VerifyRegistrationPoP`（Go）现在会拒绝持有证明。以前，如果应用查找自己的挑战却没有找到，又没有察觉，就可能接受
+  一个没有回应任何挑战的证明。在 Go 中，当会话、签名、记录、证明、挑战或 bundle 为 `nil` 时，`v2.EncryptMessage`、
+  `v2.DecryptMessage`、`v2.CompositeVerify`、`v2.VerifyKeyRotation`、`v2.VerifyRegistrationPoP`、`v2.GenerateRegistrationPoP` 和
+  `v2.SignBundleV2` 会返回错误；对于 `nil` 会话，`v2.VerifyResumeProof` 和 `v2.NeedsRekeying` 返回 `false`。以前它们会 panic。
+  Rust SDK 和 `@dcp-ai/wasm` 不受影响。传输格式、签名和 `dcp-jcs-v1` 不变。
 
 - **参考网关：为验证单个 bundle 的工作量设定上限**（仅 `main` 上的源代码，不在任何已发布版本中；版本号不变）。bundle
   携带的每个 PQ 检查点都会多出一个要验证的复合签名。现在，`POST /verify`、`POST /v2/bundle/verify` 和 `POST /v2/admit`

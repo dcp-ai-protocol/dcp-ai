@@ -81,6 +81,8 @@ export async function verifyRegistrationPoP(
   pop: SignatureEntry,
   publicKeyB64: string,
 ): Promise<boolean> {
+  // A missing challenge would be read as null, which anyone can sign in advance.
+  if (challenge == null) return false;
   const provider = registry.getSigner(pop.alg);
   const canonical = canonicalizeV2(challenge);
   const payloadBytes = new TextEncoder().encode(canonical);

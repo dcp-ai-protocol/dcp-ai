@@ -254,6 +254,9 @@ func CreateA2ASession(
 
 // EncryptMessage encrypts a JSON payload and bumps the send counter.
 func EncryptMessage(session *A2ASession, payload map[string]interface{}) (map[string]interface{}, error) {
+	if session == nil {
+		return nil, errors.New("nil session")
+	}
 	session.mu.Lock()
 	defer session.mu.Unlock()
 	if session.Status != "active" {
@@ -298,6 +301,9 @@ func EncryptMessage(session *A2ASession, payload map[string]interface{}) (map[st
 
 // DecryptMessage verifies AAD + tag, returns the decoded JSON, and advances the recv counter.
 func DecryptMessage(session *A2ASession, msg map[string]interface{}) (map[string]interface{}, error) {
+	if session == nil {
+		return nil, errors.New("nil session")
+	}
 	session.mu.Lock()
 	defer session.mu.Unlock()
 	if msg["session_id"] != session.SessionID {
@@ -374,8 +380,11 @@ func DecryptMessage(session *A2ASession, msg map[string]interface{}) (map[string
 	return out, nil
 }
 
-// NeedsRekeying returns true if the session hit the rekey interval on send.
+// NeedsRekeying returns true if the session hit the rekey interval on send. It is false for a nil session.
 func NeedsRekeying(session *A2ASession) bool {
+	if session == nil {
+		return false
+	}
 	session.mu.Lock()
 	defer session.mu.Unlock()
 	return session.MessageCounterSend >= session.RekeyingInterval
@@ -388,7 +397,11 @@ func GenerateResumeProof(session *A2ASession, lastSeenSequence int) string {
 	return hex.EncodeToString(m.Sum(nil))
 }
 
+// VerifyResumeProof checks a resume proof. It is false for a nil session.
 func VerifyResumeProof(session *A2ASession, lastSeenSequence int, proof string) bool {
+	if session == nil {
+		return false
+	}
 	expected := GenerateResumeProof(session, lastSeenSequence)
 	return hmac.Equal([]byte(expected), []byte(proof))
 }

@@ -48,6 +48,9 @@ async def verify_registration_pop(
     public_key_b64: str,
 ) -> bool:
     """Verify a proof-of-possession for key registration."""
+    # A missing challenge would be read as null, which anyone can sign in advance.
+    if challenge is None:
+        return False
     provider = registry.get_signer(pop["alg"])
     canonical = canonicalize_v2(challenge)
     dsm = domain_separated_message(
